@@ -78,6 +78,7 @@ donnees/
 
 ## 7. À vérifier au moment de coder
 - Licences : les modèles d'InsightFace et YOLO d'Ultralytics ont des conditions qui comptent si l'app est distribuée
+- Photos HEIC des iPhone, refusées pour l'instant : trouver une bibliothèque dont la licence convient au programme distribué
 - Options exactes de Claude Code et Codex en ligne de commande, et conditions d'usage des abonnements
 - Existence d'un mode comparable pour Antigravity
 - Mode de connexion exigé par ChatGPT, et abonnements qui l'acceptent

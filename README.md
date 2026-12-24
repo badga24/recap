@@ -4,7 +4,7 @@ Le récap de fin d'année façon Spotify, mais pour un groupe : une sortie entre
 
 On dépose des photos, des vidéos et des anecdotes. Recap relève ce qui s'y passe, compte, puis une IA raconte l'histoire de chaque personne et celle du groupe, à partir de faits vérifiables.
 
-> **En construction.** Pour l'instant, l'app se lance et permet de créer des événements. La suite est décrite dans [`conception/`](conception/architecture.md).
+> **En construction.** Pour l'instant, l'app permet de créer des événements et d'y déposer photos, vidéos et documents. La suite est décrite dans [`conception/`](conception/architecture.md).
 
 ## Principes
 - L'app et la base sont **sur ton ordinateur**.

@@ -16,6 +16,8 @@ On dépose des photos, des vidéos et des anecdotes. Recap relève ce qui s'y pa
 Il faut Python 3.12 et Node 22, ou plus récents.
 
 ```bash
+git clone https://github.com/badga24/recap.git
+cd recap
 python3 -m venv .venv
 .venv/bin/pip install -e '.[dev]'
 npm --prefix interface ci
@@ -38,9 +40,19 @@ Le programme arrive dans `dist/`. Sous Linux, `--raccourci` l'ajoute au menu des
 
 | Dossier | Contenu |
 |---|---|
-| [`IDEE.md`](IDEE.md) | l'idée et le sommaire de la conception |
+| [`conception/`](conception/architecture.md) | l'architecture, les contrats, les calculs, la base et les écrans |
 | [`liens.md`](liens.md) | ce que l'app sait relever |
 | `guides/`, `marques/` | les tons et les identités visuelles |
 | `src/recap/` | le serveur (Python, FastAPI, SQLite) |
 | `interface/` | l'interface (React, Vite) |
-| `essais/` | un événement fictif pour tester |
+| `tests/` | les tests |
+
+## Où vont tes données
+Dans le dossier de données de ton système (`~/.local/share/recap` sous Linux), jamais dans le dépôt. Pour en utiliser un autre, par exemple pour des essais :
+
+```bash
+RECAP_DONNEES=/chemin/vers/un/dossier .venv/bin/recap
+```
+
+## Contribuer
+Tout passe par une branche et une PR vers `master`. Les règles sont dans [`CLAUDE.md`](CLAUDE.md).

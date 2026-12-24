@@ -55,7 +55,7 @@ RECAP_DONNEES=/chemin/vers/un/dossier .venv/bin/recap
 ```
 
 ## Contribuer
-Tout passe par une branche et une PR vers `master`. Les règles sont dans [`CLAUDE.md`](CLAUDE.md).
+Tout passe par une branche et une PR vers `dev`. `master` contient la dernière version publiée. Les règles sont dans [`CLAUDE.md`](CLAUDE.md).
 
 ## Licence
 [MIT](LICENSE)

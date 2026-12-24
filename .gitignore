@@ -8,7 +8,8 @@ node_modules/
 
 # Jamais de photos ni de données dans le dépôt
 donnees/
-essais/images/
+perso/
+essais/
 *.db
 *.db-wal
 *.db-shm

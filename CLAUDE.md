@@ -3,10 +3,16 @@
 Le récap de fin d'année d'un groupe, sur l'ordinateur de son créateur. Présentation, installation et dossiers : `README.md`. Architecture et ordre de construction : `conception/architecture.md`.
 
 ## Flow git
-- Une seule branche de référence : `master`. Aucun commit ni push direct dessus.
-- Tout changement passe par une branche partie de `master` à jour, puis une PR vers `master`. Un sujet par PR.
+```
+feat/..., bugfix/... ──PR──► dev ──PR──► master
+```
+- `master` : ce qui est publié. Chaque arrivée sur `master` porte une nouvelle version.
+- `dev` : ce qui est prêt pour la prochaine version.
+- Aucun commit ni push direct sur ces deux branches.
+- Tout changement passe par une branche partie de `dev` à jour, puis une PR vers `dev` (`gh pr create --base dev`). Un sujet par PR.
 - La PR dit ce qui change et comment le vérifier. Les tests passent avant de l'ouvrir.
 - Le mainteneur relit et merge. Claude ne merge pas, sauf demande explicite.
+- Une fois la PR mergée, supprimer sa branche, sur GitHub et en local. Jamais `dev` ni `master`.
 - Messages de commit et PR en français.
 
 | Branche | Usage |
@@ -17,6 +23,15 @@ Le récap de fin d'année d'un groupe, sur l'ordinateur de son créateur. Prése
 | `docs/...` | documentation, conception |
 | `test/...` | tests seulement |
 | `chore/...` | outillage, dépendances, configuration |
+
+## Versions
+Un seul endroit : `src/recap/__init__.py`. Format `X.Y.Z` : Z pour des corrections, Y pour une nouveauté, X à partir de la première version complète, ou pour un changement qui casse l'existant.
+
+Publier une version :
+1. Une PR `chore/version-X.Y.Z` vers `dev` qui augmente le numéro
+2. Une PR `dev` vers `master`, titrée `Version X.Y.Z`, qui résume les changements. La vérification `version` échoue si le numéro n'a pas augmenté
+3. La merger avec un commit de merge, jamais en squash : sinon `dev` et `master` divergent. Ne pas supprimer `dev`
+4. Étiqueter : `git fetch && git tag vX.Y.Z origin/master && git push origin vX.Y.Z`
 
 ## Dépôt public
 N'importe qui doit pouvoir cloner le projet et lancer un récap chez lui.
@@ -31,6 +46,7 @@ N'importe qui doit pouvoir cloner le projet et lancer un récap chez lui.
 npm --prefix interface run build          # interface, vérification des types comprise
 .venv/bin/recap --sans-navigateur         # lancer
 .venv/bin/python outils/construire.py     # programme cliquable
+.venv/bin/python outils/verifier_version.py origin/master   # nouvelle version ?
 ```
 
 `liens.md`, `guides/`, `marques/` et `conception/schema.sql` sont lus par l'app : les déplacer demande de changer `src/recap/` et `outils/construire.py`.

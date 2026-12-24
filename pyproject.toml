@@ -1,6 +1,6 @@
 [project]
 name = "recap"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Le récap de fin d'année façon Spotify, mais pour un groupe."
 readme = "README.md"
 license = "MIT"
@@ -17,6 +17,9 @@ recap = "recap.lancement:main"
 [build-system]
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+version = { attr = "recap.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]

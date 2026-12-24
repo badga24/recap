@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+node_modules/
+
+# Jamais de photos ni de données dans le dépôt
+donnees/
+essais/images/
+*.db
+*.db-wal
+*.db-shm
+.env

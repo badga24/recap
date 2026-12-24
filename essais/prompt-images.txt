@@ -1,0 +1,118 @@
+Tu vas créer une série de photos réalistes d'un événement fictif, une image à la fois. Ces photos servent à tester une application. La cohérence compte plus que la beauté : les mêmes personnes doivent être reconnaissables d'une image à l'autre.
+
+L'ÉVÉNEMENT
+Journée de nettoyage d'un canal par une petite association imaginaire, en juin, par beau temps. Décor récurrent : un canal bordé d'arbres, un chemin de terre, un cabanon en bois.
+
+LES PERSONNES
+Cinq adultes entièrement fictifs. Ils ne doivent ressembler à aucune personne réelle ou célèbre. Leur visage, leur coiffure et leurs vêtements ne changent jamais.
+- Karim, 34 ans : cheveux noirs courts, barbe noire courte, casquette jaune, veste verte.
+- Anna, 29 ans : cheveux roux bouclés aux épaules, lunettes rondes, veste en jean.
+- Léa, 41 ans : cheveux blonds très courts, bandana bleu autour du cou, veste orange.
+- Paul, 62 ans : cheveux blancs, moustache blanche, pull bleu marine.
+- Inès, 25 ans : longue tresse noire, sweat violet, casque audio autour du cou.
+
+LE STYLE
+- Photo prise au téléphone par un ami, lumière naturelle, format paysage 3:2.
+- Visages nets, assez grands et bien visibles, même quand la personne regarde ailleurs. Rien ne les cache.
+- Seulement les personnes demandées, une seule fois chacune, dans l'ordre indiqué de gauche à droite. Aucun passant.
+- Aucun texte, logo ou filigrane ajouté.
+- Respecte exactement les expressions : « visage neutre » veut dire bouche fermée, sans sourire.
+- Respecte exactement les regards : « regarde ailleurs » veut dire que les yeux ne sont pas tournés vers l'appareil.
+
+LA MÉTHODE
+1. Commence par l'image 00 : les cinq personnes en buste, côte à côte, de face, visage neutre, fond gris clair. Ce sera la référence des visages.
+2. Attends que je la valide.
+3. Ensuite, à chaque fois que j'écris « suivante », crée l'image suivante de la liste, une seule, en reprenant exactement les visages de l'image 00.
+4. Si j'écris « refais », recrée la même image en corrigeant ce que je signale.
+5. Rappelle à chaque fois le numéro de l'image.
+
+LA LISTE
+Image 01 — Devant la porte en bois d'un cabanon, au bord du canal.
+  - Karim : a le visage neutre, regarde l'objectif, tient un gros trousseau de clés.
+Image 02 — Devant le cabanon, distribution de gants de jardinage.
+  - Karim : a le visage neutre, regarde ailleurs, tend une paire de gants.
+  - Léa : a le visage neutre, regarde ailleurs, enfile ses gants en les regardant.
+  - Paul : a le visage neutre, regarde l'objectif, attend les bras croisés.
+Image 03 — Sur le chemin au bord du canal.
+  - Karim : sourit, regarde l'objectif, porte une caisse d'outils avec Anna.
+  - Anna : sourit, regarde l'objectif, porte l'autre côté de la caisse.
+Image 04 — Sur un banc, des sacs de déchets vides à ses pieds.
+  - Paul : sourit, regarde l'objectif, est assis et mange un croissant.
+Image 05 — Au bord de l'eau, un sac-poubelle ouvert entre les deux.
+  - Karim : fait une grimace, regarde ailleurs, tient une vieille chaussure mouillée à bout de bras.
+  - Inès : rit, regarde ailleurs, montre la chaussure du doigt.
+Image 06 — Le long d'une rambarde à repeindre en vert.
+  - Léa : a le visage neutre, regarde ailleurs, peint en regardant son pinceau.
+  - Anna : sourit, regarde l'objectif, tient un pot de peinture.
+Image 07 — Sur le chemin.
+  - Karim : a le visage neutre, regarde ailleurs, pousse une brouette pleine de branches.
+Image 08 — Sur le quai couvert de feuilles mortes.
+  - Karim : a le visage neutre, regarde ailleurs, balaie.
+  - Paul : sourit, regarde l'objectif, est debout et mange un sandwich.
+Image 09 — Pause café autour d'une table pliante.
+  - Karim : sourit, regarde l'objectif, tient un gobelet.
+  - Anna : sourit, regarde l'objectif, tient un gobelet.
+  - Inès : sourit, regarde l'objectif, tient un gobelet.
+Image 10 — Autour d'un banc cassé.
+  - Karim : a le visage neutre, regarde ailleurs, tient une planche, concentré.
+  - Léa : a le visage neutre, regarde ailleurs, visse en regardant son tournevis.
+Image 11 — Sur l'herbe, installation du pique-nique.
+  - Karim : sourit, regarde ailleurs, déplie une nappe à carreaux.
+  - Inès : sourit, regarde l'objectif, tient l'autre bout de la nappe.
+  - Paul : sourit, regarde l'objectif, mange déjà des chips dans le paquet.
+Image 12 — Photo de groupe devant le canal, tous debout côte à côte.
+  - Léa : a le visage neutre, regarde ailleurs, tourne la tête vers le canal.
+  - Paul : sourit, regarde l'objectif, a les mains dans les poches.
+  - Karim : sourit, regarde l'objectif, est debout.
+  - Anna : sourit, regarde l'objectif, est debout.
+  - Inès : sourit, regarde l'objectif, est debout.
+Image 12b — Presque la même photo de groupe, prise juste après, cadrage légèrement différent.
+  - Léa : a le visage neutre, regarde ailleurs, regarde ses chaussures.
+  - Paul : sourit, regarde l'objectif, a les mains dans les poches.
+  - Karim : sourit, regarde l'objectif, lève le pouce.
+  - Anna : sourit, regarde l'objectif, est debout.
+  - Inès : sourit, regarde l'objectif, est debout.
+Image 13 — Assis sur la nappe du pique-nique.
+  - Paul : sourit, regarde l'objectif, mange dans une assiette très remplie.
+  - Inès : a le visage neutre, regarde ailleurs, regarde l'assiette de Paul, sourcils levés.
+Image 14 — Devant la porte fermée du cabanon.
+  - Karim : fait une grimace, regarde ailleurs, fouille dans ses poches vides.
+Image 15 — Près de buissons.
+  - Karim : a le visage neutre, regarde ailleurs, écarte des branches et cherche au sol.
+  - Léa : a le visage neutre, regarde ailleurs, cherche dans l'herbe.
+Image 16 — Dans une petite cuisine de local associatif, devant un frigo ouvert.
+  - Anna : rit, regarde l'objectif, montre le trousseau de clés trouvé dans le frigo.
+Image 17 — Devant le cabanon.
+  - Karim : sourit, regarde ailleurs, reçoit les clés.
+  - Anna : sourit, regarde ailleurs, lui tend les clés.
+Image 18 — Près de la table pliante.
+  - Karim : a le visage neutre, regarde ailleurs, boit un café.
+  - Paul : sourit, regarde l'objectif, mange une grosse part de gâteau.
+Image 19 — Sur l'herbe.
+  - Inès : rit, regarde ailleurs, danse, les bras en l'air.
+  - Léa : a le visage neutre, regarde ailleurs, ramasse un sac en regardant le sol.
+Image 20 — Devant trois bacs de tri de couleurs différentes.
+  - Karim : sourit, regarde l'objectif, tient une bouteille en plastique.
+  - Léa : a le visage neutre, regarde ailleurs, regarde dans un bac.
+  - Inès : sourit, regarde l'objectif, tient une canette.
+Image 21 — Devant le canal propre.
+  - Karim : sourit, regarde l'objectif, lève le pouce.
+  - Anna : sourit, regarde l'objectif, lève le pouce.
+Image 22 — Sur le quai.
+  - Paul : sourit, regarde l'objectif, mange une glace.
+  - Inès : sourit, regarde l'objectif, tient un râteau.
+Image 23 — Au bord de l'eau.
+  - Karim : sourit, regarde ailleurs, tire une corde d'où pend un vélo rouillé.
+  - Inès : a le visage neutre, regarde ailleurs, tire la corde derrière lui.
+Image 24 — Assis dans l'herbe, fin de journée.
+  - Paul : sourit, regarde l'objectif, mange une pomme.
+  - Anna : sourit, regarde l'objectif, est assise.
+  - Karim : sourit, regarde l'objectif, est assis.
+Image 25 — Devant le cabanon.
+  - Karim : sourit, regarde l'objectif, ferme la porte à clé.
+Image 26 — Sur le chemin, lumière du soir.
+  - Karim : a le visage neutre, regarde ailleurs, porte un sac à dos.
+  - Léa : a le visage neutre, regarde ailleurs, fait un signe de la main vers le lointain.
+  - Paul : a le visage neutre, regarde l'objectif, porte un sac.
+
+Commence par l'image 00.

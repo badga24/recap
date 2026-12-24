@@ -1,0 +1,644 @@
+{
+ "evenement": "Nettoyage du canal",
+ "date": "2026-06-14",
+ "note": "Ce que les images doivent montrer. À corriger si une image générée est différente.",
+ "personnes": [
+  "Karim",
+  "Anna",
+  "Léa",
+  "Paul",
+  "Inès"
+ ],
+ "images": [
+  {
+   "fichier": "01",
+   "heure": "09:05",
+   "scene": "devant la porte en bois d'un cabanon, au bord du canal",
+   "personnes": [
+    {
+     "nom": "Karim",
+     "expression": "a le visage neutre",
+     "regard": "regarde l'objectif",
+     "action": "tient un gros trousseau de clés",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "02",
+   "heure": "09:20",
+   "scene": "devant le cabanon, distribution de gants de jardinage",
+   "personnes": [
+    {
+     "nom": "Karim",
+     "expression": "a le visage neutre",
+     "regard": "regarde ailleurs",
+     "action": "tend une paire de gants",
+     "activite": null
+    },
+    {
+     "nom": "Léa",
+     "expression": "a le visage neutre",
+     "regard": "regarde ailleurs",
+     "action": "enfile ses gants en les regardant",
+     "activite": null
+    },
+    {
+     "nom": "Paul",
+     "expression": "a le visage neutre",
+     "regard": "regarde l'objectif",
+     "action": "attend les bras croisés",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "03",
+   "heure": "09:40",
+   "scene": "sur le chemin au bord du canal",
+   "personnes": [
+    {
+     "nom": "Karim",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "porte une caisse d'outils avec Anna",
+     "activite": null
+    },
+    {
+     "nom": "Anna",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "porte l'autre côté de la caisse",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "04",
+   "heure": "10:00",
+   "scene": "sur un banc, des sacs de déchets vides à ses pieds",
+   "personnes": [
+    {
+     "nom": "Paul",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "est assis et mange un croissant",
+     "activite": "mange"
+    }
+   ]
+  },
+  {
+   "fichier": "05",
+   "heure": "10:15",
+   "scene": "au bord de l'eau, un sac-poubelle ouvert entre les deux",
+   "personnes": [
+    {
+     "nom": "Karim",
+     "expression": "fait une grimace",
+     "regard": "regarde ailleurs",
+     "action": "tient une vieille chaussure mouillée à bout de bras",
+     "activite": null
+    },
+    {
+     "nom": "Inès",
+     "expression": "rit",
+     "regard": "regarde ailleurs",
+     "action": "montre la chaussure du doigt",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "06",
+   "heure": "10:30",
+   "scene": "le long d'une rambarde à repeindre en vert",
+   "personnes": [
+    {
+     "nom": "Léa",
+     "expression": "a le visage neutre",
+     "regard": "regarde ailleurs",
+     "action": "peint en regardant son pinceau",
+     "activite": null
+    },
+    {
+     "nom": "Anna",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "tient un pot de peinture",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "07",
+   "heure": "10:45",
+   "scene": "sur le chemin",
+   "personnes": [
+    {
+     "nom": "Karim",
+     "expression": "a le visage neutre",
+     "regard": "regarde ailleurs",
+     "action": "pousse une brouette pleine de branches",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "08",
+   "heure": "11:00",
+   "scene": "sur le quai couvert de feuilles mortes",
+   "personnes": [
+    {
+     "nom": "Karim",
+     "expression": "a le visage neutre",
+     "regard": "regarde ailleurs",
+     "action": "balaie",
+     "activite": null
+    },
+    {
+     "nom": "Paul",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "est debout et mange un sandwich",
+     "activite": "mange"
+    }
+   ]
+  },
+  {
+   "fichier": "09",
+   "heure": "11:20",
+   "scene": "pause café autour d'une table pliante",
+   "personnes": [
+    {
+     "nom": "Karim",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "tient un gobelet",
+     "activite": null
+    },
+    {
+     "nom": "Anna",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "tient un gobelet",
+     "activite": null
+    },
+    {
+     "nom": "Inès",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "tient un gobelet",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "10",
+   "heure": "11:40",
+   "scene": "autour d'un banc cassé",
+   "personnes": [
+    {
+     "nom": "Karim",
+     "expression": "a le visage neutre",
+     "regard": "regarde ailleurs",
+     "action": "tient une planche, concentré",
+     "activite": null
+    },
+    {
+     "nom": "Léa",
+     "expression": "a le visage neutre",
+     "regard": "regarde ailleurs",
+     "action": "visse en regardant son tournevis",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "11",
+   "heure": "12:00",
+   "scene": "sur l'herbe, installation du pique-nique",
+   "personnes": [
+    {
+     "nom": "Karim",
+     "expression": "sourit",
+     "regard": "regarde ailleurs",
+     "action": "déplie une nappe à carreaux",
+     "activite": null
+    },
+    {
+     "nom": "Inès",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "tient l'autre bout de la nappe",
+     "activite": null
+    },
+    {
+     "nom": "Paul",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "mange déjà des chips dans le paquet",
+     "activite": "mange"
+    }
+   ]
+  },
+  {
+   "fichier": "12",
+   "heure": "12:20",
+   "scene": "photo de groupe devant le canal, tous debout côte à côte",
+   "personnes": [
+    {
+     "nom": "Léa",
+     "expression": "a le visage neutre",
+     "regard": "regarde ailleurs",
+     "action": "tourne la tête vers le canal",
+     "activite": null
+    },
+    {
+     "nom": "Paul",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "a les mains dans les poches",
+     "activite": null
+    },
+    {
+     "nom": "Karim",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "est debout",
+     "activite": null
+    },
+    {
+     "nom": "Anna",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "est debout",
+     "activite": null
+    },
+    {
+     "nom": "Inès",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "est debout",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "12b",
+   "heure": "12:21",
+   "scene": "presque la même photo de groupe, prise juste après, cadrage légèrement différent",
+   "personnes": [
+    {
+     "nom": "Léa",
+     "expression": "a le visage neutre",
+     "regard": "regarde ailleurs",
+     "action": "regarde ses chaussures",
+     "activite": null
+    },
+    {
+     "nom": "Paul",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "a les mains dans les poches",
+     "activite": null
+    },
+    {
+     "nom": "Karim",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "lève le pouce",
+     "activite": null
+    },
+    {
+     "nom": "Anna",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "est debout",
+     "activite": null
+    },
+    {
+     "nom": "Inès",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "est debout",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "13",
+   "heure": "12:40",
+   "scene": "assis sur la nappe du pique-nique",
+   "personnes": [
+    {
+     "nom": "Paul",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "mange dans une assiette très remplie",
+     "activite": "mange"
+    },
+    {
+     "nom": "Inès",
+     "expression": "a le visage neutre",
+     "regard": "regarde ailleurs",
+     "action": "regarde l'assiette de Paul, sourcils levés",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "14",
+   "heure": "13:00",
+   "scene": "devant la porte fermée du cabanon",
+   "personnes": [
+    {
+     "nom": "Karim",
+     "expression": "fait une grimace",
+     "regard": "regarde ailleurs",
+     "action": "fouille dans ses poches vides",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "15",
+   "heure": "13:15",
+   "scene": "près de buissons",
+   "personnes": [
+    {
+     "nom": "Karim",
+     "expression": "a le visage neutre",
+     "regard": "regarde ailleurs",
+     "action": "écarte des branches et cherche au sol",
+     "activite": null
+    },
+    {
+     "nom": "Léa",
+     "expression": "a le visage neutre",
+     "regard": "regarde ailleurs",
+     "action": "cherche dans l'herbe",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "16",
+   "heure": "13:30",
+   "scene": "dans une petite cuisine de local associatif, devant un frigo ouvert",
+   "personnes": [
+    {
+     "nom": "Anna",
+     "expression": "rit",
+     "regard": "regarde l'objectif",
+     "action": "montre le trousseau de clés trouvé dans le frigo",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "17",
+   "heure": "13:40",
+   "scene": "devant le cabanon",
+   "personnes": [
+    {
+     "nom": "Karim",
+     "expression": "sourit",
+     "regard": "regarde ailleurs",
+     "action": "reçoit les clés",
+     "activite": null
+    },
+    {
+     "nom": "Anna",
+     "expression": "sourit",
+     "regard": "regarde ailleurs",
+     "action": "lui tend les clés",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "18",
+   "heure": "14:00",
+   "scene": "près de la table pliante",
+   "personnes": [
+    {
+     "nom": "Karim",
+     "expression": "a le visage neutre",
+     "regard": "regarde ailleurs",
+     "action": "boit un café",
+     "activite": null
+    },
+    {
+     "nom": "Paul",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "mange une grosse part de gâteau",
+     "activite": "mange"
+    }
+   ]
+  },
+  {
+   "fichier": "19",
+   "heure": "14:20",
+   "scene": "sur l'herbe",
+   "personnes": [
+    {
+     "nom": "Inès",
+     "expression": "rit",
+     "regard": "regarde ailleurs",
+     "action": "danse, les bras en l'air",
+     "activite": "danse"
+    },
+    {
+     "nom": "Léa",
+     "expression": "a le visage neutre",
+     "regard": "regarde ailleurs",
+     "action": "ramasse un sac en regardant le sol",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "20",
+   "heure": "14:45",
+   "scene": "devant trois bacs de tri de couleurs différentes",
+   "personnes": [
+    {
+     "nom": "Karim",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "tient une bouteille en plastique",
+     "activite": null
+    },
+    {
+     "nom": "Léa",
+     "expression": "a le visage neutre",
+     "regard": "regarde ailleurs",
+     "action": "regarde dans un bac",
+     "activite": null
+    },
+    {
+     "nom": "Inès",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "tient une canette",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "21",
+   "heure": "15:10",
+   "scene": "devant le canal propre",
+   "personnes": [
+    {
+     "nom": "Karim",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "lève le pouce",
+     "activite": null
+    },
+    {
+     "nom": "Anna",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "lève le pouce",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "22",
+   "heure": "15:30",
+   "scene": "sur le quai",
+   "personnes": [
+    {
+     "nom": "Paul",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "mange une glace",
+     "activite": "mange"
+    },
+    {
+     "nom": "Inès",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "tient un râteau",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "23",
+   "heure": "15:50",
+   "scene": "au bord de l'eau",
+   "personnes": [
+    {
+     "nom": "Karim",
+     "expression": "sourit",
+     "regard": "regarde ailleurs",
+     "action": "tire une corde d'où pend un vélo rouillé",
+     "activite": null
+    },
+    {
+     "nom": "Inès",
+     "expression": "a le visage neutre",
+     "regard": "regarde ailleurs",
+     "action": "tire la corde derrière lui",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "24",
+   "heure": "16:10",
+   "scene": "assis dans l'herbe, fin de journée",
+   "personnes": [
+    {
+     "nom": "Paul",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "mange une pomme",
+     "activite": "mange"
+    },
+    {
+     "nom": "Anna",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "est assise",
+     "activite": null
+    },
+    {
+     "nom": "Karim",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "est assis",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "25",
+   "heure": "16:30",
+   "scene": "devant le cabanon",
+   "personnes": [
+    {
+     "nom": "Karim",
+     "expression": "sourit",
+     "regard": "regarde l'objectif",
+     "action": "ferme la porte à clé",
+     "activite": null
+    }
+   ]
+  },
+  {
+   "fichier": "26",
+   "heure": "16:45",
+   "scene": "sur le chemin, lumière du soir",
+   "personnes": [
+    {
+     "nom": "Karim",
+     "expression": "a le visage neutre",
+     "regard": "regarde ailleurs",
+     "action": "porte un sac à dos",
+     "activite": null
+    },
+    {
+     "nom": "Léa",
+     "expression": "a le visage neutre",
+     "regard": "regarde ailleurs",
+     "action": "fait un signe de la main vers le lointain",
+     "activite": null
+    },
+    {
+     "nom": "Paul",
+     "expression": "a le visage neutre",
+     "regard": "regarde l'objectif",
+     "action": "porte un sac",
+     "activite": null
+    }
+   ]
+  }
+ ],
+ "anecdotes": [
+  {
+   "personnes": [
+    "Karim",
+    "Anna"
+   ],
+   "texte": "Karim devait garder les clés du cabanon. Anna les a retrouvées dans le frigo."
+  },
+  {
+   "personnes": [
+    "Paul"
+   ],
+   "texte": "Paul avait promis de s'occuper de tout le quai. Il s'est surtout occupé du pique-nique."
+  },
+  {
+   "personnes": [
+    "Léa"
+   ],
+   "texte": "Léa a réparé le banc toute seule pendant que les autres cherchaient le mode d'emploi."
+  }
+ ]
+}

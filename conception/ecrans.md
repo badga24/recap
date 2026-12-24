@@ -1,0 +1,88 @@
+# Les écrans
+
+Une seule personne utilise l'app : le créateur. On peut entrer et sortir de chaque étape à tout moment, rien n'oblige à finir la précédente.
+
+```
+Accueil ─► Événement ─► Analyse ─► Personnes ─► Relecture ─► Récap ─► Partage
+               │                                               │
+               └── fichiers, anecdotes                         └── histoire, visuel
+Réglages : appareil, modèles, connexions, tons, marques
+```
+
+## 1. Accueil
+Les événements, les récaps et les sessions en cours. Deux actions : **nouvel événement**, **nouveau récap**.
+
+Au premier lancement, l'app teste l'appareil (écran 9), puis propose de créer un événement.
+
+## 2. Événement
+- Nom, dates, participants
+- Zone de dépôt : photos, vidéos, documents. Les doublons sont signalés
+- Anecdotes : un texte, les personnes concernées, qui la raconte
+- Sujets à éviter et habitudes
+
+Une anecdote sans événement s'ajoute depuis la fiche d'une personne.
+
+## 3. Analyse
+Le tableau de bord du travail. Une ligne par famille de liens :
+
+| Famille | Avancement | Modèle | |
+|---|---|---|---|
+| Expressions | 84 sur 120 | MediaPipe, environ 1 min | Pause |
+| Activités | 0 sur 120 | à choisir | Lancer |
+
+- Choisir le modèle par famille, et par type de matière : photos, vidéos, textes
+- Mettre en pause, arrêter, **confier le reste à un autre modèle**
+- Écarter une session dont les résultats sont mauvais
+- Avant tout envoi en ligne : ce qui part, vers qui, et un aperçu masqué
+
+## 4. Personnes
+- Les visages regroupés : nommer, fusionner deux groupes, en séparer un, ignorer un inconnu
+- La fiche d'une personne : prénom, surnoms, accord, et son **album**
+- Ajouter quelqu'un à la main sur une photo
+
+## 5. Relecture
+Une question à la fois, au clavier ou au doigt : « Karim danse ? » **Oui, non, corriger, passer.** Les liens trouvés par plusieurs modèles d'abord. On peut s'arrêter quand on veut.
+
+Sur chaque photo, on peut aussi voir et corriger tous les liens.
+
+## 6. Récap : l'histoire
+- Titre, événements couverts, ton, modèle
+- Une colonne par histoire : le groupe et chaque personne. Celles qui manquent de matière demandent une anecdote
+- Pour chaque scène : le texte, ses sources, ses photos, les signalements
+- Garder, modifier, refaire une scène ou tout, comparer deux versions
+
+## 7. Récap : le visuel
+- Marque, modèle, décors dessinés ou non, musique
+- Aperçu de la page, scène par scène
+- Changer une photo, un modèle de scène ou une durée à la main
+- Les créations « à revoir » sont marquées, avec la raison
+
+## 8. Partage
+- **Télécharger** la vidéo ou la page : le plus simple, et ça marche l'ordinateur éteint
+- **Créer un lien** : fonctionne seulement si l'ordinateur est allumé et connecté. Durée limitée, coupure en un clic
+- Un partage par histoire : Karim ne reçoit pas celui de Léa par erreur
+
+L'app rappelle que la personne qui reçoit peut le transmettre.
+
+## 9. Appareil et modèles
+- Mémoire, processeur, carte graphique, place sur le disque
+- **Essai sur 3 photos** : temps réel par modèle, et estimation pour l'événement
+- Verdict simple pour chaque modèle : **rapide, lent mais possible, trop lourd**
+- Installer ou retirer un modèle, avec sa taille
+
+## 10. Connexions
+- **Apps sur cet ordinateur** : Claude Code, Codex, Antigravity. L'app détecte celles qui sont installées et propose de les relier
+- **IA en ligne** : créer une adresse protégée pour ChatGPT ou une autre
+- Pour chacune : voir les images ou non, écrire ou non, dernière activité, couper
+
+Avertissement affiché pendant une session : « Garde l'ordinateur allumé et sorti de veille. Si ça coupe, rien n'est perdu : la session reprendra. »
+
+## 11. Marque
+- **Couleurs** : en choisir une à trois, ou prendre celles proposées d'après les photos. La palette complète s'affiche aussitôt
+- **Ambiance** : un grand champ de texte libre, et quelques questions pour aider
+- **Déduire** : les réglages apparaissent, avec le passage du texte qui les explique. Ceux que le modèle a interprétés sont signalés
+- Changer un réglage le verrouille
+- Aperçu en direct sur trois scènes, sur téléphone et ordinateur
+
+## États à prévoir partout
+Vide, en cours, terminé, en erreur avec quoi faire, et « à revoir ».

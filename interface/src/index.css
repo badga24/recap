@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-fond: #fbf8f4;
+  --color-carte: #ffffff;
+  --color-trait: #e4dbd0;
+  --color-encre: #2b2420;
+  --color-discret: #6b5d53;
+  --color-accent: #922800;
+}
+
+body {
+  background: var(--color-fond);
+  color: var(--color-encre);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

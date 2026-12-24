@@ -1,0 +1,23 @@
+[project]
+name = "recap"
+version = "0.1.0"
+description = "Le récap de fin d'année façon Spotify, mais pour un groupe."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["fastapi>=0.115", "uvicorn>=0.30", "platformdirs>=4"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "pyinstaller>=6.10"]
+
+[project.scripts]
+recap = "recap.lancement:main"
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "conception"]

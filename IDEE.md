@@ -75,10 +75,9 @@ Principe : le plus de travail possible à l'algorithme, l'IA raconte à partir d
 - Un projet qui gonfle : simplifier les animations et l'interface de correction, jamais les textes
 
 ## Prochaine action
-Tester dans cet ordre, avec de vraies photos :
-1. **Les histoires** : décrire à la main 20 photos et 3 anecdotes, l'IA écrit les récaps. Est-ce que ça fait rire les personnes concernées ?
-2. **Les photos** : l'IA remplit-elle ces descriptions toute seule ? Visages trouvés, regroupements justes, gestes attribués à la bonne personne
-3. **L'outil** : le construire seulement si les deux premiers tests sont concluants
+Construire le fil complet, dans l'ordre de `conception/architecture.md`, puis montrer les récaps aux personnes concernées. S'ils ne font pas rire, retravailler les calculs et le guide avant d'aller plus loin.
+
+En attendant de vraies photos, `essais/` décrit un événement fictif dont on connaît les bonnes réponses.
 
 ## À décider
 - Comment prévenir les personnes photographiées, tant que l'app ne gère pas les refus

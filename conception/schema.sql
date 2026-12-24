@@ -222,6 +222,7 @@ CREATE TABLE type_lien (
   serie      TEXT,                -- types qui s'excluent : 'expression' ; vide = cumulable
   precise    TEXT NOT NULL DEFAULT 'rien' CHECK (precise IN ('rien', 'personne', 'texte')),
   fiabilite  TEXT NOT NULL DEFAULT 'C' CHECK (fiabilite IN ('A', 'B', 'C')),
+  concerne   TEXT NOT NULL DEFAULT 'personne' CHECK (concerne IN ('personne', 'extrait')),
   reciproque INTEGER NOT NULL DEFAULT 0, -- 1 = vaut dans les deux sens ('a_cote_de') : le code crée aussi l'inverse
   actif      INTEGER NOT NULL DEFAULT 1
 );

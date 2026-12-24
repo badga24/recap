@@ -1,21 +1,24 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, type Etat, type Evenement } from "./api";
+import { PageEvenement } from "./PageEvenement";
 import { NouvelEvenement } from "./NouvelEvenement";
+import { compter, periode } from "./textes";
 
-const enDate = (d: string) =>
-  new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
-
-const periode = ({ debut, fin }: Evenement) => {
-  if (debut && fin && fin !== debut) return `Du ${enDate(debut)} au ${enDate(fin)}`;
-  const jour = debut ?? fin;
-  return jour ? enDate(jour) : "Sans date";
-};
+/** L'événement ouvert est dans l'adresse (#/evenements/3) : le bouton retour du navigateur marche. */
+const evenementOuvert = () => Number(/^#\/evenements\/(\d+)$/.exec(location.hash)?.[1]) || null;
 
 export function App() {
   const [etat, setEtat] = useState<Etat>();
   const [evenements, setEvenements] = useState<Evenement[]>();
   const [erreur, setErreur] = useState(false);
   const [arrete, setArrete] = useState(false);
+  const [ouvert, setOuvert] = useState(evenementOuvert);
+
+  useEffect(() => {
+    const suivre = () => setOuvert(evenementOuvert());
+    addEventListener("hashchange", suivre);
+    return () => removeEventListener("hashchange", suivre);
+  }, []);
 
   const charger = useCallback(async () => {
     try {
@@ -28,7 +31,9 @@ export function App() {
     }
   }, []);
 
-  useEffect(() => void charger(), [charger]);
+  useEffect(() => {
+    if (ouvert === null) void charger();
+  }, [charger, ouvert]);
 
   const quitter = async () => {
     try {
@@ -51,7 +56,7 @@ export function App() {
   return (
     <div className="mx-auto max-w-2xl px-5 py-10">
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">Recap</h1>
+        <h1 className="text-2xl font-semibold tracking-tight"><a href="#/">Recap</a></h1>
         <button onClick={quitter} className="rounded-lg px-3 py-2 text-sm text-discret hover:bg-trait/50">
           Quitter
         </button>
@@ -64,7 +69,7 @@ export function App() {
         </p>
       )}
 
-      <main className="mt-10 space-y-10">
+      {ouvert !== null ? <PageEvenement key={ouvert} id={ouvert} /> : <main className="mt-10 space-y-10">
         <NouvelEvenement apres={charger} />
         <section aria-labelledby="evenements">
           <h2 id="evenements" className="text-lg font-semibold">Tes événements</h2>
@@ -73,16 +78,16 @@ export function App() {
           )}
           <ul className="mt-3 space-y-2">
             {evenements?.map((e) => (
-              <li key={e.id} className="rounded-xl border border-trait bg-carte p-4">
-                <p className="font-medium wrap-anywhere">{e.nom}</p>
-                <p className="text-sm text-discret">
-                  {periode(e)} · {e.nb_fichiers === 0 ? "aucun fichier" : `${e.nb_fichiers} fichier${e.nb_fichiers > 1 ? "s" : ""}`}
-                </p>
+              <li key={e.id}>
+                <a href={`#/evenements/${e.id}`} className="block rounded-xl border border-trait bg-carte p-4 hover:border-accent">
+                  <span className="block font-medium wrap-anywhere">{e.nom}</span>
+                  <span className="block text-sm text-discret">{periode(e)} · {compter(e.nb_fichiers, "fichier")}</span>
+                </a>
               </li>
             ))}
           </ul>
         </section>
-      </main>
+      </main>}
 
       {etat && (
         <footer className="mt-16 text-xs text-discret wrap-anywhere">

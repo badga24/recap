@@ -32,7 +32,7 @@ export function ChoixLiens({ familles, liens, autres, enCours, ajouter, retirer 
     const precision = f.types.find((t) => t.id === ouvert);
     return (
       <fieldset key={f.id} className="mt-4">
-        <legend className="text-sm text-discret">{f.nom}</legend>
+        <legend className="text-sm text-on-surface-variant">{f.nom}</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {f.types.map((t) => {
             const siens = liens.filter((l) => l.type === t.id);
@@ -59,7 +59,7 @@ export function ChoixLiens({ familles, liens, autres, enCours, ajouter, retirer 
               disabled={enCours}
               onClick={() => retirer(l)}
               aria-label={`Retirer « ${t.libelle} : ${l.texte} »`}
-              className="rounded px-1 text-discret hover:text-accent hover:underline"
+              className="rounded px-1 text-on-surface-variant hover:text-on-surface hover:underline"
             >
               Retirer
             </button>
@@ -74,9 +74,9 @@ export function ChoixLiens({ familles, liens, autres, enCours, ajouter, retirer 
         })}
 
         {precision?.precise === "personne" && (
-          <div role="group" aria-label={precision.libelle} className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-fond p-3">
+          <div role="group" aria-label={precision.libelle} className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-surface-container p-3">
             <span className="text-sm">{precision.libelle} :</span>
-            {autres.length === 0 && <span className="text-sm text-discret">personne d'autre dans l'événement</span>}
+            {autres.length === 0 && <span className="text-sm text-on-surface-variant">personne d'autre dans l'événement</span>}
             {autres.map((a) => {
               const deja = liens.find((l) => l.type === precision.id && l.autre === a.id);
               return (
@@ -95,7 +95,7 @@ export function ChoixLiens({ familles, liens, autres, enCours, ajouter, retirer 
         )}
 
         {precision?.precise === "texte" && (
-          <form key={precision.id} onSubmit={(e) => preciser(e, precision)} className="mt-2 flex items-end gap-2 rounded-lg bg-fond p-3">
+          <form key={precision.id} onSubmit={(e) => preciser(e, precision)} className="mt-2 flex items-end gap-2 rounded-lg bg-surface-container p-3">
             <label className="block grow text-sm">
               {precision.libelle}{precision.id === "a_dit" && ", mot pour mot"}
               <input name="texte" autoFocus maxLength={precision.id === "a_dit" ? 300 : 80} autoComplete="off" className={champ} />

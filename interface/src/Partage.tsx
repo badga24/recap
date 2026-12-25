@@ -28,13 +28,13 @@ export function Partage({ visuel }: { visuel: number }) {
   return (
     <details className={`mt-4 ${carte}`}>
       <summary className="cursor-pointer font-semibold">Partager par un lien</summary>
-      <p className="mt-2 mb-3 text-sm text-discret">
+      <p className="mt-2 mb-3 text-sm text-on-surface-variant">
         Il ne montre que ce récap, et seulement quand ton ordinateur est allumé. Le plus simple reste d'envoyer la vidéo. Dans les deux cas, la personne qui le reçoit peut le transmettre.
       </p>
       {donnees && !donnees.exterieur.ouverte && <AdresseEnLigne exterieur={donnees.exterieur} apres={recharger} />}
       {donnees?.exterieur.ouverte && (
         <form onSubmit={creer} className="flex flex-wrap items-center gap-2">
-          <label className="text-sm">Pendant <select name="jours" defaultValue="7" className="rounded-lg border border-trait bg-carte px-2 py-2"><option value="1">un jour</option><option value="7">7 jours</option><option value="30">30 jours</option></select></label>
+          <label className="text-sm">Pendant <select name="jours" defaultValue="7" className="rounded-lg border border-outline bg-surface px-2 py-2"><option value="1">un jour</option><option value="7">7 jours</option><option value="30">30 jours</option></select></label>
           <button disabled={enCours} className={boutonCadre}>Créer un lien</button>
         </form>
       )}
@@ -49,7 +49,7 @@ export function Partage({ visuel }: { visuel: number }) {
           ))}
         </ul>
       )}
-      <p role="status" className="text-sm text-accent">{message || erreur}</p>
+      <p role="status" className="text-sm text-error">{message || erreur}</p>
     </details>
   );
 }

@@ -23,13 +23,13 @@ export function Recaps({ evenements }: { evenements: Evenement[] }) {
           valider={async (r) => { location.hash = `#/recaps/${(await recits.creer(r)).id}`; }}
         />
       )}
-      {!nouveau && donnees.length === 0 && <p className="mt-3 text-discret">Quand la matière est prête, crée un récap pour en faire des histoires.</p>}
+      {!nouveau && donnees.length === 0 && <p className="mt-3 text-on-surface-variant">Quand la matière est prête, crée un récap pour en faire des histoires.</p>}
       <ul className="mt-3 space-y-2">
         {donnees.map((r) => (
           <li key={r.id}>
-            <a href={`#/recaps/${r.id}`} className="block rounded-xl border border-trait bg-carte p-4 hover:border-accent">
+            <a href={`#/recaps/${r.id}`} className="block rounded-xl border border-outline-variant bg-surface p-4 hover:border-primary">
               <span className="block font-medium wrap-anywhere">{r.titre}</span>
-              <span className="block text-sm text-discret wrap-anywhere">{r.evenements}</span>
+              <span className="block text-sm text-on-surface-variant wrap-anywhere">{r.evenements}</span>
             </a>
           </li>
         ))}

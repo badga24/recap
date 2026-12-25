@@ -29,7 +29,7 @@ export function ScenesVisuel({ visuel: v, montrer, apres }: Props) {
               {s.images[0] !== undefined && <img src={adresseImage(s.images[0], 200)} alt="" loading="lazy" className="size-14 rounded-lg object-cover" />}
               <div className="min-w-0 flex-1">
                 <p className="wrap-anywhere">{s.texte}</p>
-                <p className="text-sm text-discret">{MODELES[s.modele]} · {Math.round(s.duree_ms / 1000)} s</p>
+                <p className="text-sm text-on-surface-variant">{MODELES[s.modele]} · {Math.round(s.duree_ms / 1000)} s</p>
               </div>
             </div>
             <div className="-mx-2 mt-1">
@@ -41,10 +41,10 @@ export function ScenesVisuel({ visuel: v, montrer, apres }: Props) {
         ))}
       </ol>
       {changees.length > 0 && (
-        <div className="sticky bottom-3 mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-accent bg-carte p-3">
+        <div className="sticky bottom-3 mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-primary bg-surface p-3">
           <button disabled={enCours} onClick={enregistrer} className={bouton}>Appliquer</button>
           <button onClick={() => setScenes(v.scenes.map((s) => ({ ...s, dessin: s.dessine })))} className={boutonDiscret}>Annuler</button>
-          <p role="status" className="text-sm text-accent">{message}</p>
+          <p role="status" className="text-sm text-error">{message}</p>
         </div>
       )}
     </section>
@@ -58,7 +58,7 @@ function Reglages({ scene: s, visuel: v, changer }: { scene: Changee; visuel: Vi
     changer({ images: maxi === 1 ? [i] : [...s.images, i].slice(-maxi) });
   };
   return (
-    <div className="mt-2 border-t border-trait pt-3">
+    <div className="mt-2 border-t border-outline-variant pt-3">
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="block text-sm">
           Présentation
@@ -84,7 +84,7 @@ function Reglages({ scene: s, visuel: v, changer }: { scene: Changee; visuel: Vi
           </legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {v.images.map((i) => (
-              <button key={i} aria-pressed={s.images.includes(i)} aria-label={`Photo ${i}`} onClick={() => basculer(i)} className={`rounded-lg border-2 ${s.images.includes(i) ? "border-accent" : "border-transparent opacity-60"}`}>
+              <button key={i} aria-pressed={s.images.includes(i)} aria-label={`Photo ${i}`} onClick={() => basculer(i)} className={`rounded-lg border-2 ${s.images.includes(i) ? "border-primary" : "border-transparent opacity-60"}`}>
                 <img src={adresseImage(i, 200)} alt="" loading="lazy" className="size-16 rounded-md object-cover" />
               </button>
             ))}

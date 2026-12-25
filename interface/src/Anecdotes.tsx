@@ -40,24 +40,24 @@ export function Anecdotes({ evenement, anecdotes, participants, apres }: Props) 
       ) : (
         <button
           onClick={() => setOuverte("nouvelle")}
-          className="mt-3 w-full rounded-xl border border-trait bg-carte p-4 text-left text-discret hover:border-accent"
+          className="mt-3 w-full rounded-xl border border-outline-variant bg-surface p-4 text-left text-on-surface-variant hover:border-primary"
         >
           Un moment drôle, une phrase culte, un imprévu : raconte…
         </button>
       )}
-      <p role="status" className="text-sm text-accent">{message}</p>
+      <p role="status" className="text-sm text-error">{message}</p>
       <ul className="mt-3 space-y-2">
         {anecdotes.map((a) => (
           <li key={a.id}>
             {ouverte === a.id ? (
               <FormulaireAnecdote anecdote={a} participants={participants} enregistrer={(f) => enregistrer(f, a.id)} fermer={fermer} />
             ) : (
-              <article className="rounded-xl border border-trait bg-carte p-4">
+              <article className="rounded-xl border border-outline-variant bg-surface p-4">
                 <p className="whitespace-pre-wrap wrap-anywhere">{a.texte}</p>
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm text-discret wrap-anywhere">{contexte(a)}</p>
+                  <p className="text-sm text-on-surface-variant wrap-anywhere">{contexte(a)}</p>
                   <div>
-                    <a href={`#/evenements/${evenement}/liens/${a.extrait_id}`} className="rounded-lg px-3 py-2 text-sm font-medium text-accent hover:bg-trait/50">
+                    <a href={`#/evenements/${evenement}/liens/${a.extrait_id}`} className="rounded-lg px-3 py-2 text-sm font-medium text-tertiary hover:bg-on-surface/8">
                       {relever(a.nb_liens)}
                     </a>
                     <button onClick={() => setOuverte(a.id)} className={boutonDiscret}>Modifier</button>

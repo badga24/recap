@@ -4,7 +4,7 @@ Ce que Recap doit inspirer, comment il parle et à quoi il ressemble. À lire av
 
 À ne pas confondre avec les **marques des récaps** (`marques/`, `conception/marque.md`) : celles-là habillent une création, au choix du créateur. Ici, il s'agit de l'app elle-même.
 
-**État :** l'image de marque est choisie, l'app ne l'applique pas encore.
+**État :** les couleurs et l'icône de l'onglet sont appliquées. Restent les polices, les formes, le logo dans l'app et la voix.
 
 ## 1. La promesse
 > Un ami qui a tout noté raconte l'année du groupe, et tout le monde dit : « Ça, c'est bien vrai. »
@@ -99,7 +99,26 @@ Les messages ont leurs propres couleurs, jamais utilisées pour décorer :
 
 **Sur le lilas, le texte est toujours en mûre.** L'orchidée et la mûre claire n'y sont pas assez lisibles (3,9 et 3,8). À l'inverse, le lilas ne sert jamais de couleur de texte, et un bouton lilas sur papier se voit trop peu.
 
-L'app est claire pour l'instant. Un mode sombre demandera sa propre palette.
+#### Dans le code
+`interface/src/index.css` donne un rôle à chaque couleur, avec les noms de Material 3. Un écran n'utilise que des rôles (`bg-primary-container`), jamais un code couleur. `on-x` est la couleur du texte posé sur `x`.
+
+| Rôle | Couleur | Pour |
+|---|---|---|
+| `primary`, `on-primary` | mûre, blanc | le bouton principal, l'onglet ouvert, une barre d'avancement |
+| `primary-container`, `on-primary-container` | lilas rosé, mûre | ce qui est sélectionné, un grand aplat |
+| `secondary-container`, `on-secondary-container` | voile, mûre | les boutons secondaires |
+| `tertiary`, `on-tertiary` | orchidée, blanc | les liens |
+| `tertiary-container`, `on-tertiary-container` | vanille, mûre | une mise en avant, rare |
+| `surface`, `on-surface`, `on-surface-variant` | papier, mûre, mûre claire | les écrans et les cartes, le texte, le texte secondaire |
+| `surface-container` | voile | les zones douces |
+| `inverse-surface`, `inverse-on-surface` | mûre, papier | une étiquette sur une photo |
+| `outline`, `outline-variant` | contour, lilas rosé | le bord des champs, puis celui des cartes et les séparations |
+| `error`, `success`, `warning` | les messages | le texte seul |
+| les mêmes avec `-container` et `on-...-container` | les messages | un encadré et son texte |
+
+`primary` est la mûre et non le lilas : un bouton lilas se verrait trop peu. Ce qui est sélectionné a aussi un bord en mûre, pour ne pas compter sur la seule teinte.
+
+L'app est claire pour l'instant. Un mode sombre demandera sa propre palette : les mêmes rôles, avec d'autres couleurs.
 
 ### Les polices et les formes
 - Titres en **Fredoka**, graisse 600 ; texte en **Nunito**, 400 à 700. Les deux sont sous SIL Open Font License

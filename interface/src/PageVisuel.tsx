@@ -10,7 +10,7 @@ import { Partage } from "./Partage";
 import { palette } from "./palette";
 import { recits } from "./recits";
 import { ScenesVisuel } from "./ScenesVisuel";
-import { bouton, boutonCadre, carte, champ } from "./styles";
+import { attention, bouton, boutonCadre, carte, champ } from "./styles";
 import { moment } from "./textes";
 import { useAction } from "./useAction";
 import { useDonnees } from "./useDonnees";
@@ -48,11 +48,11 @@ export function PageVisuel({ recap: recapId, personne }: { recap: number; person
 
   return (
     <main className="mt-6">
-      <a href={`#/recaps/${recap.id}`} className="text-sm text-discret hover:underline">← {recap.titre}</a>
+      <a href={`#/recaps/${recap.id}`} className="text-sm text-on-surface-variant hover:underline">← {recap.titre}</a>
       <h2 className="mt-4 text-xl font-semibold wrap-anywhere">{cible?.nom ?? "Récap"} en images</h2>
       <Alerte>{erreur}</Alerte>
-      {!cible?.versions.some((x) => x.choisie) && <Alerte>Il faut d'abord écrire une histoire. <a href={`#/recaps/${recap.id}`} className="text-accent underline">Y aller</a></Alerte>}
-      {info?.a_revoir && <Alerte>À revoir : l'histoire a changé depuis ce visuel. Refais-le pour qu'il la suive.</Alerte>}
+      {!cible?.versions.some((x) => x.choisie) && <Alerte style={attention}>Il faut d'abord écrire une histoire. <a href={`#/recaps/${recap.id}`} className="underline">Y aller</a></Alerte>}
+      {info?.a_revoir && <Alerte style={attention}>À revoir : l'histoire a changé depuis ce visuel. Refais-le pour qu'il la suive.</Alerte>}
       {donnees.echec && <Alerte>{donnees.echec}</Alerte>}
       {sessions.length > 0 && <ul className="mt-4 space-y-2">{sessions.map((s) => <CarteSession key={s.id} session={s} apres={recharger} />)}</ul>}
 
@@ -120,11 +120,11 @@ function Creer({ donnees: d, apres, recharger }: { donnees: Donnees; apres: (id?
         <ChoixModele nom="Mise en scène" sans="Par l'app, tout de suite" moteurs={moteurs} valeur={moteur} changer={setMoteur} />
         {choisi && <label className="block text-sm">Indications, si tu en as<input name="indications" maxLength={1000} placeholder="Plus de photos, moins de texte…" className={champ} /></label>}
       </div>
-      {choisi?.en_ligne && <p className="mt-3 text-sm text-discret">Partent vers {choisi.nom} : l'histoire avec des numéros à la place des noms, le format des photos et ce qu'on y voit. Aucune photo.</p>}
+      {choisi?.en_ligne && <p className="mt-3 text-sm text-on-surface-variant">Partent vers {choisi.nom} : l'histoire avec des numéros à la place des noms, le format des photos et ce qu'on y voit. Aucune photo.</p>}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {v && <button type="button" disabled={enCours} onClick={rhabiller} className={bouton}>Changer la marque et la musique</button>}
         <button disabled={enCours} className={v ? boutonCadre : bouton}>{enCours ? "Un instant…" : v ? "Refaire la mise en scène" : "Mettre en images"}</button>
-        <p role="status" className="text-sm text-accent">{message}</p>
+        <p role="status" className="text-sm text-error">{message}</p>
       </div>
     </form>
   );
@@ -140,10 +140,10 @@ function Decors({ visuel: v, moteurs, apres }: { visuel: Visuel; moteurs: Donnee
   return (
     <div className={`mt-4 ${carte}`}>
       <h3 className="mb-2 font-semibold">Dessins</h3>
-      <p className="mb-2 text-sm text-discret">Un modèle peut dessiner {v.scenes.filter((s) => s.decor && !s.dessine).length} petit(s) décor(s) prévus par la mise en scène.</p>
+      <p className="mb-2 text-sm text-on-surface-variant">Un modèle peut dessiner {v.scenes.filter((s) => s.decor && !s.dessine).length} petit(s) décor(s) prévus par la mise en scène.</p>
       <ChoixModele moteurs={moteurs.filter((m) => "decorer" in m.travaux)} valeur={moteur} changer={setMoteur} />
       <button disabled={enCours || !moteur} onClick={dessiner} className={`mt-3 ${boutonCadre}`}>Dessiner</button>
-      <p role="status" className="text-sm text-accent">{message}</p>
+      <p role="status" className="text-sm text-error">{message}</p>
     </div>
   );
 }

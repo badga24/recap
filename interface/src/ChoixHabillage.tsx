@@ -34,7 +34,7 @@ export function ChoixHabillage({ marques, musiques, marque, musique, changer, re
         <select value={marque} onChange={(e) => changer({ marque: Number(e.target.value) })} className={champ}>
           {marques.map((m) => <option key={m.id} value={m.id}>{m.nom}</option>)}
         </select>
-        <a href={`#/marques/${marque}`} className="mt-1 inline-block text-accent underline">Voir ou créer une marque</a>
+        <a href={`#/marques/${marque}`} className="mt-1 inline-block text-tertiary underline">Voir ou créer une marque</a>
       </label>
       <div className="text-sm">
         <label>
@@ -45,12 +45,12 @@ export function ChoixHabillage({ marques, musiques, marque, musique, changer, re
           </select>
         </label>
         <div className="mt-1 flex flex-wrap gap-x-4">
-          <button type="button" disabled={enCours} onClick={() => fichier.current?.click()} className="text-accent underline">{enCours ? "Ajout…" : "Ajouter un morceau"}</button>
-          {musique && <button type="button" onClick={() => setEcoute(!ecoute)} className="text-accent underline">{ecoute ? "Fermer" : "Écouter"}</button>}
+          <button type="button" disabled={enCours} onClick={() => fichier.current?.click()} className="text-tertiary underline">{enCours ? "Ajout…" : "Ajouter un morceau"}</button>
+          {musique && <button type="button" onClick={() => setEcoute(!ecoute)} className="text-tertiary underline">{ecoute ? "Fermer" : "Écouter"}</button>}
         </div>
         <input ref={fichier} type="file" accept="audio/*" onChange={ajouter} className="hidden" />
         {ecoute && musique && <audio controls autoPlay src={`/api/musiques/${musique}`} className="mt-2 w-full" />}
-        {message && <p role="alert" className="mt-1 text-accent">{message}</p>}
+        {message && <p role="alert" className="mt-1 text-error">{message}</p>}
       </div>
     </div>
   );

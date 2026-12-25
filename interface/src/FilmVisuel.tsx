@@ -26,8 +26,8 @@ export function FilmVisuel({ visuel: v, apres }: { visuel: Visuel; apres: () => 
           <button onClick={() => faire(() => studio.annulerFilm(v.id))} className={`-mx-2 mt-1 ${boutonDiscret}`}>Annuler</button>
         </div>
       )}
-      <p role="status" className="mt-2 text-sm text-accent wrap-anywhere">{message || erreur}</p>
-      <p className="mt-2 text-sm text-discret">La page se regarde dans un navigateur, sans Internet. La vidéo, verticale, s'envoie partout.</p>
+      <p role="status" className="mt-2 text-sm text-error wrap-anywhere">{message || erreur}</p>
+      <p className="mt-2 text-sm text-on-surface-variant">La page se regarde dans un navigateur, sans Internet. La vidéo, verticale, s'envoie partout.</p>
     </section>
   );
 }

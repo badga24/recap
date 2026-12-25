@@ -1,20 +1,76 @@
 @import "tailwindcss";
 
+/* Les couleurs de l'image de marque (docs/image-de-marque.md). Seuls les rôles ci-dessous les utilisent. */
+:root {
+  --marque-lilas: #ebc0dc;
+  --marque-voile: #f8e9f3;
+  --marque-papier: #fffbfd;
+  --marque-mure: #3d1d36;
+  --marque-mure-claire: #765a6f;
+  --marque-orchidee: #a03a76;
+  --marque-vanille: #ffe09a;
+  --marque-contour: #9a7a91;
+  --marque-blanc: #ffffff;
+}
+
+/* Les rôles, nommés comme dans Material 3 : « on-x » est la couleur du texte posé sur « x ».
+   Les écrans n'utilisent que des rôles. Les couleurs de Tailwind sont retirées : bg-red-500 ou text-white ne donnent rien. */
 @theme {
-  --color-fond: #fbf8f4;
-  --color-carte: #ffffff;
-  --color-trait: #e4dbd0;
-  --color-encre: #2b2420;
-  --color-discret: #6b5d53;
-  --color-accent: #922800;
+  --color-*: initial;
+
+  /* L'action principale */
+  --color-primary: var(--marque-mure);
+  --color-on-primary: var(--marque-blanc);
+  /* La couleur de la marque : ce qui est sélectionné, les grands aplats */
+  --color-primary-container: var(--marque-lilas);
+  --color-on-primary-container: var(--marque-mure);
+  /* Les boutons secondaires */
+  --color-secondary-container: var(--marque-voile);
+  --color-on-secondary-container: var(--marque-mure);
+  /* Les liens */
+  --color-tertiary: var(--marque-orchidee);
+  --color-on-tertiary: var(--marque-blanc);
+  /* La touche rare, pour une mise en avant */
+  --color-tertiary-container: var(--marque-vanille);
+  --color-on-tertiary-container: var(--marque-mure);
+
+  /* Le fond des écrans et des cartes, le texte, le texte secondaire */
+  --color-surface: var(--marque-papier);
+  --color-on-surface: var(--marque-mure);
+  --color-on-surface-variant: var(--marque-mure-claire);
+  /* Les zones douces */
+  --color-surface-container: var(--marque-voile);
+  /* Ce qui se pose sur une photo */
+  --color-inverse-surface: var(--marque-mure);
+  --color-inverse-on-surface: var(--marque-papier);
+  /* Le bord des champs, puis les séparations et le bord des cartes */
+  --color-outline: var(--marque-contour);
+  --color-outline-variant: var(--marque-lilas);
+
+  /* Les messages, jamais pour décorer. Material 3 n'a que l'erreur : les deux autres suivent la même forme. */
+  --color-error: #b3261e;
+  --color-error-container: #fde7e4;
+  --color-on-error-container: #b3261e;
+  --color-success: #2c6b4a;
+  --color-success-container: #e2f2e8;
+  --color-on-success-container: #2c6b4a;
+  --color-warning: #7a4f00;
+  --color-warning-container: #fff0cc;
+  --color-on-warning-container: #7a4f00;
 }
 
 body {
-  background: var(--color-fond);
-  color: var(--color-encre);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  accent-color: var(--color-primary);
+}
+
+/* Par défaut, trop pâle pour être lu : 4,5 au moins, comme le reste du texte. */
+::placeholder {
+  color: var(--color-on-surface-variant);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }

@@ -34,14 +34,14 @@ export function EnTeteEvenement({ evenement: e, apres }: { evenement: EvenementO
       <div className="mt-4 mb-6 flex items-start justify-between gap-3">
         <div>
           <h2 className="text-xl font-semibold wrap-anywhere">{e.nom}</h2>
-          <p className="text-sm text-discret">{periode(e)} · {compter(e.fichiers.length, "fichier")}</p>
+          <p className="text-sm text-on-surface-variant">{periode(e)} · {compter(e.fichiers.length, "fichier")}</p>
         </div>
         <button onClick={() => setOuvert(true)} className={boutonDiscret}>Modifier</button>
       </div>
     );
   }
   return (
-    <form onSubmit={enregistrer} noValidate className="mt-4 mb-6 rounded-xl border border-trait bg-carte p-4">
+    <form onSubmit={enregistrer} noValidate className="mt-4 mb-6 rounded-xl border border-outline-variant bg-surface p-4">
       <label className="block text-sm">
         Nom
         <input name="nom" defaultValue={e.nom} maxLength={120} className={champ} />
@@ -56,7 +56,7 @@ export function EnTeteEvenement({ evenement: e, apres }: { evenement: EvenementO
         <span className="grow" />
         <button type="button" disabled={enCours} onClick={supprimer} className={boutonDiscret}>Supprimer l'événement</button>
       </div>
-      <p role="status" className="mt-1 text-sm text-accent">{message}</p>
+      <p role="status" className="mt-1 text-sm text-error">{message}</p>
     </form>
   );
 }

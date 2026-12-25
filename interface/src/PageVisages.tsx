@@ -22,24 +22,24 @@ export function PageVisages({ id }: { id: number }) {
 
   return (
     <main className="mt-6">
-      <a href="#/" className="text-sm text-discret hover:underline">← Tes événements</a>
+      <a href="#/" className="text-sm text-on-surface-variant hover:underline">← Tes événements</a>
       <h2 className="mt-4 text-xl font-semibold wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
       <Etapes evenement={id} ici="visages" />
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {donnees && groupes.length === 0 && (
-        <p className="text-discret">
-          Aucun visage trouvé pour l'instant. <a href={`#/evenements/${id}/analyse`} className="text-accent underline">Lance la recherche des visages.</a>
+        <p className="text-on-surface-variant">
+          Aucun visage trouvé pour l'instant. <a href={`#/evenements/${id}/analyse`} className="text-tertiary underline">Lance la recherche des visages.</a>
         </p>
       )}
       {vus.length > 0 && (
         <>
-          <p className="text-sm text-discret">Dis qui est qui. Si un visage n'est pas au bon endroit, touche-le puis sépare-le.</p>
+          <p className="text-sm text-on-surface-variant">Dis qui est qui. Si un visage n'est pas au bon endroit, touche-le puis sépare-le.</p>
           {liste(vus)}
         </>
       )}
       {ignores.length > 0 && (
         <details className="mt-6">
-          <summary className="cursor-pointer text-sm text-discret">Inconnus ignorés ({ignores.length})</summary>
+          <summary className="cursor-pointer text-sm text-on-surface-variant">Inconnus ignorés ({ignores.length})</summary>
           {liste(ignores)}
         </details>
       )}

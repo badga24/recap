@@ -14,7 +14,7 @@ import { PageVisages } from "./PageVisages";
 import { PageVisuel } from "./PageVisuel";
 import { Recaps } from "./Recaps";
 import { SessionsEnCours } from "./SessionsEnCours";
-import { boutonDiscret } from "./styles";
+import { alerte, boutonDiscret } from "./styles";
 import { compter, periode } from "./textes";
 
 type Numeros = [number, number];
@@ -87,7 +87,7 @@ export function App() {
     return (
       <main className="mx-auto max-w-2xl px-5 py-24 text-center">
         <h1 className="text-2xl font-semibold">Recap est arrêté</h1>
-        <p className="mt-2 text-discret">Tu peux fermer cet onglet. Pour revenir, relance le programme.</p>
+        <p className="mt-2 text-on-surface-variant">Tu peux fermer cet onglet. Pour revenir, relance le programme.</p>
       </main>
     );
   }
@@ -103,9 +103,9 @@ export function App() {
       </header>
 
       {erreur && (
-        <p role="alert" className="mt-6 rounded-lg border border-accent/30 bg-carte p-4">
+        <p role="alert" className={`mt-6 ${alerte}`}>
           L'app ne répond pas. Vérifie qu'elle est lancée, puis{" "}
-          <button onClick={charger} className="text-accent underline">réessaie</button>.
+          <button onClick={charger} className="underline">réessaie</button>.
         </p>
       )}
 
@@ -116,14 +116,14 @@ export function App() {
         <section aria-labelledby="evenements">
           <h2 id="evenements" className="text-lg font-semibold">Tes événements</h2>
           {evenements?.length === 0 && (
-            <p className="mt-3 text-discret">Aucun pour l'instant. Une sortie, une fête, une réunion : commence par là.</p>
+            <p className="mt-3 text-on-surface-variant">Aucun pour l'instant. Une sortie, une fête, une réunion : commence par là.</p>
           )}
           <ul className="mt-3 space-y-2">
             {evenements?.map((e) => (
               <li key={e.id}>
-                <a href={`#/evenements/${e.id}`} className="block rounded-xl border border-trait bg-carte p-4 hover:border-accent">
+                <a href={`#/evenements/${e.id}`} className="block rounded-xl border border-outline-variant bg-surface p-4 hover:border-primary">
                   <span className="block font-medium wrap-anywhere">{e.nom}</span>
-                  <span className="block text-sm text-discret">{periode(e)} · {compter(e.nb_fichiers, "fichier")}</span>
+                  <span className="block text-sm text-on-surface-variant">{periode(e)} · {compter(e.nb_fichiers, "fichier")}</span>
                 </a>
               </li>
             ))}
@@ -133,7 +133,7 @@ export function App() {
       </main>}
 
       {etat && (
-        <footer className="mt-16 text-xs text-discret wrap-anywhere">
+        <footer className="mt-16 text-xs text-on-surface-variant wrap-anywhere">
           Version {etat.version} · {etat.types_de_lien} types de lien · Tes données restent dans {etat.donnees}
         </footer>
       )}

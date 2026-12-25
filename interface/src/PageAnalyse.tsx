@@ -45,19 +45,19 @@ export function PageAnalyse({ id }: { id: number }) {
 
   return (
     <main className="mt-6">
-      <a href="#/" className="text-sm text-discret hover:underline">← Tes événements</a>
+      <a href="#/" className="text-sm text-on-surface-variant hover:underline">← Tes événements</a>
       <h2 className="mt-4 text-xl font-semibold wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
       <Etapes evenement={id} ici="analyse" />
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {donnees && familles.every((f) => f.total === 0) && (
-        <p className="text-discret">Rien à analyser pour l'instant. <a href={`#/evenements/${id}`} className="text-accent underline">Dépose des photos ou raconte une anecdote.</a></p>
+        <p className="text-on-surface-variant">Rien à analyser pour l'instant. <a href={`#/evenements/${id}`} className="text-tertiary underline">Dépose des photos ou raconte une anecdote.</a></p>
       )}
       {donnees && familles.some((f) => f.total > 0) && (
         <>
-          <p className="text-sm text-discret">
+          <p className="text-sm text-on-surface-variant">
             Les modèles notent ce qui se voit sur tes photos et ce qui se lit dans tes textes. Tu peux tout relever à la main à la place.
           </p>
-          <ul className="mt-4 divide-y divide-trait rounded-xl border border-trait bg-carte">
+          <ul className="mt-4 divide-y divide-outline-variant rounded-xl border border-outline-variant bg-surface">
             {familles.filter((f) => f.total > 0).map((f) => {
               const fini = f.faits >= f.total;
               const m = modeleDe(f.id);
@@ -68,7 +68,7 @@ export function PageAnalyse({ id }: { id: number }) {
                   <div>
                     <p className="flex items-baseline justify-between gap-2">
                       <span className="font-medium">{f.nom}</span>
-                      <span className="text-sm text-discret">{fini ? "Fini" : `${f.faits} sur ${f.total}`}{!fini && vitesse && ` · ${environ(vitesse * (f.total - f.faits))}`}</span>
+                      <span className="text-sm text-on-surface-variant">{fini ? "Fini" : `${f.faits} sur ${f.total}`}{!fini && vitesse && ` · ${environ(vitesse * (f.total - f.faits))}`}</span>
                     </p>
                     <div className="mt-2"><Avancement part={f.faits / f.total} nom={f.nom} /></div>
                   </div>
@@ -77,7 +77,7 @@ export function PageAnalyse({ id }: { id: number }) {
                       aria-label={`Modèle pour ${f.nom}`}
                       value={m?.id ?? 0}
                       onChange={(e) => setChoix({ ...choix, [f.id]: Number(e.target.value) })}
-                      className="w-full rounded-lg border border-trait bg-carte px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-outline bg-surface px-3 py-2 text-sm"
                     >
                       <option value={0}>Pas maintenant</option>
                       {capables.map((x) => (
@@ -91,8 +91,8 @@ export function PageAnalyse({ id }: { id: number }) {
               );
             })}
           </ul>
-          <p className="mt-3 text-sm text-discret">
-            Un modèle manque ? <a href="#/reglages" className="text-accent underline">Installe-le ou relie un service dans les réglages.</a>
+          <p className="mt-3 text-sm text-on-surface-variant">
+            Un modèle manque ? <a href="#/reglages" className="text-tertiary underline">Installe-le ou relie un service dans les réglages.</a>
           </p>
 
           {enLigne.map(([m, ids]) => (
@@ -101,7 +101,7 @@ export function PageAnalyse({ id }: { id: number }) {
           {enLigne.length > 0 && (
             <label className="mt-3 block text-sm">
               Modèle exact, si tu veux en imposer un
-              <input value={exact} onChange={(e) => setExact(e.target.value)} placeholder="Celui par défaut" className="mt-1 w-full rounded-lg border border-trait bg-carte px-3 py-2" />
+              <input value={exact} onChange={(e) => setExact(e.target.value)} placeholder="Celui par défaut" className="mt-1 w-full rounded-lg border border-outline bg-surface px-3 py-2" />
             </label>
           )}
 
@@ -110,7 +110,7 @@ export function PageAnalyse({ id }: { id: number }) {
               <button disabled={enCours || parModele.size === 0} onClick={lancer} className={bouton}>
                 {enCours ? "Lancement…" : enLigne.length > 0 ? "Envoyer et lancer" : "Lancer l'analyse"}
               </button>
-              <p role="status" className="text-sm text-accent">{message}</p>
+              <p role="status" className="text-sm text-error">{message}</p>
             </div>
           )}
 
@@ -135,5 +135,5 @@ export function PageAnalyse({ id }: { id: number }) {
 }
 
 function Suite({ href, children }: { href: string; children: React.ReactNode }) {
-  return <a href={href} className="mt-3 block rounded-xl border border-accent/40 bg-accent/5 p-4 font-medium text-accent hover:border-accent">{children} →</a>;
+  return <a href={href} className="mt-3 block rounded-xl border border-primary-container bg-primary-container p-4 font-medium text-on-primary-container hover:border-primary">{children} →</a>;
 }

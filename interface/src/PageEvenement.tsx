@@ -7,6 +7,7 @@ import { Consignes } from "./Consignes";
 import { Depot } from "./Depot";
 import { EnTeteEvenement } from "./EnTeteEvenement";
 import { Participants } from "./Participants";
+import { alerte } from "./styles";
 
 export function PageEvenement({ id }: { id: number }) {
   const [evenement, setEvenement] = useState<EvenementOuvert>();
@@ -35,10 +36,10 @@ export function PageEvenement({ id }: { id: number }) {
 
   return (
     <main className="mt-6">
-      <a href="#/" className="text-sm text-discret hover:underline">← Tes événements</a>
+      <a href="#/" className="text-sm text-on-surface-variant hover:underline">← Tes événements</a>
       {erreur && (
-        <p role="alert" className="mt-4 rounded-lg border border-accent/30 bg-carte p-4">
-          {erreur} <button onClick={charger} className="text-accent underline">Réessayer</button>
+        <p role="alert" className={`mt-4 ${alerte}`}>
+          {erreur} <button onClick={charger} className="underline">Réessayer</button>
         </p>
       )}
       {evenement && (

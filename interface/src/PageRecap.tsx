@@ -23,7 +23,7 @@ export function PageRecap({ id }: { id: number }) {
 
   return (
     <main className="mt-6">
-      <a href="#/" className="text-sm text-discret hover:underline">← Accueil</a>
+      <a href="#/" className="text-sm text-on-surface-variant hover:underline">← Accueil</a>
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {recap && (
         <>
@@ -68,7 +68,7 @@ function EnTete({ recap, apres }: { recap: RecapOuvert; apres: () => Promise<voi
     <div className="mt-4 mb-6 flex items-start justify-between gap-3">
       <div>
         <h2 className="text-xl font-semibold wrap-anywhere">{recap.titre}</h2>
-        <p className="text-sm text-discret wrap-anywhere">{recap.evenements.map((e) => e.nom).join(", ")}</p>
+        <p className="text-sm text-on-surface-variant wrap-anywhere">{recap.evenements.map((e) => e.nom).join(", ")}</p>
       </div>
       <button onClick={() => setOuvert(true)} className={boutonDiscret}>Modifier</button>
     </div>
@@ -83,21 +83,21 @@ function LigneHistoire({ cible: h, recap, evenement, enCours }: { cible: Cible; 
     <li className={carte}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium wrap-anywhere">{h.nom}</p>
-        {choisie && <a href={`#/histoires/${nouvelle ? derniere.id : choisie.id}`} className="text-accent underline">{nouvelle ? "Comparer la nouvelle version" : "Lire l'histoire"}</a>}
-        {choisie && <a href={`#/recaps/${recap}/visuel/${h.personne_id ?? 0}`} className="text-accent underline">{h.visuels.some((v) => v.faite) ? "Voir en images" : "Mettre en images"}</a>}
+        {choisie && <a href={`#/histoires/${nouvelle ? derniere.id : choisie.id}`} className="text-tertiary underline">{nouvelle ? "Comparer la nouvelle version" : "Lire l'histoire"}</a>}
+        {choisie && <a href={`#/recaps/${recap}/visuel/${h.personne_id ?? 0}`} className="text-tertiary underline">{h.visuels.some((v) => v.faite) ? "Voir en images" : "Mettre en images"}</a>}
         {!choisie && !h.assez && (
-          <a href={h.personne_id === null ? `#/evenements/${evenement}` : `#/personnes/${h.personne_id}`} className="text-accent underline">Ajouter une anecdote</a>
+          <a href={h.personne_id === null ? `#/evenements/${evenement}` : `#/personnes/${h.personne_id}`} className="text-tertiary underline">Ajouter une anecdote</a>
         )}
       </div>
-      <p className="text-sm text-discret">
+      <p className="text-sm text-on-surface-variant">
         {derniere && !derniere.faite && !derniere.echec && enCours ? "Écriture en cours…"
           : choisie ? compter(h.versions.filter((v) => v.faite).length, "version")
           : h.assez ? `Prête à raconter : ${compter(h.matiere, "fait")}`
           : `Pas assez de matière : ${compter(h.matiere, "fait")}`}
       </p>
-      {h.visuels.some((v) => v.choisie && v.a_revoir) && <p className="mt-1 text-sm text-accent">Les images ne suivent plus l'histoire choisie.</p>}
-      {choisie?.a_revoir && <p className="mt-1 text-sm text-accent">À revoir : des faits utilisés ont été corrigés depuis.</p>}
-      {derniere?.echec && <p className="mt-1 text-sm text-accent wrap-anywhere">{derniere.echec}</p>}
+      {h.visuels.some((v) => v.choisie && v.a_revoir) && <p className="mt-1 text-sm text-warning">Les images ne suivent plus l'histoire choisie.</p>}
+      {choisie?.a_revoir && <p className="mt-1 text-sm text-warning">À revoir : des faits utilisés ont été corrigés depuis.</p>}
+      {derniere?.echec && <p className="mt-1 text-sm text-error wrap-anywhere">{derniere.echec}</p>}
     </li>
   );
 }

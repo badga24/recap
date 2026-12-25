@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { travail } from "./analyse";
-import { bouton, boutonCadre, carte, champ } from "./styles";
+import { bouton, boutonCadre, boutonCadreChoisi, carte, champ } from "./styles";
 import { useAction } from "./useAction";
 
 /** Des réglages de départ. L'adresse et le modèle restent modifiables. */
@@ -39,10 +39,10 @@ export function NouveauService({ apres }: { apres: () => Promise<void> }) {
   return (
     <section aria-labelledby="service">
       <h3 id="service" className="text-lg font-semibold">Relier un autre modèle</h3>
-      <p className="mt-1 text-sm text-discret">Avec ta clé, ou un modèle déjà lancé sur ton ordinateur. La clé est gardée dans le trousseau du système, jamais avec tes données.</p>
+      <p className="mt-1 text-sm text-on-surface-variant">Avec ta clé, ou un modèle déjà lancé sur ton ordinateur. La clé est gardée dans le trousseau du système, jamais avec tes données.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {(Object.keys(MODELES) as (keyof typeof MODELES)[]).map((c) => (
-          <button key={c} aria-pressed={choix === c} onClick={() => choisir(choix === c ? "" : c)} className={`${boutonCadre} ${choix === c ? "border-accent" : ""}`}>{MODELES[c].titre}</button>
+          <button key={c} aria-pressed={choix === c} onClick={() => choisir(choix === c ? "" : c)} className={choix === c ? boutonCadreChoisi : boutonCadre}>{MODELES[c].titre}</button>
         ))}
       </div>
       {depart && (
@@ -57,7 +57,7 @@ export function NouveauService({ apres }: { apres: () => Promise<void> }) {
           {depart.cle && <label className="block text-sm">Clé<input name="cle" type="password" required autoComplete="off" className={champ} /></label>}
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="images" defaultChecked /> Ce modèle sait regarder des images</label>
           <button disabled={enCours} className={bouton}>Ajouter</button>
-          <p role="status" className="text-sm text-accent">{message}</p>
+          <p role="status" className="text-sm text-error">{message}</p>
         </form>
       )}
     </section>

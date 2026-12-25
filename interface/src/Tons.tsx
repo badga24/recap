@@ -48,7 +48,7 @@ export function Tons() {
           </div>
         </form>
       )}
-      <p role="status" className="text-sm text-accent">{message}</p>
+      <p role="status" className="text-sm text-error">{message}</p>
     </section>
   );
 }

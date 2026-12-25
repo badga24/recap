@@ -18,6 +18,7 @@ export function LigneMoteur({ moteur: m, evenements, apres }: { moteur: Moteur; 
     await apres();
   });
   const i = m.installation;
+  const rate = message || (typeof i?.etat === "string" && i.etat);
   const famille = SUR_IMAGE.find((f) => f in m.travaux);
   const avecPhotos = evenements.find((e) => e.nb_fichiers > 0);
   const connu = Object.values(m.travaux).find((ms) => ms !== null);
@@ -33,8 +34,8 @@ export function LigneMoteur({ moteur: m, evenements, apres }: { moteur: Moteur; 
     <li className={carte}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="font-medium">{m.nom}{m.modele && <span className="font-normal text-discret"> · {m.modele}</span>}</p>
-          <p className="text-sm text-discret">
+          <p className="font-medium">{m.nom}{m.modele && <span className="font-normal text-on-surface-variant"> · {m.modele}</span>}</p>
+          <p className="text-sm text-on-surface-variant">
             {i && `${i.role} · ${mo(i.taille)} · `}{m.detail}
             {connu && ` · ${secondes(connu)} par élément : ${verdict(connu)}`}
           </p>
@@ -49,7 +50,7 @@ export function LigneMoteur({ moteur: m, evenements, apres }: { moteur: Moteur; 
         </div>
       </div>
       {typeof i?.etat === "number" && <div className="mt-3"><Avancement part={i.etat} nom={`Installation de ${m.nom}`} /></div>}
-      <p role="status" className="text-sm text-accent">{message || (typeof i?.etat === "string" && i.etat) || essai}</p>
+      <p role="status" className={`text-sm ${rate ? "text-error" : "text-on-surface-variant"}`}>{rate || essai}</p>
     </li>
   );
 }

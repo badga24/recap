@@ -1,0 +1,49 @@
+import { travail } from "@/api/analyse";
+import { api } from "@/api/evenements";
+import { useDonnees } from "@/api/useDonnees";
+import { Alerte } from "@/bibliotheque/Alerte";
+import { Etapes } from "@/communs/Etapes";
+import { GroupeDeVisages } from "./GroupeDeVisages";
+
+/** Les visages regroupés par ressemblance : on nomme un groupe, et toutes ses photos sont rangées. */
+export function PageVisages({ id }: { id: number }) {
+  const { donnees, erreur, recharger } = useDonnees(async () => {
+    const [evenement, groupes, personnes] = await Promise.all([api.evenement(id), travail.visages(id), api.personnes()]);
+    return { evenement, groupes, personnes };
+  });
+  const groupes = donnees?.groupes ?? [];
+  const [vus, ignores] = [groupes.filter((g) => !g.ignoree), groupes.filter((g) => g.ignoree)];
+  const liste = (g: typeof groupes) => (
+    <ul className="mt-4 space-y-3">
+      {g.map((x) => (
+        <GroupeDeVisages key={x.id} evenement={id} groupe={x} autres={vus.filter((o) => o.id !== x.id)} participants={donnees!.evenement.participants} personnes={donnees!.personnes} apres={recharger} />
+      ))}
+    </ul>
+  );
+
+  return (
+    <main className="mt-6">
+      <a href="#/" className="text-sm text-on-surface-variant hover:underline">← Tes événements</a>
+      <h2 className="mt-4 text-xl titre wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
+      <Etapes evenement={id} ici="visages" />
+      <Alerte reessayer={recharger}>{erreur}</Alerte>
+      {donnees && groupes.length === 0 && (
+        <p className="text-on-surface-variant">
+          Aucun visage trouvé pour l'instant. <a href={`#/evenements/${id}/analyse`} className="text-tertiary underline">Lance la recherche des visages.</a>
+        </p>
+      )}
+      {vus.length > 0 && (
+        <>
+          <p className="text-sm text-on-surface-variant">Dis qui est qui. Si un visage n'est pas au bon endroit, touche-le puis sépare-le.</p>
+          {liste(vus)}
+        </>
+      )}
+      {ignores.length > 0 && (
+        <details className="mt-6">
+          <summary className="cursor-pointer text-sm text-on-surface-variant">Inconnus ignorés ({ignores.length})</summary>
+          {liste(ignores)}
+        </details>
+      )}
+    </main>
+  );
+}

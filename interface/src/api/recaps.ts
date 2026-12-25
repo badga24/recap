@@ -1,0 +1,53 @@
+import { appeler, envoyer } from "./client";
+
+export type ResumeRecap = { id: number; titre: string; evenements: string | null };
+
+export type Version = {
+  id: number;
+  version: number;
+  cree_le: string;
+  modele: string | null;
+  moteur: string | null; // vide = faite à la main
+  echec: string | null;
+  choisie: boolean;
+  faite: boolean;
+  a_revoir: boolean;
+};
+
+export type Cible = { personne_id: number | null; nom: string; matiere: number; assez: boolean; versions: Version[]; visuels: Version[] };
+
+export type RecapOuvert = { id: number; titre: string; evenements: { id: number; nom: string }[]; histoires: Cible[] };
+
+export type Scene = { id: string; role: string; texte: string; images: number[]; sources: string[]; signalements: string[] };
+
+export type Histoire = { id: number; recap_id: number; personne_id: number | null; version: number; choisie: boolean; titre: string; scenes: Scene[] };
+
+export type Ton = { id: number; nom: string; contenu: string; fourni: number };
+
+export type DemandeHistoires = {
+  cibles: (number | null)[];
+  moteur_id: number;
+  modele: string | null;
+  guide_id: number;
+  indications: string | null;
+  depuis?: number;
+  a_refaire?: string[];
+};
+
+export const recits = {
+  lister: () => appeler<ResumeRecap[]>("recaps"),
+  creer: (r: { titre: string; evenements: number[] }) => envoyer<{ id: number }>("recaps", r),
+  modifier: (id: number, r: { titre: string; evenements: number[] }) => envoyer<void>(`recaps/${id}`, r, "PUT"),
+  supprimer: (id: number) => appeler<void>(`recaps/${id}`, { method: "DELETE" }),
+  ouvrir: (id: number) => appeler<RecapOuvert>(`recaps/${id}`),
+  raconter: (recap: number, d: DemandeHistoires) => envoyer<{ session: number }>(`recaps/${recap}/histoires`, d),
+  histoire: (id: number) => appeler<Histoire>(`histoires/${id}`),
+  corriger: (id: number, c: { titre: string; textes: Record<string, string>; images: Record<string, number[]> }) =>
+    envoyer<{ id: number }>(`histoires/${id}/corrections`, c),
+  garder: (creation: number) => appeler<void>(`creations/${creation}/choisie`, { method: "PUT" }),
+
+  tons: () => appeler<Ton[]>("tons"),
+  ajouterTon: (t: { nom: string; contenu: string }) => envoyer<{ id: number }>("tons", t),
+  modifierTon: (id: number, t: { nom: string; contenu: string }) => envoyer<void>(`tons/${id}`, t, "PUT"),
+  supprimerGuide: (id: number) => appeler<void>(`guides/${id}`, { method: "DELETE" }),
+};

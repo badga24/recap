@@ -8,7 +8,7 @@ import { Alerte } from "./Communs";
 import { FilmVisuel } from "./FilmVisuel";
 import { Partage } from "./Partage";
 import { palette } from "./palette";
-import { recits } from "./recaps";
+import { recits } from "./recits";
 import { ScenesVisuel } from "./ScenesVisuel";
 import { bouton, boutonCadre, carte, champ } from "./styles";
 import { moment } from "./textes";

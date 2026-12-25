@@ -1,6 +1,5 @@
 import type { FormEvent } from "react";
-import type { Exterieur } from "./connexions";
-import { portes } from "./connexions";
+import { portes, type Exterieur } from "./portes";
 import { bouton, boutonCadre, boutonDiscret, carte, champ } from "./styles";
 import { useAction } from "./useAction";
 

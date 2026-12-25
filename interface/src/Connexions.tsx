@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { AdresseEnLigne } from "./AdresseEnLigne";
 import { Alerte } from "./Communs";
-import { commande, portes, type Acces, type Accueil, type Connexion } from "./connexions";
+import { commande, portes, type Acces, type Accueil, type Connexion } from "./portes";
 import { Copier } from "./Copier";
 import { bouton, boutonDiscret, carte, champ } from "./styles";
 import { moment } from "./textes";

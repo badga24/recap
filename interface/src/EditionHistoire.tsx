@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { adresseImage } from "./api";
-import { recits, type Histoire } from "./recaps";
+import { recits, type Histoire } from "./recits";
 import { bouton, boutonDiscret, carte, champ } from "./styles";
 import { useAction } from "./useAction";
 

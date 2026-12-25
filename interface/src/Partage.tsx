@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { AdresseEnLigne } from "./AdresseEnLigne";
-import { portes } from "./connexions";
+import { portes } from "./portes";
 import { Copier } from "./Copier";
 import { boutonCadre, boutonDiscret, carte } from "./styles";
 import { moment } from "./textes";

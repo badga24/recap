@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Alerte } from "./Communs";
 import { EditionHistoire } from "./EditionHistoire";
 import { FormulaireRaconter } from "./FormulaireRaconter";
-import { recits, type Histoire } from "./recaps";
+import { recits, type Histoire } from "./recits";
 import { SceneHistoire } from "./SceneHistoire";
 import { bouton, boutonCadre, boutonDiscret } from "./styles";
 import { moment } from "./textes";

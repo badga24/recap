@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Evenement } from "./api";
 import { FormulaireRecap } from "./FormulaireRecap";
-import { recits } from "./recaps";
+import { recits } from "./recits";
 import { boutonCadre } from "./styles";
 import { useDonnees } from "./useDonnees";
 

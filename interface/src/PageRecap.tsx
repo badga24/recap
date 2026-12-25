@@ -5,7 +5,7 @@ import { CarteSession } from "./CarteSession";
 import { Alerte } from "./Communs";
 import { FormulaireRaconter } from "./FormulaireRaconter";
 import { FormulaireRecap } from "./FormulaireRecap";
-import { recits, type Cible, type RecapOuvert } from "./recaps";
+import { recits, type Cible, type RecapOuvert } from "./recits";
 import { boutonDiscret, carte } from "./styles";
 import { compter } from "./textes";
 import { useDonnees } from "./useDonnees";

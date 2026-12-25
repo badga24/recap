@@ -3,7 +3,7 @@ import { portes, type Exterieur } from "./portes";
 import { bouton, boutonCadre, boutonDiscret, carte, champ } from "./styles";
 import { useAction } from "./useAction";
 
-/** La porte vers l'extérieur : fermée par défaut, et refermée quand on quitte l'app. */
+/** La porte vers l'extérieur : fermée par défaut, et refermée quand on coupe l'app. */
 export function AdresseEnLigne({ exterieur: e, apres }: { exterieur: Exterieur; apres: () => Promise<void> }) {
   const { message, enCours, agir } = useAction();
   const faire = (action: () => Promise<unknown>) => agir(async () => {
@@ -26,7 +26,7 @@ export function AdresseEnLigne({ exterieur: e, apres }: { exterieur: Exterieur; 
           : possible && <button disabled={enCours} onClick={() => faire(portes.ouvrir)} className={boutonCadre}>{enCours ? "Ouverture…" : "Ouvrir"}</button>}
       </div>
       {e.ouverte
-        ? <p className="mt-1 text-sm text-on-surface-variant wrap-anywhere">{e.adresse}. Garde l'ordinateur allumé et l'app ouverte : tout s'arrête quand tu quittes.</p>
+        ? <p className="mt-1 text-sm text-on-surface-variant wrap-anywhere">{e.adresse}. Garde l'ordinateur allumé et l'app ouverte : tout s'arrête quand tu coupes l'app.</p>
         : <p className="mt-1 text-sm text-on-surface-variant">Elle sert aux IA en ligne et aux liens de partage. On n'y trouve ni tes photos, ni tes réglages : seulement ce que tu relies ou partages.</p>}
       {!e.fixe && e.tunnel_installe && <p className="mt-1 text-sm text-on-surface-variant">Elle passe par Cloudflare et change à chaque ouverture : les anciens liens ne marchent plus.</p>}
       {!possible && (

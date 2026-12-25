@@ -2,9 +2,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import logo from "../../docs/logo/logo.svg";
 import signe from "../../docs/logo/signe.svg";
 import { Accueil } from "./Accueil";
-import { api, raison, type Etat } from "./api";
-import { Alerte } from "./Communs";
-import { IconeReglages } from "./Icones";
+import { api, type Etat } from "./api";
+import { CouperApp } from "./CouperApp";
+import { IconeCouper, IconeReglages } from "./Icones";
 import { PageEvenement } from "./PageEvenement";
 import { PageAnalyse } from "./PageAnalyse";
 import { PageLiens } from "./PageLiens";
@@ -50,8 +50,8 @@ const ecran = (adresse: string) => {
 
 export function App() {
   const [etat, setEtat] = useState<Etat>();
-  const [erreur, setErreur] = useState("");
-  const [arrete, setArrete] = useState(false);
+  const [demande, setDemande] = useState(false);
+  const [coupee, setCoupee] = useState(false);
   const [adresse, setAdresse] = useState(lireAdresse);
   const ouvert = ecran(adresse);
 
@@ -64,20 +64,11 @@ export function App() {
   // Seulement pour le bas de page : si l'app ne répond pas, l'écran ouvert le dit déjà.
   useEffect(() => void api.etat().then(setEtat, () => undefined), []);
 
-  const quitter = async () => {
-    try {
-      await api.quitter();
-      setArrete(true);
-    } catch (e) {
-      setErreur(raison(e));
-    }
-  };
-
-  if (arrete) {
+  if (coupee) {
     return (
       <main className="mx-auto max-w-2xl px-5 py-24 text-center">
         <img src={signe} alt="" className="mx-auto mb-4 size-24" />
-        <h1 className="text-2xl titre">Recap est arrêté</h1>
+        <h1 className="text-2xl titre">Recap est coupé</h1>
         <p className="mt-2 text-on-surface-variant">Tu peux fermer cet onglet. Pour revenir, relance le programme.</p>
       </main>
     );
@@ -89,10 +80,10 @@ export function App() {
         <h1><a href="#/"><img src={logo} alt="Recap" className="-ml-[7px] h-12" /></a></h1>
         <div className="flex items-center gap-1">
           <a href="#/reglages" aria-label="Réglages" title="Réglages" className={boutonIcone}><IconeReglages /></a>
-          <button onClick={quitter} className={boutonDiscret}>Quitter</button>
+          <button onClick={() => setDemande(true)} aria-haspopup="dialog" className={`flex items-center gap-2 ${boutonDiscret}`}><IconeCouper className="size-5" />Couper l'app</button>
         </div>
       </header>
-      <Alerte>{erreur}</Alerte>
+      {demande && <CouperApp annuler={() => setDemande(false)} apres={() => setCoupee(true)} />}
 
       {ouvert ? <div className={`mx-auto ${LARGES.test(adresse) ? "max-w-5xl" : "max-w-2xl"}`}>{ouvert}</div> : <Accueil />}
 

@@ -31,7 +31,7 @@ npm --prefix interface run build
 ```
 Sous Windows, remplace `.venv/bin/` par `.venv\Scripts\`.
 
-L'app s'ouvre dans le navigateur, sur `http://127.0.0.1:8756`. Elle s'arrête avec le bouton **Quitter**.
+L'app s'ouvre dans le navigateur, sur `http://127.0.0.1:8756`. Fermer l'onglet ne l'arrête pas : pour ça, il y a le bouton **Couper l'app**.
 
 ## Choisir les modèles
 Tout se règle dans **Réglages**. Il en faut un qui regarde les photos et un qui écrit ; le même peut faire les deux.

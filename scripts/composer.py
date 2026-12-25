@@ -1,6 +1,6 @@
 """Compose les musiques livrées avec l'app, par le calcul : aucun échantillon, aucun droit à demander.
 
-    python outils/composer.py        écrit lecteur/musiques/*.m4a
+    python scripts/composer.py        écrit lecteur/musiques/*.m4a
 
 Chaque morceau boucle : la fin d'une note revient au début.
 """

@@ -27,4 +27,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: git fetch --depth=1 origin master
-      - run: python3 outils/verifier_version.py FETCH_HEAD
+      - run: python3 scripts/verifier_version.py FETCH_HEAD

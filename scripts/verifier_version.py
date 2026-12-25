@@ -1,6 +1,6 @@
 """Vérifie que la version est plus récente que celle d'une autre branche.
 
-    python outils/verifier_version.py origin/master
+    python scripts/verifier_version.py origin/master
 """
 import re
 import subprocess

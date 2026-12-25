@@ -4,7 +4,6 @@ import base64
 import json
 from urllib.parse import urlsplit
 
-import anthropic
 import httpx2
 import keyring
 import keyring.errors
@@ -59,10 +58,12 @@ def ouvrir(moteur_id: int, reglages: dict, modele: str | None):
 
 class Claude:
     def __init__(self, cle: str | None, modele: str, **options):
+        import anthropic  # ici, car il prend plus d'une seconde à charger
         self._modele = modele
         self._client = anthropic.Anthropic(api_key=cle, timeout=_DELAI, **options)
 
     def repondre(self, appel: Appel) -> tuple[dict, str | None]:
+        import anthropic
         images = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(i).decode()}}
                   for i in appel.images]
         # En cas de refus, le service essaie un autre modèle. Haiku n'a pas cette possibilité.

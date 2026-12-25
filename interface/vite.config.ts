@@ -6,5 +6,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   // En développement, l'API vient de l'app lancée à côté : recap --sans-navigateur
   // L'hôte n'est pas réécrit, sinon le serveur croirait à un autre site.
-  server: { host: "127.0.0.1", proxy: { "/api": { target: "http://127.0.0.1:8756", changeOrigin: false } } },
+  // Les polices et le logo sont hors de interface/.
+  server: { fs: { allow: [".."] }, host: "127.0.0.1", proxy: { "/api": { target: "http://127.0.0.1:8756", changeOrigin: false } } },
 });

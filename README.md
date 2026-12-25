@@ -69,7 +69,7 @@ Le programme arrive dans `dist/`. Sous Linux, `--raccourci` l'ajoute au menu des
 | [`docs/`](docs/image-de-marque.md) | l'image de marque de l'app : caractère, voix, allure |
 | [`liens.md`](liens.md) | ce que l'app sait relever |
 | `guides/`, `marques/` | les tons et les identités visuelles |
-| `lecteur/` | la page animée, ses polices et ses musiques |
+| `lecteur/` | la page animée, ses musiques, et les polices, dont celles de l'app |
 | `src/recap/` | le serveur (Python, FastAPI, SQLite) |
 | `interface/` | l'interface (React, Vite) |
 | `outils/` | fabriquer le programme, les musiques, vérifier la version |

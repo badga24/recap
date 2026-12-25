@@ -36,7 +36,7 @@ export function Participants({ evenement, participants, apres }: Props) {
 
   return (
     <section aria-labelledby="participants">
-      <h3 id="participants" className="text-lg font-semibold">Qui était là</h3>
+      <h3 id="participants" className="text-lg titre">Qui était là</h3>
       {participants.length > 0 ? (
         <ul className="mt-3 flex flex-wrap gap-2">
           {participants.map((p) => (

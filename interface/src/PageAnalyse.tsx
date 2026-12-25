@@ -46,7 +46,7 @@ export function PageAnalyse({ id }: { id: number }) {
   return (
     <main className="mt-6">
       <a href="#/" className="text-sm text-on-surface-variant hover:underline">← Tes événements</a>
-      <h2 className="mt-4 text-xl font-semibold wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
+      <h2 className="mt-4 text-xl titre wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
       <Etapes evenement={id} ici="analyse" />
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {donnees && familles.every((f) => f.total === 0) && (
@@ -77,7 +77,7 @@ export function PageAnalyse({ id }: { id: number }) {
                       aria-label={`Modèle pour ${f.nom}`}
                       value={m?.id ?? 0}
                       onChange={(e) => setChoix({ ...choix, [f.id]: Number(e.target.value) })}
-                      className="w-full rounded-lg border border-outline bg-surface px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-outline bg-surface px-4 py-2 text-sm"
                     >
                       <option value={0}>Pas maintenant</option>
                       {capables.map((x) => (
@@ -101,7 +101,7 @@ export function PageAnalyse({ id }: { id: number }) {
           {enLigne.length > 0 && (
             <label className="mt-3 block text-sm">
               Modèle exact, si tu veux en imposer un
-              <input value={exact} onChange={(e) => setExact(e.target.value)} placeholder="Celui par défaut" className="mt-1 w-full rounded-lg border border-outline bg-surface px-3 py-2" />
+              <input value={exact} onChange={(e) => setExact(e.target.value)} placeholder="Celui par défaut" className="mt-1 w-full rounded-lg border border-outline bg-surface px-4 py-2" />
             </label>
           )}
 
@@ -122,7 +122,7 @@ export function PageAnalyse({ id }: { id: number }) {
 
           {sessions.length > 0 && (
             <section aria-labelledby="sessions" className="mt-8">
-              <h3 id="sessions" className="text-lg font-semibold">Passages</h3>
+              <h3 id="sessions" className="text-lg titre">Passages</h3>
               <ul className="mt-3 space-y-2">
                 {sessions.map((s) => <CarteSession key={s.id} session={s} noms={noms} moteurs={moteurs} apres={recharger} />)}
               </ul>
@@ -135,5 +135,5 @@ export function PageAnalyse({ id }: { id: number }) {
 }
 
 function Suite({ href, children }: { href: string; children: React.ReactNode }) {
-  return <a href={href} className="mt-3 block rounded-xl border border-primary-container bg-primary-container p-4 font-medium text-on-primary-container hover:border-primary">{children} →</a>;
+  return <a href={href} className="mt-3 block rounded-xl border border-primary-container bg-primary-container p-5 font-medium text-on-primary-container hover:border-primary">{children} →</a>;
 }

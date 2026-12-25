@@ -16,7 +16,7 @@ export function Apercu({ titre, adresse, html, scene }: Props) {
       src={adresse}
       srcDoc={html}
       onLoad={montrer}
-      className="mx-auto block aspect-[9/16] w-full max-w-72 rounded-2xl border border-outline-variant bg-surface"
+      className="mx-auto block aspect-[9/16] w-full max-w-72 rounded-xl border border-outline-variant bg-surface"
     />
   );
 }

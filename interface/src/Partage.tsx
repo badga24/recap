@@ -27,7 +27,7 @@ export function Partage({ visuel }: { visuel: number }) {
   });
   return (
     <details className={`mt-4 ${carte}`}>
-      <summary className="cursor-pointer font-semibold">Partager par un lien</summary>
+      <summary className="cursor-pointer titre">Partager par un lien</summary>
       <p className="mt-2 mb-3 text-sm text-on-surface-variant">
         Il ne montre que ce récap, et seulement quand ton ordinateur est allumé. Le plus simple reste d'envoyer la vidéo. Dans les deux cas, la personne qui le reçoit peut le transmettre.
       </p>

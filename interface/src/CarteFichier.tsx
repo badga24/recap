@@ -7,12 +7,12 @@ type Props = { evenement: number; fichier: Fichier; supprimer: () => void };
 
 export function CarteFichier({ evenement, fichier: f, supprimer }: Props) {
   return (
-    <li className="overflow-hidden rounded-xl border border-outline-variant bg-surface">
+    <li className="overflow-hidden rounded-lg border border-outline-variant bg-surface">
       <a href={f.mime_type === "image/heic" ? adresseImage(f.extraits[0]!, 2400, f.marque) : adresseFichier(f)} target="_blank" rel="noreferrer" aria-label={`Ouvrir ${f.nom}`} className="block aspect-square bg-surface-container">
         {f.mime_type.startsWith("image/") || (f.mime_type.startsWith("video/") && f.extraits.length > 0) ? (
           <span className="relative block size-full">
             <img src={adresseVignette(f)} alt="" loading="lazy" className="size-full object-cover" />
-            {f.duree_ms !== null && <span className="absolute right-1 bottom-1 rounded bg-inverse-surface/80 px-1.5 text-xs text-inverse-on-surface">▶ {duree(f.duree_ms)}</span>}
+            {f.duree_ms !== null && <span className="absolute right-2 bottom-2 rounded-full bg-inverse-surface/80 px-2 text-xs text-inverse-on-surface">▶ {duree(f.duree_ms)}</span>}
           </span>
         ) : (
           <span className="flex size-full items-center justify-center text-on-surface-variant">

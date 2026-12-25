@@ -7,7 +7,7 @@ export function SessionsEnCours() {
   if (donnees.length === 0) return null;
   return (
     <section aria-labelledby="actives">
-      <h2 id="actives" className="text-lg font-semibold">En ce moment</h2>
+      <h2 id="actives" className="text-lg titre">En ce moment</h2>
       <ul className="mt-3 space-y-2">
         {donnees.map((s) => (
           <CarteSession key={s.id} session={s} lien={s.evenement_id ? `#/evenements/${s.evenement_id}/analyse` : s.recap_id ? `#/recaps/${s.recap_id}` : undefined} apres={recharger} />

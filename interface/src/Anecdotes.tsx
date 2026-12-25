@@ -34,13 +34,13 @@ export function Anecdotes({ evenement, anecdotes, participants, apres }: Props) 
 
   return (
     <section aria-labelledby="anecdotes">
-      <h3 id="anecdotes" className="text-lg font-semibold">Anecdotes</h3>
+      <h3 id="anecdotes" className="text-lg titre">Anecdotes</h3>
       {ouverte === "nouvelle" ? (
         <FormulaireAnecdote participants={participants} enregistrer={(f) => enregistrer(f)} fermer={fermer} />
       ) : (
         <button
           onClick={() => setOuverte("nouvelle")}
-          className="mt-3 w-full rounded-xl border border-outline-variant bg-surface p-4 text-left text-on-surface-variant hover:border-primary"
+          className="mt-3 w-full rounded-xl border border-outline-variant bg-surface p-5 text-left text-on-surface-variant hover:border-primary"
         >
           Un moment drôle, une phrase culte, un imprévu : raconte…
         </button>
@@ -52,12 +52,12 @@ export function Anecdotes({ evenement, anecdotes, participants, apres }: Props) 
             {ouverte === a.id ? (
               <FormulaireAnecdote anecdote={a} participants={participants} enregistrer={(f) => enregistrer(f, a.id)} fermer={fermer} />
             ) : (
-              <article className="rounded-xl border border-outline-variant bg-surface p-4">
+              <article className="rounded-xl border border-outline-variant bg-surface p-5">
                 <p className="whitespace-pre-wrap wrap-anywhere">{a.texte}</p>
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm text-on-surface-variant wrap-anywhere">{contexte(a)}</p>
                   <div>
-                    <a href={`#/evenements/${evenement}/liens/${a.extrait_id}`} className="rounded-lg px-3 py-2 text-sm font-medium text-tertiary hover:bg-on-surface/8">
+                    <a href={`#/evenements/${evenement}/liens/${a.extrait_id}`} className="rounded-full px-3 py-2 text-sm font-medium text-tertiary hover:bg-on-surface/8">
                       {relever(a.nb_liens)}
                     </a>
                     <button onClick={() => setOuverte(a.id)} className={boutonDiscret}>Modifier</button>

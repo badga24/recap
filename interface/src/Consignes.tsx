@@ -27,7 +27,7 @@ export function Consignes({ evenement, consignes, participants, apres }: Props) 
 
   return (
     <section aria-labelledby="consignes">
-      <h3 id="consignes" className="text-lg font-semibold">À savoir avant de raconter</h3>
+      <h3 id="consignes" className="text-lg titre">À savoir avant de raconter</h3>
       <p className="mt-1 text-sm text-on-surface-variant">Un sujet à éviter, une habitude du groupe. L'histoire en tiendra compte avant tout le reste.</p>
       <ul className="mt-3 space-y-2">
         {consignes.map((c) => {

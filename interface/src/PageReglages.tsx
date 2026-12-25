@@ -22,12 +22,12 @@ export function PageReglages() {
   return (
     <main className="mt-6">
       <a href="#/" className="text-sm text-on-surface-variant hover:underline">← Accueil</a>
-      <h2 className="mt-4 text-xl font-semibold">Réglages</h2>
+      <h2 className="mt-4 text-xl titre">Réglages</h2>
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {a && donnees && (
         <div className="mt-6 space-y-10">
           <section aria-labelledby="appareil">
-            <h3 id="appareil" className="text-lg font-semibold">Cet ordinateur</h3>
+            <h3 id="appareil" className="text-lg titre">Cet ordinateur</h3>
             <p className={`mt-3 text-sm ${carte}`}>
               {a.systeme} · {a.coeurs} cœurs · {a.memoire_go} Go de mémoire · {a.disque_libre_go} Go libres
               {a.carte_graphique && ` · ${a.carte_graphique}`}
@@ -35,7 +35,7 @@ export function PageReglages() {
           </section>
           {[false, true].map((enLigne) => (
             <section key={String(enLigne)}>
-              <h3 className="text-lg font-semibold">{enLigne ? "Modèles en ligne" : "Modèles sur cet ordinateur"}</h3>
+              <h3 className="text-lg titre">{enLigne ? "Modèles en ligne" : "Modèles sur cet ordinateur"}</h3>
               <p className="mt-1 text-sm text-on-surface-variant">
                 {enLigne
                   ? "Ils savent tout faire, mais ta matière leur est envoyée. Les prénoms sont toujours remplacés par des numéros."

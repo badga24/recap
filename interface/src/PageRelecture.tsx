@@ -37,7 +37,7 @@ export function PageRelecture({ id }: { id: number }) {
   return (
     <main className="mt-6">
       <a href="#/" className="text-sm text-on-surface-variant hover:underline">← Tes événements</a>
-      <h2 className="mt-4 text-xl font-semibold wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
+      <h2 className="mt-4 text-xl titre wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
       <Etapes evenement={id} ici="relecture" />
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {donnees && !lien && (
@@ -49,7 +49,7 @@ export function PageRelecture({ id }: { id: number }) {
       {donnees && lien && (
         <section aria-live="polite">
           <Preuve key={lien.extrait_id} lien={lien} />
-          <h3 className="mt-5 text-center text-2xl font-semibold wrap-anywhere">{question(lien, donnees.noms)}</h3>
+          <h3 className="mt-5 text-center text-2xl titre wrap-anywhere">{question(lien, donnees.noms)}</h3>
           <p className="mt-1 text-center text-sm text-on-surface-variant">
             {lien.nb_sessions > 1 && `Vu par ${lien.nb_sessions} modèles · `}{reste > 1 ? `Encore ${reste}` : "La dernière"}
           </p>
@@ -79,7 +79,7 @@ function Preuve({ lien }: { lien: LienARelire }) {
   useEffect(() => {
     if (lien.source === "texte") void api.extrait(lien.extrait_id).then((e) => setTexte(e.texte ?? ""), () => setTexte("Ce texte n'a pas pu être lu."));
   }, [lien]);
-  if (lien.source === "texte") return <p className="rounded-xl border border-outline-variant bg-surface p-4 whitespace-pre-wrap wrap-anywhere">{texte}</p>;
+  if (lien.source === "texte") return <p className="rounded-xl border border-outline-variant bg-surface p-5 whitespace-pre-wrap wrap-anywhere">{texte}</p>;
   const cent = (n: number | null) => `${(n ?? 0) * 100}%`;
   return (
     <div className="flex justify-center">

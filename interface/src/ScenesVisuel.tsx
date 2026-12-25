@@ -21,7 +21,7 @@ export function ScenesVisuel({ visuel: v, montrer, apres }: Props) {
 
   return (
     <section className="mt-8">
-      <h3 className="text-lg font-semibold">Les scènes</h3>
+      <h3 className="text-lg titre">Les scènes</h3>
       <ol className="mt-3 space-y-2">
         {scenes.map((s, n) => (
           <li key={s.id} className={carte}>
@@ -84,8 +84,8 @@ function Reglages({ scene: s, visuel: v, changer }: { scene: Changee; visuel: Vi
           </legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {v.images.map((i) => (
-              <button key={i} aria-pressed={s.images.includes(i)} aria-label={`Photo ${i}`} onClick={() => basculer(i)} className={`rounded-lg border-2 ${s.images.includes(i) ? "border-primary" : "border-transparent opacity-60"}`}>
-                <img src={adresseImage(i, 200)} alt="" loading="lazy" className="size-16 rounded-md object-cover" />
+              <button key={i} aria-pressed={s.images.includes(i)} aria-label={`Photo ${i}`} onClick={() => basculer(i)} className={`overflow-hidden rounded-lg border-2 ${s.images.includes(i) ? "border-primary" : "border-transparent opacity-60"}`}>
+                <img src={adresseImage(i, 200)} alt="" loading="lazy" className="size-16 object-cover" />
               </button>
             ))}
           </div>

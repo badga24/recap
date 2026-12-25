@@ -10,7 +10,7 @@ export function ReglagesMarque({ marque: m, possibles, modifier }: Props) {
     <>
       <fieldset className={carte}>
         <legend className="sr-only">Réglages</legend>
-        <p className="font-semibold">Réglages</p>
+        <p className="titre">Réglages</p>
         <div className="mt-2 grid gap-x-4 gap-y-3 sm:grid-cols-2">
           {Object.entries(REGLAGES).map(([nom, [titre, valeurs]]) => {
             const o = m.origines[nom];
@@ -33,7 +33,7 @@ export function ReglagesMarque({ marque: m, possibles, modifier }: Props) {
         </div>
       </fieldset>
       <details className={carte}>
-        <summary className="cursor-pointer font-semibold">Pour la mise en scène et les dessins</summary>
+        <summary className="cursor-pointer titre">Pour la mise en scène et les dessins</summary>
         <label className="mt-3 block text-sm">Univers<textarea value={m.univers} rows={2} maxLength={500} onChange={(e) => modifier({ univers: e.target.value })} className={champ} /></label>
         <label className="mt-3 block text-sm">Ce qu'on dessine autour<textarea value={m.consigne_decors} rows={2} maxLength={500} onChange={(e) => modifier({ consigne_decors: e.target.value })} className={champ} /></label>
         <label className="mt-3 block text-sm">À éviter, séparé par des virgules<input value={m.interdits.join(", ")} onChange={(e) => modifier({ interdits: e.target.value.split(",").map((x) => x.trimStart()) })} className={champ} /></label>

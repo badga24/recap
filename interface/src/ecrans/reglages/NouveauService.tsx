@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { bouton, boutonCadre, boutonCadreChoisi, carte, champ } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { Case, Etiquette, Saisie } from "@/bibliotheque/Champs";
 import { travail } from "@/donnees/analyse";
 import { useAction } from "@/donnees/useAction";
 
@@ -42,23 +44,23 @@ export function NouveauService({ apres }: { apres: () => Promise<void> }) {
       <p className="mt-1 text-sm text-on-surface-variant">Avec ta clé, ou un modèle déjà lancé sur ton ordinateur. La clé est gardée dans le trousseau du système, jamais avec tes données.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {(Object.keys(MODELES) as (keyof typeof MODELES)[]).map((c) => (
-          <button key={c} aria-pressed={choix === c} onClick={() => choisir(choix === c ? "" : c)} className={choix === c ? boutonCadreChoisi : boutonCadre}>{MODELES[c].titre}</button>
+          <Bouton key={c} aria-pressed={choix === c} onClick={() => choisir(choix === c ? "" : c)} genre="cadre" choisi={choix === c}>{MODELES[c].titre}</Bouton>
         ))}
       </div>
       {depart && (
-        <form key={choix} onSubmit={ajouter} className={`mt-3 space-y-3 ${carte}`}>
-          <label className="block text-sm">Nom<input name="nom" required defaultValue={depart.nom} maxLength={60} className={champ} /></label>
-          {depart.protocole === "openai" && <label className="block text-sm">Adresse<input name="adresse" required type="url" defaultValue={depart.adresse} className={champ} /></label>}
-          <label className="block text-sm">
+        <Carte en="form" key={choix} onSubmit={ajouter} className="mt-3 space-y-3">
+          <Etiquette>Nom<Saisie name="nom" required defaultValue={depart.nom} maxLength={60} /></Etiquette>
+          {depart.protocole === "openai" && <Etiquette>Adresse<Saisie name="adresse" required type="url" defaultValue={depart.adresse} /></Etiquette>}
+          <Etiquette>
             Modèle, tel que ce service le nomme
-            <input name="modele" required defaultValue={depart.modele} list="proposes" autoComplete="off" className={champ} />
-          </label>
+            <Saisie name="modele" required defaultValue={depart.modele} list="proposes" autoComplete="off" />
+          </Etiquette>
           <datalist id="proposes">{proposes.map((m) => <option key={m} value={m} />)}</datalist>
-          {depart.cle && <label className="block text-sm">Clé<input name="cle" type="password" required autoComplete="off" className={champ} /></label>}
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="images" defaultChecked /> Ce modèle sait regarder des images</label>
-          <button disabled={enCours} className={bouton}>Ajouter</button>
+          {depart.cle && <Etiquette>Clé<Saisie name="cle" type="password" required autoComplete="off" /></Etiquette>}
+          <Case className="text-sm" name="images" defaultChecked>Ce modèle sait regarder des images</Case>
+          <Bouton disabled={enCours}>Ajouter</Bouton>
           <p role="status" className="text-sm text-error">{message}</p>
-        </form>
+        </Carte>
       )}
     </section>
   );

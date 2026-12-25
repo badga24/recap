@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { bouton, champ, pastille, pastilleOuverte } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Etiquette, Saisie } from "@/bibliotheque/Champs";
+import { Pastille } from "@/bibliotheque/Pastille";
 import { nomComplet } from "@/communs/textes";
 import { api, type Personne } from "@/donnees/evenements";
 import { useAction } from "@/donnees/useAction";
@@ -41,13 +43,13 @@ export function Participants({ evenement, participants, apres }: Props) {
         <ul className="mt-3 flex flex-wrap gap-2">
           {participants.map((p) => (
             <li key={p.id}>
-              <button
+              <Pastille
                 onClick={() => setOuverte(p.id === ouverte ? undefined : p.id)}
                 aria-expanded={p.id === ouverte}
-                className={p.id === ouverte ? pastilleOuverte : pastille}
+                etat={p.id === ouverte ? "ouverte" : "libre"}
               >
                 {nomComplet(p)}
-              </button>
+              </Pastille>
             </li>
           ))}
         </ul>
@@ -66,11 +68,11 @@ export function Participants({ evenement, participants, apres }: Props) {
       )}
 
       <form onSubmit={ajouter} className="mt-3 flex items-end gap-2">
-        <label className="block grow text-sm">
+        <Etiquette className="grow">
           Prénom
-          <input value={prenom} onChange={(e) => setPrenom(e.target.value)} maxLength={80} autoComplete="off" className={champ} />
-        </label>
-        <button disabled={enCours} className={bouton}>Ajouter</button>
+          <Saisie value={prenom} onChange={(e) => setPrenom(e.target.value)} maxLength={80} autoComplete="off" />
+        </Etiquette>
+        <Bouton disabled={enCours}>Ajouter</Bouton>
       </form>
       <p role="status" className="text-sm text-error">{message}</p>
 
@@ -80,17 +82,17 @@ export function Participants({ evenement, participants, apres }: Props) {
           <ul className="mt-2 flex flex-wrap gap-2">
             {ailleurs.map((p) => (
               <li key={p.id}>
-                <button
+                <Pastille
                   disabled={enCours}
                   onClick={() => agir(async () => {
                     await api.inscrire(evenement, p.id);
                     await recharger();
                   })}
                   aria-label={`Ajouter ${nomComplet(p)} à l'événement`}
-                  className={`${pastille} border-dashed text-on-surface-variant`}
+                  etat="proposee"
                 >
                   + {nomComplet(p)}
-                </button>
+                </Pastille>
               </li>
             ))}
           </ul>

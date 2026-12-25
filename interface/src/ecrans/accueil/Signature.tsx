@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Alerte } from "@/bibliotheque/Alerte";
-import { bouton, pastille, pastilleCochee } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Pastille } from "@/bibliotheque/Pastille";
 import { Apercu } from "@/communs/Apercu";
 import { palette } from "@/communs/palette";
 import { useDonnees } from "@/donnees/useDonnees";
@@ -36,11 +37,11 @@ export function Signature() {
         {montree && !sienne && (
           <div role="group" aria-label="Partir d'un modèle" className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
             {modeles.map((m) => (
-              <button key={m.id} onClick={() => setEssai(m.id)} aria-pressed={m.id === montree.id} className={m.id === montree.id ? pastilleCochee : pastille}>{m.nom}</button>
+              <Pastille key={m.id} onClick={() => setEssai(m.id)} aria-pressed={m.id === montree.id} etat={m.id === montree.id ? "cochee" : "libre"}>{m.nom}</Pastille>
             ))}
           </div>
         )}
-        {montree && <a href={`#/marques/${montree.id}`} className={`mt-5 inline-block ${bouton}`}>{sienne ? "Retoucher ma signature" : "Créer la mienne"}</a>}
+        {montree && <Bouton en="a" href={`#/marques/${montree.id}`} className="mt-5 inline-block">{sienne ? "Retoucher ma signature" : "Créer la mienne"}</Bouton>}
       </div>
     </section>
   );

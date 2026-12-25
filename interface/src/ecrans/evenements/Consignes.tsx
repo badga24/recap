@@ -1,5 +1,6 @@
 import type { FormEvent } from "react";
-import { bouton, champ } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Liste, Saisie } from "@/bibliotheque/Champs";
 import { nomComplet } from "@/communs/textes";
 import { api, type Consigne, type Personne } from "@/donnees/evenements";
 import { useAction } from "@/donnees/useAction";
@@ -51,15 +52,15 @@ export function Consignes({ evenement, consignes, participants, apres }: Props) 
         })}
       </ul>
       <form onSubmit={ajouter} className="mt-3 flex flex-wrap items-end gap-2">
-        <select name="type" aria-label="Genre" className={`${champ} sm:w-auto`}>
+        <Liste name="type" aria-label="Genre" className="sm:w-auto">
           {Object.entries(GENRES).map(([id, nom]) => <option key={id} value={id}>{nom}</option>)}
-        </select>
-        <select name="personne" aria-label="Qui" className={`${champ} sm:w-auto`}>
+        </Liste>
+        <Liste name="personne" aria-label="Qui" className="sm:w-auto">
           <option value="">Tout le monde</option>
           {participants.map((p) => <option key={p.id} value={p.id}>{nomComplet(p)}</option>)}
-        </select>
-        <input name="texte" aria-label="Consigne" maxLength={500} placeholder="Ne pas parler du retard" autoComplete="off" className={`${champ} min-w-48 flex-1`} />
-        <button disabled={enCours} className={bouton}>Ajouter</button>
+        </Liste>
+        <Saisie name="texte" aria-label="Consigne" maxLength={500} placeholder="Ne pas parler du retard" autoComplete="off" className="min-w-48 flex-1" />
+        <Bouton disabled={enCours}>Ajouter</Bouton>
       </form>
       <p role="status" className="text-sm text-error">{message}</p>
     </section>

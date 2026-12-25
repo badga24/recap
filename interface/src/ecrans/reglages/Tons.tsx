@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { bouton, boutonDiscret, carte, champ } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { Etiquette, Saisie, Zone } from "@/bibliotheque/Champs";
 import { recits, type Ton } from "@/donnees/recaps";
 import { useAction } from "@/donnees/useAction";
 import { useDonnees } from "@/donnees/useDonnees";
@@ -29,24 +31,24 @@ export function Tons() {
       <h3 id="tons" className="text-lg titre">Tons</h3>
       <ul className="mt-3 space-y-2">
         {donnees.map((t) => (
-          <li key={t.id} className={`flex flex-wrap items-center justify-between gap-2 ${carte}`}>
+          <Carte en="li" key={t.id} className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-medium wrap-anywhere">{t.nom}</span>
             <span>
-              <button onClick={() => setOuvert(t.fourni ? { id: null, nom: `${t.nom} (copie)`, contenu: t.contenu } : t)} className={boutonDiscret}>{t.fourni ? "Copier" : "Modifier"}</button>
-              {!t.fourni && <button disabled={enCours} onClick={() => supprimer(t)} className={boutonDiscret}>Supprimer</button>}
+              <Bouton onClick={() => setOuvert(t.fourni ? { id: null, nom: `${t.nom} (copie)`, contenu: t.contenu } : t)} genre="discret">{t.fourni ? "Copier" : "Modifier"}</Bouton>
+              {!t.fourni && <Bouton disabled={enCours} onClick={() => supprimer(t)} genre="discret">Supprimer</Bouton>}
             </span>
-          </li>
+          </Carte>
         ))}
       </ul>
       {ouvert && (
-        <form key={ouvert.id ?? "nouveau"} onSubmit={enregistrer} className={`mt-3 ${carte}`}>
-          <label className="block text-sm">Nom<input name="nom" required defaultValue={ouvert.nom} maxLength={60} className={champ} /></label>
-          <label className="mt-3 block text-sm">Comment raconter<textarea name="contenu" required minLength={20} defaultValue={ouvert.contenu} rows={16} className={`${champ} font-mono text-sm`} /></label>
+        <Carte en="form" key={ouvert.id ?? "nouveau"} onSubmit={enregistrer} className="mt-3">
+          <Etiquette>Nom<Saisie name="nom" required defaultValue={ouvert.nom} maxLength={60} /></Etiquette>
+          <Etiquette className="mt-3">Comment raconter<Zone name="contenu" required minLength={20} defaultValue={ouvert.contenu} rows={16} className="font-mono text-sm" /></Etiquette>
           <div className="mt-3 flex items-center gap-2">
-            <button disabled={enCours} className={bouton}>Enregistrer</button>
-            <button type="button" onClick={() => setOuvert(undefined)} className={boutonDiscret}>Annuler</button>
+            <Bouton disabled={enCours}>Enregistrer</Bouton>
+            <Bouton type="button" onClick={() => setOuvert(undefined)} genre="discret">Annuler</Bouton>
           </div>
-        </form>
+        </Carte>
       )}
       <p role="status" className="text-sm text-error">{message}</p>
     </section>

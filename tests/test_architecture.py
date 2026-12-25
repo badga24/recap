@@ -8,6 +8,7 @@ from recap.chemins import ressource
 
 # Chaque couche, et celles qu'elle peut utiliser en plus d'elle-même.
 INTERFACE = {
+    "vitrine": {"communs", "donnees", "bibliotheque"},
     "app": {"ecrans", "communs", "donnees", "bibliotheque"},
     "ecrans": {"communs", "donnees", "bibliotheque"},
     "communs": {"donnees", "bibliotheque"},
@@ -51,6 +52,12 @@ def test_chaque_fichier_de_l_interface_est_dans_une_couche():
 
 def test_l_interface_respecte_ses_couches():
     assert [r for f in sorted(SRC.rglob("*.ts*")) for r in interdits(f.read_text(encoding="utf-8"), f)] == []
+
+
+def test_chaque_composant_partage_est_dans_la_vitrine():
+    vitrine = (SRC / "vitrine/Vitrine.tsx").read_text(encoding="utf-8")
+    partages = [f"{c}/{f.stem}" for c in ("bibliotheque", "communs") for f in (SRC / c).glob("*.tsx")]
+    assert [p for p in partages if f'fichier="{p}"' not in vitrine] == []
 
 
 @pytest.mark.parametrize("ici, ligne, refuse", [

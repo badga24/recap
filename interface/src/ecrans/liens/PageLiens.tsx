@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { alerte, boutonDiscret } from "@/bibliotheque/styles";
+import { Alerte } from "@/bibliotheque/Alerte";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { LienTexte } from "@/bibliotheque/LienTexte";
 import { duree } from "@/communs/textes";
 import { raison } from "@/donnees/client";
 import { adresseFichier, adresseImage, api, type EvenementOuvert, type Famille, type Source } from "@/donnees/evenements";
@@ -44,17 +46,17 @@ export function PageLiens({ evenement: id, extrait }: Props) {
 
   return (
     <main className="mt-6">
-      <a href={`#/evenements/${id}`} className="text-sm text-on-surface-variant hover:underline">← {evenement?.nom ?? "L'événement"}</a>
-      {erreur && <p role="alert" className={`mt-4 ${alerte}`}>{erreur}</p>}
+      <LienTexte href={`#/evenements/${id}`} genre="retour">← {evenement?.nom ?? "L'événement"}</LienTexte>
+      {erreur && <Alerte>{erreur}</Alerte>}
       {evenement && rang < 0 && (
-        <p role="alert" className={`mt-4 ${alerte}`}>Cette source n'existe plus.</p>
+        <Alerte>Cette source n'existe plus.</Alerte>
       )}
       {evenement && rang >= 0 && (
         <>
           <nav aria-label="Photos et anecdotes" className="mt-4 flex items-center justify-between">
-            {avant !== undefined ? <a href={adresse(avant)} className={boutonDiscret}>← Précédente</a> : <span />}
+            {avant !== undefined ? <Bouton en="a" href={adresse(avant)} genre="discret">← Précédente</Bouton> : <span />}
             <span className="text-sm text-on-surface-variant">{rang + 1} sur {sources.length}</span>
-            {apres !== undefined ? <a href={adresse(apres)} className={boutonDiscret}>Suivante →</a> : <span />}
+            {apres !== undefined ? <Bouton en="a" href={adresse(apres)} genre="discret">Suivante →</Bouton> : <span />}
           </nav>
           {source?.nom && (
             <p className="mt-2 text-center text-sm text-on-surface-variant wrap-anywhere">

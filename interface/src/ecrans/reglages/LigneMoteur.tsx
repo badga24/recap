@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Avancement } from "@/bibliotheque/Avancement";
-import { boutonCadre, boutonDiscret, carte } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
 import { travail, type Moteur } from "@/donnees/analyse";
 import type { Evenement } from "@/donnees/evenements";
 import { useAction } from "@/donnees/useAction";
@@ -31,7 +32,7 @@ export function LigneMoteur({ moteur: m, evenements, apres }: { moteur: Moteur; 
   };
 
   return (
-    <li className={carte}>
+    <Carte en="li">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-medium">{m.nom}{m.modele && <span className="font-normal text-on-surface-variant"> · {m.modele}</span>}</p>
@@ -41,16 +42,16 @@ export function LigneMoteur({ moteur: m, evenements, apres }: { moteur: Moteur; 
           </p>
         </div>
         <div className="flex items-center gap-1">
-          {i && !i.installe && typeof i.etat !== "number" && <button disabled={enCours} onClick={() => faire(() => travail.installer(i.modele))} className={boutonCadre}>Installer</button>}
-          {m.pret && famille && avecPhotos && <button disabled={enCours} onClick={essayer} className={boutonDiscret}>{enCours ? "Essai…" : "Essayer"}</button>}
-          {i?.installe && <button disabled={enCours} onClick={() => faire(() => travail.desinstaller(i.modele))} className={boutonDiscret}>Retirer</button>}
+          {i && !i.installe && typeof i.etat !== "number" && <Bouton disabled={enCours} onClick={() => faire(() => travail.installer(i.modele))} genre="cadre">Installer</Bouton>}
+          {m.pret && famille && avecPhotos && <Bouton disabled={enCours} onClick={essayer} genre="discret">{enCours ? "Essai…" : "Essayer"}</Bouton>}
+          {i?.installe && <Bouton disabled={enCours} onClick={() => faire(() => travail.desinstaller(i.modele))} genre="discret">Retirer</Bouton>}
           {m.genre === "api" && (
-            <button disabled={enCours} onClick={() => confirm(`Retirer ${m.nom} et effacer sa clé ?`) && faire(() => travail.retirerService(m.id))} className={boutonDiscret}>Retirer</button>
+            <Bouton disabled={enCours} onClick={() => confirm(`Retirer ${m.nom} et effacer sa clé ?`) && faire(() => travail.retirerService(m.id))} genre="discret">Retirer</Bouton>
           )}
         </div>
       </div>
       {typeof i?.etat === "number" && <div className="mt-3"><Avancement part={i.etat} nom={`Installation de ${m.nom}`} /></div>}
       <p role="status" className={`text-sm ${rate ? "text-error" : "text-on-surface-variant"}`}>{rate || essai}</p>
-    </li>
+    </Carte>
   );
 }

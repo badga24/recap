@@ -124,6 +124,7 @@ L'app est claire pour l'instant. Un mode sombre demandera sa propre palette : le
 - Titres en **Fredoka**, graisse 600 ; texte en **Nunito**, 400 à 700. Les deux sont sous SIL Open Font License
 - Formes rondes : boutons en pilule, coins de 24 pixels pour les grands blocs, 16 pour les vignettes
 - Dans le code : `titre` pour un titre, `rounded-full` pour un bouton, `rounded-xl` pour un bloc (24), `rounded-lg` pour une vignette, un champ ou un encadré (16)
+- Les boutons, champs, cartes et messages existent déjà en composants : [la bibliothèque](../interface/README.md#la-bibliothèque) les montre tous
 
 ### Le logo
 **Le clin d'œil** : le visage de l'ami complice, réduit à un œil ouvert, un œil qui cligne et un sourire. Le nom s'écrit « recap » en minuscules dans le logo, et « Recap » dans un texte.

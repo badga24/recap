@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Alerte } from "@/bibliotheque/Alerte";
-import { bouton, boutonCadre, boutonDiscret } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Liste } from "@/bibliotheque/Champs";
+import { LienTexte } from "@/bibliotheque/LienTexte";
 import { moment } from "@/communs/textes";
 import { recits, type Histoire } from "@/donnees/recaps";
 import { useAction } from "@/donnees/useAction";
@@ -37,30 +39,30 @@ export function PageHistoire({ id }: { id: number }) {
 
   return (
     <main className="mt-6">
-      <a href={`#/recaps/${recap.id}`} className="text-sm text-on-surface-variant hover:underline">← {recap.titre}</a>
+      <LienTexte href={`#/recaps/${recap.id}`} genre="retour">← {recap.titre}</LienTexte>
       <p className="mt-4 text-sm text-on-surface-variant">{cible.nom}</p>
       <h2 className="text-2xl titre wrap-anywhere">{h.titre}</h2>
       <Alerte>{erreur}</Alerte>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        {h.choisie ? <span className="rounded-full bg-primary-container px-3 py-1.5 text-sm text-on-primary-container">Version choisie</span> : <button disabled={enCours} onClick={garder} className={bouton}>Garder cette version</button>}
-        <button onClick={() => setMode("modifier")} className={boutonCadre}>Modifier</button>
-        <button onClick={() => refaire([])} className={boutonCadre}>Tout refaire</button>
-        {h.choisie && <a href={`#/recaps/${recap.id}/visuel/${h.personne_id ?? 0}`} className={bouton}>Mettre en images</a>}
+        {h.choisie ? <span className="rounded-full bg-primary-container px-3 py-1.5 text-sm text-on-primary-container">Version choisie</span> : <Bouton disabled={enCours} onClick={garder}>Garder cette version</Bouton>}
+        <Bouton onClick={() => setMode("modifier")} genre="cadre">Modifier</Bouton>
+        <Bouton onClick={() => refaire([])} genre="cadre">Tout refaire</Bouton>
+        {h.choisie && <Bouton en="a" href={`#/recaps/${recap.id}/visuel/${h.personne_id ?? 0}`}>Mettre en images</Bouton>}
         <p role="status" className="text-sm text-error">{message}</p>
       </div>
       {versions.length > 1 && (
         <div className="mt-3 flex flex-wrap gap-3 text-sm">
           <label>Version{" "}
-            <select value={h.id} onChange={(e) => { location.hash = `#/histoires/${e.target.value}`; }} className="rounded-lg border border-outline bg-surface px-2 py-1.5">
+            <Liste genre="petite" value={h.id} onChange={(e) => { location.hash = `#/histoires/${e.target.value}`; }}>
               {versions.map((v) => <option key={v.id} value={v.id}>{v.version} · {v.moteur ?? "à la main"} · {moment(`${v.cree_le}Z`)}{v.choisie ? " · choisie" : ""}</option>)}
-            </select>
+            </Liste>
           </label>
           <label>À côté de{" "}
-            <select value={autre?.id ?? 0} onChange={(e) => comparer(Number(e.target.value))} className="rounded-lg border border-outline bg-surface px-2 py-1.5">
+            <Liste genre="petite" value={autre?.id ?? 0} onChange={(e) => comparer(Number(e.target.value))}>
               <option value={0}>rien</option>
               {versions.filter((v) => v.id !== h.id).map((v) => <option key={v.id} value={v.id}>version {v.version}</option>)}
-            </select>
+            </Liste>
           </label>
         </div>
       )}
@@ -69,7 +71,7 @@ export function PageHistoire({ id }: { id: number }) {
         <section className="mt-5">
           <h3 className="mb-2 titre">{aRefaire.length > 0 ? "Refaire cette scène" : "Refaire toute l'histoire"}</h3>
           <FormulaireRaconter recap={recap} depuis={{ creation: h.id, personne: h.personne_id, scenes: aRefaire }} apres={() => { location.hash = `#/recaps/${recap.id}`; }} />
-          <button onClick={() => setMode("lire")} className={boutonDiscret}>Annuler</button>
+          <Bouton onClick={() => setMode("lire")} genre="discret">Annuler</Bouton>
         </section>
       )}
       {mode === "modifier" ? (

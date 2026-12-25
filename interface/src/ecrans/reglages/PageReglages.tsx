@@ -1,5 +1,6 @@
 import { Alerte } from "@/bibliotheque/Alerte";
-import { carte } from "@/bibliotheque/styles";
+import { Carte } from "@/bibliotheque/Carte";
+import { LienTexte } from "@/bibliotheque/LienTexte";
 import { travail } from "@/donnees/analyse";
 import { api } from "@/donnees/evenements";
 import { useDonnees } from "@/donnees/useDonnees";
@@ -20,17 +21,17 @@ export function PageReglages() {
 
   return (
     <main className="mt-6">
-      <a href="#/" className="text-sm text-on-surface-variant hover:underline">← Accueil</a>
+      <LienTexte href="#/" genre="retour">← Accueil</LienTexte>
       <h2 className="mt-4 text-xl titre">Réglages</h2>
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {a && donnees && (
         <div className="mt-6 space-y-10">
           <section aria-labelledby="appareil">
             <h3 id="appareil" className="text-lg titre">Cet ordinateur</h3>
-            <p className={`mt-3 text-sm ${carte}`}>
+            <Carte en="p" className="mt-3 text-sm">
               {a.systeme} · {a.coeurs} cœurs · {a.memoire_go} Go de mémoire · {a.disque_libre_go} Go libres
               {a.carte_graphique && ` · ${a.carte_graphique}`}
-            </p>
+            </Carte>
           </section>
           {[false, true].map((enLigne) => (
             <section key={String(enLigne)}>

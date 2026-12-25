@@ -1,5 +1,7 @@
 import type { FormEvent } from "react";
-import { bouton, boutonDiscret, champ } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { Etiquette, Liste, Saisie } from "@/bibliotheque/Champs";
 import { nomComplet } from "@/communs/textes";
 import { api, type FichePersonne, type Personne } from "@/donnees/evenements";
 import { useAction } from "@/donnees/useAction";
@@ -40,41 +42,41 @@ export function FormulairePersonne({ personne: p, evenement, apres, fermer }: Pr
   };
 
   return (
-    <form onSubmit={enregistrer} noValidate aria-label={`Fiche de ${nomComplet(p)}`} className="mt-3 rounded-xl border border-outline-variant bg-surface p-5">
+    <Carte en="form" onSubmit={enregistrer} noValidate aria-label={`Fiche de ${nomComplet(p)}`} className="mt-3">
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm">
+        <Etiquette>
           Prénom
-          <input name="prenom" defaultValue={p.prenom} maxLength={80} autoComplete="off" className={champ} />
-        </label>
-        <label className="block text-sm">
+          <Saisie name="prenom" defaultValue={p.prenom} maxLength={80} autoComplete="off" />
+        </Etiquette>
+        <Etiquette>
           Nom (facultatif)
-          <input name="nom" defaultValue={p.nom ?? ""} maxLength={80} autoComplete="off" className={champ} />
-        </label>
-        <label className="block text-sm">
+          <Saisie name="nom" defaultValue={p.nom ?? ""} maxLength={80} autoComplete="off" />
+        </Etiquette>
+        <Etiquette>
           Surnoms, séparés par des virgules
-          <input name="surnoms" defaultValue={p.surnoms.join(", ")} autoComplete="off" className={champ} />
-        </label>
-        <label className="block text-sm">
+          <Saisie name="surnoms" defaultValue={p.surnoms.join(", ")} autoComplete="off" />
+        </Etiquette>
+        <Etiquette>
           Accord dans les textes
-          <select name="accord" defaultValue={p.accord ?? ""} className={champ}>
+          <Liste name="accord" defaultValue={p.accord ?? ""}>
             <option value="">Tournures neutres</option>
             <option value="feminin">Féminin : tu es arrivée</option>
             <option value="masculin">Masculin : tu es arrivé</option>
-          </select>
-        </label>
+          </Liste>
+        </Etiquette>
       </div>
       <p className="mt-2 text-xs text-on-surface-variant">Les surnoms servent à reconnaître la personne dans les textes, et à cacher son nom aux modèles.</p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button disabled={enCours} className={bouton}>Enregistrer</button>
-        <button type="button" onClick={fermer} className={boutonDiscret}>Annuler</button>
-        <a href={`#/personnes/${p.id}`} className={boutonDiscret}>Album</a>
+        <Bouton disabled={enCours}>Enregistrer</Bouton>
+        <Bouton type="button" onClick={fermer} genre="discret">Annuler</Bouton>
+        <Bouton en="a" href={`#/personnes/${p.id}`} genre="discret">Album</Bouton>
         <span className="grow" />
-        <button type="button" disabled={enCours} onClick={() => faire(() => api.desinscrire(evenement, p.id))} className={boutonDiscret}>
+        <Bouton type="button" disabled={enCours} onClick={() => faire(() => api.desinscrire(evenement, p.id))} genre="discret">
           Retirer de l'événement
-        </button>
-        <button type="button" disabled={enCours} onClick={supprimer} className={boutonDiscret}>Supprimer</button>
+        </Bouton>
+        <Bouton type="button" disabled={enCours} onClick={supprimer} genre="discret">Supprimer</Bouton>
       </div>
       <p role="status" className="mt-1 text-sm text-error">{message}</p>
-    </form>
+    </Carte>
   );
 }

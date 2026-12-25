@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { bouton, champ, pastille, pastilleCochee, pastilleOuverte } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Etiquette, Saisie } from "@/bibliotheque/Champs";
+import { Pastille } from "@/bibliotheque/Pastille";
 import type { Famille, FicheLien, Lien, TypeLien } from "@/donnees/evenements";
 
 type Props = {
@@ -38,15 +40,15 @@ export function ChoixLiens({ familles, liens, autres, enCours, ajouter, retirer 
             const siens = liens.filter((l) => l.type === t.id);
             const etat = t.precise === "rien" ? { "aria-pressed": siens.length > 0 } : { "aria-expanded": t.id === ouvert };
             return (
-              <button
+              <Pastille
                 key={t.id}
                 type="button"
                 onClick={() => cliquer(t)}
                 {...etat}
-                className={siens.length > 0 ? pastilleCochee : t.id === ouvert ? pastilleOuverte : pastille}
+                etat={siens.length > 0 ? "cochee" : t.id === ouvert ? "ouverte" : "libre"}
               >
                 {t.libelle}{t.precise !== "rien" && "…"}
-              </button>
+              </Pastille>
             );
           })}
         </div>
@@ -80,15 +82,15 @@ export function ChoixLiens({ familles, liens, autres, enCours, ajouter, retirer 
             {autres.map((a) => {
               const deja = liens.find((l) => l.type === precision.id && l.autre === a.id);
               return (
-                <button
+                <Pastille
                   key={a.id}
                   type="button"
                   aria-pressed={deja !== undefined}
                   onClick={() => (deja ? retirer(deja) : ajouter({ type: precision.id, autre: a.id }))}
-                  className={deja ? pastilleCochee : pastille}
+                  etat={deja ? "cochee" : "libre"}
                 >
                   {a.nom}
-                </button>
+                </Pastille>
               );
             })}
           </div>
@@ -96,11 +98,11 @@ export function ChoixLiens({ familles, liens, autres, enCours, ajouter, retirer 
 
         {precision?.precise === "texte" && (
           <form key={precision.id} onSubmit={(e) => preciser(e, precision)} className="mt-2 flex items-end gap-2 rounded-lg bg-surface-container p-3">
-            <label className="block grow text-sm">
+            <Etiquette className="grow">
               {precision.libelle}{precision.id === "a_dit" && ", mot pour mot"}
-              <input name="texte" autoFocus maxLength={precision.id === "a_dit" ? 300 : 80} autoComplete="off" className={champ} />
-            </label>
-            <button disabled={enCours} className={bouton}>Ajouter</button>
+              <Saisie name="texte" autoFocus maxLength={precision.id === "a_dit" ? 300 : 80} autoComplete="off" />
+            </Etiquette>
+            <Bouton disabled={enCours}>Ajouter</Bouton>
           </form>
         )}
       </fieldset>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { boutonCadre } from "./styles";
+import { Bouton } from "./Bouton";
 
 /** Un texte à emporter ailleurs. Il reste sélectionnable si le navigateur refuse la copie. */
 export function Copier({ texte, nom }: { texte: string; nom: string }) {
@@ -18,7 +18,7 @@ export function Copier({ texte, nom }: { texte: string; nom: string }) {
       <p className="text-sm">{nom}</p>
       <div className="mt-1 flex items-start gap-2">
         <code className="min-w-0 flex-1 rounded-lg bg-surface-container px-3 py-2 text-sm wrap-anywhere select-all">{texte}</code>
-        <button type="button" onClick={copier} className={boutonCadre}><span aria-live="polite">{copie ? "Copié" : "Copier"}</span></button>
+        <Bouton type="button" onClick={copier} genre="cadre"><span aria-live="polite">{copie ? "Copié" : "Copier"}</span></Bouton>
       </div>
     </div>
   );

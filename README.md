@@ -71,7 +71,7 @@ Le programme `recap` arrive à la racine du projet, avec le logo : double-clique
 | `guides/`, `marques/` | les tons et les identités visuelles |
 | `lecteur/` | la page animée, ses musiques, et les polices, dont celles de l'app |
 | `src/recap/` | le serveur (Python, FastAPI, SQLite) |
-| [`interface/`](interface/README.md) | l'interface (React, Vite), ses couches et ses domaines |
+| [`interface/`](interface/README.md) | l'interface (React, Vite), ses couches, ses domaines et sa bibliothèque de composants |
 | `scripts/` | fabriquer le programme, les musiques, vérifier la version |
 | `tests/` | les tests |
 

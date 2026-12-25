@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Alerte } from "@/bibliotheque/Alerte";
-import { boutonDiscret } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
 import { api } from "@/donnees/evenements";
 import { useDonnees } from "@/donnees/useDonnees";
 import { CarteEvenement } from "./CarteEvenement";
@@ -27,7 +27,7 @@ export function Accueil() {
             <div className="flex min-h-10 items-center justify-between gap-3">
               <h2 id="evenements" className="text-2xl titre">Tes événements</h2>
               {evenements.length > MONTRES && (
-                <button onClick={() => setTous(!tous)} aria-expanded={tous} className={boutonDiscret}>{tous ? "Voir moins" : `Voir les ${evenements.length}`}</button>
+                <Bouton onClick={() => setTous(!tous)} aria-expanded={tous} genre="discret">{tous ? "Voir moins" : `Voir les ${evenements.length}`}</Bouton>
               )}
             </div>
             <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

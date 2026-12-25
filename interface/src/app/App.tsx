@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import logo from "../../../docs/logo/logo.svg";
 import signe from "../../../docs/logo/signe.svg";
+import { Bouton } from "@/bibliotheque/Bouton";
 import { IconeCouper, IconeReglages } from "@/bibliotheque/Icones";
-import { boutonDiscret, boutonIcone } from "@/bibliotheque/styles";
 import { programme, type Etat } from "@/donnees/programme";
 import { Accueil } from "@/ecrans/accueil/Accueil";
 import { PageAnalyse } from "@/ecrans/analyse/PageAnalyse";
@@ -79,8 +79,8 @@ export function App() {
       <header className="flex items-center justify-between">
         <h1><a href="#/"><img src={logo} alt="Recap" className="-ml-[7px] h-12" /></a></h1>
         <div className="flex items-center gap-1">
-          <a href="#/reglages" aria-label="Réglages" title="Réglages" className={boutonIcone}><IconeReglages /></a>
-          <button onClick={() => setDemande(true)} aria-haspopup="dialog" className={`flex items-center gap-2 ${boutonDiscret}`}><IconeCouper className="size-5" />Couper l'app</button>
+          <Bouton en="a" href="#/reglages" aria-label="Réglages" title="Réglages" genre="icone"><IconeReglages /></Bouton>
+          <Bouton onClick={() => setDemande(true)} aria-haspopup="dialog" genre="discret" className="flex items-center gap-2"><IconeCouper className="size-5" />Couper l'app</Bouton>
         </div>
       </header>
       {demande && <CouperApp annuler={() => setDemande(false)} apres={() => setCoupee(true)} />}

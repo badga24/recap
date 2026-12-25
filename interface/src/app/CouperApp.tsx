@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Alerte } from "@/bibliotheque/Alerte";
-import { bouton, boutonDiscret } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
 import { programme } from "@/donnees/programme";
 import { useAction } from "@/donnees/useAction";
 
@@ -33,8 +33,8 @@ export function CouperApp({ annuler, apres }: { annuler: () => void; apres: () =
         </div>
         <Alerte>{message}</Alerte>
         <div className="mt-6 flex flex-wrap justify-end gap-2">
-          <button onClick={() => boite.current?.close()} className={boutonDiscret}>Annuler</button>
-          <button disabled={enCours} onClick={couper} className={bouton}>Couper l'app</button>
+          <Bouton onClick={() => boite.current?.close()} genre="discret">Annuler</Bouton>
+          <Bouton disabled={enCours} onClick={couper}>Couper l'app</Bouton>
         </div>
       </div>
     </dialog>

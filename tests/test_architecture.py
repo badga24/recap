@@ -4,8 +4,6 @@ from pathlib import Path
 
 import pytest
 
-from recap.chemins import ressource
-
 # Chaque couche, et celles qu'elle peut utiliser en plus d'elle-même.
 INTERFACE = {
     "app": {"ecrans", "communs", "api", "bibliotheque"},
@@ -14,7 +12,7 @@ INTERFACE = {
     "api": set(),
     "bibliotheque": set(),
 }
-SRC = ressource("interface/src")
+SRC = Path(__file__).resolve().parents[1] / "interface/src"
 _IMPORT = re.compile(r"""(?:\bfrom|\bimport)\s*\(?\s*["']([^"']+)["']""")
 
 

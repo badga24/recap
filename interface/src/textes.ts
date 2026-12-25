@@ -16,3 +16,7 @@ export const duree = (ms: number) => {
   const s = Math.round(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
+
+export const nomComplet = ({ prenom, nom }: { prenom: string; nom: string | null }) => (nom ? `${prenom} ${nom}` : prenom);
+
+export const enListe = (mots: string[]) => new Intl.ListFormat("fr-FR").format(mots);

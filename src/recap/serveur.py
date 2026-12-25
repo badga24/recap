@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, StringConstraints, model_validator
 
-from recap import __version__, base, matiere
+from recap import __version__, base, groupe, matiere
 from recap.chemins import ressource
 
 HOTES = {"127.0.0.1", "localhost"}
@@ -48,6 +48,10 @@ def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None) -> 
         reponse.headers["Cross-Origin-Resource-Policy"] = "same-origin"  # ni afficher ses photos
         reponse.headers["X-Content-Type-Options"] = "nosniff"
         return reponse
+
+    @app.exception_handler(groupe.Introuvable)
+    async def introuvable(_: Request, e: groupe.Introuvable):
+        return JSONResponse({"detail": str(e)}, status_code=404)
 
     def connexion() -> Iterator:
         c = base.connecter(chemin_base)
@@ -95,7 +99,47 @@ def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None) -> 
         fichiers = c.execute(
             """SELECT id, nom_origine AS nom, mime_type, taille, pris_le, duree_ms, substr(empreinte, 1, 12) AS marque
                FROM fichier WHERE evenement_id = ? ORDER BY pris_le IS NULL, pris_le, id""", (id_,))
-        return {**evenement_ou_404(c, id_), "fichiers": [dict(f) for f in fichiers]}
+        return {**evenement_ou_404(c, id_), "fichiers": [dict(f) for f in fichiers],
+                "participants": groupe.personnes(c, id_), "anecdotes": groupe.anecdotes(c, id_)}
+
+    @app.get("/api/personnes")
+    def personnes(c: Base):
+        return groupe.personnes(c)
+
+    @app.post("/api/evenements/{id_}/participants", status_code=201)
+    def creer_participant(id_: int, p: groupe.FichePersonne, c: Base):
+        evenement_ou_404(c, id_)
+        return {"id": groupe.creer_participant(c, id_, p)}
+
+    @app.put("/api/evenements/{id_}/participants/{personne_id}", status_code=204)
+    def inscrire(id_: int, personne_id: int, c: Base):
+        evenement_ou_404(c, id_)
+        groupe.inscrire(c, id_, personne_id)
+
+    @app.delete("/api/evenements/{id_}/participants/{personne_id}", status_code=204)
+    def desinscrire(id_: int, personne_id: int, c: Base):
+        groupe.desinscrire(c, id_, personne_id)
+
+    @app.put("/api/personnes/{id_}", status_code=204)
+    def modifier_personne(id_: int, p: groupe.FichePersonne, c: Base):
+        groupe.modifier_personne(c, id_, p)
+
+    @app.delete("/api/personnes/{id_}", status_code=204)
+    def supprimer_personne(id_: int, c: Base):
+        groupe.supprimer_personne(c, id_)
+
+    @app.post("/api/evenements/{id_}/anecdotes", status_code=201)
+    def creer_anecdote(id_: int, a: groupe.FicheAnecdote, c: Base):
+        evenement_ou_404(c, id_)
+        return {"id": groupe.creer_anecdote(c, id_, a)}
+
+    @app.put("/api/anecdotes/{id_}", status_code=204)
+    def modifier_anecdote(id_: int, a: groupe.FicheAnecdote, c: Base):
+        groupe.modifier_anecdote(c, id_, a)
+
+    @app.delete("/api/anecdotes/{id_}", status_code=204)
+    def supprimer_anecdote(id_: int, c: Base):
+        groupe.supprimer_anecdote(c, id_)
 
     @app.post("/api/evenements/{id_}/fichiers", status_code=201)
     async def deposer(id_: int, nom: Annotated[str, Query(min_length=1, max_length=255)],

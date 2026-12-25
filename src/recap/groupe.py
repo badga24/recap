@@ -1,0 +1,174 @@
+"""Le groupe : les personnes, qui participe à quoi, et les anecdotes."""
+import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field, StringConstraints, field_validator, model_validator
+
+Nom = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+
+
+class Introuvable(Exception):
+    """Le message est montré tel quel au créateur."""
+
+
+class FichePersonne(BaseModel):
+    prenom: Nom
+    nom: Nom | None = None
+    accord: Literal["feminin", "masculin"] | None = None
+    surnoms: Annotated[list[Nom], Field(max_length=20)] = []
+
+    @model_validator(mode="after")
+    def surnoms_utiles(self):
+        """Un surnom sert à reconnaître la personne dans un texte : chacun une fois, sans répéter le prénom."""
+        uniques = {s.casefold(): s for s in reversed(self.surnoms)}
+        uniques.pop(self.prenom.casefold(), None)
+        self.surnoms = list(reversed(uniques.values()))
+        return self
+
+
+class FicheAnecdote(BaseModel):
+    texte: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=10_000)]
+    auteur_id: int | None = None  # vide = le créateur
+    personnes: list[int] = []
+
+    @field_validator("personnes")
+    @classmethod
+    def chacun_une_fois(cls, v: list[int]) -> list[int]:
+        return sorted(set(v))
+
+
+@contextmanager
+def _en_une_fois(c: sqlite3.Connection) -> Iterator[None]:
+    c.execute("BEGIN IMMEDIATE")
+    try:
+        yield
+        c.execute("COMMIT")
+    except BaseException:
+        if c.in_transaction:
+            c.execute("ROLLBACK")
+        raise
+
+
+# ---- Personnes ----
+
+def personnes(c: sqlite3.Connection, evenement_id: int | None = None) -> list[dict]:
+    """Tout le monde, ou les participants d'un événement."""
+    surnoms: dict[int, list[str]] = {}
+    for a in c.execute("SELECT personne_id, texte FROM alias ORDER BY rowid"):
+        surnoms.setdefault(a["personne_id"], []).append(a["texte"])
+    lignes = c.execute(
+        """SELECT id, prenom, nom, accord FROM personne
+           WHERE :e IS NULL OR id IN (SELECT personne_id FROM participation WHERE evenement_id = :e)
+           ORDER BY prenom COLLATE NOCASE, nom COLLATE NOCASE, id""", {"e": evenement_id})
+    return [{**dict(p), "surnoms": surnoms.get(p["id"], [])} for p in lignes]
+
+
+def creer_participant(c: sqlite3.Connection, evenement_id: int, p: FichePersonne) -> int:
+    with _en_une_fois(c):
+        id_ = c.execute("INSERT INTO personne(prenom, nom, accord) VALUES (?, ?, ?)",
+                        (p.prenom, p.nom, p.accord)).lastrowid
+        _ecrire_surnoms(c, id_, p.surnoms)
+        c.execute("INSERT INTO participation(evenement_id, personne_id) VALUES (?, ?)", (evenement_id, id_))
+    return id_
+
+
+def modifier_personne(c: sqlite3.Connection, id_: int, p: FichePersonne) -> None:
+    with _en_une_fois(c):
+        if not c.execute("UPDATE personne SET prenom = ?, nom = ?, accord = ? WHERE id = ?",
+                         (p.prenom, p.nom, p.accord, id_)).rowcount:
+            raise Introuvable("Cette personne n'existe pas.")
+        c.execute("DELETE FROM alias WHERE personne_id = ?", (id_,))
+        _ecrire_surnoms(c, id_, p.surnoms)
+
+
+def _ecrire_surnoms(c: sqlite3.Connection, id_: int, surnoms: list[str]) -> None:
+    c.executemany("INSERT INTO alias(personne_id, texte) VALUES (?, ?)", [(id_, s) for s in surnoms])
+
+
+def supprimer_personne(c: sqlite3.Connection, id_: int) -> None:
+    if not c.execute("DELETE FROM personne WHERE id = ?", (id_,)).rowcount:
+        raise Introuvable("Cette personne n'existe pas.")
+
+
+def inscrire(c: sqlite3.Connection, evenement_id: int, personne_id: int) -> None:
+    with _en_une_fois(c):
+        _verifier_personnes(c, {personne_id})
+        c.execute("INSERT OR IGNORE INTO participation(evenement_id, personne_id) VALUES (?, ?)",
+                  (evenement_id, personne_id))
+
+
+def desinscrire(c: sqlite3.Connection, evenement_id: int, personne_id: int) -> None:
+    """La personne reste dans Recap, et dans les anecdotes qui la concernent."""
+    c.execute("DELETE FROM participation WHERE evenement_id = ? AND personne_id = ?", (evenement_id, personne_id))
+
+
+def _verifier_personnes(c: sqlite3.Connection, ids: set[int]) -> None:
+    if any(not c.execute("SELECT 1 FROM personne WHERE id = ?", (i,)).fetchone() for i in ids):
+        raise Introuvable("Une de ces personnes n'existe plus. Recharge la page.")
+
+
+# ---- Anecdotes ----
+
+def anecdotes(c: sqlite3.Connection, evenement_id: int) -> list[dict]:
+    concernees: dict[int, list[dict]] = {}
+    for p in c.execute(
+            """SELECT ap.anecdote_id, p.id, p.prenom, p.nom
+               FROM anecdote a JOIN anecdote_personne ap ON ap.anecdote_id = a.id JOIN personne p ON p.id = ap.personne_id
+               WHERE a.evenement_id = ? ORDER BY p.prenom COLLATE NOCASE, p.id""", (evenement_id,)):
+        concernees.setdefault(p["anecdote_id"], []).append({k: p[k] for k in ("id", "prenom", "nom")})
+    return [
+        {"id": a["id"], "texte": a["texte"], "personnes": concernees.get(a["id"], []),
+         "auteur": a["auteur_id"] and {"id": a["auteur_id"], "prenom": a["prenom"], "nom": a["nom"]}}
+        for a in c.execute(
+            """SELECT a.id, a.texte, a.auteur_id, p.prenom, p.nom
+               FROM anecdote a LEFT JOIN personne p ON p.id = a.auteur_id
+               WHERE a.evenement_id = ? ORDER BY a.id DESC""", (evenement_id,))]
+
+
+def creer_anecdote(c: sqlite3.Connection, evenement_id: int, a: FicheAnecdote) -> int:
+    with _en_une_fois(c):
+        _verifier_personnes(c, _citees(a))
+        id_ = c.execute("INSERT INTO anecdote(evenement_id, texte, auteur_id) VALUES (?, ?, ?)",
+                        (evenement_id, a.texte, a.auteur_id)).lastrowid
+        _ecrire_concernees(c, id_, a.personnes)
+        _ecrire_extrait(c, id_, a.texte)
+    return id_
+
+
+def modifier_anecdote(c: sqlite3.Connection, id_: int, a: FicheAnecdote) -> None:
+    with _en_une_fois(c):
+        avant = c.execute("SELECT texte FROM anecdote WHERE id = ?", (id_,)).fetchone()
+        if not avant:
+            raise Introuvable("Cette anecdote n'existe pas.")
+        _verifier_personnes(c, _citees(a))
+        c.execute("UPDATE anecdote SET texte = ?, auteur_id = ? WHERE id = ?", (a.texte, a.auteur_id, id_))
+        # Ajouter avant de retirer : la base refuse de détacher la dernière personne d'une anecdote sans événement.
+        _ecrire_concernees(c, id_, a.personnes)
+        for p in c.execute("SELECT personne_id FROM anecdote_personne WHERE anecdote_id = ?", (id_,)).fetchall():
+            if p["personne_id"] not in a.personnes:
+                c.execute("DELETE FROM anecdote_personne WHERE anecdote_id = ? AND personne_id = ?",
+                          (id_, p["personne_id"]))
+        if avant["texte"] != a.texte:  # les liens relevés sur l'ancien texte ne valent plus
+            c.execute("DELETE FROM extrait WHERE anecdote_id = ?", (id_,))
+            _ecrire_extrait(c, id_, a.texte)
+
+
+def supprimer_anecdote(c: sqlite3.Connection, id_: int) -> None:
+    if not c.execute("DELETE FROM anecdote WHERE id = ?", (id_,)).rowcount:
+        raise Introuvable("Cette anecdote n'existe pas.")
+
+
+def _citees(a: FicheAnecdote) -> set[int]:
+    return {*a.personnes, *([] if a.auteur_id is None else [a.auteur_id])}
+
+
+def _ecrire_concernees(c: sqlite3.Connection, id_: int, ids: list[int]) -> None:
+    c.executemany("INSERT OR IGNORE INTO anecdote_personne(anecdote_id, personne_id) VALUES (?, ?)",
+                  [(id_, p) for p in ids])
+
+
+def _ecrire_extrait(c: sqlite3.Connection, id_: int, texte: str) -> None:
+    """Le texte d'origine, prénoms compris : ils sont masqués au moment de l'envoi à un modèle."""
+    c.execute("INSERT INTO extrait(anecdote_id, type, texte) VALUES (?, 'texte', ?)", (id_, texte))

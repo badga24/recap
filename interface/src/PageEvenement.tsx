@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, Refus, type EvenementOuvert, type Fichier } from "./api";
+import { Anecdotes } from "./Anecdotes";
+import { api, raison, Refus, type EvenementOuvert, type Fichier } from "./api";
 import { CarteFichier } from "./CarteFichier";
 import { Depot } from "./Depot";
+import { Participants } from "./Participants";
 import { compter, periode } from "./textes";
 
 export function PageEvenement({ id }: { id: number }) {
@@ -13,7 +15,7 @@ export function PageEvenement({ id }: { id: number }) {
       setEvenement(await api.evenement(id));
       setErreur("");
     } catch (e) {
-      setErreur(e instanceof Refus ? e.message : "L'app ne répond pas. Vérifie qu'elle est lancée.");
+      setErreur(raison(e));
     }
   }, [id]);
 
@@ -43,12 +45,19 @@ export function PageEvenement({ id }: { id: number }) {
           <p className="mb-6 text-sm text-discret">
             {periode(evenement)} · {compter(evenement.fichiers.length, "fichier")}
           </p>
-          <Depot evenement={id} apres={charger} />
-          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {evenement.fichiers.map((f) => (
-              <CarteFichier key={f.id} fichier={f} supprimer={() => supprimer(f)} />
-            ))}
-          </ul>
+          <div className="space-y-10">
+            <Participants evenement={id} participants={evenement.participants} apres={charger} />
+            <Anecdotes evenement={id} anecdotes={evenement.anecdotes} participants={evenement.participants} apres={charger} />
+            <section aria-labelledby="fichiers">
+              <h3 id="fichiers" className="mb-3 text-lg font-semibold">Photos, vidéos et documents</h3>
+              <Depot evenement={id} apres={charger} />
+              <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {evenement.fichiers.map((f) => (
+                  <CarteFichier key={f.id} fichier={f} supprimer={() => supprimer(f)} />
+                ))}
+              </ul>
+            </section>
+          </div>
         </>
       )}
     </main>

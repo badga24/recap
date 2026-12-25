@@ -94,3 +94,6 @@ La façon qu'a le créateur de laisser sa signature personnelle sur ses récaps 
 
 ## États à prévoir partout
 Vide, en cours, terminé, en erreur avec quoi faire, et « à revoir ».
+
+## Couper l'app
+En haut de chaque écran. L'app tourne en arrière-plan, même l'onglet fermé : un message dit ce qui s'arrête, et demande confirmation.

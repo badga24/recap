@@ -66,6 +66,7 @@ Le programme arrive dans `dist/`. Sous Linux, `--raccourci` l'ajoute au menu des
 | Dossier | Contenu |
 |---|---|
 | [`conception/`](conception/architecture.md) | l'architecture, les contrats, les calculs, la base et les écrans |
+| [`docs/`](docs/image-de-marque.md) | l'image de marque de l'app : caractère, voix, allure |
 | [`liens.md`](liens.md) | ce que l'app sait relever |
 | `guides/`, `marques/` | les tons et les identités visuelles |
 | `lecteur/` | la page animée, ses polices et ses musiques |

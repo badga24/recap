@@ -1,7 +1,7 @@
 import type { FormEvent } from "react";
+import { portes, type Exterieur } from "@/api/connexions";
+import { useAction } from "@/api/useAction";
 import { bouton, boutonCadre, boutonDiscret, carte, champ } from "@/bibliotheque/styles";
-import { portes, type Exterieur } from "@/donnees/connexions";
-import { useAction } from "@/donnees/useAction";
 
 /** La porte vers l'extérieur : fermée par défaut, et refermée quand on coupe l'app. */
 export function AdresseEnLigne({ exterieur: e, apres }: { exterieur: Exterieur; apres: () => Promise<void> }) {

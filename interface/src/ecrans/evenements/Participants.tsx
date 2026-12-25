@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { api, type Personne } from "@/api/evenements";
+import { useAction } from "@/api/useAction";
 import { bouton, champ, pastille, pastilleOuverte } from "@/bibliotheque/styles";
 import { nomComplet } from "@/communs/textes";
-import { api, type Personne } from "@/donnees/evenements";
-import { useAction } from "@/donnees/useAction";
 import { FormulairePersonne } from "./FormulairePersonne";
 
 type Props = { evenement: number; participants: Personne[]; apres: () => Promise<void> };

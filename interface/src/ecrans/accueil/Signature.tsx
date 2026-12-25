@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
+import { useDonnees } from "@/api/useDonnees";
+import { studio } from "@/api/visuels";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { bouton, pastille, pastilleCochee } from "@/bibliotheque/styles";
 import { Apercu } from "@/communs/Apercu";
 import { palette } from "@/communs/palette";
-import { useDonnees } from "@/donnees/useDonnees";
-import { studio } from "@/donnees/visuels";
 
 /** La signature du créateur : la marque que portent ses nouveaux récaps. Sans elle, il en choisit une comme point de départ. */
 export function Signature() {

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
+import type { Famille, FicheLien, Lien, TypeLien } from "@/api/evenements";
 import { bouton, champ, pastille, pastilleCochee, pastilleOuverte } from "@/bibliotheque/styles";
-import type { Famille, FicheLien, Lien, TypeLien } from "@/donnees/evenements";
 
 type Props = {
   familles: Famille[];

@@ -1,5 +1,5 @@
+import { REGLAGES, type Marque } from "@/api/visuels";
 import { carte, champ } from "@/bibliotheque/styles";
-import { REGLAGES, type Marque } from "@/donnees/visuels";
 
 type Props = { marque: Marque; possibles: Record<string, string[]>; modifier: (x: Partial<Marque>) => void };
 

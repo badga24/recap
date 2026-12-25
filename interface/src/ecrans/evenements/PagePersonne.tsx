@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
+import { raison } from "@/api/client";
+import { adresseVignette, api, type PersonneOuverte } from "@/api/evenements";
 import { alerte, boutonDiscret } from "@/bibliotheque/styles";
 import { compter, nomComplet } from "@/communs/textes";
-import { raison } from "@/donnees/client";
-import { adresseVignette, api, type PersonneOuverte } from "@/donnees/evenements";
 import { FormulaireAnecdote } from "./FormulaireAnecdote";
 
 /** L'album d'une personne et ses anecdotes, tous événements confondus. */

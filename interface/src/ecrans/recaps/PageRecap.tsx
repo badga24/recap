@@ -1,13 +1,13 @@
 import { useState } from "react";
+import { travail } from "@/api/analyse";
+import { api } from "@/api/evenements";
+import { recits, type Cible, type RecapOuvert } from "@/api/recaps";
+import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { boutonDiscret, carte } from "@/bibliotheque/styles";
 import { CarteSession } from "@/communs/CarteSession";
 import { FormulaireRecap } from "@/communs/FormulaireRecap";
 import { compter } from "@/communs/textes";
-import { travail } from "@/donnees/analyse";
-import { api } from "@/donnees/evenements";
-import { recits, type Cible, type RecapOuvert } from "@/donnees/recaps";
-import { useDonnees } from "@/donnees/useDonnees";
 import { FormulaireRaconter } from "./FormulaireRaconter";
 
 /** L'histoire du groupe et celle de chacun : où elles en sont, et de quoi les écrire. */

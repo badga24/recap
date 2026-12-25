@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import logo from "../../../docs/logo/logo.svg";
 import signe from "../../../docs/logo/signe.svg";
+import { programme, type Etat } from "@/api/programme";
 import { IconeCouper, IconeReglages } from "@/bibliotheque/Icones";
 import { boutonDiscret, boutonIcone } from "@/bibliotheque/styles";
-import { programme, type Etat } from "@/donnees/programme";
 import { Accueil } from "@/ecrans/accueil/Accueil";
 import { PageAnalyse } from "@/ecrans/analyse/PageAnalyse";
 import { PageRelecture } from "@/ecrans/analyse/PageRelecture";

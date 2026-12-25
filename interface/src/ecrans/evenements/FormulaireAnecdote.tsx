@@ -1,8 +1,8 @@
 import type { FormEvent } from "react";
+import type { Anecdote, FicheAnecdote, Nomme, Personne } from "@/api/evenements";
+import { useAction } from "@/api/useAction";
 import { bouton, boutonDiscret, champ } from "@/bibliotheque/styles";
 import { nomComplet } from "@/communs/textes";
-import type { Anecdote, FicheAnecdote, Nomme, Personne } from "@/donnees/evenements";
-import { useAction } from "@/donnees/useAction";
 
 type Props = {
   anecdote?: Anecdote;

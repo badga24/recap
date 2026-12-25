@@ -1,9 +1,9 @@
 import { useState } from "react";
+import { travail, type Moteur } from "@/api/analyse";
+import type { Evenement } from "@/api/evenements";
+import { useAction } from "@/api/useAction";
 import { Avancement } from "@/bibliotheque/Avancement";
 import { boutonCadre, boutonDiscret, carte } from "@/bibliotheque/styles";
-import { travail, type Moteur } from "@/donnees/analyse";
-import type { Evenement } from "@/donnees/evenements";
-import { useAction } from "@/donnees/useAction";
 
 const mo = (octets: number) => `${Math.max(1, Math.round(octets / 1e6))} Mo`;
 const verdict = (ms: number) => (ms < 2500 ? "rapide" : ms < 30_000 ? "lent mais possible" : "trop lourd");

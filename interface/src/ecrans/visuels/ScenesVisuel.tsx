@@ -1,8 +1,8 @@
 import { useState } from "react";
+import { adresseImage } from "@/api/evenements";
+import { useAction } from "@/api/useAction";
+import { ENTREES, MODELES, studio, type SceneVisuelle, type Visuel } from "@/api/visuels";
 import { bouton, boutonDiscret, carte, champ } from "@/bibliotheque/styles";
-import { adresseImage } from "@/donnees/evenements";
-import { useAction } from "@/donnees/useAction";
-import { ENTREES, MODELES, studio, type SceneVisuelle, type Visuel } from "@/donnees/visuels";
 
 type Props = { visuel: Visuel; montrer: (scene: number) => void; apres: (id?: number) => Promise<void> };
 type Changee = SceneVisuelle & { dessin: boolean };

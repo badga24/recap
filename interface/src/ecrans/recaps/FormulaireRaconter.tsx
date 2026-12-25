@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
+import { travail } from "@/api/analyse";
+import { recits, type RecapOuvert } from "@/api/recaps";
+import { useAction } from "@/api/useAction";
+import { useDonnees } from "@/api/useDonnees";
 import { bouton, carte, champ } from "@/bibliotheque/styles";
-import { travail } from "@/donnees/analyse";
-import { recits, type RecapOuvert } from "@/donnees/recaps";
-import { useAction } from "@/donnees/useAction";
-import { useDonnees } from "@/donnees/useDonnees";
 
 type Props = {
   recap: Pick<RecapOuvert, "id" | "histoires">;

@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
+import { travail, type LienARelire } from "@/api/analyse";
+import { adresseImage, api } from "@/api/evenements";
+import { useAction } from "@/api/useAction";
+import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { bouton, boutonCadre, boutonDiscret } from "@/bibliotheque/styles";
 import { Etapes } from "@/communs/Etapes";
 import { nomComplet } from "@/communs/textes";
-import { travail, type LienARelire } from "@/donnees/analyse";
-import { adresseImage, api } from "@/donnees/evenements";
-import { useAction } from "@/donnees/useAction";
-import { useDonnees } from "@/donnees/useDonnees";
 
 /** Une question à la fois. On peut s'arrêter quand on veut : ce qui n'est pas relu n'est pas utilisé. */
 export function PageRelecture({ id }: { id: number }) {

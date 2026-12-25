@@ -1,6 +1,6 @@
+import { travail } from "@/api/analyse";
+import { useDonnees } from "@/api/useDonnees";
 import { CarteSession } from "@/communs/CarteSession";
-import { travail } from "@/donnees/analyse";
-import { useDonnees } from "@/donnees/useDonnees";
 
 export function SessionsEnCours() {
   const { donnees = [], recharger } = useDonnees(travail.actives, (s) => s.some((x) => x.etat === "en_cours"));

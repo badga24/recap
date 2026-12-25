@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
+import { adresseVisage, travail, type GroupeVisages } from "@/api/analyse";
+import { api, type Personne } from "@/api/evenements";
+import { useAction } from "@/api/useAction";
 import { bouton, boutonCadre, boutonDiscret, carte } from "@/bibliotheque/styles";
 import { compter, nomComplet } from "@/communs/textes";
-import { adresseVisage, travail, type GroupeVisages } from "@/donnees/analyse";
-import { api, type Personne } from "@/donnees/evenements";
-import { useAction } from "@/donnees/useAction";
 
 type Props = { evenement: number; groupe: GroupeVisages; autres: GroupeVisages[]; participants: Personne[]; personnes: Personne[]; apres: () => Promise<void> };
 

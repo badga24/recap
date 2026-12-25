@@ -1,14 +1,14 @@
 import { useState } from "react";
+import { travail, type Moteur } from "@/api/analyse";
+import { api } from "@/api/evenements";
+import { useAction } from "@/api/useAction";
+import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Avancement } from "@/bibliotheque/Avancement";
 import { bouton, carte } from "@/bibliotheque/styles";
 import { CarteSession } from "@/communs/CarteSession";
 import { Etapes } from "@/communs/Etapes";
 import { environ } from "@/communs/textes";
-import { travail, type Moteur } from "@/donnees/analyse";
-import { api } from "@/donnees/evenements";
-import { useAction } from "@/donnees/useAction";
-import { useDonnees } from "@/donnees/useDonnees";
 import { AvantEnvoi } from "./AvantEnvoi";
 
 /** Une ligne par famille de liens : où on en est, avec quel modèle, et le bouton pour lancer. */

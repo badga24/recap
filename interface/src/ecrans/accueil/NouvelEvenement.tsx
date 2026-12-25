@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
+import { api } from "@/api/evenements";
 import { IconePlus } from "@/bibliotheque/Icones";
 import { bouton, boutonDiscret, champ } from "@/bibliotheque/styles";
-import { api } from "@/donnees/evenements";
 
 /** La carte d'ajout, à plat parmi les événements. Le formulaire s'ouvre à sa place. */
 export function NouvelEvenement({ premier }: { premier: boolean }) {

@@ -1,10 +1,10 @@
 import { useState } from "react";
+import { recits, type Histoire } from "@/api/recaps";
+import { useAction } from "@/api/useAction";
+import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { bouton, boutonCadre, boutonDiscret } from "@/bibliotheque/styles";
 import { moment } from "@/communs/textes";
-import { recits, type Histoire } from "@/donnees/recaps";
-import { useAction } from "@/donnees/useAction";
-import { useDonnees } from "@/donnees/useDonnees";
 import { EditionHistoire } from "./EditionHistoire";
 import { FormulaireRaconter } from "./FormulaireRaconter";
 import { SceneHistoire } from "./SceneHistoire";

@@ -6,7 +6,7 @@ React, Vite et Tailwind. Le code est rangé en couches : **une couche n'utilise 
 app            assemble les écrans : adresses, en-tête, arrêt du programme
  └─ ecrans     un dossier par domaine ; un domaine n'utilise jamais un autre domaine
      └─ communs        ce qui connaît Recap et sert à plusieurs domaines
-         ├─ donnees        les appels au serveur et leurs types
+         ├─ api            les appels au serveur et leurs types
          └─ bibliotheque   les composants visuels, qui ne savent rien de Recap
 ```
 
@@ -31,7 +31,7 @@ app            assemble les écrans : adresses, en-tête, arrêt du programme
 |---|---|
 | un fichier de `ecrans/recaps/` | les écrans des récaps |
 | `communs/` | les domaines qui l'importent : `grep -rl communs/CarteSession interface/src` |
-| `donnees/` | les écrans qui lisent ces données, et la route du serveur en face |
+| `api/` | les écrans qui lisent ces données, et la route du serveur en face |
 | `bibliotheque/` | toute l'app |
 
 ## Où mettre un nouveau fichier ?
@@ -39,7 +39,7 @@ app            assemble les écrans : adresses, en-tête, arrêt du programme
 2. Il sert à deux domaines ou plus, et il connaît Recap (une session, un modèle, un récap) : `communs/`.
 3. Il pourrait servir tel quel dans une autre app : `bibliotheque/`.
 
-Un import vers une autre couche s'écrit `@/donnees/recaps` ; dans le même dossier, `./SceneHistoire`.
+Un import vers une autre couche s'écrit `@/api/recaps` ; dans le même dossier, `./SceneHistoire`.
 
 ## Travailler dessus
 ```bash

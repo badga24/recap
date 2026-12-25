@@ -1,7 +1,7 @@
 import {
   argbFromHex, Contrast, DynamicScheme, Hct, hexFromArgb, QuantizerCelebi, Score, TonalPalette, Variant,
 } from "@material/material-color-utilities";
-import type { Marque, Roles } from "@/donnees/visuels";
+import type { Marque, Roles } from "@/api/visuels";
 
 const VARIANTES: Record<string, Variant> = {
   pose: Variant.TONAL_SPOT, vif: Variant.VIBRANT, expressif: Variant.EXPRESSIVE, fidele: Variant.FIDELITY, neutre: Variant.NEUTRAL, mono: Variant.MONOCHROME,

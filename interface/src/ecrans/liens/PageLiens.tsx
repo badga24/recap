@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
+import { raison } from "@/api/client";
+import { adresseFichier, adresseImage, api, type EvenementOuvert, type Famille, type Source } from "@/api/evenements";
 import { alerte, boutonDiscret } from "@/bibliotheque/styles";
 import { duree } from "@/communs/textes";
-import { raison } from "@/donnees/client";
-import { adresseFichier, adresseImage, api, type EvenementOuvert, type Famille, type Source } from "@/donnees/evenements";
 import { Releve } from "./Releve";
 
 type Props = { evenement: number; extrait: number };

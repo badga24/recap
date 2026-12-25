@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { Refus } from "@/donnees/client";
-import { api } from "@/donnees/evenements";
+import { Refus } from "@/api/client";
+import { api } from "@/api/evenements";
 
 export type Bilan = { total: number; faits: number; doublons: string[]; refus: { nom: string; raison: string }[] };
 

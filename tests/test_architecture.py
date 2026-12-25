@@ -8,10 +8,10 @@ from recap.chemins import ressource
 
 # Chaque couche, et celles qu'elle peut utiliser en plus d'elle-même.
 INTERFACE = {
-    "app": {"ecrans", "communs", "donnees", "bibliotheque"},
-    "ecrans": {"communs", "donnees", "bibliotheque"},
-    "communs": {"donnees", "bibliotheque"},
-    "donnees": set(),
+    "app": {"ecrans", "communs", "api", "bibliotheque"},
+    "ecrans": {"communs", "api", "bibliotheque"},
+    "communs": {"api", "bibliotheque"},
+    "api": set(),
     "bibliotheque": set(),
 }
 SRC = ressource("interface/src")
@@ -57,9 +57,9 @@ def test_l_interface_respecte_ses_couches():
     ("ecrans/recaps/PageRecap.tsx", 'import { Tons } from "@/ecrans/reglages/Tons";', True),
     ("ecrans/recaps/PageRecap.tsx", 'import { Tons } from "../reglages/Tons";', True),
     ("ecrans/recaps/PageRecap.tsx", 'import { SceneHistoire } from "./SceneHistoire";', False),
-    ("ecrans/recaps/PageRecap.tsx", 'import { api } from "@/donnees/evenements";', False),
-    ("bibliotheque/Alerte.tsx", 'import type { Moteur } from "@/donnees/analyse";', True),
-    ("donnees/recaps.ts", 'export { Alerte } from "@/bibliotheque/Alerte";', True),
+    ("ecrans/recaps/PageRecap.tsx", 'import { api } from "@/api/evenements";', False),
+    ("bibliotheque/Alerte.tsx", 'import type { Moteur } from "@/api/analyse";', True),
+    ("api/recaps.ts", 'export { Alerte } from "@/bibliotheque/Alerte";', True),
     ("communs/Etapes.tsx", 'const Tard = lazy(() => import("@/ecrans/liens/PageLiens"));', True),
     ("app/App.tsx", 'import { useState } from "react";', False),
 ])

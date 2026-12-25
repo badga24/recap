@@ -1,6 +1,6 @@
+import { adresseImage } from "@/api/evenements";
+import type { Scene } from "@/api/recaps";
 import { boutonDiscret, carte } from "@/bibliotheque/styles";
-import { adresseImage } from "@/donnees/evenements";
-import type { Scene } from "@/donnees/recaps";
 
 export function SceneHistoire({ rang, scene: s, refaire }: { rang: number; scene: Scene; refaire?: () => void }) {
   return (

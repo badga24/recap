@@ -1,8 +1,8 @@
+import { travail } from "@/api/analyse";
+import { api } from "@/api/evenements";
+import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Etapes } from "@/communs/Etapes";
-import { travail } from "@/donnees/analyse";
-import { api } from "@/donnees/evenements";
-import { useDonnees } from "@/donnees/useDonnees";
 import { GroupeDeVisages } from "./GroupeDeVisages";
 
 /** Les visages regroupés par ressemblance : on nomme un groupe, et toutes ses photos sont rangées. */

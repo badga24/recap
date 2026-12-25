@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
+import { raison } from "@/api/client";
+import { api, type Extrait, type Famille, type FicheLien, type Lien, type Personne } from "@/api/evenements";
+import { useAction } from "@/api/useAction";
 import { alerte, boutonDiscret, pastille, pastilleCochee } from "@/bibliotheque/styles";
 import { nomComplet } from "@/communs/textes";
-import { raison } from "@/donnees/client";
-import { api, type Extrait, type Famille, type FicheLien, type Lien, type Personne } from "@/donnees/evenements";
-import { useAction } from "@/donnees/useAction";
 import { ChoixLiens } from "./ChoixLiens";
 
 type Props = { id: number; participants: Personne[]; familles: Famille[] };

@@ -1,8 +1,8 @@
+import { travail } from "@/api/analyse";
+import { api } from "@/api/evenements";
+import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { carte } from "@/bibliotheque/styles";
-import { travail } from "@/donnees/analyse";
-import { api } from "@/donnees/evenements";
-import { useDonnees } from "@/donnees/useDonnees";
 import { Connexions } from "./Connexions";
 import { LigneMoteur } from "./LigneMoteur";
 import { NouveauService } from "./NouveauService";

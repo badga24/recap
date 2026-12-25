@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
+import { travail } from "@/api/analyse";
+import { useAction } from "@/api/useAction";
 import { bouton, boutonCadre, boutonCadreChoisi, carte, champ } from "@/bibliotheque/styles";
-import { travail } from "@/donnees/analyse";
-import { useAction } from "@/donnees/useAction";
 
 /** Des réglages de départ. L'adresse et le modèle restent modifiables. */
 const MODELES = {

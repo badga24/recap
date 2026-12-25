@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
+import type { Evenement } from "@/api/evenements";
+import { useAction } from "@/api/useAction";
 import { bouton, boutonDiscret, champ } from "@/bibliotheque/styles";
-import type { Evenement } from "@/donnees/evenements";
-import { useAction } from "@/donnees/useAction";
 
 type Props = {
   evenements: Pick<Evenement, "id" | "nom">[];

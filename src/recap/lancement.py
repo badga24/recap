@@ -12,10 +12,11 @@ import webbrowser
 
 import uvicorn
 
-from recap import __version__, pont
-from recap.chemins import dossier_donnees
-from recap.serveur import creer_app
-from recap.systeme import environnement
+from recap import __version__
+from recap.entrees import pont
+from recap.entrees.serveur import creer_app
+from recap.socle.chemins import dossier_donnees
+from recap.socle.systeme import environnement
 
 PORT = 8756
 

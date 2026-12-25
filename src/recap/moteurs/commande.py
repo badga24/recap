@@ -6,8 +6,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from recap import systeme
 from recap.moteurs.commun import Appel, ErreurMoteur, lire_json
+from recap.socle import systeme
 
 _DELAI = 15 * 60
 

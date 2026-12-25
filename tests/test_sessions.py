@@ -2,7 +2,9 @@ import numpy as np
 import pytest
 from conftest import png
 
-from recap import moteurs, sessions, visages
+from recap import moteurs
+from recap.communs import sessions
+from recap.domaines.analyse import visages
 from recap.moteurs import ErreurMoteur
 
 VISAGES, CLAUDE, CODEX = 2, 5, 6

@@ -2,8 +2,8 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from recap import calculs
-from recap.calculs import Cle, Matiere, fisher
+from recap.domaines.recaps import calculs
+from recap.domaines.recaps.calculs import Cle, Matiere, fisher
 
 KARIM, ANNA, LEA = 1, 2, 3
 

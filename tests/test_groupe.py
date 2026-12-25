@@ -1,8 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from recap import base
-from recap.serveur import creer_app
+from recap.entrees.serveur import creer_app
+from recap.socle import base
 
 
 @pytest.fixture

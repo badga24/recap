@@ -4,8 +4,9 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from recap import base, moteurs
-from recap.serveur import creer_app
+from recap import moteurs
+from recap.entrees.serveur import creer_app
+from recap.socle import base
 
 
 @pytest.fixture

@@ -6,9 +6,9 @@ import keyring
 import pytest
 from keyring.backend import KeyringBackend
 
-from recap import systeme
 from recap.moteurs import api, commande, local
 from recap.moteurs.commun import Appel, ErreurMoteur, lire_json
+from recap.socle import systeme
 
 APPEL = Appel("Consignes", {"tache": 1}, {"type": "object"}, (b"\xff\xd8image",))
 

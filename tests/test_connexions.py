@@ -13,8 +13,11 @@ from fastapi.testclient import TestClient
 from test_sessions import FauxVisages
 from test_visuels import creer, mise_en_scene, raconte  # noqa: F401
 
-from recap import connexions, exterieur, mcp, moteurs, pont, systeme
-from recap.exterieur import creer_app_publique
+from recap import moteurs
+from recap.domaines.connexions import connexions
+from recap.entrees import exterieur, mcp, pont
+from recap.entrees.exterieur import creer_app_publique
+from recap.socle import systeme
 
 
 class IA:

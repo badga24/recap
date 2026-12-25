@@ -1,8 +1,8 @@
 import pytest
 from conftest import png
 
-from recap.contrats import lier
-from recap.contrats.commun import ReponseRefusee
+from recap.communs.contrat import ReponseRefusee
+from recap.domaines.analyse import lier
 
 KARIM, LEA = 1, 2
 TEXTE = "Karim devait garder les clés. Léa a dit : « elles sont au frais »."

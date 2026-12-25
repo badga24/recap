@@ -1,6 +1,6 @@
 import pytest
 
-from recap import masque
+from recap.communs import masque
 
 KARIM, LEA, ANNA, ROSE, KARIM_B = 1, 2, 3, 4, 5
 

@@ -4,8 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from recap import base
-from recap.serveur import creer_app
+from recap.entrees.serveur import creer_app
+from recap.socle import base
 
 KARIM, LEA, PAUL = 1, 2, 3
 PHOTO, ANECDOTE = 1, 2

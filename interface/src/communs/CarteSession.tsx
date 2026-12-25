@@ -1,8 +1,10 @@
 import { travail, type Moteur, type Session } from "@/api/analyse";
 import { useAction } from "@/api/useAction";
 import { Avancement } from "@/bibliotheque/Avancement";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { Liste } from "@/bibliotheque/Champs";
 import { Copier } from "@/bibliotheque/Copier";
-import { boutonDiscret, carte } from "@/bibliotheque/styles";
 import { compter } from "./textes";
 
 const ETATS = { en_cours: "En cours", pause: "En pause", arretee: "Arrêtée", terminee: "Terminée" };
@@ -21,7 +23,7 @@ export function CarteSession({ session: s, noms, moteurs = [], lien, apres }: Pr
   const relais = moteurs.filter((m) => m.pret && m.nom !== s.moteur && s.familles.every((f) => f in m.travaux));
 
   return (
-    <li className={`${carte} ${s.ecartee ? "opacity-60" : ""}`}>
+    <Carte en="li" className={s.ecartee ? "opacity-60" : undefined}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-medium">{lien ? <a href={lien} className="hover:underline">{titre}</a> : titre}</p>
@@ -41,28 +43,28 @@ export function CarteSession({ session: s, noms, moteurs = [], lien, apres }: Pr
       )}
       {s.erreur && <p className="mt-2 text-sm text-error wrap-anywhere">{s.erreur}</p>}
       <div className="-mx-2 mt-1 flex flex-wrap items-center">
-        {s.etat === "en_cours" && <button disabled={enCours} onClick={() => faire(() => travail.changer(s.id, "pause"))} className={boutonDiscret}>Mettre en pause</button>}
-        {s.etat === "pause" && <button disabled={enCours} onClick={() => faire(() => travail.changer(s.id, "reprendre"))} className={boutonDiscret}>Reprendre</button>}
-        {active && <button disabled={enCours} onClick={() => faire(() => travail.changer(s.id, "arreter"))} className={boutonDiscret}>Arrêter</button>}
+        {s.etat === "en_cours" && <Bouton disabled={enCours} onClick={() => faire(() => travail.changer(s.id, "pause"))} genre="discret">Mettre en pause</Bouton>}
+        {s.etat === "pause" && <Bouton disabled={enCours} onClick={() => faire(() => travail.changer(s.id, "reprendre"))} genre="discret">Reprendre</Bouton>}
+        {active && <Bouton disabled={enCours} onClick={() => faire(() => travail.changer(s.id, "arreter"))} genre="discret">Arrêter</Bouton>}
         {active && s.type === "lier" && relais.length > 0 && (
-          <select
+          <Liste
+            genre="discrete"
             aria-label="Confier le reste à un autre modèle"
             value=""
             disabled={enCours}
             onChange={(e) => faire(() => travail.confier(s.id, Number(e.target.value)))}
-            className="rounded-full bg-transparent px-2 py-2 text-sm text-on-surface-variant hover:bg-on-surface/8"
           >
             <option value="" disabled>Confier le reste à…</option>
             {relais.map((m) => <option key={m.id} value={m.id}>{m.nom}{m.en_ligne ? " (en ligne)" : ""}</option>)}
-          </select>
+          </Liste>
         )}
         {!active && s.type === "lier" && !s.familles.includes("visages") && s.faites > 0 && (
-          <button disabled={enCours} onClick={() => faire(() => travail.changer(s.id, s.ecartee ? "reintegrer" : "ecarter"))} className={boutonDiscret}>
+          <Bouton disabled={enCours} onClick={() => faire(() => travail.changer(s.id, s.ecartee ? "reintegrer" : "ecarter"))} genre="discret">
             {s.ecartee ? "Reprendre ses résultats" : "Écarter ses résultats"}
-          </button>
+          </Bouton>
         )}
       </div>
       <p role="status" className="text-sm text-error">{message}</p>
-    </li>
+    </Carte>
   );
 }

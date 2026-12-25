@@ -5,7 +5,10 @@ import { useAction } from "@/api/useAction";
 import { useDonnees } from "@/api/useDonnees";
 import { adressePage, studio, type Visuel } from "@/api/visuels";
 import { Alerte } from "@/bibliotheque/Alerte";
-import { attention, bouton, boutonCadre, carte, champ } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { Etiquette, Liste, Saisie } from "@/bibliotheque/Champs";
+import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Apercu } from "@/communs/Apercu";
 import { CarteSession } from "@/communs/CarteSession";
 import { ChoixModele } from "@/communs/ChoixModele";
@@ -48,11 +51,11 @@ export function PageVisuel({ recap: recapId, personne }: { recap: number; person
 
   return (
     <main className="mt-6">
-      <a href={`#/recaps/${recap.id}`} className="text-sm text-on-surface-variant hover:underline">← {recap.titre}</a>
+      <LienTexte href={`#/recaps/${recap.id}`} genre="retour">← {recap.titre}</LienTexte>
       <h2 className="mt-4 text-xl titre wrap-anywhere">{cible?.nom ?? "Récap"} en images</h2>
       <Alerte>{erreur}</Alerte>
-      {!cible?.versions.some((x) => x.choisie) && <Alerte style={attention}>Il faut d'abord écrire une histoire. <a href={`#/recaps/${recap.id}`} className="underline">Y aller</a></Alerte>}
-      {info?.a_revoir && <Alerte style={attention}>À revoir : l'histoire a changé depuis ce visuel. Refais-le pour qu'il la suive.</Alerte>}
+      {!cible?.versions.some((x) => x.choisie) && <Alerte genre="attention">Il faut d'abord écrire une histoire. <a href={`#/recaps/${recap.id}`} className="underline">Y aller</a></Alerte>}
+      {info?.a_revoir && <Alerte genre="attention">À revoir : l'histoire a changé depuis ce visuel. Refais-le pour qu'il la suive.</Alerte>}
       {donnees.echec && <Alerte>{donnees.echec}</Alerte>}
       {sessions.length > 0 && <ul className="mt-4 space-y-2">{sessions.map((s) => <CarteSession key={s.id} session={s} apres={recharger} />)}</ul>}
 
@@ -61,14 +64,14 @@ export function PageVisuel({ recap: recapId, personne }: { recap: number; person
           <Apercu key={v.id} titre={`Aperçu : ${v.titre}`} adresse={adressePage(v.id)} scene={scene} />
           <div>
             {versions.length > 1 && (
-              <label className="mb-4 block text-sm">
+              <Etiquette className="mb-4">
                 Version
-                <select value={v.id} onChange={(e) => ouvrir(Number(e.target.value))} className={champ}>
+                <Liste value={v.id} onChange={(e) => ouvrir(Number(e.target.value))}>
                   {versions.map((x) => <option key={x.id} value={x.id}>{x.version} · {x.moteur ?? "par l'app"} · {moment(`${x.cree_le}Z`)}{x.choisie ? " · choisie" : ""}</option>)}
-                </select>
-              </label>
+                </Liste>
+              </Etiquette>
             )}
-            {!v.choisie && <button onClick={() => garder(v.id)} className={`mb-4 ${bouton}`}>Garder cette version</button>}
+            {!v.choisie && <Bouton onClick={() => garder(v.id)} className="mb-4">Garder cette version</Bouton>}
             <FilmVisuel visuel={v} apres={recharger} />
             <Partage key={v.id} visuel={v.id} />
             {v.marque.reglages.decors === "dessins" && v.scenes.some((s) => s.decor && !s.dessine) && <Decors visuel={v} moteurs={donnees.moteurs} apres={recharger} />}
@@ -113,20 +116,20 @@ function Creer({ donnees: d, apres, recharger }: { donnees: Donnees; apres: (id?
   });
 
   return (
-    <form onSubmit={creer} className={`mt-6 ${carte}`}>
+    <Carte en="form" onSubmit={creer} className="mt-6">
       <h3 className="mb-3 titre">{v ? "Changer l'habillage, ou tout refaire" : "Mettre en images"}</h3>
       <ChoixHabillage marques={d.marques} musiques={d.musiques} {...habillage} changer={(h) => setHabillage({ ...habillage, ...h })} recharger={recharger} />
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <ChoixModele nom="Mise en scène" sans="Par l'app, tout de suite" moteurs={moteurs} valeur={moteur} changer={setMoteur} />
-        {choisi && <label className="block text-sm">Indications, si tu en as<input name="indications" maxLength={1000} placeholder="Plus de photos, moins de texte…" className={champ} /></label>}
+        {choisi && <Etiquette>Indications, si tu en as<Saisie name="indications" maxLength={1000} placeholder="Plus de photos, moins de texte…" /></Etiquette>}
       </div>
       {choisi?.en_ligne && <p className="mt-3 text-sm text-on-surface-variant">Partent vers {choisi.nom} : l'histoire avec des numéros à la place des noms, le format des photos et ce qu'on y voit. Aucune photo.</p>}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        {v && <button type="button" disabled={enCours} onClick={rhabiller} className={bouton}>Changer la signature et la musique</button>}
-        <button disabled={enCours} className={v ? boutonCadre : bouton}>{enCours ? "Un instant…" : v ? "Refaire la mise en scène" : "Mettre en images"}</button>
+        {v && <Bouton type="button" disabled={enCours} onClick={rhabiller}>Changer la signature et la musique</Bouton>}
+        <Bouton disabled={enCours} genre={v ? "cadre" : "principal"}>{enCours ? "Un instant…" : v ? "Refaire la mise en scène" : "Mettre en images"}</Bouton>
         <p role="status" className="text-sm text-error">{message}</p>
       </div>
-    </form>
+    </Carte>
   );
 }
 
@@ -138,12 +141,12 @@ function Decors({ visuel: v, moteurs, apres }: { visuel: Visuel; moteurs: Donnee
     await apres();
   });
   return (
-    <div className={`mt-4 ${carte}`}>
+    <Carte className="mt-4">
       <h3 className="mb-2 titre">Dessins</h3>
       <p className="mb-2 text-sm text-on-surface-variant">Un modèle peut dessiner {v.scenes.filter((s) => s.decor && !s.dessine).length} petit(s) décor(s) prévus par la mise en scène.</p>
       <ChoixModele moteurs={moteurs.filter((m) => "decorer" in m.travaux)} valeur={moteur} changer={setMoteur} />
-      <button disabled={enCours || !moteur} onClick={dessiner} className={`mt-3 ${boutonCadre}`}>Dessiner</button>
+      <Bouton disabled={enCours || !moteur} onClick={dessiner} genre="cadre" className="mt-3">Dessiner</Bouton>
       <p role="status" className="text-sm text-error">{message}</p>
-    </div>
+    </Carte>
   );
 }

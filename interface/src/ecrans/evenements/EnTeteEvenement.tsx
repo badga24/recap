@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { api, type EvenementOuvert } from "@/api/evenements";
 import { useAction } from "@/api/useAction";
-import { bouton, boutonDiscret, champ } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { Etiquette, Saisie } from "@/bibliotheque/Champs";
 import { compter, periode } from "@/communs/textes";
 
 export function EnTeteEvenement({ evenement: e, apres }: { evenement: EvenementOuvert; apres: () => Promise<void> }) {
@@ -36,27 +38,27 @@ export function EnTeteEvenement({ evenement: e, apres }: { evenement: EvenementO
           <h2 className="text-xl titre wrap-anywhere">{e.nom}</h2>
           <p className="text-sm text-on-surface-variant">{periode(e)} · {compter(e.fichiers.length, "fichier")}</p>
         </div>
-        <button onClick={() => setOuvert(true)} className={boutonDiscret}>Modifier</button>
+        <Bouton onClick={() => setOuvert(true)} genre="discret">Modifier</Bouton>
       </div>
     );
   }
   return (
-    <form onSubmit={enregistrer} noValidate className="mt-4 mb-6 rounded-xl border border-outline-variant bg-surface p-5">
-      <label className="block text-sm">
+    <Carte en="form" onSubmit={enregistrer} noValidate className="mt-4 mb-6">
+      <Etiquette>
         Nom
-        <input name="nom" defaultValue={e.nom} maxLength={120} className={champ} />
-      </label>
+        <Saisie name="nom" defaultValue={e.nom} maxLength={120} />
+      </Etiquette>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm">Début<input name="debut" type="date" defaultValue={e.debut ?? ""} className={champ} /></label>
-        <label className="block text-sm">Fin<input name="fin" type="date" defaultValue={e.fin ?? ""} className={champ} /></label>
+        <Etiquette>Début<Saisie name="debut" type="date" defaultValue={e.debut ?? ""} /></Etiquette>
+        <Etiquette>Fin<Saisie name="fin" type="date" defaultValue={e.fin ?? ""} /></Etiquette>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button disabled={enCours} className={bouton}>Enregistrer</button>
-        <button type="button" onClick={() => setOuvert(false)} className={boutonDiscret}>Annuler</button>
+        <Bouton disabled={enCours}>Enregistrer</Bouton>
+        <Bouton type="button" onClick={() => setOuvert(false)} genre="discret">Annuler</Bouton>
         <span className="grow" />
-        <button type="button" disabled={enCours} onClick={supprimer} className={boutonDiscret}>Supprimer l'événement</button>
+        <Bouton type="button" disabled={enCours} onClick={supprimer} genre="discret">Supprimer l'événement</Bouton>
       </div>
       <p role="status" className="mt-1 text-sm text-error">{message}</p>
-    </form>
+    </Carte>
   );
 }

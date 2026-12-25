@@ -1,10 +1,11 @@
 import { adresseImage } from "@/api/evenements";
 import type { Scene } from "@/api/recaps";
-import { boutonDiscret, carte } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
 
 export function SceneHistoire({ rang, scene: s, refaire }: { rang: number; scene: Scene; refaire?: () => void }) {
   return (
-    <li className={carte}>
+    <Carte en="li">
       <p className="text-sm text-on-surface-variant">{rang} · {s.role.replaceAll("_", " ")}</p>
       <p className="mt-1 text-lg leading-relaxed wrap-anywhere">{s.texte}</p>
       {s.images.length > 0 && (
@@ -22,8 +23,8 @@ export function SceneHistoire({ rang, scene: s, refaire }: { rang: number; scene
           <summary className="cursor-pointer py-2">D'où ça vient</summary>
           <ul className="list-disc space-y-1 pl-5">{s.sources.map((x) => <li key={x} className="wrap-anywhere">{x}</li>)}</ul>
         </details>
-        {refaire && <button onClick={refaire} className={`${boutonDiscret} shrink-0`}>Refaire</button>}
+        {refaire && <Bouton onClick={refaire} genre="discret" className="shrink-0">Refaire</Bouton>}
       </div>
-    </li>
+    </Carte>
   );
 }

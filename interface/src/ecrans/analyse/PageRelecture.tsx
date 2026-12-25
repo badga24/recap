@@ -4,7 +4,9 @@ import { adresseImage, api } from "@/api/evenements";
 import { useAction } from "@/api/useAction";
 import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
-import { bouton, boutonCadre, boutonDiscret } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Etapes } from "@/communs/Etapes";
 import { nomComplet } from "@/communs/textes";
 
@@ -37,7 +39,7 @@ export function PageRelecture({ id }: { id: number }) {
 
   return (
     <main className="mt-6">
-      <a href="#/" className="text-sm text-on-surface-variant hover:underline">← Tes événements</a>
+      <LienTexte href="#/" genre="retour">← Tes événements</LienTexte>
       <h2 className="mt-4 text-xl titre wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
       <Etapes evenement={id} ici="relecture" />
       <Alerte reessayer={recharger}>{erreur}</Alerte>
@@ -55,12 +57,12 @@ export function PageRelecture({ id }: { id: number }) {
             {lien.nb_sessions > 1 && `Vu par ${lien.nb_sessions} modèles · `}{reste > 1 ? `Encore ${reste}` : "La dernière"}
           </p>
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <button disabled={enCours} onClick={() => repondre(true)} aria-keyshortcuts="o" className={`${bouton} py-3`}>Oui</button>
-            <button disabled={enCours} onClick={() => repondre(false)} aria-keyshortcuts="n" className={`${boutonCadre} py-3 text-base`}>Non</button>
+            <Bouton disabled={enCours} onClick={() => repondre(true)} aria-keyshortcuts="o" className="py-3">Oui</Bouton>
+            <Bouton disabled={enCours} onClick={() => repondre(false)} aria-keyshortcuts="n" genre="cadre" className="py-3 text-base">Non</Bouton>
           </div>
           <div className="mt-2 flex justify-center gap-2">
-            <a href={`#/evenements/${id}/liens/${lien.extrait_id}`} className={boutonDiscret}>Corriger</a>
-            <button onClick={() => setRang(rang + 1)} aria-keyshortcuts="p" className={boutonDiscret}>Passer</button>
+            <Bouton en="a" href={`#/evenements/${id}/liens/${lien.extrait_id}`} genre="discret">Corriger</Bouton>
+            <Bouton onClick={() => setRang(rang + 1)} aria-keyshortcuts="p" genre="discret">Passer</Bouton>
           </div>
           <p className="mt-3 text-center text-xs text-on-surface-variant">Au clavier : O, N, P</p>
           <p role="status" className="text-center text-sm text-error">{message}</p>
@@ -80,7 +82,7 @@ function Preuve({ lien }: { lien: LienARelire }) {
   useEffect(() => {
     if (lien.source === "texte") void api.extrait(lien.extrait_id).then((e) => setTexte(e.texte ?? ""), () => setTexte("Ce texte n'a pas pu être lu."));
   }, [lien]);
-  if (lien.source === "texte") return <p className="rounded-xl border border-outline-variant bg-surface p-5 whitespace-pre-wrap wrap-anywhere">{texte}</p>;
+  if (lien.source === "texte") return <Carte en="p" className="whitespace-pre-wrap wrap-anywhere">{texte}</Carte>;
   const cent = (n: number | null) => `${(n ?? 0) * 100}%`;
   return (
     <div className="flex justify-center">

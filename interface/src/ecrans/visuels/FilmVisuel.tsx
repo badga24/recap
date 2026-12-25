@@ -1,7 +1,8 @@
 import { useAction } from "@/api/useAction";
 import { adressePage, studio, type Visuel } from "@/api/visuels";
 import { Avancement } from "@/bibliotheque/Avancement";
-import { bouton, boutonCadre, boutonDiscret, carte } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
 
 /** Ce qu'on emporte : la page, qui s'ouvre partout, et la vidéo pour les messageries. */
 export function FilmVisuel({ visuel: v, apres }: { visuel: Visuel; apres: () => Promise<void> }) {
@@ -12,22 +13,22 @@ export function FilmVisuel({ visuel: v, apres }: { visuel: Visuel; apres: () => 
   });
   const { etat, part, erreur, taille } = v.film;
   return (
-    <section className={carte}>
+    <Carte en="section">
       <h3 className="titre">Emporter</h3>
       <div className="mt-3 flex flex-wrap gap-2">
-        <a href={`${adressePage(v.id)}?telecharger=true`} className={boutonCadre}>Télécharger la page</a>
-        {etat === "pret" && <a href={`/api/visuels/${v.id}/film`} className={bouton}>Télécharger la vidéo ({Math.max(1, Math.round((taille ?? 0) / 1e6))} Mo)</a>}
-        {(etat === "absent" || etat === "echec") && <button disabled={enCours} onClick={() => faire(() => studio.filmer(v.id))} className={boutonCadre}>Faire la vidéo</button>}
+        <Bouton en="a" href={`${adressePage(v.id)}?telecharger=true`} genre="cadre">Télécharger la page</Bouton>
+        {etat === "pret" && <Bouton en="a" href={`/api/visuels/${v.id}/film`}>Télécharger la vidéo ({Math.max(1, Math.round((taille ?? 0) / 1e6))} Mo)</Bouton>}
+        {(etat === "absent" || etat === "echec") && <Bouton disabled={enCours} onClick={() => faire(() => studio.filmer(v.id))} genre="cadre">Faire la vidéo</Bouton>}
       </div>
       {etat === "en_cours" && (
         <div className="mt-3 text-sm">
           <p className="mb-2">Vidéo en cours : {Math.round(part * 100)} %. Elle prend quelques minutes, tu peux continuer.</p>
           <Avancement part={part} nom="Vidéo" />
-          <button onClick={() => faire(() => studio.annulerFilm(v.id))} className={`-mx-2 mt-1 ${boutonDiscret}`}>Annuler</button>
+          <Bouton onClick={() => faire(() => studio.annulerFilm(v.id))} genre="discret" className="-mx-2 mt-1">Annuler</Bouton>
         </div>
       )}
       <p role="status" className="mt-2 text-sm text-error wrap-anywhere">{message || erreur}</p>
       <p className="mt-2 text-sm text-on-surface-variant">La page se regarde dans un navigateur, sans Internet. La vidéo, verticale, s'envoie partout.</p>
-    </section>
+    </Carte>
   );
 }

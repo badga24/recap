@@ -2,6 +2,7 @@ import { travail } from "@/api/analyse";
 import { api } from "@/api/evenements";
 import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
+import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Etapes } from "@/communs/Etapes";
 import { GroupeDeVisages } from "./GroupeDeVisages";
 
@@ -23,13 +24,13 @@ export function PageVisages({ id }: { id: number }) {
 
   return (
     <main className="mt-6">
-      <a href="#/" className="text-sm text-on-surface-variant hover:underline">← Tes événements</a>
+      <LienTexte href="#/" genre="retour">← Tes événements</LienTexte>
       <h2 className="mt-4 text-xl titre wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
       <Etapes evenement={id} ici="visages" />
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {donnees && groupes.length === 0 && (
         <p className="text-on-surface-variant">
-          Aucun visage trouvé pour l'instant. <a href={`#/evenements/${id}/analyse`} className="text-tertiary underline">Lance la recherche des visages.</a>
+          Aucun visage trouvé pour l'instant. <LienTexte href={`#/evenements/${id}/analyse`}>Lance la recherche des visages.</LienTexte>
         </p>
       )}
       {vus.length > 0 && (

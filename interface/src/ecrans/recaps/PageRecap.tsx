@@ -4,7 +4,9 @@ import { api } from "@/api/evenements";
 import { recits, type Cible, type RecapOuvert } from "@/api/recaps";
 import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
-import { boutonDiscret, carte } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { LienTexte } from "@/bibliotheque/LienTexte";
 import { CarteSession } from "@/communs/CarteSession";
 import { FormulaireRecap } from "@/communs/FormulaireRecap";
 import { compter } from "@/communs/textes";
@@ -23,7 +25,7 @@ export function PageRecap({ id }: { id: number }) {
 
   return (
     <main className="mt-6">
-      <a href="#/" className="text-sm text-on-surface-variant hover:underline">← Accueil</a>
+      <LienTexte href="#/" genre="retour">← Accueil</LienTexte>
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {recap && (
         <>
@@ -60,7 +62,7 @@ function EnTete({ recap, apres }: { recap: RecapOuvert; apres: () => Promise<voi
             setOuvert(false);
           }}
         />
-        <button onClick={supprimer} className={boutonDiscret}>Supprimer ce récap</button>
+        <Bouton onClick={supprimer} genre="discret">Supprimer ce récap</Bouton>
       </div>
     );
   }
@@ -70,7 +72,7 @@ function EnTete({ recap, apres }: { recap: RecapOuvert; apres: () => Promise<voi
         <h2 className="text-xl titre wrap-anywhere">{recap.titre}</h2>
         <p className="text-sm text-on-surface-variant wrap-anywhere">{recap.evenements.map((e) => e.nom).join(", ")}</p>
       </div>
-      <button onClick={() => setOuvert(true)} className={boutonDiscret}>Modifier</button>
+      <Bouton onClick={() => setOuvert(true)} genre="discret">Modifier</Bouton>
     </div>
   );
 }
@@ -80,13 +82,13 @@ function LigneHistoire({ cible: h, recap, evenement, enCours }: { cible: Cible; 
   const derniere = h.versions[0];
   const nouvelle = derniere?.faite && derniere !== choisie;
   return (
-    <li className={carte}>
+    <Carte en="li">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium wrap-anywhere">{h.nom}</p>
-        {choisie && <a href={`#/histoires/${nouvelle ? derniere.id : choisie.id}`} className="text-tertiary underline">{nouvelle ? "Comparer la nouvelle version" : "Lire l'histoire"}</a>}
-        {choisie && <a href={`#/recaps/${recap}/visuel/${h.personne_id ?? 0}`} className="text-tertiary underline">{h.visuels.some((v) => v.faite) ? "Voir en images" : "Mettre en images"}</a>}
+        {choisie && <LienTexte href={`#/histoires/${nouvelle ? derniere.id : choisie.id}`}>{nouvelle ? "Comparer la nouvelle version" : "Lire l'histoire"}</LienTexte>}
+        {choisie && <LienTexte href={`#/recaps/${recap}/visuel/${h.personne_id ?? 0}`}>{h.visuels.some((v) => v.faite) ? "Voir en images" : "Mettre en images"}</LienTexte>}
         {!choisie && !h.assez && (
-          <a href={h.personne_id === null ? `#/evenements/${evenement}` : `#/personnes/${h.personne_id}`} className="text-tertiary underline">Ajouter une anecdote</a>
+          <LienTexte href={h.personne_id === null ? `#/evenements/${evenement}` : `#/personnes/${h.personne_id}`}>Ajouter une anecdote</LienTexte>
         )}
       </div>
       <p className="text-sm text-on-surface-variant">
@@ -98,6 +100,6 @@ function LigneHistoire({ cible: h, recap, evenement, enCours }: { cible: Cible; 
       {h.visuels.some((v) => v.choisie && v.a_revoir) && <p className="mt-1 text-sm text-warning">Les images ne suivent plus l'histoire choisie.</p>}
       {choisie?.a_revoir && <p className="mt-1 text-sm text-warning">À revoir : des faits utilisés ont été corrigés depuis.</p>}
       {derniere?.echec && <p className="mt-1 text-sm text-error wrap-anywhere">{derniere.echec}</p>}
-    </li>
+    </Carte>
   );
 }

@@ -1,7 +1,8 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { useAction } from "@/api/useAction";
 import { studio, type Marque, type Musique } from "@/api/visuels";
-import { champ } from "@/bibliotheque/styles";
+import { Etiquette, Liste } from "@/bibliotheque/Champs";
+import { LienTexte } from "@/bibliotheque/LienTexte";
 
 type Props = {
   marques: Marque[];
@@ -29,24 +30,24 @@ export function ChoixHabillage({ marques, musiques, marque, musique, changer, re
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <label className="block text-sm">
+      <Etiquette>
         Signature
-        <select value={marque} onChange={(e) => changer({ marque: Number(e.target.value) })} className={champ}>
+        <Liste value={marque} onChange={(e) => changer({ marque: Number(e.target.value) })}>
           {marques.map((m) => <option key={m.id} value={m.id}>{m.nom}{m.fourni && " (modèle)"}</option>)}
-        </select>
-        <a href={`#/marques/${marque}`} className="mt-1 inline-block text-tertiary underline">Voir ou changer les signatures</a>
-      </label>
+        </Liste>
+        <LienTexte href={`#/marques/${marque}`} className="mt-1 inline-block">Voir ou changer les signatures</LienTexte>
+      </Etiquette>
       <div className="text-sm">
         <label>
           Musique
-          <select value={musique} onChange={(e) => changer({ musique: e.target.value })} className={champ}>
+          <Liste value={musique} onChange={(e) => changer({ musique: e.target.value })}>
             <option value="">Aucune</option>
             {musiques.map((m) => <option key={m.id} value={m.id}>{m.nom}</option>)}
-          </select>
+          </Liste>
         </label>
         <div className="mt-1 flex flex-wrap gap-x-4">
-          <button type="button" disabled={enCours} onClick={() => fichier.current?.click()} className="text-tertiary underline">{enCours ? "Ajout…" : "Ajouter un morceau"}</button>
-          {musique && <button type="button" onClick={() => setEcoute(!ecoute)} className="text-tertiary underline">{ecoute ? "Fermer" : "Écouter"}</button>}
+          <LienTexte en="button" type="button" disabled={enCours} onClick={() => fichier.current?.click()}>{enCours ? "Ajout…" : "Ajouter un morceau"}</LienTexte>
+          {musique && <LienTexte en="button" type="button" onClick={() => setEcoute(!ecoute)}>{ecoute ? "Fermer" : "Écouter"}</LienTexte>}
         </div>
         <input ref={fichier} type="file" accept="audio/*" onChange={ajouter} className="hidden" />
         {ecoute && musique && <audio controls autoPlay src={`/api/musiques/${musique}`} className="mt-2 w-full" />}

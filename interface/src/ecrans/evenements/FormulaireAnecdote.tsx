@@ -1,7 +1,9 @@
 import type { FormEvent } from "react";
 import type { Anecdote, FicheAnecdote, Nomme, Personne } from "@/api/evenements";
 import { useAction } from "@/api/useAction";
-import { bouton, boutonDiscret, champ } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { Etiquette, Liste, Zone } from "@/bibliotheque/Champs";
 import { nomComplet } from "@/communs/textes";
 
 type Props = {
@@ -34,19 +36,18 @@ export function FormulaireAnecdote({ anecdote, participants, enregistrer, fermer
   };
 
   return (
-    <form onSubmit={envoyer} noValidate className="mt-3 rounded-xl border border-outline-variant bg-surface p-5">
-      <label className="block text-sm">
+    <Carte en="form" onSubmit={envoyer} noValidate className="mt-3">
+      <Etiquette>
         Ce qui s'est passé
-        <textarea
+        <Zone
           name="texte"
           rows={4}
           maxLength={10000}
           autoFocus
           defaultValue={anecdote?.texte}
           placeholder="Karim devait garder les clés. Léa les a retrouvées dans le frigo."
-          className={champ}
         />
-      </label>
+      </Etiquette>
       {personnes.length > 0 ? (
         <>
           <fieldset className="mt-3 text-sm">
@@ -65,22 +66,22 @@ export function FormulaireAnecdote({ anecdote, participants, enregistrer, fermer
               ))}
             </div>
           </fieldset>
-          <label className="mt-3 block text-sm">
+          <Etiquette className="mt-3">
             Racontée par
-            <select name="auteur" defaultValue={anecdote?.auteur?.id ?? ""} className={champ}>
+            <Liste name="auteur" defaultValue={anecdote?.auteur?.id ?? ""}>
               <option value="">Moi</option>
               {personnes.map((p) => <option key={p.id} value={p.id}>{nomComplet(p)}</option>)}
-            </select>
-          </label>
+            </Liste>
+          </Etiquette>
         </>
       ) : (
         <p className="mt-2 text-sm text-on-surface-variant">Ajoute d'abord les participants pour dire qui est concerné. Tu peux aussi le faire après.</p>
       )}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button disabled={enCours} className={bouton}>Enregistrer</button>
-        <button type="button" onClick={fermer} className={boutonDiscret}>Annuler</button>
+        <Bouton disabled={enCours}>Enregistrer</Bouton>
+        <Bouton type="button" onClick={fermer} genre="discret">Annuler</Bouton>
         <p role="status" className="text-sm text-error">{message}</p>
       </div>
-    </form>
+    </Carte>
   );
 }

@@ -3,7 +3,9 @@ import { travail } from "@/api/analyse";
 import { recits, type RecapOuvert } from "@/api/recaps";
 import { useAction } from "@/api/useAction";
 import { useDonnees } from "@/api/useDonnees";
-import { bouton, carte, champ } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { Case, Etiquette, Liste, Saisie } from "@/bibliotheque/Champs";
 
 type Props = {
   recap: Pick<RecapOuvert, "id" | "histoires">;
@@ -41,42 +43,40 @@ export function FormulaireRaconter({ recap, apres, depuis }: Props) {
   const basculer = (p: number | null) => setCibles(cibles.includes(p) ? cibles.filter((x) => x !== p) : [...cibles, p]);
 
   return (
-    <form onSubmit={lancer} className={carte}>
+    <Carte en="form" onSubmit={lancer}>
       {!depuis && (
         <fieldset>
           <legend className="titre">Écrire les histoires</legend>
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
             {possibles.map((h) => (
-              <label key={h.personne_id ?? 0} className="flex items-center gap-2 py-1">
-                <input type="checkbox" checked={cibles.includes(h.personne_id)} onChange={() => basculer(h.personne_id)} />{h.nom}
-              </label>
+              <Case key={h.personne_id ?? 0} className="py-1" checked={cibles.includes(h.personne_id)} onChange={() => basculer(h.personne_id)}>{h.nom}</Case>
             ))}
           </div>
         </fieldset>
       )}
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm">Ton<select name="ton" className={champ}>{donnees.tons.map((t) => <option key={t.id} value={t.id}>{t.nom}</option>)}</select></label>
-        <label className="block text-sm">
+        <Etiquette>Ton<Liste name="ton">{donnees.tons.map((t) => <option key={t.id} value={t.id}>{t.nom}</option>)}</Liste></Etiquette>
+        <Etiquette>
           Modèle
-          <select value={moteur} onChange={(e) => setMoteur(Number(e.target.value))} className={champ}>
+          <Liste value={moteur} onChange={(e) => setMoteur(Number(e.target.value))}>
             <option value={0}>À choisir</option>
             {donnees.moteurs.map((m) => <option key={m.id} value={m.id} disabled={!m.pret}>{m.nom}{m.en_ligne ? " (en ligne)" : ""}{m.pret ? "" : ` : ${m.detail.toLowerCase()}`}</option>)}
-          </select>
-        </label>
+          </Liste>
+        </Etiquette>
       </div>
-      <label className="mt-3 block text-sm">Indications, si tu en as<input name="indications" maxLength={1000} placeholder="Plus court, moins moqueur…" className={champ} /></label>
+      <Etiquette className="mt-3">Indications, si tu en as<Saisie name="indications" maxLength={1000} placeholder="Plus court, moins moqueur…" /></Etiquette>
       {choisi?.en_ligne && (
         <>
-          <label className="mt-3 block text-sm">Modèle exact, si tu veux en imposer un<input name="modele" maxLength={120} placeholder={choisi.modele ?? "Celui par défaut"} className={champ} /></label>
+          <Etiquette className="mt-3">Modèle exact, si tu veux en imposer un<Saisie name="modele" maxLength={120} placeholder={choisi.modele ?? "Celui par défaut"} /></Etiquette>
           <p className="mt-3 text-sm text-on-surface-variant">
             Partent vers {choisi.nom} : les faits chiffrés, tes anecdotes et le guide de ton, avec des numéros à la place des noms. Aucune photo.
           </p>
         </>
       )}
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <button disabled={enCours} className={bouton}>{enCours ? "Lancement…" : depuis ? "Refaire" : "Écrire"}</button>
+        <Bouton disabled={enCours}>{enCours ? "Lancement…" : depuis ? "Refaire" : "Écrire"}</Bouton>
         <p role="status" className="text-sm text-error">{message}</p>
       </div>
-    </form>
+    </Carte>
   );
 }

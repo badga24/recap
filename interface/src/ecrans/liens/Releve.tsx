@@ -2,7 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { raison } from "@/api/client";
 import { api, type Extrait, type Famille, type FicheLien, type Lien, type Personne } from "@/api/evenements";
 import { useAction } from "@/api/useAction";
-import { alerte, boutonDiscret, pastille, pastilleCochee } from "@/bibliotheque/styles";
+import { Alerte } from "@/bibliotheque/Alerte";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { Pastille } from "@/bibliotheque/Pastille";
 import { nomComplet } from "@/communs/textes";
 import { ChoixLiens } from "./ChoixLiens";
 
@@ -18,7 +21,7 @@ export function Releve({ id, participants, familles }: Props) {
   const charger = useCallback(async () => setExtrait(await api.extrait(id)), [id]);
   useEffect(() => void charger().catch((e) => setErreur(raison(e))), [charger]);
 
-  if (erreur) return <p role="alert" className={`mt-4 ${alerte}`}>{erreur}</p>;
+  if (erreur) return <Alerte>{erreur}</Alerte>;
   if (!extrait) return null;
 
   const { personnes, liens } = extrait;
@@ -48,11 +51,9 @@ export function Releve({ id, participants, familles }: Props) {
     void faire(() => api.enlever(id, p.id));
   };
 
-  const onglet = (actif: boolean) => (actif ? pastilleCochee : pastille);
-
   return (
     <>
-      {!image && <p className="mt-3 rounded-xl border border-outline-variant bg-surface p-5 whitespace-pre-wrap wrap-anywhere">{extrait.texte}</p>}
+      {!image && <Carte en="p" className="mt-3 whitespace-pre-wrap wrap-anywhere">{extrait.texte}</Carte>}
 
       <section aria-labelledby="qui" className="mt-6">
         <h2 id="qui" className="text-lg titre">{image ? "Qui est sur l'image" : "De qui parle ce texte"}</h2>
@@ -61,38 +62,38 @@ export function Releve({ id, participants, familles }: Props) {
         )}
         <div className="mt-3 flex flex-wrap gap-2">
           {personnes.map((p) => (
-            <button key={p.id} aria-pressed={p.id === sujet} onClick={() => setChoisi(p.id)} className={onglet(p.id === sujet)}>
+            <Pastille key={p.id} aria-pressed={p.id === sujet} onClick={() => setChoisi(p.id)} etat={p.id === sujet ? "cochee" : "libre"}>
               {nomComplet(p)}
-            </button>
+            </Pastille>
           ))}
-          <button aria-pressed={sujet === null} onClick={() => setChoisi("source")} className={onglet(sujet === null)}>
+          <Pastille aria-pressed={sujet === null} onClick={() => setChoisi("source")} etat={sujet === null ? "cochee" : "libre"}>
             {image ? "L'image entière" : "Le texte entier"}
-          </button>
+          </Pastille>
           {absents.map((p) => (
-            <button
+            <Pastille
               key={p.id}
               disabled={enCours}
               onClick={() => placer(p)}
               aria-label={`Ajouter ${nomComplet(p)}`}
-              className={`${pastille} border-dashed text-on-surface-variant`}
+              etat="proposee"
             >
               + {nomComplet(p)}
-            </button>
+            </Pastille>
           ))}
         </div>
       </section>
 
       <p role="status" className="mt-3 min-h-5 text-sm text-error">{message}</p>
 
-      <section aria-labelledby="sujet" className="mt-3 rounded-xl border border-outline-variant bg-surface p-5">
+      <Carte en="section" aria-labelledby="sujet" className="mt-3">
         <div className="flex items-center justify-between gap-2">
           <h3 id="sujet" className="titre wrap-anywhere">
             {personne ? nomComplet(personne) : image ? "L'image entière" : "Le texte entier"}
           </h3>
           {personne && !personne.concernee && (
-            <button disabled={enCours} onClick={() => enlever(personne)} className={boutonDiscret}>
+            <Bouton disabled={enCours} onClick={() => enlever(personne)} genre="discret">
               {image ? "Enlever de l'image" : "Enlever du texte"}
-            </button>
+            </Bouton>
           )}
         </div>
         <ChoixLiens
@@ -104,7 +105,7 @@ export function Releve({ id, participants, familles }: Props) {
           ajouter={ajouter}
           retirer={retirer}
         />
-      </section>
+      </Carte>
     </>
   );
 }

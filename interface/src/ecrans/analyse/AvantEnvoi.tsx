@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { travail, type FamilleSuivie, type Moteur } from "@/api/analyse";
 import { raison } from "@/api/client";
-import { boutonDiscret, carte } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
 import { compter } from "@/communs/textes";
 
 type Apercu = Awaited<ReturnType<typeof travail.apercu>>;
@@ -23,13 +24,13 @@ export function AvantEnvoi({ evenement, moteur, familles }: { evenement: number;
   };
 
   return (
-    <section className={`mt-4 text-sm ${carte}`}>
+    <Carte en="section" className="mt-4 text-sm">
       <h3 className="titre">Ce qui part vers {moteur.nom}</h3>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-on-surface-variant">
         {combien("image") > 0 && <li>{compter(combien("image"), "image")}, en copie réduite, sans lieu ni date. Les visages y sont visibles, avec un numéro à la place du nom.</li>}
         {combien("texte") > 0 && <li>{compter(combien("texte"), "texte")}, les noms et surnoms connus étant remplacés par des numéros.</li>}
       </ul>
-      {!apercus && <button onClick={voir} className={`-mx-2 mt-1 ${boutonDiscret}`}>Voir un exemple exact</button>}
+      {!apercus && <Bouton onClick={voir} genre="discret" className="-mx-2 mt-1">Voir un exemple exact</Bouton>}
       {erreur && <p className="text-error">{erreur}</p>}
       {apercus?.map((a) => (
         <div key={a.extrait_id} className="mt-3">
@@ -37,6 +38,6 @@ export function AvantEnvoi({ evenement, moteur, familles }: { evenement: number;
           <pre className="mt-2 max-h-56 overflow-auto rounded-lg bg-surface-container p-3 text-xs">{JSON.stringify(a.demande, null, 1)}</pre>
         </div>
       ))}
-    </section>
+    </Carte>
   );
 }

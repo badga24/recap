@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from "react";
 import type { Evenement } from "@/api/evenements";
 import { useAction } from "@/api/useAction";
-import { bouton, boutonDiscret, champ } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { Case, Etiquette, Saisie } from "@/bibliotheque/Champs";
 
 type Props = {
   evenements: Pick<Evenement, "id" | "nom">[];
@@ -24,24 +26,21 @@ export function FormulaireRecap({ evenements, depart, valider, annuler }: Props)
   };
 
   return (
-    <form onSubmit={envoyer} noValidate className="mt-3 rounded-xl border border-outline-variant bg-surface p-5">
-      <label className="block text-sm">Titre<input name="titre" defaultValue={depart?.titre} autoFocus maxLength={120} placeholder="Notre année 2026" className={champ} /></label>
+    <Carte en="form" onSubmit={envoyer} noValidate className="mt-3">
+      <Etiquette>Titre<Saisie name="titre" defaultValue={depart?.titre} autoFocus maxLength={120} placeholder="Notre année 2026" /></Etiquette>
       <fieldset className="mt-3">
         <legend className="text-sm">Événements racontés</legend>
         <div className="mt-1 max-h-60 overflow-y-auto">
           {evenements.map((e) => (
-            <label key={e.id} className="flex items-center gap-2 py-1">
-              <input type="checkbox" checked={choisis.includes(e.id)} onChange={() => setChoisis(choisis.includes(e.id) ? choisis.filter((x) => x !== e.id) : [...choisis, e.id])} />
-              <span className="wrap-anywhere">{e.nom}</span>
-            </label>
+            <Case key={e.id} className="py-1" checked={choisis.includes(e.id)} onChange={() => setChoisis(choisis.includes(e.id) ? choisis.filter((x) => x !== e.id) : [...choisis, e.id])}><span className="wrap-anywhere">{e.nom}</span></Case>
           ))}
         </div>
       </fieldset>
       <div className="mt-3 flex items-center gap-2">
-        <button disabled={enCours} className={bouton}>Enregistrer</button>
-        <button type="button" onClick={annuler} className={boutonDiscret}>Annuler</button>
+        <Bouton disabled={enCours}>Enregistrer</Bouton>
+        <Bouton type="button" onClick={annuler} genre="discret">Annuler</Bouton>
         <p role="status" className="text-sm text-error">{message}</p>
       </div>
-    </form>
+    </Carte>
   );
 }

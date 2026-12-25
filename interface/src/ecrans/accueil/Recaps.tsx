@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Evenement } from "@/api/evenements";
 import { recits } from "@/api/recaps";
 import { useDonnees } from "@/api/useDonnees";
-import { boutonCadre } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
 import { FormulaireRecap } from "@/communs/FormulaireRecap";
 
 export function Recaps({ evenements }: { evenements: Evenement[] }) {
@@ -14,7 +14,7 @@ export function Recaps({ evenements }: { evenements: Evenement[] }) {
     <section aria-labelledby="recaps">
       <div className="flex items-center justify-between">
         <h2 id="recaps" className="text-2xl titre">Tes récaps</h2>
-        {!nouveau && <button onClick={() => setNouveau(true)} className={boutonCadre}>Nouveau récap</button>}
+        {!nouveau && <Bouton onClick={() => setNouveau(true)} genre="cadre">Nouveau récap</Bouton>}
       </div>
       {nouveau && (
         <FormulaireRecap

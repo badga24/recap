@@ -2,7 +2,9 @@ import { useState } from "react";
 import { adresseImage } from "@/api/evenements";
 import { useAction } from "@/api/useAction";
 import { ENTREES, MODELES, studio, type SceneVisuelle, type Visuel } from "@/api/visuels";
-import { bouton, boutonDiscret, carte, champ } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { Case, Etiquette, Liste, Saisie } from "@/bibliotheque/Champs";
 
 type Props = { visuel: Visuel; montrer: (scene: number) => void; apres: (id?: number) => Promise<void> };
 type Changee = SceneVisuelle & { dessin: boolean };
@@ -24,7 +26,7 @@ export function ScenesVisuel({ visuel: v, montrer, apres }: Props) {
       <h3 className="text-lg titre">Les scènes</h3>
       <ol className="mt-3 space-y-2">
         {scenes.map((s, n) => (
-          <li key={s.id} className={carte}>
+          <Carte en="li" key={s.id}>
             <div className="flex items-start gap-3">
               {s.images[0] !== undefined && <img src={adresseImage(s.images[0], 200)} alt="" loading="lazy" className="size-14 rounded-lg object-cover" />}
               <div className="min-w-0 flex-1">
@@ -33,17 +35,17 @@ export function ScenesVisuel({ visuel: v, montrer, apres }: Props) {
               </div>
             </div>
             <div className="-mx-2 mt-1">
-              <button onClick={() => { montrer(n + 1); scrollTo({ top: 0, behavior: "smooth" }); }} className={boutonDiscret}>Voir</button>
-              <button onClick={() => setOuverte(ouverte === s.id ? undefined : s.id)} aria-expanded={ouverte === s.id} className={boutonDiscret}>Modifier</button>
+              <Bouton onClick={() => { montrer(n + 1); scrollTo({ top: 0, behavior: "smooth" }); }} genre="discret">Voir</Bouton>
+              <Bouton onClick={() => setOuverte(ouverte === s.id ? undefined : s.id)} aria-expanded={ouverte === s.id} genre="discret">Modifier</Bouton>
             </div>
             {ouverte === s.id && <Reglages scene={s} visuel={v} changer={(x) => changer(s.id, x)} />}
-          </li>
+          </Carte>
         ))}
       </ol>
       {changees.length > 0 && (
         <div className="sticky bottom-3 mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-primary bg-surface p-3">
-          <button disabled={enCours} onClick={enregistrer} className={bouton}>Appliquer</button>
-          <button onClick={() => setScenes(v.scenes.map((s) => ({ ...s, dessin: s.dessine })))} className={boutonDiscret}>Annuler</button>
+          <Bouton disabled={enCours} onClick={enregistrer}>Appliquer</Bouton>
+          <Bouton onClick={() => setScenes(v.scenes.map((s) => ({ ...s, dessin: s.dessine })))} genre="discret">Annuler</Bouton>
           <p role="status" className="text-sm text-error">{message}</p>
         </div>
       )}
@@ -60,22 +62,22 @@ function Reglages({ scene: s, visuel: v, changer }: { scene: Changee; visuel: Vi
   return (
     <div className="mt-2 border-t border-outline-variant pt-3">
       <div className="grid gap-3 sm:grid-cols-3">
-        <label className="block text-sm">
+        <Etiquette>
           Présentation
-          <select value={s.modele} onChange={(e) => changer({ modele: e.target.value, images: s.images.slice(0, v.bornes[e.target.value]![1]) })} className={champ}>
+          <Liste value={s.modele} onChange={(e) => changer({ modele: e.target.value, images: s.images.slice(0, v.bornes[e.target.value]![1]) })}>
             {s.modeles.filter((m) => v.bornes[m]![0] <= v.images.length).map((m) => <option key={m} value={m}>{MODELES[m]}</option>)}
-          </select>
-        </label>
-        <label className="block text-sm">
+          </Liste>
+        </Etiquette>
+        <Etiquette>
           Durée, en secondes
-          <input type="number" min={3} max={15} value={Math.round(s.duree_ms / 1000)} onChange={(e) => changer({ duree_ms: Math.min(15, Math.max(1, Number(e.target.value))) * 1000 })} className={champ} />
-        </label>
-        <label className="block text-sm">
+          <Saisie type="number" min={3} max={15} value={Math.round(s.duree_ms / 1000)} onChange={(e) => changer({ duree_ms: Math.min(15, Math.max(1, Number(e.target.value))) * 1000 })} />
+        </Etiquette>
+        <Etiquette>
           Arrivée
-          <select value={s.entree} onChange={(e) => changer({ entree: e.target.value })} className={champ}>
+          <Liste value={s.entree} onChange={(e) => changer({ entree: e.target.value })}>
             {v.entrees.map((x) => <option key={x} value={x}>{ENTREES[x]}</option>)}
-          </select>
-        </label>
+          </Liste>
+        </Etiquette>
       </div>
       {maxi > 0 && v.images.length > 0 && (
         <fieldset className="mt-3">
@@ -91,7 +93,7 @@ function Reglages({ scene: s, visuel: v, changer }: { scene: Changee; visuel: Vi
           </div>
         </fieldset>
       )}
-      {s.dessine && <label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={s.dessin} onChange={(e) => changer({ dessin: e.target.checked })} />Garder le dessin</label>}
+      {s.dessine && <Case className="mt-3 text-sm" checked={s.dessin} onChange={(e) => changer({ dessin: e.target.checked })}>Garder le dessin</Case>}
     </div>
   );
 }

@@ -2,7 +2,9 @@ import { useState } from "react";
 import { adresseImage } from "@/api/evenements";
 import { recits, type Histoire } from "@/api/recaps";
 import { useAction } from "@/api/useAction";
-import { bouton, boutonDiscret, carte, champ } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { Etiquette, Saisie, Zone } from "@/bibliotheque/Champs";
 
 /** Corriger à la main. L'ancienne version est gardée, et la nouvelle devient la version choisie. */
 export function EditionHistoire({ histoire, annuler }: { histoire: Histoire; annuler: () => void }) {
@@ -22,13 +24,13 @@ export function EditionHistoire({ histoire, annuler }: { histoire: Histoire; ann
 
   return (
     <div className="mt-6 space-y-4">
-      <label className="block text-sm">Titre<input value={titre} onChange={(e) => setTitre(e.target.value)} maxLength={100} className={champ} /></label>
+      <Etiquette>Titre<Saisie value={titre} onChange={(e) => setTitre(e.target.value)} maxLength={100} /></Etiquette>
       {scenes.map((s, n) => (
-        <div key={s.id} className={carte}>
-          <label className="block text-sm">
+        <Carte key={s.id}>
+          <Etiquette>
             Scène {n + 1} · {s.role}
-            <textarea value={s.texte} onChange={(e) => changer(s.id, { texte: e.target.value })} rows={3} maxLength={300} className={champ} />
-          </label>
+            <Zone value={s.texte} onChange={(e) => changer(s.id, { texte: e.target.value })} rows={3} maxLength={300} />
+          </Etiquette>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {s.images.map((i) => (
               <button key={i} onClick={() => changer(s.id, { images: s.images.filter((x) => x !== i) })} aria-label="Retirer cette photo" className="group relative">
@@ -37,13 +39,13 @@ export function EditionHistoire({ histoire, annuler }: { histoire: Histoire; ann
               </button>
             ))}
             <span className="grow" />
-            <button onClick={() => setScenes(scenes.filter((x) => x !== s))} disabled={scenes.length === 1} className={boutonDiscret}>Retirer la scène</button>
+            <Bouton onClick={() => setScenes(scenes.filter((x) => x !== s))} disabled={scenes.length === 1} genre="discret">Retirer la scène</Bouton>
           </div>
-        </div>
+        </Carte>
       ))}
       <div className="flex flex-wrap items-center gap-2">
-        <button disabled={enCours} onClick={enregistrer} className={bouton}>Enregistrer</button>
-        <button onClick={annuler} className={boutonDiscret}>Annuler</button>
+        <Bouton disabled={enCours} onClick={enregistrer}>Enregistrer</Bouton>
+        <Bouton onClick={annuler} genre="discret">Annuler</Bouton>
         <p role="status" className="text-sm text-error">{message}</p>
       </div>
     </div>

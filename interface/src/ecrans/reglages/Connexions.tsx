@@ -3,8 +3,10 @@ import { commande, portes, type Acces, type Accueil, type Connexion } from "@/ap
 import { useAction } from "@/api/useAction";
 import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { Etiquette, Liste, Saisie } from "@/bibliotheque/Champs";
 import { Copier } from "@/bibliotheque/Copier";
-import { bouton, boutonDiscret, carte, champ } from "@/bibliotheque/styles";
 import { AdresseEnLigne } from "@/communs/AdresseEnLigne";
 import { moment } from "@/communs/textes";
 
@@ -44,7 +46,7 @@ function Ligne({ connexion: x, apres }: { connexion: Connexion; apres: () => Pro
     await apres();
   });
   return (
-    <li className={carte}>
+    <Carte en="li">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-medium wrap-anywhere">{x.nom}</p>
@@ -54,10 +56,10 @@ function Ligne({ connexion: x, apres }: { connexion: Connexion; apres: () => Pro
             {x.vue_le ? ` · dernière activité : ${moment(`${x.vue_le}Z`)}` : " · pas encore utilisée"}
           </p>
         </div>
-        <button disabled={enCours} onClick={couper} className={boutonDiscret}>Couper</button>
+        <Bouton disabled={enCours} onClick={couper} genre="discret">Couper</Bouton>
       </div>
       <p role="status" className="text-sm text-error">{message}</p>
-    </li>
+    </Carte>
   );
 }
 
@@ -76,35 +78,35 @@ function Relier({ accueil: a, apres }: { accueil: Accueil; apres: (a: { nom: str
     });
   };
   return (
-    <form onSubmit={relier} className={`space-y-3 ${carte}`}>
+    <Carte en="form" onSubmit={relier} className="space-y-3">
       <p className="font-medium">Relier une IA</p>
       {a.apps.length > 0 && <p className="text-sm text-on-surface-variant">Trouvées sur cet ordinateur : {a.apps.join(", ")}.</p>}
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm">Nom<input name="nom" required maxLength={60} defaultValue={enLigne ? "" : libre ?? ""} key={String(enLigne)} placeholder="ChatGPT" className={champ} /></label>
-        <label className="block text-sm">
+        <Etiquette>Nom<Saisie name="nom" required maxLength={60} defaultValue={enLigne ? "" : libre ?? ""} key={String(enLigne)} placeholder="ChatGPT" /></Etiquette>
+        <Etiquette>
           Où elle se trouve
-          <select value={enLigne ? "oui" : "non"} onChange={(e) => setEnLigne(e.target.value === "oui")} className={champ}>
+          <Liste value={enLigne ? "oui" : "non"} onChange={(e) => setEnLigne(e.target.value === "oui")}>
             <option value="non">Une app sur cet ordinateur</option>
             <option value="oui" disabled={!a.exterieur.ouverte}>En ligne{a.exterieur.ouverte ? "" : " (ouvre d'abord l'adresse)"}</option>
-          </select>
-        </label>
-        <label className="block text-sm">
+          </Liste>
+        </Etiquette>
+        <Etiquette>
           Accès
-          <select name="jours" key={String(enLigne)} defaultValue={enLigne ? "7" : ""} className={champ}>
+          <Liste name="jours" key={String(enLigne)} defaultValue={enLigne ? "7" : ""}>
             {!enLigne && <option value="">Jusqu'à ce que je le coupe</option>}
             <option value="1">Un jour</option>
             <option value="7">7 jours</option>
             <option value="30">30 jours</option>
-          </select>
-        </label>
+          </Liste>
+        </Etiquette>
       </div>
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" name="images" className="mt-1" />
         <span>Elle peut voir les images des analyses que je lui confie. Sans cela, elle ne reçoit que du texte.</span>
       </label>
-      <button disabled={enCours} className={bouton}>Créer l'accès</button>
+      <Bouton disabled={enCours}>Créer l'accès</Bouton>
       <p role="status" className="text-sm text-error">{message}</p>
-    </form>
+    </Carte>
   );
 }
 

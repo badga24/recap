@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { raison, Refus } from "@/api/client";
 import { api, type EvenementOuvert, type Fichier } from "@/api/evenements";
-import { alerte } from "@/bibliotheque/styles";
+import { Alerte } from "@/bibliotheque/Alerte";
+import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Etapes } from "@/communs/Etapes";
 import { Anecdotes } from "./Anecdotes";
 import { CarteFichier } from "./CarteFichier";
@@ -37,11 +38,11 @@ export function PageEvenement({ id }: { id: number }) {
 
   return (
     <main className="mt-6">
-      <a href="#/" className="text-sm text-on-surface-variant hover:underline">← Tes événements</a>
+      <LienTexte href="#/" genre="retour">← Tes événements</LienTexte>
       {erreur && (
-        <p role="alert" className={`mt-4 ${alerte}`}>
+        <Alerte>
           {erreur} <button onClick={charger} className="underline">Réessayer</button>
-        </p>
+        </Alerte>
       )}
       {evenement && (
         <>

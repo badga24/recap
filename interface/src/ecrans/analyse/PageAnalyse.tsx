@@ -5,7 +5,10 @@ import { useAction } from "@/api/useAction";
 import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Avancement } from "@/bibliotheque/Avancement";
-import { bouton, carte } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { Etiquette, Liste } from "@/bibliotheque/Champs";
+import { LienTexte } from "@/bibliotheque/LienTexte";
 import { CarteSession } from "@/communs/CarteSession";
 import { Etapes } from "@/communs/Etapes";
 import { environ } from "@/communs/textes";
@@ -47,12 +50,12 @@ export function PageAnalyse({ id }: { id: number }) {
 
   return (
     <main className="mt-6">
-      <a href="#/" className="text-sm text-on-surface-variant hover:underline">← Tes événements</a>
+      <LienTexte href="#/" genre="retour">← Tes événements</LienTexte>
       <h2 className="mt-4 text-xl titre wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
       <Etapes evenement={id} ici="analyse" />
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {donnees && familles.every((f) => f.total === 0) && (
-        <p className="text-on-surface-variant">Rien à analyser pour l'instant. <a href={`#/evenements/${id}`} className="text-tertiary underline">Dépose des photos ou raconte une anecdote.</a></p>
+        <p className="text-on-surface-variant">Rien à analyser pour l'instant. <LienTexte href={`#/evenements/${id}`}>Dépose des photos ou raconte une anecdote.</LienTexte></p>
       )}
       {donnees && familles.some((f) => f.total > 0) && (
         <>
@@ -75,11 +78,12 @@ export function PageAnalyse({ id }: { id: number }) {
                     <div className="mt-2"><Avancement part={f.faits / f.total} nom={f.nom} /></div>
                   </div>
                   {!fini && (
-                    <select
+                    <Liste
+                      genre="petite"
                       aria-label={`Modèle pour ${f.nom}`}
                       value={m?.id ?? 0}
                       onChange={(e) => setChoix({ ...choix, [f.id]: Number(e.target.value) })}
-                      className="w-full rounded-lg border border-outline bg-surface px-4 py-2 text-sm"
+                      className="w-full"
                     >
                       <option value={0}>Pas maintenant</option>
                       {capables.map((x) => (
@@ -87,37 +91,37 @@ export function PageAnalyse({ id }: { id: number }) {
                           {x.nom}{x.en_ligne ? " (en ligne)" : ""}{x.pret ? "" : ` : ${x.detail.toLowerCase()}`}
                         </option>
                       ))}
-                    </select>
+                    </Liste>
                   )}
                 </li>
               );
             })}
           </ul>
           <p className="mt-3 text-sm text-on-surface-variant">
-            Un modèle manque ? <a href="#/reglages" className="text-tertiary underline">Installe-le ou relie un service dans les réglages.</a>
+            Un modèle manque ? <LienTexte href="#/reglages">Installe-le ou relie un service dans les réglages.</LienTexte>
           </p>
 
           {enLigne.map(([m, ids]) => (
             <AvantEnvoi key={`${m.id}-${ids.join()}`} evenement={id} moteur={m} familles={familles.filter((f) => ids.includes(f.id))} />
           ))}
           {enLigne.length > 0 && (
-            <label className="mt-3 block text-sm">
+            <Etiquette className="mt-3">
               Modèle exact, si tu veux en imposer un
               <input value={exact} onChange={(e) => setExact(e.target.value)} placeholder="Celui par défaut" className="mt-1 w-full rounded-lg border border-outline bg-surface px-4 py-2" />
-            </label>
+            </Etiquette>
           )}
 
           {aFaire.length > 0 && (
             <div className="mt-5 flex flex-wrap items-center gap-4">
-              <button disabled={enCours || parModele.size === 0} onClick={lancer} className={bouton}>
+              <Bouton disabled={enCours || parModele.size === 0} onClick={lancer}>
                 {enCours ? "Lancement…" : enLigne.length > 0 ? "Envoyer et lancer" : "Lancer l'analyse"}
-              </button>
+              </Bouton>
               <p role="status" className="text-sm text-error">{message}</p>
             </div>
           )}
 
           {sessions.some((s) => s.etat === "en_cours") && (
-            <p className={`mt-6 text-sm ${carte}`}>Garde l'ordinateur allumé et sorti de veille. Si ça coupe, rien n'est perdu : le travail reprendra où il en était.</p>
+            <Carte en="p" className="mt-6 text-sm">Garde l'ordinateur allumé et sorti de veille. Si ça coupe, rien n'est perdu : le travail reprendra où il en était.</Carte>
           )}
           {donnees.visages_sans_nom > 0 && <Suite href={`#/evenements/${id}/visages`}>Donner un nom aux visages ({donnees.visages_sans_nom})</Suite>}
           {donnees.a_relire > 0 && <Suite href={`#/evenements/${id}/relecture`}>Relire les liens incertains ({donnees.a_relire})</Suite>}

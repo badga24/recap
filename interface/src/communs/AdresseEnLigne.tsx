@@ -1,7 +1,10 @@
 import type { FormEvent } from "react";
 import { portes, type Exterieur } from "@/api/connexions";
 import { useAction } from "@/api/useAction";
-import { bouton, boutonCadre, boutonDiscret, carte, champ } from "@/bibliotheque/styles";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { Etiquette, Saisie } from "@/bibliotheque/Champs";
+import { LienTexte } from "@/bibliotheque/LienTexte";
 
 /** La porte vers l'extérieur : fermée par défaut, et refermée quand on coupe l'app. */
 export function AdresseEnLigne({ exterieur: e, apres }: { exterieur: Exterieur; apres: () => Promise<void> }) {
@@ -18,12 +21,12 @@ export function AdresseEnLigne({ exterieur: e, apres }: { exterieur: Exterieur; 
   const possible = e.fixe !== null || e.tunnel_installe;
 
   return (
-    <div className={carte}>
+    <Carte>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium">Adresse en ligne : {e.ouverte ? "ouverte" : "fermée"}</p>
         {e.ouverte
-          ? <button disabled={enCours} onClick={() => faire(portes.fermer)} className={bouton}>Fermer</button>
-          : possible && <button disabled={enCours} onClick={() => faire(portes.ouvrir)} className={boutonCadre}>{enCours ? "Ouverture…" : "Ouvrir"}</button>}
+          ? <Bouton disabled={enCours} onClick={() => faire(portes.fermer)}>Fermer</Bouton>
+          : possible && <Bouton disabled={enCours} onClick={() => faire(portes.ouvrir)} genre="cadre">{enCours ? "Ouverture…" : "Ouvrir"}</Bouton>}
       </div>
       {e.ouverte
         ? <p className="mt-1 text-sm text-on-surface-variant wrap-anywhere">{e.adresse}. Garde l'ordinateur allumé et l'app ouverte : tout s'arrête quand tu coupes l'app.</p>
@@ -31,20 +34,20 @@ export function AdresseEnLigne({ exterieur: e, apres }: { exterieur: Exterieur; 
       {!e.fixe && e.tunnel_installe && <p className="mt-1 text-sm text-on-surface-variant">Elle passe par Cloudflare et change à chaque ouverture : les anciens liens ne marchent plus.</p>}
       {!possible && (
         <p className="mt-2 text-sm">
-          Pour l'ouvrir, installe <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/" target="_blank" rel="noreferrer" className="text-tertiary underline">cloudflared</a>, gratuit et sans compte, puis recharge cette page.
+          Pour l'ouvrir, installe <LienTexte href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/" target="_blank" rel="noreferrer">cloudflared</LienTexte>, gratuit et sans compte, puis recharge cette page.
         </p>
       )}
       <details className="mt-2">
-        <summary className={`-mx-2 inline-block cursor-pointer ${boutonDiscret}`}>J'ai déjà une adresse à moi</summary>
+        <Bouton en="summary" genre="discret" className="-mx-2 inline-block cursor-pointer">J'ai déjà une adresse à moi</Bouton>
         <form onSubmit={choisir} className="mt-1">
-          <label className="block text-sm">
+          <Etiquette>
             Adresse, qui doit mener au port 8757 de cet ordinateur
-            <input name="adresse" type="url" key={e.fixe} defaultValue={e.fixe ?? ""} placeholder="https://recap.exemple.fr" className={champ} />
-          </label>
-          <button disabled={enCours} className={`mt-2 ${boutonCadre}`}>Enregistrer</button>
+            <Saisie name="adresse" type="url" key={e.fixe} defaultValue={e.fixe ?? ""} placeholder="https://recap.exemple.fr" />
+          </Etiquette>
+          <Bouton disabled={enCours} genre="cadre" className="mt-2">Enregistrer</Bouton>
         </form>
       </details>
       <p role="status" className="text-sm text-error">{message}</p>
-    </div>
+    </Carte>
   );
 }

@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { raison } from "@/api/client";
 import { adresseVignette, api, type PersonneOuverte } from "@/api/evenements";
-import { alerte, boutonDiscret } from "@/bibliotheque/styles";
+import { Alerte } from "@/bibliotheque/Alerte";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { LienTexte } from "@/bibliotheque/LienTexte";
 import { compter, nomComplet } from "@/communs/textes";
 import { FormulaireAnecdote } from "./FormulaireAnecdote";
 
@@ -22,8 +25,8 @@ export function PagePersonne({ id }: { id: number }) {
 
   return (
     <main className="mt-6">
-      <button onClick={() => history.back()} className="text-sm text-on-surface-variant hover:underline">← Retour</button>
-      {erreur && <p role="alert" className={`mt-4 ${alerte}`}>{erreur}</p>}
+      <LienTexte en="button" onClick={() => history.back()} genre="retour">← Retour</LienTexte>
+      {erreur && <Alerte>{erreur}</Alerte>}
       {personne && (
         <>
           <h2 className="mt-4 text-xl titre wrap-anywhere">{nomComplet(personne)}</h2>
@@ -50,10 +53,10 @@ export function PagePersonne({ id }: { id: number }) {
             <h3 id="siennes" className="text-lg titre">Anecdotes</h3>
             <ul className="mt-3 space-y-2">
               {personne.anecdotes.map((a) => (
-                <li key={a.id} className="rounded-xl border border-outline-variant bg-surface p-5">
+                <Carte en="li" key={a.id}>
                   <p className="whitespace-pre-wrap wrap-anywhere">{a.texte}</p>
                   <p className="mt-1 text-sm text-on-surface-variant">{a.evenement ?? "Sans événement"}</p>
-                </li>
+                </Carte>
               ))}
             </ul>
             {ecrire ? (
@@ -67,7 +70,7 @@ export function PagePersonne({ id }: { id: number }) {
                 }}
               />
             ) : (
-              <button onClick={() => setEcrire(true)} className={`${boutonDiscret} mt-2`}>+ Une anecdote qui ne tient à aucun événement</button>
+              <Bouton onClick={() => setEcrire(true)} genre="discret" className="mt-2">+ Une anecdote qui ne tient à aucun événement</Bouton>
             )}
           </section>
         </>

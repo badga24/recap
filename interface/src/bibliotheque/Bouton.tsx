@@ -1,0 +1,26 @@
+import type { ElementType } from "react";
+import { classes, type En } from "./en";
+
+const GENRES = {
+  principal: "bg-primary px-5 py-2 font-medium text-on-primary disabled:opacity-60",
+  cadre: "border px-4 py-2 text-sm hover:border-primary disabled:opacity-60",
+  discret: "px-3 py-2 text-sm text-on-surface-variant hover:bg-on-surface/8 disabled:opacity-60",
+  icone: "grid size-10 place-items-center text-on-surface-variant hover:bg-on-surface/8",
+};
+
+/** Un seul des deux à la fois : deux couleurs de fond sur le même élément se contredisent. */
+const CADRE = "border-outline-variant bg-secondary-container text-on-secondary-container";
+const CHOISI = "border-primary bg-primary-container text-on-primary-container";
+
+type Propres = {
+  /** principal : l'action de l'écran, une seule à la fois. cadre : les autres. discret : ce qui annule ou retire. icone : donner un aria-label. */
+  genre?: keyof typeof GENRES;
+  /** Avec « cadre » : celui qui est retenu parmi plusieurs. */
+  choisi?: boolean;
+};
+
+/** Dans un formulaire, un bouton l'envoie : ajouter type="button" à ceux qui font autre chose. */
+export function Bouton<T extends ElementType = "button">({ en, genre = "principal", choisi = false, className, ...reste }: En<T, Propres & { className?: string }>) {
+  const Balise: ElementType = en ?? "button";
+  return <Balise {...reste} className={classes("rounded-full", GENRES[genre], genre === "cadre" && (choisi ? CHOISI : CADRE), className)} />;
+}

@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { api } from "@/api/evenements";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { Etiquette, Saisie } from "@/bibliotheque/Champs";
 import { IconePlus } from "@/bibliotheque/Icones";
-import { bouton, boutonDiscret, champ } from "@/bibliotheque/styles";
 
 /** La carte d'ajout, à plat parmi les événements. Le formulaire s'ouvre à sa place. */
 export function NouvelEvenement({ premier }: { premier: boolean }) {
@@ -42,28 +44,28 @@ export function NouvelEvenement({ premier }: { premier: boolean }) {
   }
   return (
     <li className="col-span-full">
-      <form onSubmit={creer} noValidate className="rounded-xl border border-outline-variant bg-surface p-5">
+      <Carte en="form" onSubmit={creer} noValidate>
         <h3 className="text-lg titre">Nouvel événement</h3>
-        <label className="mt-4 block text-sm">
+        <Etiquette className="mt-4">
           Nom
-          <input name="nom" autoFocus maxLength={120} placeholder="Sortie de juin" className={champ} />
-        </label>
+          <Saisie name="nom" autoFocus maxLength={120} placeholder="Sortie de juin" />
+        </Etiquette>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm">
+          <Etiquette>
             Début (facultatif)
-            <input name="debut" type="date" className={champ} />
-          </label>
-          <label className="block text-sm">
+            <Saisie name="debut" type="date" />
+          </Etiquette>
+          <Etiquette>
             Fin (facultatif)
-            <input name="fin" type="date" className={champ} />
-          </label>
+            <Saisie name="fin" type="date" />
+          </Etiquette>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <button disabled={envoi} className={bouton}>Créer</button>
-          <button type="button" onClick={() => { setOuvert(false); setMessage(""); }} className={boutonDiscret}>Annuler</button>
+          <Bouton disabled={envoi}>Créer</Bouton>
+          <Bouton type="button" onClick={() => { setOuvert(false); setMessage(""); }} genre="discret">Annuler</Bouton>
           <p role="status" className="text-sm text-error">{message}</p>
         </div>
-      </form>
+      </Carte>
     </li>
   );
 }

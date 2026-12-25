@@ -38,7 +38,7 @@ export function NouveauService({ apres }: { apres: () => Promise<void> }) {
 
   return (
     <section aria-labelledby="service">
-      <h3 id="service" className="text-lg font-semibold">Relier un autre modèle</h3>
+      <h3 id="service" className="text-lg titre">Relier un autre modèle</h3>
       <p className="mt-1 text-sm text-on-surface-variant">Avec ta clé, ou un modèle déjà lancé sur ton ordinateur. La clé est gardée dans le trousseau du système, jamais avec tes données.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {(Object.keys(MODELES) as (keyof typeof MODELES)[]).map((c) => (

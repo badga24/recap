@@ -24,7 +24,7 @@ export function FormulaireRecap({ evenements, depart, valider, annuler }: Props)
   };
 
   return (
-    <form onSubmit={envoyer} noValidate className="mt-3 rounded-xl border border-outline-variant bg-surface p-4">
+    <form onSubmit={envoyer} noValidate className="mt-3 rounded-xl border border-outline-variant bg-surface p-5">
       <label className="block text-sm">Titre<input name="titre" defaultValue={depart?.titre} autoFocus maxLength={120} placeholder="Notre année 2026" className={champ} /></label>
       <fieldset className="mt-3">
         <legend className="text-sm">Événements racontés</legend>

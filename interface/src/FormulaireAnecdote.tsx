@@ -34,7 +34,7 @@ export function FormulaireAnecdote({ anecdote, participants, enregistrer, fermer
   };
 
   return (
-    <form onSubmit={envoyer} noValidate className="mt-3 rounded-xl border border-outline-variant bg-surface p-4">
+    <form onSubmit={envoyer} noValidate className="mt-3 rounded-xl border border-outline-variant bg-surface p-5">
       <label className="block text-sm">
         Ce qui s'est passé
         <textarea

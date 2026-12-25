@@ -25,14 +25,14 @@ export function PagePersonne({ id }: { id: number }) {
       {erreur && <p role="alert" className={`mt-4 ${alerte}`}>{erreur}</p>}
       {personne && (
         <>
-          <h2 className="mt-4 text-xl font-semibold wrap-anywhere">{nomComplet(personne)}</h2>
+          <h2 className="mt-4 text-xl titre wrap-anywhere">{nomComplet(personne)}</h2>
           <p className="text-sm text-on-surface-variant">
             {compter(personne.album.length, "image")}
             {personne.surnoms.length > 0 && ` · ${personne.surnoms.join(", ")}`}
           </p>
 
           <section aria-labelledby="album" className="mt-8">
-            <h3 id="album" className="text-lg font-semibold">Album</h3>
+            <h3 id="album" className="text-lg titre">Album</h3>
             {personne.album.length === 0 && <p className="mt-2 text-sm text-on-surface-variant">Rien pour l'instant. Nomme les visages, ou relève une photo.</p>}
             <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
               {personne.album.map((f) => (
@@ -46,10 +46,10 @@ export function PagePersonne({ id }: { id: number }) {
           </section>
 
           <section aria-labelledby="siennes" className="mt-8">
-            <h3 id="siennes" className="text-lg font-semibold">Anecdotes</h3>
+            <h3 id="siennes" className="text-lg titre">Anecdotes</h3>
             <ul className="mt-3 space-y-2">
               {personne.anecdotes.map((a) => (
-                <li key={a.id} className="rounded-xl border border-outline-variant bg-surface p-4">
+                <li key={a.id} className="rounded-xl border border-outline-variant bg-surface p-5">
                   <p className="whitespace-pre-wrap wrap-anywhere">{a.texte}</p>
                   <p className="mt-1 text-sm text-on-surface-variant">{a.evenement ?? "Sans événement"}</p>
                 </li>

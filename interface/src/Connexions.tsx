@@ -14,7 +14,7 @@ export function Connexions() {
   const [acces, setAcces] = useState<{ nom: string; enLigne: boolean } & Acces>();
   return (
     <section aria-labelledby="connexions">
-      <h3 id="connexions" className="text-lg font-semibold">Relier ton IA</h3>
+      <h3 id="connexions" className="text-lg titre">Relier ton IA</h3>
       <p className="mt-1 text-sm text-on-surface-variant">
         Une app comme Claude Code ou ChatGPT vient chercher le travail et le rend, dans ta propre conversation. Elle ne voit que les sessions que tu lui confies, sans aucun prénom.
       </p>
@@ -111,7 +111,7 @@ function Relier({ accueil: a, apres }: { accueil: Accueil; apres: (a: { nom: str
 /** Montré une seule fois : l'app ne garde pas le code de l'accès. */
 function Mode({ acces: a }: { acces: { nom: string; enLigne: boolean } & Acces }) {
   return (
-    <div className="rounded-xl border border-primary bg-surface p-4">
+    <div className="rounded-xl border border-primary bg-surface p-5">
       <p className="font-medium">{a.nom} : à faire maintenant</p>
       <p className="mt-1 text-sm text-on-surface-variant">Garde cette adresse pour toi : elle contient le code de l'accès, et ne sera plus montrée.</p>
       {a.enLigne

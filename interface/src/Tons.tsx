@@ -26,7 +26,7 @@ export function Tons() {
 
   return (
     <section aria-labelledby="tons">
-      <h3 id="tons" className="text-lg font-semibold">Tons</h3>
+      <h3 id="tons" className="text-lg titre">Tons</h3>
       <ul className="mt-3 space-y-2">
         {donnees.map((t) => (
           <li key={t.id} className={`flex flex-wrap items-center justify-between gap-2 ${carte}`}>

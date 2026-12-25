@@ -29,7 +29,7 @@ export function NouvelEvenement({ apres }: { apres: () => Promise<void> }) {
 
   return (
     <form onSubmit={creer} noValidate className="rounded-xl border border-outline-variant bg-surface p-5">
-      <h2 className="text-lg font-semibold">Nouvel événement</h2>
+      <h2 className="text-lg titre">Nouvel événement</h2>
       <label className="mt-4 block text-sm">
         Nom
         <input name="nom" maxLength={120} placeholder="Sortie de juin" className={champ} />

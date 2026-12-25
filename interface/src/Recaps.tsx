@@ -13,7 +13,7 @@ export function Recaps({ evenements }: { evenements: Evenement[] }) {
   return (
     <section aria-labelledby="recaps">
       <div className="flex items-center justify-between">
-        <h2 id="recaps" className="text-lg font-semibold">Tes récaps</h2>
+        <h2 id="recaps" className="text-lg titre">Tes récaps</h2>
         {!nouveau && <button onClick={() => setNouveau(true)} className={boutonCadre}>Nouveau récap</button>}
       </div>
       {nouveau && (
@@ -27,7 +27,7 @@ export function Recaps({ evenements }: { evenements: Evenement[] }) {
       <ul className="mt-3 space-y-2">
         {donnees.map((r) => (
           <li key={r.id}>
-            <a href={`#/recaps/${r.id}`} className="block rounded-xl border border-outline-variant bg-surface p-4 hover:border-primary">
+            <a href={`#/recaps/${r.id}`} className="block rounded-xl border border-outline-variant bg-surface p-5 hover:border-primary">
               <span className="block font-medium wrap-anywhere">{r.titre}</span>
               <span className="block text-sm text-on-surface-variant wrap-anywhere">{r.evenements}</span>
             </a>

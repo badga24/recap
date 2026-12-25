@@ -8,7 +8,7 @@ import { useAction } from "./useAction";
 type Props = { evenement: number; groupe: GroupeVisages; autres: GroupeVisages[]; participants: Personne[]; personnes: Personne[]; apres: () => Promise<void> };
 
 const PREMIERS = 12;
-const menu = "rounded-lg border border-outline bg-surface px-3 py-2 text-sm";
+const menu = "rounded-lg border border-outline bg-surface px-4 py-2 text-sm";
 
 export function GroupeDeVisages({ evenement, groupe: g, autres, participants, personnes, apres }: Props) {
   const [choisis, setChoisis] = useState<number[]>([]);
@@ -85,7 +85,7 @@ export function GroupeDeVisages({ evenement, groupe: g, autres, participants, pe
       </div>
       {nouvelle && (
         <form onSubmit={creer} className="mt-3 flex items-end gap-2">
-          <label className="block grow text-sm">Prénom<input name="prenom" autoFocus maxLength={60} autoComplete="off" className="mt-1 w-full rounded-lg border border-outline bg-surface px-3 py-2" /></label>
+          <label className="block grow text-sm">Prénom<input name="prenom" autoFocus maxLength={60} autoComplete="off" className="mt-1 w-full rounded-lg border border-outline bg-surface px-4 py-2" /></label>
           <button disabled={enCours} className={bouton}>Ajouter</button>
         </form>
       )}

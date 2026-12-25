@@ -51,10 +51,10 @@ export function Releve({ id, participants, familles }: Props) {
 
   return (
     <>
-      {!image && <p className="mt-3 rounded-xl border border-outline-variant bg-surface p-4 whitespace-pre-wrap wrap-anywhere">{extrait.texte}</p>}
+      {!image && <p className="mt-3 rounded-xl border border-outline-variant bg-surface p-5 whitespace-pre-wrap wrap-anywhere">{extrait.texte}</p>}
 
       <section aria-labelledby="qui" className="mt-6">
-        <h2 id="qui" className="text-lg font-semibold">{image ? "Qui est sur l'image" : "De qui parle ce texte"}</h2>
+        <h2 id="qui" className="text-lg titre">{image ? "Qui est sur l'image" : "De qui parle ce texte"}</h2>
         {participants.length === 0 && personnes.length === 0 && (
           <p className="mt-2 text-sm text-on-surface-variant">Ajoute d'abord les participants sur la page de l'événement.</p>
         )}
@@ -83,9 +83,9 @@ export function Releve({ id, participants, familles }: Props) {
 
       <p role="status" className="mt-3 min-h-5 text-sm text-error">{message}</p>
 
-      <section aria-labelledby="sujet" className="mt-3 rounded-xl border border-outline-variant bg-surface p-4">
+      <section aria-labelledby="sujet" className="mt-3 rounded-xl border border-outline-variant bg-surface p-5">
         <div className="flex items-center justify-between gap-2">
-          <h3 id="sujet" className="font-semibold wrap-anywhere">
+          <h3 id="sujet" className="titre wrap-anywhere">
             {personne ? nomComplet(personne) : image ? "L'image entière" : "Le texte entier"}
           </h3>
           {personne && !personne.concernee && (

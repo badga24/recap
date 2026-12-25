@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import logo from "../../docs/logo/logo.svg";
+import signe from "../../docs/logo/signe.svg";
 import { api, type Etat, type Evenement } from "./api";
 import { PageEvenement } from "./PageEvenement";
 import { NouvelEvenement } from "./NouvelEvenement";
@@ -86,7 +88,8 @@ export function App() {
   if (arrete) {
     return (
       <main className="mx-auto max-w-2xl px-5 py-24 text-center">
-        <h1 className="text-2xl font-semibold">Recap est arrêté</h1>
+        <img src={signe} alt="" className="mx-auto mb-4 size-24" />
+        <h1 className="text-2xl titre">Recap est arrêté</h1>
         <p className="mt-2 text-on-surface-variant">Tu peux fermer cet onglet. Pour revenir, relance le programme.</p>
       </main>
     );
@@ -95,7 +98,7 @@ export function App() {
   return (
     <div className="mx-auto max-w-2xl px-5 py-10">
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight"><a href="#/">Recap</a></h1>
+        <h1><a href="#/"><img src={logo} alt="Recap" className="-ml-[7px] h-12" /></a></h1>
         <div className="flex">
           <a href="#/reglages" className={boutonDiscret}>Réglages</a>
           <button onClick={quitter} className={boutonDiscret}>Quitter</button>
@@ -114,14 +117,14 @@ export function App() {
         <SessionsEnCours />
         <NouvelEvenement apres={charger} />
         <section aria-labelledby="evenements">
-          <h2 id="evenements" className="text-lg font-semibold">Tes événements</h2>
+          <h2 id="evenements" className="text-lg titre">Tes événements</h2>
           {evenements?.length === 0 && (
             <p className="mt-3 text-on-surface-variant">Aucun pour l'instant. Une sortie, une fête, une réunion : commence par là.</p>
           )}
           <ul className="mt-3 space-y-2">
             {evenements?.map((e) => (
               <li key={e.id}>
-                <a href={`#/evenements/${e.id}`} className="block rounded-xl border border-outline-variant bg-surface p-4 hover:border-primary">
+                <a href={`#/evenements/${e.id}`} className="block rounded-xl border border-outline-variant bg-surface p-5 hover:border-primary">
                   <span className="block font-medium wrap-anywhere">{e.nom}</span>
                   <span className="block text-sm text-on-surface-variant">{periode(e)} · {compter(e.nb_fichiers, "fichier")}</span>
                 </a>

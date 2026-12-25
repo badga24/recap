@@ -50,7 +50,7 @@ export function CarteSession({ session: s, noms, moteurs = [], lien, apres }: Pr
             value=""
             disabled={enCours}
             onChange={(e) => faire(() => travail.confier(s.id, Number(e.target.value)))}
-            className="rounded-lg bg-transparent px-2 py-2 text-sm text-on-surface-variant hover:bg-on-surface/8"
+            className="rounded-full bg-transparent px-2 py-2 text-sm text-on-surface-variant hover:bg-on-surface/8"
           >
             <option value="" disabled>Confier le reste à…</option>
             {relais.map((m) => <option key={m.id} value={m.id}>{m.nom}{m.en_ligne ? " (en ligne)" : ""}</option>)}

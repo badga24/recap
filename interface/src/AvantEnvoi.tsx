@@ -24,7 +24,7 @@ export function AvantEnvoi({ evenement, moteur, familles }: { evenement: number;
 
   return (
     <section className={`mt-4 text-sm ${carte}`}>
-      <h3 className="font-semibold">Ce qui part vers {moteur.nom}</h3>
+      <h3 className="titre">Ce qui part vers {moteur.nom}</h3>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-on-surface-variant">
         {combien("image") > 0 && <li>{compter(combien("image"), "image")}, en copie réduite, sans lieu ni date. Les visages y sont visibles, avec un numéro à la place du nom.</li>}
         {combien("texte") > 0 && <li>{compter(combien("texte"), "texte")}, les noms et surnoms connus étant remplacés par des numéros.</li>}

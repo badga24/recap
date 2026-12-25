@@ -28,7 +28,7 @@ export function PageMarque({ id }: { id: number }) {
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {depart && donnees && (
         <>
-          <h2 className="mt-4 text-xl font-semibold">Marques</h2>
+          <h2 className="mt-4 text-xl titre">Marques</h2>
           <nav aria-label="Marques" className="mt-3 flex flex-wrap gap-2">
             {donnees.marques.map((m) => (
               <a key={m.id} href={`#/marques/${m.id}`} aria-current={m.id === depart.id ? "page" : undefined} className={m.id === depart.id ? pastilleCochee : pastille}>{m.nom}</a>
@@ -105,7 +105,7 @@ function Edition({ depart, moteurs, possibles, recharger }: Props) {
 
         <fieldset className={carte}>
           <legend className="sr-only">Couleurs</legend>
-          <p className="font-semibold">Couleurs</p>
+          <p className="titre">Couleurs</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {couleurs.map((c, n) => (
               <span key={n} className="flex items-center rounded-lg border border-outline-variant">
@@ -134,9 +134,9 @@ function Edition({ depart, moteurs, possibles, recharger }: Props) {
         </fieldset>
 
         <div className={carte}>
-          <label className="block font-semibold">
+          <label className="block titre">
             L'ambiance, avec tes mots
-            <textarea value={m.texte} rows={5} maxLength={3000} onChange={(e) => modifier({ texte: e.target.value })} placeholder="Chaleureux, un peu rétro, des formes rondes. Que ça bouge, mais sans donner le tournis." className={`${champ} font-normal`} />
+            <textarea value={m.texte} rows={5} maxLength={3000} onChange={(e) => modifier({ texte: e.target.value })} placeholder="Chaleureux, un peu rétro, des formes rondes. Que ça bouge, mais sans donner le tournis." className={`${champ} font-sans font-normal`} />
           </label>
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" onClick={() => mot("Plus calme.")} className={boutonCadre}>Plus calme</button>

@@ -13,7 +13,7 @@ export function FilmVisuel({ visuel: v, apres }: { visuel: Visuel; apres: () => 
   const { etat, part, erreur, taille } = v.film;
   return (
     <section className={carte}>
-      <h3 className="font-semibold">Emporter</h3>
+      <h3 className="titre">Emporter</h3>
       <div className="mt-3 flex flex-wrap gap-2">
         <a href={`${adressePage(v.id)}?telecharger=true`} className={boutonCadre}>Télécharger la page</a>
         {etat === "pret" && <a href={`/api/visuels/${v.id}/film`} className={bouton}>Télécharger la vidéo ({Math.max(1, Math.round((taille ?? 0) / 1e6))} Mo)</a>}

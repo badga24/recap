@@ -51,7 +51,7 @@ export function PageEvenement({ id }: { id: number }) {
             <Anecdotes evenement={id} anecdotes={evenement.anecdotes} participants={evenement.participants} apres={charger} />
             <Consignes evenement={id} consignes={evenement.consignes} participants={evenement.participants} apres={charger} />
             <section aria-labelledby="fichiers">
-              <h3 id="fichiers" className="mb-3 text-lg font-semibold">Photos, vidéos et documents</h3>
+              <h3 id="fichiers" className="mb-3 text-lg titre">Photos, vidéos et documents</h3>
               <Depot evenement={id} apres={charger} />
               <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {evenement.fichiers.map((f) => (

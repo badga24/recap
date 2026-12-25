@@ -39,7 +39,7 @@ export function PageHistoire({ id }: { id: number }) {
     <main className="mt-6">
       <a href={`#/recaps/${recap.id}`} className="text-sm text-on-surface-variant hover:underline">← {recap.titre}</a>
       <p className="mt-4 text-sm text-on-surface-variant">{cible.nom}</p>
-      <h2 className="text-2xl font-semibold wrap-anywhere">{h.titre}</h2>
+      <h2 className="text-2xl titre wrap-anywhere">{h.titre}</h2>
       <Alerte>{erreur}</Alerte>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -67,7 +67,7 @@ export function PageHistoire({ id }: { id: number }) {
 
       {mode === "refaire" && (
         <section className="mt-5">
-          <h3 className="mb-2 font-semibold">{aRefaire.length > 0 ? "Refaire cette scène" : "Refaire toute l'histoire"}</h3>
+          <h3 className="mb-2 titre">{aRefaire.length > 0 ? "Refaire cette scène" : "Refaire toute l'histoire"}</h3>
           <FormulaireRaconter recap={recap} depuis={{ creation: h.id, personne: h.personne_id, scenes: aRefaire }} apres={() => { location.hash = `#/recaps/${recap.id}`; }} />
           <button onClick={() => setMode("lire")} className={boutonDiscret}>Annuler</button>
         </section>

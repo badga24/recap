@@ -44,7 +44,7 @@ export function FormulaireRaconter({ recap, apres, depuis }: Props) {
     <form onSubmit={lancer} className={carte}>
       {!depuis && (
         <fieldset>
-          <legend className="font-semibold">Écrire les histoires</legend>
+          <legend className="titre">Écrire les histoires</legend>
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
             {possibles.map((h) => (
               <label key={h.personne_id ?? 0} className="flex items-center gap-2 py-1">

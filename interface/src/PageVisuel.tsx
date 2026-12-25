@@ -49,7 +49,7 @@ export function PageVisuel({ recap: recapId, personne }: { recap: number; person
   return (
     <main className="mt-6">
       <a href={`#/recaps/${recap.id}`} className="text-sm text-on-surface-variant hover:underline">← {recap.titre}</a>
-      <h2 className="mt-4 text-xl font-semibold wrap-anywhere">{cible?.nom ?? "Récap"} en images</h2>
+      <h2 className="mt-4 text-xl titre wrap-anywhere">{cible?.nom ?? "Récap"} en images</h2>
       <Alerte>{erreur}</Alerte>
       {!cible?.versions.some((x) => x.choisie) && <Alerte style={attention}>Il faut d'abord écrire une histoire. <a href={`#/recaps/${recap.id}`} className="underline">Y aller</a></Alerte>}
       {info?.a_revoir && <Alerte style={attention}>À revoir : l'histoire a changé depuis ce visuel. Refais-le pour qu'il la suive.</Alerte>}
@@ -114,7 +114,7 @@ function Creer({ donnees: d, apres, recharger }: { donnees: Donnees; apres: (id?
 
   return (
     <form onSubmit={creer} className={`mt-6 ${carte}`}>
-      <h3 className="mb-3 font-semibold">{v ? "Changer l'habillage, ou tout refaire" : "Mettre en images"}</h3>
+      <h3 className="mb-3 titre">{v ? "Changer l'habillage, ou tout refaire" : "Mettre en images"}</h3>
       <ChoixHabillage marques={d.marques} musiques={d.musiques} {...habillage} changer={(h) => setHabillage({ ...habillage, ...h })} recharger={recharger} />
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <ChoixModele nom="Mise en scène" sans="Par l'app, tout de suite" moteurs={moteurs} valeur={moteur} changer={setMoteur} />
@@ -139,7 +139,7 @@ function Decors({ visuel: v, moteurs, apres }: { visuel: Visuel; moteurs: Donnee
   });
   return (
     <div className={`mt-4 ${carte}`}>
-      <h3 className="mb-2 font-semibold">Dessins</h3>
+      <h3 className="mb-2 titre">Dessins</h3>
       <p className="mb-2 text-sm text-on-surface-variant">Un modèle peut dessiner {v.scenes.filter((s) => s.decor && !s.dessine).length} petit(s) décor(s) prévus par la mise en scène.</p>
       <ChoixModele moteurs={moteurs.filter((m) => "decorer" in m.travaux)} valeur={moteur} changer={setMoteur} />
       <button disabled={enCours || !moteur} onClick={dessiner} className={`mt-3 ${boutonCadre}`}>Dessiner</button>

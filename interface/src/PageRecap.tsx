@@ -67,7 +67,7 @@ function EnTete({ recap, apres }: { recap: RecapOuvert; apres: () => Promise<voi
   return (
     <div className="mt-4 mb-6 flex items-start justify-between gap-3">
       <div>
-        <h2 className="text-xl font-semibold wrap-anywhere">{recap.titre}</h2>
+        <h2 className="text-xl titre wrap-anywhere">{recap.titre}</h2>
         <p className="text-sm text-on-surface-variant wrap-anywhere">{recap.evenements.map((e) => e.nom).join(", ")}</p>
       </div>
       <button onClick={() => setOuvert(true)} className={boutonDiscret}>Modifier</button>

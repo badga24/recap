@@ -4,7 +4,7 @@ Ce que Recap doit inspirer, comment il parle et à quoi il ressemble. À lire av
 
 À ne pas confondre avec les **marques des récaps** (`marques/`, `conception/marque.md`) : celles-là habillent une création, au choix du créateur. Ici, il s'agit de l'app elle-même.
 
-**État :** les couleurs et l'icône de l'onglet sont appliquées. Restent les polices, les formes, le logo dans l'app et la voix.
+**État :** les couleurs, les polices, les formes et le logo sont appliqués. Reste la voix.
 
 ## 1. La promesse
 > Un ami qui a tout noté raconte l'année du groupe, et tout le monde dit : « Ça, c'est bien vrai. »
@@ -123,6 +123,7 @@ L'app est claire pour l'instant. Un mode sombre demandera sa propre palette : le
 ### Les polices et les formes
 - Titres en **Fredoka**, graisse 600 ; texte en **Nunito**, 400 à 700. Les deux sont sous SIL Open Font License
 - Formes rondes : boutons en pilule, coins de 24 pixels pour les grands blocs, 16 pour les vignettes
+- Dans le code : `titre` pour un titre, `rounded-full` pour un bouton, `rounded-xl` pour un bloc (24), `rounded-lg` pour une vignette, un champ ou un encadré (16)
 
 ### Le logo
 **Le clin d'œil** : le visage de l'ami complice, réduit à un œil ouvert, un œil qui cligne et un sourire. Le nom s'écrit « recap » en minuscules dans le logo, et « Recap » dans un texte.

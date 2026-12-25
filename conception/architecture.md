@@ -15,6 +15,7 @@ Navigateur ──► SERVEUR LOCAL (Python, FastAPI) ──► SQLite + dossier 
 |---|---|
 | `web` | les écrans |
 | `matiere` | dépôt, découpe des vidéos et des textes, doublons |
+| `groupe` | personnes, participants, anecdotes |
 | `masque` | remplacer les noms par des variables, et l'inverse. **Rien ne part vers un modèle sans passer par lui** |
 | `sessions` | file d'attente, pause, reprise, changement de modèle |
 | `moteurs` | un adaptateur par modèle |

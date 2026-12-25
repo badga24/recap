@@ -1,6 +1,7 @@
 import { api } from "./api";
 import { travail } from "./analyse";
 import { Alerte } from "./Communs";
+import { Connexions } from "./Connexions";
 import { LigneMoteur } from "./LigneMoteur";
 import { NouveauService } from "./NouveauService";
 import { carte } from "./styles";
@@ -46,6 +47,7 @@ export function PageReglages() {
             </section>
           ))}
           <NouveauService apres={recharger} />
+          <Connexions />
           <Tons />
           <Marques />
         </div>

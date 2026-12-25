@@ -9,32 +9,36 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
-from recap import __version__, base, films, groupe, guides, liens, matiere, moteurs, musiques, sessions
+from recap import __version__, base, exterieur, films, groupe, guides, liens, matiere, moteurs, musiques, sessions
 from recap.chemins import ressource
-from recap.routes import analyse, evenements, recaps, visuels
+from recap.routes import analyse, connexions, evenements, recaps, visuels
 from recap.routes.commun import Base, Donnees
 
 HOTES = {"127.0.0.1", "localhost"}
 _STATUTS = {groupe.Introuvable: 404, liens.LienRefuse: 422, sessions.SessionRefusee: 409,
             moteurs.ErreurMoteur: 502, guides.GuideRefuse: 409,
-            musiques.MusiqueRefusee: 422, films.FilmImpossible: 409}  # leur message est montré tel quel au créateur
+            musiques.MusiqueRefusee: 422, films.FilmImpossible: 409,
+            exterieur.OuvertureImpossible: 409}  # leur message est montré tel quel au créateur
 
 
-def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None) -> FastAPI:
+def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None, port: int = 8756) -> FastAPI:
     base.preparer(chemin_base)
     donnees = chemin_base.parent
     matiere.vider_attente(donnees)
     ouvriers, cineaste = sessions.Ouvriers(chemin_base, donnees), films.Films(chemin_base, donnees)
+    dehors = exterieur.Exterieur(chemin_base, donnees)
 
     @asynccontextmanager
     async def vie(_: FastAPI):
         yield
+        await run_in_threadpool(dehors.fermer)
         await run_in_threadpool(cineaste.fermer)
         await run_in_threadpool(ouvriers.fermer)
 
     app = FastAPI(title="Recap", version=__version__, docs_url=None, redoc_url=None, openapi_url=None, lifespan=vie)
     app.state.base, app.state.donnees, app.state.ouvriers = chemin_base, donnees, ouvriers
-    app.state.films = cineaste
+    app.state.films, app.state.port = cineaste, port
+    app.state.exterieur = dehors
 
     @app.middleware("http")
     async def seulement_cette_app(requete: Request, suite):
@@ -53,6 +57,8 @@ def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None) -> 
         app.add_exception_handler(
             erreur, lambda _, e, statut=statut: JSONResponse({"detail": str(e)}, status_code=statut))
 
+    app.include_router(connexions.routes_mcp(en_ligne=False))
+
     @app.get("/api/etat")
     def etat(c: Base, donnees: Donnees):
         types, guides = c.execute(
@@ -60,7 +66,7 @@ def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None) -> 
         return {"app": "recap", "version": __version__, "types_de_lien": types, "guides": guides,
                 "donnees": str(donnees)}
 
-    for domaine in (evenements, analyse, recaps, visuels):
+    for domaine in (evenements, analyse, recaps, visuels, connexions):
         app.include_router(domaine.routes)
 
     @app.post("/api/quitter", status_code=202)

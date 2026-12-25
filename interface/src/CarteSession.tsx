@@ -1,5 +1,6 @@
 import { travail, type Moteur, type Session } from "./analyse";
 import { Avancement } from "./Communs";
+import { Copier } from "./Copier";
 import { boutonDiscret, carte } from "./styles";
 import { compter } from "./textes";
 import { useAction } from "./useAction";
@@ -32,6 +33,12 @@ export function CarteSession({ session: s, noms, moteurs = [], lien, apres }: Pr
         </div>
       </div>
       {active && s.total > 0 && <div className="mt-3"><Avancement part={s.faites / s.total} nom={titre} /></div>}
+      {s.genre === "mcp" && s.etat === "en_cours" && (
+        <div className="mt-2">
+          <Copier nom={`À dire à ${s.moteur}`} texte={`Continue la session ${s.id} de Recap.`} />
+          <p className="mt-2 text-sm text-discret">Garde l'ordinateur allumé et sorti de veille. Si ça coupe, rien n'est perdu : la session reprendra.</p>
+        </div>
+      )}
       {s.erreur && <p className="mt-2 text-sm text-accent wrap-anywhere">{s.erreur}</p>}
       <div className="-mx-2 mt-1 flex flex-wrap items-center">
         {s.etat === "en_cours" && <button disabled={enCours} onClick={() => faire(() => travail.changer(s.id, "pause"))} className={boutonDiscret}>Mettre en pause</button>}

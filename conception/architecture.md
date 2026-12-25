@@ -24,7 +24,9 @@ Navigateur ──► SERVEUR LOCAL (Python, FastAPI) ──► SQLite + dossier 
 | `marques` | réglages déduits, vérification des contrastes ; la palette est calculée dans l'interface |
 | `mise_en_scene`, `visuels` | quelle scène montrer comment |
 | `page`, `films` | la page HTML (`lecteur/`) et la vidéo |
-| `connexions` | MCP, adresse en ligne, partage |
+| `connexions` | les accès : IA reliées et liens de partage |
+| `mcp`, `pont` | les outils donnés à une IA reliée, et le petit programme pour celles qui ne savent parler qu'à un programme |
+| `exterieur` | l'adresse en ligne : un second serveur et son tunnel |
 
 ## 2. Les moteurs
 Tous offrent la même chose : dire ce qu'ils savent faire, traiter une tâche, s'arrêter.
@@ -36,7 +38,7 @@ Tous offrent la même chose : dire ce qu'ils savent faire, traiter une tâche, s
 | `mcp` | l'IA vient chercher le travail | l'utilisateur, dans son IA |
 | `api` | l'app appelle un service avec la clé du créateur | l'app |
 
-Pour `mcp`, l'app prépare la session et affiche une phrase à copier : « Continue la session 12 de Récap ». L'IA utilise alors `prochaines_taches` et `rendre_liens`, ou les outils de l'histoire et du visuel.
+Pour `mcp`, l'app prépare la session et affiche une phrase à copier : « Continue la session 12 de Recap ». L'IA utilise alors `prochaines_taches` et `rendre_liens`, ou les outils de l'histoire et du visuel.
 
 ## 3. Outils MCP
 
@@ -45,20 +47,24 @@ Pour `mcp`, l'app prépare la session et affiche une phrase à copier : « Conti
 | `voir_session` | ce qu'il y a à faire, et où ça en est |
 | `prochaines_taches`, `rendre_liens` | `lier/1` |
 | `commencer_histoire`, `croiser`, `rendre_histoire` | `raconter/1` |
-| `commencer_mise_en_scene`, `rendre_mise_en_scene` | `mettre_en_scene/1` |
-| `commencer_marque`, `rendre_marque` | `deduire_marque/1` |
+| `commencer_visuel`, `rendre_mise_en_scene` | `mettre_en_scene/1` |
+| `commencer_visuel`, `rendre_decors` | `decor/1` |
 
-Aucun outil ne donne accès aux fichiers, aux prénoms, aux réglages ou aux autres sessions.
+Aucun outil ne donne accès aux fichiers, aux prénoms, aux réglages ou aux autres sessions. Déduire une marque se fait dans l'app, pendant que le créateur attend : une IA reliée ne le propose pas.
+
+Rien n'est gardé en mémoire entre deux appels. Si la conversation est coupée, l'IA suivante reçoit de nouveau ce qui n'a pas été rendu. Au troisième refus d'une même réponse, le travail est marqué en échec et la session continue.
 
 ## 4. Local et en ligne
-- **Local** : l'IA démarre un petit programme MCP sur l'ordinateur, qui parle au serveur local. Rien n'est ouvert sur Internet.
-- **En ligne** : un tunnel donne une adresse HTTPS fixe. Une adresse fixe demande en général un compte chez le fournisseur du tunnel.
+- **Local** : l'IA parle au serveur local, par HTTP ou avec `recap --mcp <adresse>`. Rien n'est ouvert sur Internet.
+- **En ligne** : `cloudflared` donne une adresse HTTPS sans compte, différente à chaque ouverture. Qui a déjà une adresse à soi l'indique dans les réglages, et la fait mener au port 8757.
 
 **Sécurité de l'adresse en ligne**
-- L'interface n'est accessible que depuis l'ordinateur. Le tunnel n'expose que le MCP et les partages
+- L'interface n'est accessible que depuis l'ordinateur. Le tunnel mène à un second serveur, qui ne connaît que le MCP et les partages
+- Un accès créé pour cet ordinateur ne marche pas en ligne, et l'inverse
 - Accès protégé, révocable, avec une date de fin ; seule son empreinte est gardée dans la base
 - Images désactivées par défaut
-- Fermé par défaut, ouvert le temps d'une session
+- Fermé par défaut, ouvert par le créateur, et refermé quand il quitte l'app
+- Le code d'accès est dans l'adresse : elle se garde pour soi, et n'apparaît dans aucun journal de l'app
 - Les liens de partage sont séparés : ils ne donnent accès qu'à une création
 
 ## 5. Reprise après un arrêt
@@ -74,7 +80,8 @@ donnees/
 ├── extraits/<fichier>/       images tirées des vidéos
 ├── films/                    vidéos des visuels
 ├── musiques/                 morceaux ajoutés
-└── modeles/                  modèles installés
+├── modeles/                  modèles installés
+└── adresse.json              l'adresse en ligne à soi, s'il y en a une
 ```
 - Les clés d'API vont dans le trousseau du système, jamais dans la base
 - Supprimer un événement supprime aussi ses fichiers. L'app montre avant ce qui sera perdu, dont les histoires qui en dépendent

@@ -56,6 +56,14 @@ Sans aucune IA, on peut relever les liens à la main, et la mise en images se fa
 ```
 Le programme `recap` arrive à la racine du projet, avec le logo : double-clique dessus. Il contient une copie de l'app : refabrique-le après un changement du code. Sous Linux, `--raccourci` l'ajoute au menu des applications.
 
+## Travailler sur le code
+```bash
+.venv/bin/python scripts/dev.py
+```
+Une seule commande lance le serveur et l'interface, et ouvre l'app sur http://127.0.0.1:5173. L'interface se met à jour toute seule, et le serveur redémarre quand son code change. Ctrl+C arrête tout. Coupe d'abord l'app si elle tourne déjà.
+
+L'app s'ouvre sur tes vraies données. Pour des essais, choisis [un autre dossier](#où-vont-tes-données).
+
 ## Tests
 ```bash
 .venv/bin/python -m pytest
@@ -72,7 +80,7 @@ Le programme `recap` arrive à la racine du projet, avec le logo : double-clique
 | `lecteur/` | la page animée, ses musiques, et les polices, dont celles de l'app |
 | `src/recap/` | le serveur (Python, FastAPI, SQLite) |
 | [`interface/`](interface/README.md) | l'interface (React, Vite), ses couches, ses domaines et sa bibliothèque de composants |
-| `scripts/` | fabriquer le programme, les musiques, vérifier la version |
+| `scripts/` | lancer l'app pour travailler dessus, fabriquer le programme, les musiques, vérifier la version |
 | `tests/` | les tests |
 
 ## Où vont tes données

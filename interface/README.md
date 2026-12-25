@@ -59,7 +59,6 @@ Un import vers une autre couche s'écrit `@/api/recaps` ; dans le même dossier,
 
 ## Travailler dessus
 ```bash
-.venv/bin/recap --sans-navigateur     # le serveur, dans un premier terminal
-npm --prefix interface run dev        # l'interface, qui se met à jour toute seule
+.venv/bin/python scripts/dev.py       # le serveur et l'interface, qui se mettent à jour tout seuls
 ```
 Avant une PR : `npm --prefix interface run build` et `.venv/bin/python -m pytest`.

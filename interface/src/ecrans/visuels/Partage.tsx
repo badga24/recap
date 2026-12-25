@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from "react";
+import { portes } from "@/api/connexions";
+import { useAction } from "@/api/useAction";
+import { useDonnees } from "@/api/useDonnees";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Copier } from "@/bibliotheque/Copier";
 import { AdresseEnLigne } from "@/communs/AdresseEnLigne";
 import { moment } from "@/communs/textes";
-import { portes } from "@/donnees/connexions";
-import { useAction } from "@/donnees/useAction";
-import { useDonnees } from "@/donnees/useDonnees";
 
 /** Un lien vers ce seul visuel, tant que l'ordinateur est allumé. */
 export function Partage({ visuel }: { visuel: number }) {

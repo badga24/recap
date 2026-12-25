@@ -1,9 +1,9 @@
 import { useState } from "react";
+import { api, type Anecdote, type FicheAnecdote, type Personne } from "@/api/evenements";
+import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { enListe, nomComplet, relever } from "@/communs/textes";
-import { api, type Anecdote, type FicheAnecdote, type Personne } from "@/donnees/evenements";
-import { useAction } from "@/donnees/useAction";
 import { FormulaireAnecdote } from "./FormulaireAnecdote";
 
 type Props = { evenement: number; anecdotes: Anecdote[]; participants: Personne[]; apres: () => Promise<void> };

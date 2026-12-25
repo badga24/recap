@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
+import { programme } from "@/api/programme";
+import { useAction } from "@/api/useAction";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
-import { programme } from "@/donnees/programme";
-import { useAction } from "@/donnees/useAction";
 
 /** Demande confirmation avant d'arrêter le programme : sans terminal, rien d'autre ne dit qu'il tourne encore. */
 export function CouperApp({ annuler, apres }: { annuler: () => void; apres: () => void }) {

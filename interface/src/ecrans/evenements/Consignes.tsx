@@ -1,9 +1,9 @@
 import type { FormEvent } from "react";
+import { api, type Consigne, type Personne } from "@/api/evenements";
+import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Liste, Saisie } from "@/bibliotheque/Champs";
 import { nomComplet } from "@/communs/textes";
-import { api, type Consigne, type Personne } from "@/donnees/evenements";
-import { useAction } from "@/donnees/useAction";
 
 const GENRES: Record<Consigne["type"], string> = { eviter: "À éviter", habitude: "Habitude du groupe", info: "Bon à savoir" };
 

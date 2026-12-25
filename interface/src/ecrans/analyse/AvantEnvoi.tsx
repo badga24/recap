@@ -1,9 +1,9 @@
 import { useState } from "react";
+import { travail, type FamilleSuivie, type Moteur } from "@/api/analyse";
+import { raison } from "@/api/client";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { compter } from "@/communs/textes";
-import { travail, type FamilleSuivie, type Moteur } from "@/donnees/analyse";
-import { raison } from "@/donnees/client";
 
 type Apercu = Awaited<ReturnType<typeof travail.apercu>>;
 

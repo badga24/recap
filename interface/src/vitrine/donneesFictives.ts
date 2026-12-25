@@ -1,4 +1,4 @@
-import type { Moteur, Session } from "@/donnees/analyse";
+import type { Moteur, Session } from "@/api/analyse";
 
 const local: Moteur = {
   id: 1, nom: "MediaPipe", genre: "local", travaux: { expressions: 40 }, pret: true, detail: "Prêt", en_ligne: false,

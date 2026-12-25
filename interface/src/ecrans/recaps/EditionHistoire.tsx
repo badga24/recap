@@ -1,10 +1,10 @@
 import { useState } from "react";
+import { adresseImage } from "@/api/evenements";
+import { recits, type Histoire } from "@/api/recaps";
+import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Etiquette, Saisie, Zone } from "@/bibliotheque/Champs";
-import { adresseImage } from "@/donnees/evenements";
-import { recits, type Histoire } from "@/donnees/recaps";
-import { useAction } from "@/donnees/useAction";
 
 /** Corriger à la main. L'ancienne version est gardée, et la nouvelle devient la version choisie. */
 export function EditionHistoire({ histoire, annuler }: { histoire: Histoire; annuler: () => void }) {

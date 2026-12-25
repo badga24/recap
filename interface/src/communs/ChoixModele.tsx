@@ -1,5 +1,5 @@
+import type { Moteur } from "@/api/analyse";
 import { Etiquette, Liste } from "@/bibliotheque/Champs";
-import type { Moteur } from "@/donnees/analyse";
 
 type Props = { moteurs: Moteur[]; valeur: number; changer: (id: number) => void; sans?: string; nom?: string };
 

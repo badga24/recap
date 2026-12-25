@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
+import { raison } from "@/api/client";
+import { adresseVignette, api, type PersonneOuverte } from "@/api/evenements";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { compter, nomComplet } from "@/communs/textes";
-import { raison } from "@/donnees/client";
-import { adresseVignette, api, type PersonneOuverte } from "@/donnees/evenements";
 import { FormulaireAnecdote } from "./FormulaireAnecdote";
 
 /** L'album d'une personne et ses anecdotes, tous événements confondus. */

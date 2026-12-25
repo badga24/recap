@@ -1,4 +1,10 @@
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
+import { travail } from "@/api/analyse";
+import { raison } from "@/api/client";
+import { recits } from "@/api/recaps";
+import { useAction } from "@/api/useAction";
+import { useDonnees } from "@/api/useDonnees";
+import { studio, type Marque } from "@/api/visuels";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
@@ -8,12 +14,6 @@ import { Pastille } from "@/bibliotheque/Pastille";
 import { Apercu } from "@/communs/Apercu";
 import { ChoixModele } from "@/communs/ChoixModele";
 import { couleursDe, palette } from "@/communs/palette";
-import { travail } from "@/donnees/analyse";
-import { raison } from "@/donnees/client";
-import { recits } from "@/donnees/recaps";
-import { useAction } from "@/donnees/useAction";
-import { useDonnees } from "@/donnees/useDonnees";
-import { studio, type Marque } from "@/donnees/visuels";
 import { ReglagesMarque } from "./ReglagesMarque";
 
 const NOUVELLE = "#B93A0B";

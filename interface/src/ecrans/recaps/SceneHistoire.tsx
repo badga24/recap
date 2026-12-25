@@ -1,7 +1,7 @@
+import { adresseImage } from "@/api/evenements";
+import type { Scene } from "@/api/recaps";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
-import { adresseImage } from "@/donnees/evenements";
-import type { Scene } from "@/donnees/recaps";
 
 export function SceneHistoire({ rang, scene: s, refaire }: { rang: number; scene: Scene; refaire?: () => void }) {
   return (

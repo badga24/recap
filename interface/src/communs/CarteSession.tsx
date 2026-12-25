@@ -1,10 +1,10 @@
+import { travail, type Moteur, type Session } from "@/api/analyse";
+import { useAction } from "@/api/useAction";
 import { Avancement } from "@/bibliotheque/Avancement";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Liste } from "@/bibliotheque/Champs";
 import { Copier } from "@/bibliotheque/Copier";
-import { travail, type Moteur, type Session } from "@/donnees/analyse";
-import { useAction } from "@/donnees/useAction";
 import { compter } from "./textes";
 
 const ETATS = { en_cours: "En cours", pause: "En pause", arretee: "Arrêtée", terminee: "Terminée" };

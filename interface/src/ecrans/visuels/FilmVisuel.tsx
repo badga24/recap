@@ -1,8 +1,8 @@
+import { useAction } from "@/api/useAction";
+import { adressePage, studio, type Visuel } from "@/api/visuels";
 import { Avancement } from "@/bibliotheque/Avancement";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
-import { useAction } from "@/donnees/useAction";
-import { adressePage, studio, type Visuel } from "@/donnees/visuels";
 
 /** Ce qu'on emporte : la page, qui s'ouvre partout, et la vidéo pour les messageries. */
 export function FilmVisuel({ visuel: v, apres }: { visuel: Visuel; apres: () => Promise<void> }) {

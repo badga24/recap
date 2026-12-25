@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from "react";
+import { api, type EvenementOuvert } from "@/api/evenements";
+import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Etiquette, Saisie } from "@/bibliotheque/Champs";
 import { compter, periode } from "@/communs/textes";
-import { api, type EvenementOuvert } from "@/donnees/evenements";
-import { useAction } from "@/donnees/useAction";
 
 export function EnTeteEvenement({ evenement: e, apres }: { evenement: EvenementOuvert; apres: () => Promise<void> }) {
   const [ouvert, setOuvert] = useState(false);

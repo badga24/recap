@@ -1,8 +1,8 @@
 import { useState } from "react";
+import { api } from "@/api/evenements";
+import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
-import { api } from "@/donnees/evenements";
-import { useDonnees } from "@/donnees/useDonnees";
 import { CarteEvenement } from "./CarteEvenement";
 import { NouvelEvenement } from "./NouvelEvenement";
 import { Recaps } from "./Recaps";

@@ -1,5 +1,5 @@
+import { adresseVignette, type Evenement } from "@/api/evenements";
 import { compter, jourEtMois, periode } from "@/communs/textes";
-import { adresseVignette, type Evenement } from "@/donnees/evenements";
 
 /** Un événement, avec sa première photo. Sans photo, sa date prend la place. */
 export function CarteEvenement({ evenement: e }: { evenement: Evenement }) {

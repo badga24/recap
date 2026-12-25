@@ -1,5 +1,5 @@
+import { adresseFichier, adresseImage, adresseVignette, type Fichier } from "@/api/evenements";
 import { duree, moment, relever } from "@/communs/textes";
-import { adresseFichier, adresseImage, adresseVignette, type Fichier } from "@/donnees/evenements";
 
 const genre = (mime: string) => (mime.startsWith("video/") ? "Vidéo" : mime === "application/pdf" ? "PDF" : "Texte");
 

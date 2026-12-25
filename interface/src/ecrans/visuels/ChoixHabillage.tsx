@@ -1,8 +1,8 @@
 import { useRef, useState, type ChangeEvent } from "react";
+import { useAction } from "@/api/useAction";
+import { studio, type Marque, type Musique } from "@/api/visuels";
 import { Etiquette, Liste } from "@/bibliotheque/Champs";
 import { LienTexte } from "@/bibliotheque/LienTexte";
-import { useAction } from "@/donnees/useAction";
-import { studio, type Marque, type Musique } from "@/donnees/visuels";
 
 type Props = {
   marques: Marque[];

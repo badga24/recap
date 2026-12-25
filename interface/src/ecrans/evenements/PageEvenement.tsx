@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
+import { raison, Refus } from "@/api/client";
+import { api, type EvenementOuvert, type Fichier } from "@/api/evenements";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Etapes } from "@/communs/Etapes";
-import { raison, Refus } from "@/donnees/client";
-import { api, type EvenementOuvert, type Fichier } from "@/donnees/evenements";
 import { Anecdotes } from "./Anecdotes";
 import { CarteFichier } from "./CarteFichier";
 import { Consignes } from "./Consignes";

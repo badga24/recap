@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from "react";
+import { recits, type Ton } from "@/api/recaps";
+import { useAction } from "@/api/useAction";
+import { useDonnees } from "@/api/useDonnees";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Etiquette, Saisie, Zone } from "@/bibliotheque/Champs";
-import { recits, type Ton } from "@/donnees/recaps";
-import { useAction } from "@/donnees/useAction";
-import { useDonnees } from "@/donnees/useDonnees";
 
 /** Les façons de raconter. Celles de l'app se copient, les tiennes se modifient. */
 export function Tons() {

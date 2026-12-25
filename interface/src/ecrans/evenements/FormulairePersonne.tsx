@@ -1,10 +1,10 @@
 import type { FormEvent } from "react";
+import { api, type FichePersonne, type Personne } from "@/api/evenements";
+import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Etiquette, Liste, Saisie } from "@/bibliotheque/Champs";
 import { nomComplet } from "@/communs/textes";
-import { api, type FichePersonne, type Personne } from "@/donnees/evenements";
-import { useAction } from "@/donnees/useAction";
 
 type Props = { personne: Personne; evenement: number; apres: () => Promise<void>; fermer: () => void };
 

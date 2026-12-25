@@ -1,4 +1,7 @@
 import { useState, type FormEvent } from "react";
+import { commande, portes, type Acces, type Accueil, type Connexion } from "@/api/connexions";
+import { useAction } from "@/api/useAction";
+import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
@@ -6,9 +9,6 @@ import { Etiquette, Liste, Saisie } from "@/bibliotheque/Champs";
 import { Copier } from "@/bibliotheque/Copier";
 import { AdresseEnLigne } from "@/communs/AdresseEnLigne";
 import { moment } from "@/communs/textes";
-import { commande, portes, type Acces, type Accueil, type Connexion } from "@/donnees/connexions";
-import { useAction } from "@/donnees/useAction";
-import { useDonnees } from "@/donnees/useDonnees";
 
 /** Les IA qui viennent chercher le travail elles-mêmes. */
 export function Connexions() {

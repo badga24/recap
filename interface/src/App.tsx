@@ -2,20 +2,24 @@ import { useCallback, useEffect, useState } from "react";
 import { api, type Etat, type Evenement } from "./api";
 import { PageEvenement } from "./PageEvenement";
 import { NouvelEvenement } from "./NouvelEvenement";
+import { PageLiens } from "./PageLiens";
 import { compter, periode } from "./textes";
 
-/** L'événement ouvert est dans l'adresse (#/evenements/3) : le bouton retour du navigateur marche. */
-const evenementOuvert = () => Number(/^#\/evenements\/(\d+)$/.exec(location.hash)?.[1]) || null;
+/** Ce qui est ouvert est dans l'adresse (#/evenements/3/liens/12) : le bouton retour du navigateur marche. */
+const lireAdresse = () => {
+  const [, evenement, extrait] = /^#\/evenements\/(\d+)(?:\/liens\/(\d+))?$/.exec(location.hash) ?? [];
+  return { evenement: Number(evenement) || null, extrait: Number(extrait) || null };
+};
 
 export function App() {
   const [etat, setEtat] = useState<Etat>();
   const [evenements, setEvenements] = useState<Evenement[]>();
   const [erreur, setErreur] = useState(false);
   const [arrete, setArrete] = useState(false);
-  const [ouvert, setOuvert] = useState(evenementOuvert);
+  const [{ evenement: ouvert, extrait }, setAdresse] = useState(lireAdresse);
 
   useEffect(() => {
-    const suivre = () => setOuvert(evenementOuvert());
+    const suivre = () => setAdresse(lireAdresse());
     addEventListener("hashchange", suivre);
     return () => removeEventListener("hashchange", suivre);
   }, []);
@@ -69,7 +73,9 @@ export function App() {
         </p>
       )}
 
-      {ouvert !== null ? <PageEvenement key={ouvert} id={ouvert} /> : <main className="mt-10 space-y-10">
+      {ouvert !== null && extrait !== null && <PageLiens key={ouvert} evenement={ouvert} extrait={extrait} />}
+      {ouvert !== null && extrait === null && <PageEvenement key={ouvert} id={ouvert} />}
+      {ouvert === null && <main className="mt-10 space-y-10">
         <NouvelEvenement apres={charger} />
         <section aria-labelledby="evenements">
           <h2 id="evenements" className="text-lg font-semibold">Tes événements</h2>

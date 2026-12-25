@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, StringConstraints, model_validator
 
-from recap import __version__, base, groupe, matiere
+from recap import __version__, base, groupe, liens, matiere
 from recap.chemins import ressource
 
 HOTES = {"127.0.0.1", "localhost"}
@@ -52,6 +52,10 @@ def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None) -> 
     @app.exception_handler(groupe.Introuvable)
     async def introuvable(_: Request, e: groupe.Introuvable):
         return JSONResponse({"detail": str(e)}, status_code=404)
+
+    @app.exception_handler(liens.LienRefuse)
+    async def lien_refuse(_: Request, e: liens.LienRefuse):
+        return JSONResponse({"detail": str(e)}, status_code=422)
 
     def connexion() -> Iterator:
         c = base.connecter(chemin_base)
@@ -97,10 +101,14 @@ def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None) -> 
     @app.get("/api/evenements/{id_}")
     def evenement(id_: int, c: Base):
         fichiers = c.execute(
-            """SELECT id, nom_origine AS nom, mime_type, taille, pris_le, duree_ms, substr(empreinte, 1, 12) AS marque
+            """SELECT id, nom_origine AS nom, mime_type, taille, pris_le, duree_ms, substr(empreinte, 1, 12) AS marque,
+                      (SELECT e.id FROM extrait e WHERE e.fichier_id = fichier.id AND mime_type LIKE 'image/%') AS extrait_id
                FROM fichier WHERE evenement_id = ? ORDER BY pris_le IS NULL, pris_le, id""", (id_,))
-        return {**evenement_ou_404(c, id_), "fichiers": [dict(f) for f in fichiers],
-                "participants": groupe.personnes(c, id_), "anecdotes": groupe.anecdotes(c, id_)}
+        nb = liens.compter(c, id_)
+        return {**evenement_ou_404(c, id_),
+                "fichiers": [{**dict(f), "nb_liens": nb.get(f["extrait_id"], 0)} for f in fichiers],
+                "participants": groupe.personnes(c, id_),
+                "anecdotes": [{**a, "nb_liens": nb.get(a["extrait_id"], 0)} for a in groupe.anecdotes(c, id_)]}
 
     @app.get("/api/personnes")
     def personnes(c: Base):
@@ -140,6 +148,30 @@ def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None) -> 
     @app.delete("/api/anecdotes/{id_}", status_code=204)
     def supprimer_anecdote(id_: int, c: Base):
         groupe.supprimer_anecdote(c, id_)
+
+    @app.get("/api/familles")
+    def familles(c: Base):
+        return liens.catalogue(c)
+
+    @app.get("/api/extraits/{id_}")
+    def extrait(id_: int, c: Base):
+        return liens.ouvrir(c, id_)
+
+    @app.put("/api/extraits/{id_}/personnes/{personne_id}", status_code=204)
+    def placer(id_: int, personne_id: int, c: Base):
+        liens.placer(c, id_, personne_id)
+
+    @app.delete("/api/extraits/{id_}/personnes/{personne_id}", status_code=204)
+    def enlever(id_: int, personne_id: int, c: Base):
+        liens.enlever(c, id_, personne_id)
+
+    @app.post("/api/extraits/{id_}/liens", status_code=201)
+    def creer_lien(id_: int, f: liens.FicheLien, c: Base):
+        return {"id": liens.creer(c, id_, f)}
+
+    @app.delete("/api/liens/{id_}", status_code=204)
+    def retirer_lien(id_: int, c: Base):
+        liens.retirer(c, id_)
 
     @app.post("/api/evenements/{id_}/fichiers", status_code=201)
     async def deposer(id_: int, nom: Annotated[str, Query(min_length=1, max_length=255)],

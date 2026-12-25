@@ -14,6 +14,8 @@ export type Fichier = {
   pris_le: string | null;
   duree_ms: number | null;
   marque: string;
+  extrait_id: number | null; // vide = rien à relever dessus pour l'instant (vidéo, document)
+  nb_liens: number;
 };
 
 export type Nomme = { id: number; prenom: string; nom: string | null };
@@ -29,12 +31,34 @@ export type Personne = FichePersonne & { id: number };
 
 export type FicheAnecdote = { texte: string; auteur_id: number | null; personnes: number[] };
 
-export type Anecdote = { id: number; texte: string; auteur: Nomme | null; personnes: Nomme[] };
+export type Anecdote = { id: number; texte: string; auteur: Nomme | null; personnes: Nomme[]; extrait_id: number; nb_liens: number };
 
 export type EvenementOuvert = Omit<Evenement, "nb_fichiers"> & {
   fichiers: Fichier[];
   participants: Personne[];
   anecdotes: Anecdote[];
+};
+
+export type TypeLien = {
+  id: string;
+  libelle: string;
+  serie: string | null;
+  concerne: "personne" | "extrait";
+  precise: "rien" | "personne" | "texte";
+};
+
+export type Famille = { id: string; nom: string; type_extrait: "image" | "texte"; types: TypeLien[] };
+
+export type FicheLien = { type: string; personne: number | null; autre?: number; texte?: string };
+
+export type Lien = { id: number; type: string; personne: number | null; autre: number | null; texte: string | null };
+
+export type Extrait = {
+  id: number;
+  type: "image" | "texte";
+  texte: string | null;
+  personnes: (Nomme & { concernee: boolean })[];
+  liens: Lien[];
 };
 
 export type Etat = { version: string; types_de_lien: number; donnees: string };
@@ -89,6 +113,14 @@ export const api = {
     envoyer<{ id: number }>(`evenements/${evenement}/anecdotes`, a),
   modifierAnecdote: (id: number, a: FicheAnecdote) => envoyer<void>(`anecdotes/${id}`, a, "PUT"),
   supprimerAnecdote: (id: number) => appeler<void>(`anecdotes/${id}`, { method: "DELETE" }),
+  familles: () => appeler<Famille[]>("familles"),
+  extrait: (id: number) => appeler<Extrait>(`extraits/${id}`),
+  placer: (extrait: number, personne: number) =>
+    appeler<void>(`extraits/${extrait}/personnes/${personne}`, { method: "PUT" }),
+  enlever: (extrait: number, personne: number) =>
+    appeler<void>(`extraits/${extrait}/personnes/${personne}`, { method: "DELETE" }),
+  creerLien: (extrait: number, l: FicheLien) => envoyer<{ id: number }>(`extraits/${extrait}/liens`, l),
+  retirerLien: (id: number) => appeler<void>(`liens/${id}`, { method: "DELETE" }),
   quitter: () => envoyer("quitter", {}),
 };
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api, type Personne } from "./api";
 import { FormulairePersonne } from "./FormulairePersonne";
-import { bouton, champ, pastille } from "./styles";
+import { bouton, champ, pastille, pastilleOuverte } from "./styles";
 import { nomComplet } from "./textes";
 import { useAction } from "./useAction";
 
@@ -44,7 +44,7 @@ export function Participants({ evenement, participants, apres }: Props) {
               <button
                 onClick={() => setOuverte(p.id === ouverte ? undefined : p.id)}
                 aria-expanded={p.id === ouverte}
-                className={`${pastille} ${p.id === ouverte ? "border-accent" : ""}`}
+                className={p.id === ouverte ? pastilleOuverte : pastille}
               >
                 {nomComplet(p)}
               </button>

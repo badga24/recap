@@ -9,6 +9,8 @@ export const periode = ({ debut, fin }: { debut: string | null; fin: string | nu
 
 export const compter = (n: number, mot: string) => (n === 0 ? `aucun ${mot}` : `${n} ${mot}${n > 1 ? "s" : ""}`);
 
+export const relever = (nb: number) => (nb === 0 ? "Relever" : compter(nb, "lien"));
+
 export const moment = (d: string) =>
   new Date(d).toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 

@@ -35,7 +35,7 @@ export function FormulairePersonne({ personne: p, evenement, apres, fermer }: Pr
   };
 
   const supprimer = () => {
-    if (!confirm(`Supprimer ${nomComplet(p)} de tous les événements ? Sa fiche sera perdue. Les anecdotes de l'événement restent, sans son nom à côté.`)) return;
+    if (!confirm(`Supprimer ${nomComplet(p)} de tous les événements ? Sa fiche et ce qui a été relevé sur cette personne seront perdus. Les anecdotes de l'événement restent, sans son nom à côté.`)) return;
     void faire(() => api.supprimerPersonne(p.id));
   };
 

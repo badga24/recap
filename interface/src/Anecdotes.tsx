@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api, type Anecdote, type FicheAnecdote, type Personne } from "./api";
 import { FormulaireAnecdote } from "./FormulaireAnecdote";
 import { boutonDiscret } from "./styles";
-import { enListe, nomComplet } from "./textes";
+import { enListe, nomComplet, relever } from "./textes";
 import { useAction } from "./useAction";
 
 type Props = { evenement: number; anecdotes: Anecdote[]; participants: Personne[]; apres: () => Promise<void> };
@@ -57,6 +57,9 @@ export function Anecdotes({ evenement, anecdotes, participants, apres }: Props) 
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm text-discret wrap-anywhere">{contexte(a)}</p>
                   <div>
+                    <a href={`#/evenements/${evenement}/liens/${a.extrait_id}`} className="rounded-lg px-3 py-2 text-sm font-medium text-accent hover:bg-trait/50">
+                      {relever(a.nb_liens)}
+                    </a>
                     <button onClick={() => setOuverte(a.id)} className={boutonDiscret}>Modifier</button>
                     <button disabled={enCours} onClick={() => supprimer(a)} className={boutonDiscret}>Supprimer</button>
                   </div>

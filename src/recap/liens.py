@@ -1,0 +1,167 @@
+"""Les liens faits à la main : qui est sur une photo ou dans une anecdote, et ce qu'on y voit ou lit."""
+import sqlite3
+from typing import Annotated
+
+from pydantic import BaseModel, StringConstraints
+
+from recap.base import en_une_fois
+from recap.groupe import Introuvable, verifier_personnes
+
+_TEXTE_MAX = 80
+_CITATION_MAX = 300
+
+
+class LienRefuse(Exception):
+    """Le message est montré tel quel au créateur."""
+
+
+class FicheLien(BaseModel):
+    type: str
+    personne: int | None = None  # vide = le lien concerne la source entière
+    autre: int | None = None
+    texte: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] | None = None
+
+
+def catalogue(c: sqlite3.Connection) -> list[dict]:
+    """Les types de lien, par famille, dans l'ordre de liens.md."""
+    familles = {f["id"]: {**dict(f), "types": []}
+                for f in c.execute("SELECT id, nom, type_extrait FROM famille ORDER BY rowid")}
+    for t in c.execute(
+            "SELECT id, famille_id, libelle, serie, concerne, precise FROM type_lien WHERE actif = 1 ORDER BY rowid"):
+        familles[t["famille_id"]]["types"].append({k: t[k] for k in t.keys() if k != "famille_id"})
+    return list(familles.values())
+
+
+def compter(c: sqlite3.Connection, evenement_id: int) -> dict[int, int]:
+    """Le nombre de liens utilisés, par extrait."""
+    return {n["extrait_id"]: n["nb"] for n in c.execute(
+        """SELECT extrait_id, COUNT(*) AS nb FROM lien_retenu
+           WHERE extrait_id IN (
+             SELECT e.id FROM extrait e LEFT JOIN fichier f ON f.id = e.fichier_id LEFT JOIN anecdote a ON a.id = e.anecdote_id
+             WHERE :e IN (f.evenement_id, a.evenement_id))
+           GROUP BY extrait_id""", {"e": evenement_id})}
+
+
+def ouvrir(c: sqlite3.Connection, extrait_id: int) -> dict:
+    extrait = _extrait(c, extrait_id)
+    # Les personnes concernées par une anecdote sont d'avance dans son texte.
+    presentes = c.execute(
+        """SELECT p.id, p.prenom, p.nom, MAX(concernee) AS concernee FROM (
+             SELECT COALESCE(a.personne_id, g.personne_id) AS personne_id, 0 AS concernee
+             FROM apparition a LEFT JOIN grappe g ON g.id = a.grappe_id WHERE a.extrait_id = :e
+             UNION ALL SELECT personne_id, 1 FROM anecdote_personne WHERE anecdote_id = :a
+           ) JOIN personne p ON p.id = personne_id
+           GROUP BY p.id ORDER BY p.prenom COLLATE NOCASE, p.nom COLLATE NOCASE, p.id""",
+        {"e": extrait_id, "a": extrait["anecdote_id"]})
+    liens = c.execute(
+        """SELECT id, type_lien_id AS type, personne_id AS personne, autre_personne_id AS autre, texte
+           FROM lien_retenu WHERE extrait_id = ? AND (apparition_id IS NULL OR personne_id IS NOT NULL)
+           ORDER BY id""", (extrait_id,))
+    return {"id": extrait["id"], "type": extrait["type"], "texte": extrait["texte"],
+            "personnes": [{**dict(p), "concernee": bool(p["concernee"])} for p in presentes],
+            "liens": [dict(li) for li in liens]}
+
+
+def placer(c: sqlite3.Connection, extrait_id: int, personne_id: int) -> None:
+    with en_une_fois(c):
+        _extrait(c, extrait_id)
+        verifier_personnes(c, {personne_id})
+        _apparition(c, extrait_id, personne_id)
+
+
+def enlever(c: sqlite3.Connection, extrait_id: int, personne_id: int) -> None:
+    """Seulement ce que le créateur a placé. Ses liens partent avec."""
+    if not c.execute("DELETE FROM apparition WHERE extrait_id = ? AND personne_id = ? AND session_id IS NULL",
+                     (extrait_id, personne_id)).rowcount:
+        raise Introuvable("Cette personne n'est pas ici.")
+
+
+def creer(c: sqlite3.Connection, extrait_id: int, f: FicheLien) -> int:
+    with en_une_fois(c):
+        extrait = _extrait(c, extrait_id)
+        type_ = c.execute(
+            """SELECT t.*, f.type_extrait FROM type_lien t JOIN famille f ON f.id = t.famille_id
+               WHERE t.id = ? AND t.actif = 1""", (f.type,)).fetchone()
+        texte = _verifier(extrait, type_, f)
+        verifier_personnes(c, {p for p in (f.personne, f.autre) if p is not None})
+        id_ = _affirmer(c, extrait_id, type_, f.personne, f.autre, texte)
+        if type_["reciproque"]:
+            _affirmer(c, extrait_id, type_, f.autre, f.personne, texte)
+    return id_
+
+
+def retirer(c: sqlite3.Connection, id_: int) -> None:
+    """Le lien est gardé et marqué faux : il ne reviendra pas, même si un modèle le retrouve."""
+    with en_une_fois(c):
+        lien = c.execute(
+            """SELECT l.*, t.reciproque FROM lien_juge l JOIN type_lien t ON t.id = l.type_lien_id
+               WHERE l.id = ?""", (id_,)).fetchone()
+        if not lien:
+            raise Introuvable("Ce lien n'existe plus. Recharge la page.")
+        c.execute("UPDATE lien SET retire = 1 WHERE id IN (SELECT id FROM lien_juge WHERE cle = ?)", (lien["cle"],))
+        if lien["reciproque"]:
+            c.execute(
+                """UPDATE lien SET retire = 1 WHERE id IN (
+                     SELECT id FROM lien_juge WHERE extrait_id = ? AND type_lien_id = ?
+                       AND personne_id = ? AND autre_personne_id = ?)""",
+                (lien["extrait_id"], lien["type_lien_id"], lien["autre_personne_id"], lien["personne_id"]))
+
+
+def _extrait(c: sqlite3.Connection, id_: int) -> sqlite3.Row:
+    e = c.execute("SELECT id, type, texte, anecdote_id FROM extrait WHERE id = ?", (id_,)).fetchone()
+    if not e:
+        raise Introuvable("Cette photo ou cette anecdote n'existe plus.")
+    return e
+
+
+def _verifier(extrait: sqlite3.Row, type_: sqlite3.Row | None, f: FicheLien) -> str | None:
+    """Rend la précision en texte, espaces remis au propre."""
+    if not type_ or type_["type_extrait"] != extrait["type"]:
+        raise LienRefuse("Ce lien n'existe pas pour cette source.")
+    if (f.personne is not None) != (type_["concerne"] == "personne"):
+        raise LienRefuse("Ce lien concerne une personne." if f.personne is None else "Ce lien ne concerne personne en particulier.")
+    if (f.autre is not None) != (type_["precise"] == "personne"):
+        raise LienRefuse("Il faut dire avec qui." if f.autre is None else "Ce lien ne se précise pas avec une personne.")
+    if f.autre is not None and f.autre == f.personne:
+        raise LienRefuse("Une personne ne peut pas être liée à elle-même.")
+    texte = " ".join((f.texte or "").split())
+    if bool(texte) != (type_["precise"] == "texte"):
+        raise LienRefuse("Ce lien ne se précise pas avec un texte." if texte else "Il manque la précision.")
+    maximum = _CITATION_MAX if type_["id"] == "a_dit" else _TEXTE_MAX
+    if len(texte) > maximum:
+        raise LienRefuse(f"La précision est trop longue : {maximum} caractères au plus.")
+    if type_["id"] == "a_dit" and texte not in " ".join(extrait["texte"].split()):
+        raise LienRefuse("Une citation doit être dans l'anecdote, mot pour mot.")
+    return texte or None
+
+
+def _apparition(c: sqlite3.Connection, extrait_id: int, personne_id: int) -> int:
+    deja = c.execute(
+        """SELECT a.id FROM apparition a LEFT JOIN grappe g ON g.id = a.grappe_id
+           WHERE a.extrait_id = ? AND COALESCE(a.personne_id, g.personne_id) = ? ORDER BY a.id""",
+        (extrait_id, personne_id)).fetchone()
+    return deja["id"] if deja else c.execute(
+        "INSERT INTO apparition(extrait_id, personne_id) VALUES (?, ?)", (extrait_id, personne_id)).lastrowid
+
+
+def _affirmer(c: sqlite3.Connection, extrait_id: int, type_: sqlite3.Row, personne: int | None, autre: int | None,
+              texte: str | None) -> int:
+    """Le créateur dit que c'est vrai : son lien remplace ce qu'il avait dit dans la même série."""
+    qui = personne and _apparition(c, extrait_id, personne)
+    avec = autre and _apparition(c, extrait_id, autre)
+    memes = c.execute(
+        """SELECT id, session_id FROM lien_juge
+           WHERE extrait_id = ? AND type_lien_id = ? AND personne_id IS ? AND autre_personne_id IS ? AND texte IS ?
+             AND (apparition_id IS NULL) = ?""",
+        (extrait_id, type_["id"], personne, autre, texte, personne is None)).fetchall()
+    c.executemany("UPDATE lien SET retire = 0 WHERE id = ?", [(m["id"],) for m in memes])
+    id_ = next((m["id"] for m in memes if m["session_id"] is None), None) or c.execute(
+        """INSERT INTO lien(type_lien_id, extrait_id, apparition_id, autre_apparition_id, texte)
+           VALUES (?, ?, ?, ?, ?)""", (type_["id"], extrait_id, qui, avec, texte)).lastrowid
+    if type_["serie"]:  # retirés et non effacés : une histoire qui s'appuie dessus sera signalée à revoir
+        c.execute(
+            """UPDATE lien SET retire = 1 WHERE id IN (
+                 SELECT id FROM lien_juge WHERE extrait_id = ? AND serie = ? AND session_id IS NULL
+                   AND personne_id IS ? AND (apparition_id IS NULL) = ? AND id <> ?)""",
+            (extrait_id, type_["serie"], personne, personne is None, id_))
+    return id_

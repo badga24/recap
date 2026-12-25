@@ -53,7 +53,7 @@ export function PageEvenement({ id }: { id: number }) {
               <Depot evenement={id} apres={charger} />
               <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {evenement.fichiers.map((f) => (
-                  <CarteFichier key={f.id} fichier={f} supprimer={() => supprimer(f)} />
+                  <CarteFichier key={f.id} evenement={id} fichier={f} supprimer={() => supprimer(f)} />
                 ))}
               </ul>
             </section>

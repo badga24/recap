@@ -76,7 +76,7 @@ def test_anecdote(client, lire):
     karim, lea = ajouter(client, "Karim"), ajouter(client, "Léa")
     id_ = raconter(client, auteur_id=lea, personnes=[karim, karim])
     assert ouvrir(client)["anecdotes"] == [{
-        "id": id_, "texte": "Karim a perdu les clés.",
+        "id": id_, "texte": "Karim a perdu les clés.", "extrait_id": 1, "nb_liens": 0,
         "auteur": {"id": lea, "prenom": "Léa", "nom": None},
         "personnes": [{"id": karim, "prenom": "Karim", "nom": None}]}]
     assert lire("SELECT anecdote_id, type, texte FROM extrait") == [(id_, "texte", "Karim a perdu les clés.")]

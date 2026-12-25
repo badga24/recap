@@ -2,7 +2,7 @@ import { useState, type DragEvent } from "react";
 import { compter } from "./textes";
 import { useDepot } from "./useDepot";
 
-const ACCEPTES = ".jpg,.jpeg,.png,.webp,.mp4,.m4v,.mov,.webm,.pdf,.txt,.md";
+const ACCEPTES = ".jpg,.jpeg,.png,.webp,.heic,.heif,.mp4,.m4v,.mov,.webm,.pdf,.txt,.md";
 
 export function Depot({ evenement, apres }: { evenement: number; apres: () => Promise<void> }) {
   const { bilan, enCours, deposer } = useDepot(evenement, apres);
@@ -28,7 +28,7 @@ export function Depot({ evenement, apres }: { evenement: number; apres: () => Pr
           survol ? "border-accent bg-accent/5" : "border-trait bg-carte"}`}
       >
         <span className="block font-medium">Dépose tes photos, vidéos et documents ici</span>
-        <span className="mt-1 block text-sm text-discret">ou clique pour les choisir · JPEG, PNG, WebP, MP4, MOV, WebM, PDF, TXT</span>
+        <span className="mt-1 block text-sm text-discret">ou clique pour les choisir · JPEG, PNG, WebP, HEIC, MP4, MOV, WebM, PDF, TXT</span>
         <input
           type="file"
           multiple

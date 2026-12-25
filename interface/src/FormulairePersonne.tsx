@@ -67,6 +67,7 @@ export function FormulairePersonne({ personne: p, evenement, apres, fermer }: Pr
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button disabled={enCours} className={bouton}>Enregistrer</button>
         <button type="button" onClick={fermer} className={boutonDiscret}>Annuler</button>
+        <a href={`#/personnes/${p.id}`} className={boutonDiscret}>Album</a>
         <span className="grow" />
         <button type="button" disabled={enCours} onClick={() => faire(() => api.desinscrire(evenement, p.id))} className={boutonDiscret}>
           Retirer de l'événement

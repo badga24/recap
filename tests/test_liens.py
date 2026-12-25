@@ -84,7 +84,7 @@ def test_les_trois_precisions(client):
                              ("tient_par_l_epaule", KARIM, LEA, None), ("se_passe_en_exterieur", None, None, None)}
     assert presents(client) == [KARIM, LEA]
     evenement = client.get("/api/evenements/1").json()
-    assert (evenement["fichiers"][0]["extrait_id"], evenement["fichiers"][0]["nb_liens"]) == (PHOTO, 4)
+    assert (evenement["fichiers"][0]["extraits"], evenement["fichiers"][0]["nb_liens"]) == ([PHOTO], 4)
     assert (evenement["anecdotes"][0]["extrait_id"], evenement["anecdotes"][0]["nb_liens"]) == (ANECDOTE, 0)
 
 

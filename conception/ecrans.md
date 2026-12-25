@@ -18,7 +18,8 @@ Au premier lancement, l'app teste l'appareil (écran 9), puis propose de créer 
 - Nom, dates, participants
 - Zone de dépôt : photos, vidéos, documents. Les doublons sont signalés
 - Anecdotes : un texte, les personnes concernées, qui la raconte
-- Sujets à éviter et habitudes
+- Sujets à éviter, habitudes et choses à savoir : ils passent avant le ton
+- Une vidéo donne des images, un document des passages : on les relève comme une photo ou une anecdote
 
 Une anecdote sans événement s'ajoute depuis la fiche d'une personne.
 

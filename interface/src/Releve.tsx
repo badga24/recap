@@ -54,7 +54,7 @@ export function Releve({ id, participants, familles }: Props) {
       {!image && <p className="mt-3 rounded-xl border border-trait bg-carte p-4 whitespace-pre-wrap wrap-anywhere">{extrait.texte}</p>}
 
       <section aria-labelledby="qui" className="mt-6">
-        <h2 id="qui" className="text-lg font-semibold">{image ? "Qui est sur la photo" : "De qui parle l'anecdote"}</h2>
+        <h2 id="qui" className="text-lg font-semibold">{image ? "Qui est sur l'image" : "De qui parle ce texte"}</h2>
         {participants.length === 0 && personnes.length === 0 && (
           <p className="mt-2 text-sm text-discret">Ajoute d'abord les participants sur la page de l'événement.</p>
         )}
@@ -65,7 +65,7 @@ export function Releve({ id, participants, familles }: Props) {
             </button>
           ))}
           <button aria-pressed={sujet === null} onClick={() => setChoisi("source")} className={onglet(sujet === null)}>
-            {image ? "La photo entière" : "L'anecdote entière"}
+            {image ? "L'image entière" : "Le texte entier"}
           </button>
           {absents.map((p) => (
             <button
@@ -86,11 +86,11 @@ export function Releve({ id, participants, familles }: Props) {
       <section aria-labelledby="sujet" className="mt-3 rounded-xl border border-trait bg-carte p-4">
         <div className="flex items-center justify-between gap-2">
           <h3 id="sujet" className="font-semibold wrap-anywhere">
-            {personne ? nomComplet(personne) : image ? "La photo entière" : "L'anecdote entière"}
+            {personne ? nomComplet(personne) : image ? "L'image entière" : "Le texte entier"}
           </h3>
           {personne && !personne.concernee && (
             <button disabled={enCours} onClick={() => enlever(personne)} className={boutonDiscret}>
-              {image ? "Enlever de la photo" : "Enlever de l'anecdote"}
+              {image ? "Enlever de l'image" : "Enlever du texte"}
             </button>
           )}
         </div>

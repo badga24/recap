@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, Query, Request, Response
 from pydantic import BaseModel, Field, StringConstraints
 
-from recap import images, liens, moteurs, sessions, systeme, visages
+from recap import connexions, images, liens, moteurs, sessions, systeme, visages
 from recap.base import en_une_fois
 from recap.contrats import lier
 from recap.groupe import Introuvable
@@ -194,6 +194,7 @@ def appareil(donnees: Donnees):
 
 @routes.get("/moteurs")
 def lister_moteurs(c: Base, donnees: Donnees):
+    connexions.expirer(c)
     capacites: dict[int, dict] = {}
     for x in c.execute("SELECT moteur_id, travail, ms_par_unite FROM capacite ORDER BY rowid"):
         capacites.setdefault(x["moteur_id"], {})[x["travail"]] = x["ms_par_unite"]

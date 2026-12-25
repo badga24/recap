@@ -6,6 +6,7 @@ import { ChoixHabillage } from "./ChoixHabillage";
 import { ChoixModele } from "./ChoixModele";
 import { Alerte } from "./Communs";
 import { FilmVisuel } from "./FilmVisuel";
+import { Partage } from "./Partage";
 import { palette } from "./palette";
 import { recits } from "./recaps";
 import { ScenesVisuel } from "./ScenesVisuel";
@@ -69,6 +70,7 @@ export function PageVisuel({ recap: recapId, personne }: { recap: number; person
             )}
             {!v.choisie && <button onClick={() => garder(v.id)} className={`mb-4 ${bouton}`}>Garder cette version</button>}
             <FilmVisuel visuel={v} apres={recharger} />
+            <Partage key={v.id} visuel={v.id} />
             {v.marque.reglages.decors === "dessins" && v.scenes.some((s) => s.decor && !s.dessine) && <Decors visuel={v} moteurs={donnees.moteurs} apres={recharger} />}
           </div>
         </div>

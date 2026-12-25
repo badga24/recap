@@ -12,7 +12,7 @@ import webbrowser
 
 import uvicorn
 
-from recap import __version__
+from recap import __version__, pont
 from recap.chemins import dossier_donnees
 from recap.serveur import creer_app
 from recap.systeme import environnement
@@ -58,8 +58,13 @@ def main() -> None:
     options = argparse.ArgumentParser(prog="recap", description="Lance Recap.")
     options.add_argument("--sans-navigateur", action="store_true", help="ne pas ouvrir le navigateur")
     options.add_argument("--port", type=int, default=PORT)
+    options.add_argument("--mcp", metavar="ADRESSE", help="relier une IA qui ne sait parler qu'à un programme")
     options.add_argument("--version", action="version", version=__version__)
     choix = options.parse_args()
+
+    if choix.mcp:
+        pont.relayer(choix.mcp)
+        return
 
     donnees = dossier_donnees()
     # Un programme lancé par double-clic n'a pas de terminal : le journal va dans un fichier.
@@ -81,8 +86,9 @@ def main() -> None:
         def quitter() -> None:
             serveur.should_exit = True
 
-        app = creer_app(donnees / "recap.db", quitter)
-        serveur = uvicorn.Server(uvicorn.Config(app, log_config=None, timeout_graceful_shutdown=3))
+        app = creer_app(donnees / "recap.db", quitter, port)
+        # Pas de journal des adresses visitées : certaines contiennent un jeton.
+        serveur = uvicorn.Server(uvicorn.Config(app, log_config=None, access_log=False, timeout_graceful_shutdown=3))
         if not choix.sans_navigateur:
             threading.Thread(target=ouvrir_quand_pret, args=(port,), daemon=True).start()
         logging.info("Recap %s sur le port %s", __version__, port)

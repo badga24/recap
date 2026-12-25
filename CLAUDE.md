@@ -49,4 +49,6 @@ npm --prefix interface run build          # interface, vérification des types c
 .venv/bin/python scripts/verifier_version.py origin/master   # nouvelle version ?
 ```
 
+L'interface est en couches (`interface/README.md`) : un domaine de `ecrans/` n'en importe jamais un autre, et `tests/test_architecture.py` le vérifie.
+
 `liens.md`, `guides/`, `marques/`, `lecteur/` et `conception/schema.sql` sont lus par l'app : les déplacer demande de changer `src/recap/` et `scripts/construire.py`.

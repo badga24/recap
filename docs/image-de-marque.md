@@ -100,7 +100,7 @@ Les messages ont leurs propres couleurs, jamais utilisées pour décorer :
 **Sur le lilas, le texte est toujours en mûre.** L'orchidée et la mûre claire n'y sont pas assez lisibles (3,9 et 3,8). À l'inverse, le lilas ne sert jamais de couleur de texte, et un bouton lilas sur papier se voit trop peu.
 
 #### Dans le code
-`interface/src/index.css` donne un rôle à chaque couleur, avec les noms de Material 3. Un écran n'utilise que des rôles (`bg-primary-container`), jamais un code couleur. `on-x` est la couleur du texte posé sur `x`.
+`interface/src/bibliotheque/theme.css` donne un rôle à chaque couleur, avec les noms de Material 3. Un écran n'utilise que des rôles (`bg-primary-container`), jamais un code couleur. `on-x` est la couleur du texte posé sur `x`.
 
 | Rôle | Couleur | Pour |
 |---|---|---|

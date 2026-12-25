@@ -24,27 +24,24 @@ export function Signature() {
   }, [montree, roles]);
 
   return (
-    <aside aria-labelledby="signature" className="rounded-xl bg-surface-container p-6 text-center lg:sticky lg:top-6 lg:row-span-2 lg:self-start">
-      <h2 id="signature" className="text-2xl titre">{sienne ? "Ta signature" : "Laisse ta signature"}</h2>
-      <p className="mt-2 text-on-surface-variant">
-        {sienne ? "Tes prochains récaps la portent : on saura qu'ils viennent de toi." : "Tes couleurs, tes formes, ton ambiance : on saura que ce récap vient de toi."}
-      </p>
-      <Alerte reessayer={recharger}>{erreur}</Alerte>
-      {montree && (
-        <>
-          <div className="mx-auto mt-5 aspect-[9/16] w-48">{html && <Apercu titre={`Aperçu : ${montree.nom}`} html={html} />}</div>
-          {sienne ? (
-            <p className="mt-4 titre wrap-anywhere">{sienne.nom}</p>
-          ) : (
-            <div role="group" aria-label="Partir d'un modèle" className="mt-4 flex flex-wrap justify-center gap-2">
-              {modeles.map((m) => (
-                <button key={m.id} onClick={() => setEssai(m.id)} aria-pressed={m.id === montree.id} className={m.id === montree.id ? pastilleCochee : pastille}>{m.nom}</button>
-              ))}
-            </div>
-          )}
-          <a href={`#/marques/${montree.id}`} className={`mt-5 inline-block ${bouton}`}>{sienne ? "Retoucher ma signature" : "Créer la mienne"}</a>
-        </>
-      )}
-    </aside>
+    <section aria-labelledby="signature" className="flex flex-col items-center gap-6 rounded-xl bg-surface-container p-6 sm:flex-row sm:gap-10 sm:px-10">
+      {montree && <div className="aspect-[9/16] w-44 shrink-0">{html && <Apercu titre={`Aperçu : ${montree.nom}`} html={html} />}</div>}
+      <div className="min-w-0 flex-1 text-center sm:text-left">
+        <h2 id="signature" className="text-2xl titre">{sienne ? "Ta signature" : "Laisse ta signature"}</h2>
+        {sienne && <p className="mt-1 titre wrap-anywhere">{sienne.nom}</p>}
+        <p className="mt-2 text-on-surface-variant">
+          {sienne ? "Tes prochains récaps la portent : on saura qu'ils viennent de toi." : "Tes couleurs, tes formes, ton ambiance : on saura que ce récap vient de toi."}
+        </p>
+        <Alerte reessayer={recharger}>{erreur}</Alerte>
+        {montree && !sienne && (
+          <div role="group" aria-label="Partir d'un modèle" className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
+            {modeles.map((m) => (
+              <button key={m.id} onClick={() => setEssai(m.id)} aria-pressed={m.id === montree.id} className={m.id === montree.id ? pastilleCochee : pastille}>{m.nom}</button>
+            ))}
+          </div>
+        )}
+        {montree && <a href={`#/marques/${montree.id}`} className={`mt-5 inline-block ${bouton}`}>{sienne ? "Retoucher ma signature" : "Créer la mienne"}</a>}
+      </div>
+    </section>
   );
 }

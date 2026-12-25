@@ -11,10 +11,10 @@ Réglages : appareil, modèles, connexions, tons
 ```
 
 ## 1. Accueil
-Pensé d'abord pour un ordinateur portable : deux colonnes, qui n'en font plus qu'une sur un petit écran.
+Pensé d'abord pour un ordinateur portable : des rangées sur toute la largeur, l'une sous l'autre.
 
-- **À gauche** : les événements d'abord, chacun avec sa première photo, puis une carte à plat pour en **ajouter** un. Les sessions en cours et les récaps viennent ensuite. Au-delà de cinq événements, les autres s'affichent à la demande
-- **À droite, toujours visible** : **ta signature** (écran 11), avec son aperçu. Tant qu'il n'y en a pas, on essaie les modèles livrés et on part de l'un d'eux
+- **Les événements d'abord**, chacun avec sa première photo, puis une carte à plat pour en **ajouter** un. Les sessions en cours et les récaps viennent ensuite. Au-delà de sept événements, les autres s'affichent à la demande
+- **En dernier** : **ta signature** (écran 11), avec son aperçu à côté du texte. Elle ne sert qu'au moment de faire un récap. Tant qu'il n'y en a pas, on essaie les modèles livrés et on part de l'un d'eux
 - En haut : les réglages, en icône
 
 Au premier lancement, l'app teste l'appareil (écran 9), puis propose de créer un événement.

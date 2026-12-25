@@ -113,7 +113,7 @@ def test_video_sans_horloge(client):
     (b"", "a.jpg", "vide"),
     (photo(taille=(400, 400))[:-200], "a.jpg", "abîmée"),
     (video()[:60], "a.mp4", "abîmée"),
-    (bloc(b"ftyp", b"heic" + bytes(4)), "a.heic", "JPEG"),
+    (bloc(b"ftyp", b"heic" + bytes(4)), "a.heic", "abîmée"),
     (b"<svg xmlns='http://www.w3.org/2000/svg'/>", "a.svg", "Format"),
     (b"MZ" + bytes(50), "a.exe", "Format"),
     ("été".encode("cp1252"), "a.txt", "UTF-8"),

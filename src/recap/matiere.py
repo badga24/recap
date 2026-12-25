@@ -1,7 +1,7 @@
 """Le dépôt : reconnaître un fichier, le ranger, repérer les doublons."""
 import hashlib
-import io
 import os
+import shutil
 import sqlite3
 import struct
 import tempfile
@@ -11,15 +11,19 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import BinaryIO
 
-from PIL import Image, ImageOps
+from PIL import Image
+
+from recap import images, preparation
 
 EXTENSIONS = {
     "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp",
+    "image/heic": ".heic",
     "video/mp4": ".mp4", "video/quicktime": ".mov", "video/webm": ".webm",
     "application/pdf": ".pdf", "text/plain": ".txt",
 }
-_IMAGES = {"JPEG": "image/jpeg", "MPO": "image/jpeg", "PNG": "image/png", "WEBP": "image/webp"}
-_MARQUES_HEIC = {b"heic", b"heix", b"heim", b"heis", b"hevc", b"mif1", b"msf1", b"avif", b"avis"}
+_IMAGES = {"JPEG": "image/jpeg", "MPO": "image/jpeg", "PNG": "image/png", "WEBP": "image/webp",
+           "HEIF": "image/heic"}
+_MARQUES_HEIC = {b"heic", b"heix", b"heim", b"heis", b"hevc", b"mif1", b"msf1"}
 _TEXTE_MAX = 5_000_000
 _COTE_VIGNETTE = 480
 
@@ -42,6 +46,8 @@ def reconnaitre(chemin: Path, nom: str) -> Apercu:
         tete = f.read(16)
         if not tete:
             raise FichierRefuse("Ce fichier est vide.")
+        if tete[4:8] == b"ftyp" and tete[8:12] in _MARQUES_HEIC:
+            return _image(chemin)
         if tete[4:8] == b"ftyp":
             return _video_mp4(f, tete[8:12])
     if tete.startswith(b"\x1a\x45\xdf\xa3"):
@@ -56,12 +62,12 @@ def reconnaitre(chemin: Path, nom: str) -> Apercu:
 
 
 def _inconnu() -> Apercu:
-    raise FichierRefuse("Format non pris en charge. Dépose des JPEG, PNG, WebP, MP4, MOV, WebM, PDF ou TXT.")
+    raise FichierRefuse("Format non pris en charge. Dépose des JPEG, PNG, WebP, HEIC, MP4, MOV, WebM, PDF ou TXT.")
 
 
 def _image(chemin: Path) -> Apercu:
     try:
-        with Image.open(chemin, formats=("JPEG", "PNG", "WEBP")) as im:
+        with Image.open(chemin, formats=("JPEG", "PNG", "WEBP", "HEIF")) as im:
             im.load()  # une image coupée en route ne se voit qu'en la lisant en entier
             exif = im.getexif().get_ifd(0x8769)
             return Apercu(_IMAGES[im.format], _date_photo(exif.get(0x9003), exif.get(0x9011)))
@@ -88,9 +94,7 @@ def _en_utc(d: datetime) -> str:
 
 
 def _video_mp4(f: BinaryIO, marque: bytes) -> Apercu:
-    if marque in _MARQUES_HEIC:
-        raise FichierRefuse("Le format HEIC n'est pas encore pris en charge. Exporte la photo en JPEG.")
-    if marque.startswith(b"M4A"):
+    if marque.startswith((b"M4A", b"avif", b"avis")):
         _inconnu()
     try:
         fin = f.seek(0, os.SEEK_END)
@@ -185,14 +189,13 @@ def ranger(c: sqlite3.Connection, donnees: Path, evenement_id: int, recu: Path, 
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                 (evenement_id, chemin, apercu.mime_type, recu.stat().st_size, nom, empreinte,
                  apercu.pris_le, apercu.duree_ms)).lastrowid
-            if apercu.mime_type.startswith("image/"):  # une photo est son propre extrait
-                c.execute("INSERT INTO extrait(fichier_id, type) VALUES (?, 'image')", (id_,))
             os.replace(recu, cible)
             c.execute("COMMIT")
         except BaseException:
             if c.in_transaction:
                 c.execute("ROLLBACK")
             raise
+        preparation.preparer(c, donnees, id_)
         return id_, False
     finally:
         recu.unlink(missing_ok=True)
@@ -208,19 +211,20 @@ def supprimer(c: sqlite3.Connection, donnees: Path, fichier_id: int) -> bool:
     ligne = c.execute("DELETE FROM fichier WHERE id = ? RETURNING chemin", (fichier_id,)).fetchall()
     for f in ligne:
         (donnees / f["chemin"]).unlink(missing_ok=True)
+        shutil.rmtree(donnees / "extraits" / str(fichier_id), ignore_errors=True)
     return bool(ligne)
 
 
+def supprimer_evenement(c: sqlite3.Connection, donnees: Path, evenement_id: int) -> bool:
+    """Ses fichiers partent avec. Les personnes restent, et les anecdotes qui en concernent une."""
+    fichiers = [f["id"] for f in c.execute("SELECT id FROM fichier WHERE evenement_id = ?", (evenement_id,))]
+    if not c.execute("DELETE FROM evenement WHERE id = ?", (evenement_id,)).rowcount:
+        return False
+    shutil.rmtree(donnees / "fichiers" / str(evenement_id), ignore_errors=True)
+    for f in fichiers:
+        shutil.rmtree(donnees / "extraits" / str(f), ignore_errors=True)
+    return True
+
+
 def vignette(chemin: Path) -> bytes:
-    with Image.open(chemin) as im:
-        im.draft("RGB", (_COTE_VIGNETTE * 2, _COTE_VIGNETTE * 2))  # JPEG : lecture réduite, bien plus rapide
-        im = ImageOps.exif_transpose(im)
-        im.thumbnail((_COTE_VIGNETTE, _COTE_VIGNETTE))
-        if im.mode != "RGB":
-            im = im.convert("RGBA")
-            fond = Image.new("RGB", im.size, "white")
-            fond.paste(im, mask=im.getchannel("A"))
-            im = fond
-        sortie = io.BytesIO()
-        im.save(sortie, "JPEG", quality=80)  # sans les métadonnées de l'original
-        return sortie.getvalue()
+    return images.en_jpeg(images.lire(chemin, _COTE_VIGNETTE))

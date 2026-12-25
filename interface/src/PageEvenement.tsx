@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { Anecdotes } from "./Anecdotes";
 import { api, raison, Refus, type EvenementOuvert, type Fichier } from "./api";
 import { CarteFichier } from "./CarteFichier";
+import { Consignes } from "./Consignes";
 import { Depot } from "./Depot";
+import { EnTeteEvenement } from "./EnTeteEvenement";
 import { Participants } from "./Participants";
-import { compter, periode } from "./textes";
 
 export function PageEvenement({ id }: { id: number }) {
   const [evenement, setEvenement] = useState<EvenementOuvert>();
@@ -41,13 +42,11 @@ export function PageEvenement({ id }: { id: number }) {
       )}
       {evenement && (
         <>
-          <h2 className="mt-4 text-xl font-semibold wrap-anywhere">{evenement.nom}</h2>
-          <p className="mb-6 text-sm text-discret">
-            {periode(evenement)} · {compter(evenement.fichiers.length, "fichier")}
-          </p>
+          <EnTeteEvenement evenement={evenement} apres={charger} />
           <div className="space-y-10">
             <Participants evenement={id} participants={evenement.participants} apres={charger} />
             <Anecdotes evenement={id} anecdotes={evenement.anecdotes} participants={evenement.participants} apres={charger} />
+            <Consignes evenement={id} consignes={evenement.consignes} participants={evenement.participants} apres={charger} />
             <section aria-labelledby="fichiers">
               <h3 id="fichiers" className="mb-3 text-lg font-semibold">Photos, vidéos et documents</h3>
               <Depot evenement={id} apres={charger} />

@@ -1,5 +1,6 @@
 """Les liens faits à la main : qui est sur une photo ou dans une anecdote, et ce qu'on y voit ou lit."""
 import sqlite3
+from pathlib import Path
 from typing import Annotated
 
 from pydantic import BaseModel, StringConstraints
@@ -40,6 +41,29 @@ def compter(c: sqlite3.Connection, evenement_id: int) -> dict[int, int]:
              SELECT e.id FROM extrait e LEFT JOIN fichier f ON f.id = e.fichier_id LEFT JOIN anecdote a ON a.id = e.anecdote_id
              WHERE :e IN (f.evenement_id, a.evenement_id))
            GROUP BY extrait_id""", {"e": evenement_id})}
+
+
+def extraits(c: sqlite3.Connection, evenement_id: int) -> list[dict]:
+    """Les photos, les images de vidéo et les passages de document, puis les anecdotes."""
+    return [dict(e) for e in c.execute(
+        """SELECT * FROM (
+             SELECT e.id, e.type, e.debut_ms, f.id AS fichier_id, f.nom_origine AS nom, f.mime_type,
+                    substr(f.empreinte, 1, 12) AS marque
+             FROM extrait e JOIN fichier f ON f.id = e.fichier_id WHERE f.evenement_id = :e
+             ORDER BY f.pris_le IS NULL, f.pris_le, f.id, e.ordre)
+           UNION ALL SELECT * FROM (
+             SELECT e.id, e.type, NULL, NULL, NULL, NULL, NULL
+             FROM extrait e JOIN anecdote a ON a.id = e.anecdote_id WHERE a.evenement_id = :e ORDER BY a.id DESC)""",
+        {"e": evenement_id})]
+
+
+def chemin_image(c: sqlite3.Connection, donnees: Path, extrait_id: int) -> Path:
+    """L'image tirée d'une vidéo, ou la photo elle-même."""
+    e = c.execute("""SELECT COALESCE(e.chemin, f.chemin) AS chemin FROM extrait e JOIN fichier f ON f.id = e.fichier_id
+                     WHERE e.id = ? AND e.type = 'image'""", (extrait_id,)).fetchone()
+    if not e or not (donnees / e["chemin"]).is_file():
+        raise Introuvable("Cette image n'existe plus.")
+    return donnees / e["chemin"]
 
 
 def ouvrir(c: sqlite3.Connection, extrait_id: int) -> dict:

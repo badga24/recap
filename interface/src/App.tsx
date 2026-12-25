@@ -1,14 +1,28 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { api, type Etat, type Evenement } from "./api";
 import { PageEvenement } from "./PageEvenement";
 import { NouvelEvenement } from "./NouvelEvenement";
 import { PageLiens } from "./PageLiens";
+import { PagePersonne } from "./PagePersonne";
 import { compter, periode } from "./textes";
 
+type Numeros = [number, number];
+
 /** Ce qui est ouvert est dans l'adresse (#/evenements/3/liens/12) : le bouton retour du navigateur marche. */
-const lireAdresse = () => {
-  const [, evenement, extrait] = /^#\/evenements\/(\d+)(?:\/liens\/(\d+))?$/.exec(location.hash) ?? [];
-  return { evenement: Number(evenement) || null, extrait: Number(extrait) || null };
+const ECRANS: [RegExp, (n: Numeros) => ReactNode][] = [
+  [/^evenements\/(\d+)$/, ([e]) => <PageEvenement key={e} id={e} />],
+  [/^evenements\/(\d+)\/liens\/(\d+)$/, ([e, x]) => <PageLiens key={e} evenement={e} extrait={x} />],
+  [/^personnes\/(\d+)$/, ([p]) => <PagePersonne key={p} id={p} />],
+];
+
+const lireAdresse = () => location.hash.replace(/^#\/?/, "");
+
+const ecran = (adresse: string) => {
+  for (const [forme, afficher] of ECRANS) {
+    const trouve = forme.exec(adresse);
+    if (trouve) return afficher(trouve.slice(1).map(Number) as Numeros);
+  }
+  return null;
 };
 
 export function App() {
@@ -16,7 +30,9 @@ export function App() {
   const [evenements, setEvenements] = useState<Evenement[]>();
   const [erreur, setErreur] = useState(false);
   const [arrete, setArrete] = useState(false);
-  const [{ evenement: ouvert, extrait }, setAdresse] = useState(lireAdresse);
+  const [adresse, setAdresse] = useState(lireAdresse);
+  const ouvert = ecran(adresse);
+  const accueil = ouvert === null;
 
   useEffect(() => {
     const suivre = () => setAdresse(lireAdresse());
@@ -36,8 +52,8 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (ouvert === null) void charger();
-  }, [charger, ouvert]);
+    if (accueil) void charger();
+  }, [charger, accueil]);
 
   const quitter = async () => {
     try {
@@ -73,9 +89,8 @@ export function App() {
         </p>
       )}
 
-      {ouvert !== null && extrait !== null && <PageLiens key={ouvert} evenement={ouvert} extrait={extrait} />}
-      {ouvert !== null && extrait === null && <PageEvenement key={ouvert} id={ouvert} />}
-      {ouvert === null && <main className="mt-10 space-y-10">
+      {ouvert}
+      {accueil && <main className="mt-10 space-y-10">
         <NouvelEvenement apres={charger} />
         <section aria-labelledby="evenements">
           <h2 id="evenements" className="text-lg font-semibold">Tes événements</h2>

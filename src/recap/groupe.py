@@ -39,6 +39,12 @@ class FicheAnecdote(BaseModel):
         return sorted(set(v))
 
 
+class FicheConsigne(BaseModel):
+    type: Literal["eviter", "habitude", "info"]
+    texte: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+    personne_id: int | None = None  # vide = tout le monde
+
+
 # ---- Personnes ----
 
 def personnes(c: sqlite3.Connection, evenement_id: int | None = None) -> list[dict]:
@@ -51,6 +57,23 @@ def personnes(c: sqlite3.Connection, evenement_id: int | None = None) -> list[di
            WHERE :e IS NULL OR id IN (SELECT personne_id FROM participation WHERE evenement_id = :e)
            ORDER BY prenom COLLATE NOCASE, nom COLLATE NOCASE, id""", {"e": evenement_id})
     return [{**dict(p), "surnoms": surnoms.get(p["id"], [])} for p in lignes]
+
+
+def fiche(c: sqlite3.Connection, id_: int) -> dict:
+    """La personne, son album et ses anecdotes, tous événements confondus."""
+    personne = next((p for p in personnes(c) if p["id"] == id_), None)
+    if not personne:
+        raise Introuvable("Cette personne n'existe pas.")
+    album = c.execute(
+        """SELECT a.fichier_id AS id, a.evenement_id, a.mime_type, a.pris_le, a.premier_ms, f.nom_origine AS nom,
+                  substr(f.empreinte, 1, 12) AS marque
+           FROM album a JOIN fichier f ON f.id = a.fichier_id
+           WHERE a.personne_id = ? ORDER BY a.pris_le IS NULL, a.pris_le, a.fichier_id""", (id_,))
+    siennes = c.execute(
+        """SELECT a.id, a.texte, a.evenement_id, e.nom AS evenement FROM anecdote a
+           JOIN anecdote_personne ap ON ap.anecdote_id = a.id LEFT JOIN evenement e ON e.id = a.evenement_id
+           WHERE ap.personne_id = ? ORDER BY a.id DESC""", (id_,))
+    return {**personne, "album": [dict(f) for f in album], "anecdotes": [dict(a) for a in siennes]}
 
 
 def creer_participant(c: sqlite3.Connection, evenement_id: int, p: FichePersonne) -> int:
@@ -118,7 +141,7 @@ def anecdotes(c: sqlite3.Connection, evenement_id: int) -> list[dict]:
                WHERE a.evenement_id = ? ORDER BY a.id DESC""", (evenement_id,))]
 
 
-def creer_anecdote(c: sqlite3.Connection, evenement_id: int, a: FicheAnecdote) -> int:
+def creer_anecdote(c: sqlite3.Connection, evenement_id: int | None, a: FicheAnecdote) -> int:
     with en_une_fois(c):
         verifier_personnes(c, _citees(a))
         id_ = c.execute("INSERT INTO anecdote(evenement_id, texte, auteur_id) VALUES (?, ?, ?)",
@@ -149,6 +172,27 @@ def modifier_anecdote(c: sqlite3.Connection, id_: int, a: FicheAnecdote) -> None
 def supprimer_anecdote(c: sqlite3.Connection, id_: int) -> None:
     if not c.execute("DELETE FROM anecdote WHERE id = ?", (id_,)).rowcount:
         raise Introuvable("Cette anecdote n'existe pas.")
+
+
+# ---- Consignes : ce que le modèle doit savoir ou éviter ----
+
+def consignes(c: sqlite3.Connection, evenement_id: int) -> list[dict]:
+    """Celles de l'événement, et celles qui valent toujours."""
+    return [dict(x) for x in c.execute(
+        """SELECT id, type, texte, personne_id FROM consigne
+           WHERE evenement_id = ? OR evenement_id IS NULL ORDER BY id""", (evenement_id,))]
+
+
+def creer_consigne(c: sqlite3.Connection, evenement_id: int, f: FicheConsigne) -> int:
+    with en_une_fois(c):
+        verifier_personnes(c, set() if f.personne_id is None else {f.personne_id})
+        return c.execute("INSERT INTO consigne(evenement_id, personne_id, type, texte) VALUES (?, ?, ?, ?)",
+                         (evenement_id, f.personne_id, f.type, f.texte)).lastrowid
+
+
+def supprimer_consigne(c: sqlite3.Connection, id_: int) -> None:
+    if not c.execute("DELETE FROM consigne WHERE id = ?", (id_,)).rowcount:
+        raise Introuvable("Cette consigne n'existe plus.")
 
 
 def _citees(a: FicheAnecdote) -> set[int]:

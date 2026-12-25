@@ -14,7 +14,7 @@ export type Fichier = {
   pris_le: string | null;
   duree_ms: number | null;
   marque: string;
-  extrait_id: number | null; // vide = rien à relever dessus pour l'instant (vidéo, document)
+  extraits: number[]; // ce qu'on peut relever dessus : une photo, des images de vidéo, des passages de texte
   nb_liens: number;
 };
 
@@ -33,10 +33,29 @@ export type FicheAnecdote = { texte: string; auteur_id: number | null; personnes
 
 export type Anecdote = { id: number; texte: string; auteur: Nomme | null; personnes: Nomme[]; extrait_id: number; nb_liens: number };
 
+export type Consigne = { id: number; type: "eviter" | "habitude" | "info"; texte: string; personne_id: number | null };
+
 export type EvenementOuvert = Omit<Evenement, "nb_fichiers"> & {
   fichiers: Fichier[];
   participants: Personne[];
   anecdotes: Anecdote[];
+  consignes: Consigne[];
+};
+
+export type PersonneOuverte = Personne & {
+  album: (Pick<Fichier, "id" | "nom" | "mime_type" | "marque"> & { evenement_id: number; premier_ms: number | null })[];
+  anecdotes: { id: number; texte: string; evenement_id: number | null; evenement: string | null }[];
+};
+
+/** Ce qu'on relève : une photo, une image de vidéo, un passage de document ou une anecdote. */
+export type Source = {
+  id: number;
+  type: "image" | "texte";
+  debut_ms: number | null;
+  fichier_id: number | null; // vide = une anecdote
+  nom: string | null;
+  mime_type: string | null;
+  marque: string | null;
 };
 
 export type TypeLien = {
@@ -70,7 +89,7 @@ export class Refus extends Error {
   }
 }
 
-async function appeler<T>(chemin: string, options?: RequestInit): Promise<T> {
+export async function appeler<T>(chemin: string, options?: RequestInit): Promise<T> {
   const reponse = await fetch(`/api/${chemin}`, options);
   if (!reponse.ok) {
     const corps = await reponse.json().catch(() => null);
@@ -83,7 +102,7 @@ async function appeler<T>(chemin: string, options?: RequestInit): Promise<T> {
 export const raison = (e: unknown) =>
   e instanceof Refus ? e.message : "L'app ne répond pas. Vérifie qu'elle est lancée.";
 
-const envoyer = <T>(chemin: string, corps: unknown, method = "POST") =>
+export const envoyer = <T>(chemin: string, corps: unknown, method = "POST") =>
   appeler<T>(chemin, {
     method,
     headers: { "Content-Type": "application/json" },
@@ -96,6 +115,15 @@ export const api = {
   evenement: (id: number) => appeler<EvenementOuvert>(`evenements/${id}`),
   creerEvenement: (e: { nom: string; debut: string | null; fin: string | null }) =>
     envoyer<{ id: number }>("evenements", e),
+  modifierEvenement: (id: number, e: { nom: string; debut: string | null; fin: string | null }) =>
+    envoyer<void>(`evenements/${id}`, e, "PUT"),
+  perteEvenement: (id: number) => appeler<{ fichiers: number; liens: number; histoires: number }>(`evenements/${id}/perte`),
+  supprimerEvenement: (id: number) => appeler<void>(`evenements/${id}`, { method: "DELETE" }),
+  creerConsigne: (evenement: number, c: Omit<Consigne, "id">) => envoyer<{ id: number }>(`evenements/${evenement}/consignes`, c),
+  supprimerConsigne: (id: number) => appeler<void>(`consignes/${id}`, { method: "DELETE" }),
+  personne: (id: number) => appeler<PersonneOuverte>(`personnes/${id}`),
+  creerAnecdoteSur: (personne: number, a: FicheAnecdote) => envoyer<{ id: number }>(`personnes/${personne}/anecdotes`, a),
+  sources: (evenement: number) => appeler<Source[]>(`evenements/${evenement}/extraits`),
   deposer: (evenement: number, f: File) =>
     appeler<{ id: number; doublon: boolean }>(
       `evenements/${evenement}/fichiers?nom=${encodeURIComponent(f.name)}`, { method: "POST", body: f }),
@@ -124,5 +152,7 @@ export const api = {
   quitter: () => envoyer("quitter", {}),
 };
 
-export const adresseFichier = (f: Fichier) => `/api/fichiers/${f.id}?v=${f.marque}`;
-export const adresseVignette = (f: Fichier) => `/api/fichiers/${f.id}/vignette?v=${f.marque}`;
+type Range = Pick<Fichier, "id" | "marque">;
+export const adresseFichier = (f: Range) => `/api/fichiers/${f.id}?v=${f.marque}`;
+export const adresseVignette = (f: Range) => `/api/fichiers/${f.id}/vignette?v=${f.marque}`;
+export const adresseImage = (extrait: number, cote = 1600, marque = "") => `/api/extraits/${extrait}/image?cote=${cote}&v=${marque}`;

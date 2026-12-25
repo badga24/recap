@@ -30,7 +30,7 @@ def construire() -> Path:
         cible = r if source.is_dir() else str(Path(r).parent)
         donnees += ["--add-data", f"{source}{os.pathsep}{cible}"]
     lancer(sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onefile", "--windowed",
-           "--name", "recap", "--specpath", "build", "--log-level", "WARN",
+           "--collect-all", "mediapipe.tasks.c", "--name", "recap", "--specpath", "build", "--log-level", "WARN",
            *donnees, "src/recap/__main__.py")
     if sys.platform == "darwin":
         return RACINE / "dist/recap.app"

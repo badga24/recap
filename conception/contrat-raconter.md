@@ -147,7 +147,7 @@ L'app remplace les variables par les prénoms et corrige l'élision : « de {p4}
 |---|---|
 | `commencer_histoire` | donne la prochaine histoire à écrire, au format de la partie 2 |
 | `croiser` | calcule un constat de plus, voir `calculs.md` |
-| `rendre_histoire` | reçoit la réponse de la partie 4, et renvoie les refus et les signalements |
+| `rendre_histoire` | reçoit la réponse de la partie 4, et renvoie les refus ; les signalements sont pour le créateur |
 
 Un modèle sans outils peut aussi demander des calculs : sa réponse contient une liste `croiser` et aucune scène. L'app ajoute les constats à la demande, dit dans `calculs_impossibles` ce qu'elle n'a pas pu compter, et repose la question. Deux fois au plus, avec le même maximum de 20 calculs par histoire.
 

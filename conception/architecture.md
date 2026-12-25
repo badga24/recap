@@ -87,15 +87,13 @@ donnees/
 - Supprimer un événement supprime aussi ses fichiers. L'app montre avant ce qui sera perdu, dont les histoires qui en dépendent
 - Sauvegarder = copier le dossier `donnees`, app fermée
 
-## 7. À vérifier au moment de coder
-- Licences : les modèles d'InsightFace et YOLO d'Ultralytics ont des conditions qui comptent si l'app est distribuée
-- Choisis pour la première version, installés à la demande avec vérification de leur empreinte : YuNet (MIT) et SFace (Apache 2.0) pour les visages, MediaPipe (Apache 2.0) pour les expressions et les postures
-- Options exactes de Claude Code et Codex en ligne de commande, et conditions d'usage des abonnements
-- Existence d'un mode comparable pour Antigravity
-- Mode de connexion exigé par ChatGPT, et abonnements qui l'acceptent
+## 7. Choix faits, et ce qui reste à vérifier
+- Modèles locaux : YuNet (MIT) et SFace (Apache 2.0) pour les visages, MediaPipe (Apache 2.0) pour les expressions et les postures. Installés à la demande, avec vérification de leur empreinte. InsightFace et YOLO d'Ultralytics sont écartés : leurs licences comptent si l'app est distribuée
+- Antigravity : pas de moteur `commande`, mais il peut être relié par MCP
+- Reste à vérifier : ce que ChatGPT demande pour accepter un serveur MCP, et avec quels abonnements ; Windows et macOS
 
 ## 8. Ordre de construction
-Tout fait partie de la première version. L'ordre sert à avoir vite quelque chose qui marche de bout en bout.
+Tout fait partie de la première version, et tout est construit. L'ordre a servi à avoir vite quelque chose qui marche de bout en bout.
 
 1. **Le fil complet** : base, dépôt, anecdotes, personnes et liens à la main, calculs, histoire par Claude Code, page simple
 2. **Les liens automatiques** : visages, expressions, positions, relecture

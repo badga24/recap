@@ -1,5 +1,5 @@
 import { adresseImage } from "./api";
-import type { Scene } from "./recaps";
+import type { Scene } from "./recits";
 import { boutonDiscret, carte } from "./styles";
 
 export function SceneHistoire({ rang, scene: s, refaire }: { rang: number; scene: Scene; refaire?: () => void }) {

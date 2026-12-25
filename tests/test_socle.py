@@ -120,3 +120,9 @@ def test_lancer_deux_fois_puis_quitter(tmp_path):
         if premier.poll() is None:
             premier.kill()
     assert (tmp_path / "recap.db").exists()
+
+
+def test_aucun_fichier_confondu_sous_windows_ou_macos():
+    """Recaps.tsx et recaps.ts y sont le même « ./recaps » : l'interface ne se construirait pas."""
+    noms = Counter(f.stem.lower() for f in ressource("interface/src").glob("*.ts*"))
+    assert [n for n, combien in noms.items() if combien > 1] == []

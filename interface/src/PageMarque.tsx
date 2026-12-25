@@ -5,7 +5,7 @@ import { Apercu } from "./Apercu";
 import { ChoixModele } from "./ChoixModele";
 import { Alerte } from "./Communs";
 import { couleursDe, palette } from "./palette";
-import { recits } from "./recaps";
+import { recits } from "./recits";
 import { ReglagesMarque } from "./ReglagesMarque";
 import { bouton, boutonCadre, boutonDiscret, carte, champ } from "./styles";
 import { useAction } from "./useAction";

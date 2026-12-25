@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { recits, type Ton } from "./recaps";
+import { recits, type Ton } from "./recits";
 import { bouton, boutonDiscret, carte, champ } from "./styles";
 import { useAction } from "./useAction";
 import { useDonnees } from "./useDonnees";

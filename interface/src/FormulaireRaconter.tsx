@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { travail } from "./analyse";
-import { recits, type RecapOuvert } from "./recaps";
+import { recits, type RecapOuvert } from "./recits";
 import { bouton, carte, champ } from "./styles";
 import { useAction } from "./useAction";
 import { useDonnees } from "./useDonnees";

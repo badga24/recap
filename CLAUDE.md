@@ -47,7 +47,8 @@ Le serveur est en couches (`src/recap/README.md`) : un domaine de `domaines/` n'
 ```bash
 .venv/bin/python -m pytest                # tests
 npm --prefix interface run build          # interface, vérification des types comprise
-.venv/bin/recap --sans-navigateur         # lancer
+.venv/bin/python scripts/dev.py           # lancer pour travailler dessus : serveur et interface
+.venv/bin/recap --sans-navigateur         # lancer l'app construite
 .venv/bin/python scripts/construire.py     # programme cliquable
 .venv/bin/python scripts/verifier_version.py origin/master   # nouvelle version ?
 ```

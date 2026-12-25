@@ -31,6 +31,8 @@ def recap_repond(port: int) -> bool:
 
 def reserver(port: int) -> socket.socket:
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    if sys.platform != "win32":  # sinon le port reste refusé un moment après un arrêt. Sous Windows, l'option volerait un port pris.
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     try:
         s.bind(("127.0.0.1", port))
     except OSError:

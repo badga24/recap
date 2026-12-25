@@ -9,7 +9,7 @@ Texte libre ────────► modèle (deduire_marque/1) ────�
                           le créateur ajuste et verrouille
 ```
 
-Une marque sert à plusieurs récaps. L'une est la marque par défaut, et chaque récap peut en utiliser une autre. Le **ton** (`guides/`) reste séparé.
+Une marque sert à plusieurs récaps. L'une est la marque par défaut, que l'app appelle **ta signature** : la première que le créateur enregistre, ou celle qu'il désigne ensuite. Chaque récap peut en utiliser une autre. Le **ton** (`guides/`) reste séparé.
 
 ## 1. Les couleurs, sans IA
 Bibliothèque : `@material/material-color-utilities`, celle de Material 3 (licence Apache 2.0). Elle tourne dans l'interface, une fois regroupée par un outil comme esbuild.
@@ -115,7 +115,7 @@ Tout se voit en direct sur trois scènes d'exemple : un titre, une photo, un chi
 | Dupliquer | une variante, sans toucher à l'original |
 
 ## 5. Dans la base
-Une marque est un `guide` de type `marque` : `contenu` garde le texte libre, `reglages` garde les couleurs choisies, les rôles imposés, les réglages, leur origine et ce qui est verrouillé. La session copie le tout au moment de créer un visuel, donc modifier une marque ne change pas les récaps déjà faits.
+Une marque est un `guide` de type `marque` : `contenu` garde le texte libre, `reglages` garde les couleurs choisies, les rôles imposés, les réglages, leur origine, ce qui est verrouillé, et `signature` pour celle qui sert par défaut. La session copie le tout au moment de créer un visuel, donc modifier une marque ne change pas les récaps déjà faits.
 
 La palette calculée est enregistrée avec la page produite, pour garder le même rendu si la bibliothèque évolue.
 

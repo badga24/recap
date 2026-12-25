@@ -36,10 +36,17 @@ class FicheEvenement(BaseModel):
 
 @routes.get("/evenements")
 def evenements(c: Base):
-    return [dict(e) for e in c.execute(
+    """La couverture est la première image de l'événement, s'il en a une."""
+    lus = c.execute(
         """SELECT e.id, e.nom, e.debut, e.fin,
-                  (SELECT COUNT(*) FROM fichier f WHERE f.evenement_id = e.id) AS nb_fichiers
-           FROM evenement e ORDER BY e.debut DESC, e.id DESC""")]
+                  (SELECT COUNT(*) FROM fichier f WHERE f.evenement_id = e.id) AS nb_fichiers,
+                  v.id AS vue, substr(v.empreinte, 1, 12) AS marque
+           FROM evenement e LEFT JOIN fichier v ON v.id = (
+             SELECT f.id FROM fichier f JOIN extrait x ON x.fichier_id = f.id AND x.type = 'image'
+             WHERE f.evenement_id = e.id ORDER BY f.pris_le IS NULL, f.pris_le, f.id LIMIT 1)
+           ORDER BY e.debut DESC, e.id DESC""")
+    return [{**{n: e[n] for n in ("id", "nom", "debut", "fin", "nb_fichiers")},
+             "couverture": {"id": e["vue"], "marque": e["marque"]} if e["vue"] else None} for e in lus]
 
 
 @routes.post("/evenements", status_code=201)

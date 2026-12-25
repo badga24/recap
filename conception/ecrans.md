@@ -4,13 +4,18 @@ Une seule personne utilise l'app : le créateur. On peut entrer et sortir de cha
 
 ```
 Accueil ─► Événement ─► Analyse ─► Personnes ─► Relecture ─► Récap ─► Partage
-               │                                               │
-               └── fichiers, anecdotes                         └── histoire, visuel
-Réglages : appareil, modèles, connexions, tons, marques
+   │           │                                               │
+   │           └── fichiers, anecdotes                         └── histoire, visuel
+   └── Signature
+Réglages : appareil, modèles, connexions, tons
 ```
 
 ## 1. Accueil
-Les événements, les récaps et les sessions en cours. Deux actions : **nouvel événement**, **nouveau récap**.
+Pensé d'abord pour un ordinateur portable : deux colonnes, qui n'en font plus qu'une sur un petit écran.
+
+- **À gauche** : les événements d'abord, chacun avec sa première photo, puis une carte à plat pour en **ajouter** un. Les sessions en cours et les récaps viennent ensuite. Au-delà de cinq événements, les autres s'affichent à la demande
+- **À droite, toujours visible** : **ta signature** (écran 11), avec son aperçu. Tant qu'il n'y en a pas, on essaie les modèles livrés et on part de l'un d'eux
+- En haut : les réglages, en icône
 
 Au premier lancement, l'app teste l'appareil (écran 9), puis propose de créer un événement.
 
@@ -78,7 +83,9 @@ L'app rappelle que la personne qui reçoit peut le transmettre.
 
 Avertissement affiché pendant une session : « Garde l'ordinateur allumé et sorti de veille. Si ça coupe, rien n'est perdu : la session reprendra. »
 
-## 11. Marque
+## 11. Signature
+La façon qu'a le créateur de laisser sa signature personnelle sur ses récaps : on y accède depuis l'accueil. Dans le code et les autres documents, c'est une **marque**. Les nouveaux visuels portent la sienne d'office.
+
 - **Couleurs** : en choisir une à trois, ou prendre celles proposées d'après les photos. La palette complète s'affiche aussitôt
 - **Ambiance** : un grand champ de texte libre, et quelques questions pour aider
 - **Déduire** : les réglages apparaissent, avec le passage du texte qui les explique. Ceux que le modèle a interprétés sont signalés

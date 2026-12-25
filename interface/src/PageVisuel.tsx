@@ -20,13 +20,13 @@ import { adressePage, studio, type Visuel } from "./visuels";
 export function PageVisuel({ recap: recapId, personne }: { recap: number; personne: number | null }) {
   const [version, setVersion] = useState<number>();
   const { donnees, erreur, recharger } = useDonnees(async () => {
-    const [recap, sessions, { marques }, musiques, moteurs] = await Promise.all([
+    const [recap, sessions, { marques, signature }, musiques, moteurs] = await Promise.all([
       recits.ouvrir(recapId), travail.actives(), studio.marques(), studio.musiques(), travail.moteurs()]);
     const cible = recap.histoires.find((h) => h.personne_id === personne);
     const versions = cible?.visuels.filter((v) => v.faite) ?? [];
     const voulue = versions.find((v) => v.id === version) ?? versions.find((v) => v.choisie) ?? versions[0];
     return {
-      recap, cible, versions, marques, musiques, moteurs,
+      recap, cible, versions, marques, signature, musiques, moteurs,
       visuel: voulue && await studio.ouvrir(voulue.id), info: voulue, echec: cible?.visuels.find((v) => v.echec)?.echec,
       sessions: sessions.filter((s) => s.recap_id === recapId && (s.type === "mettre_en_scene" || s.type === "decorer")),
     };
@@ -83,13 +83,13 @@ export function PageVisuel({ recap: recapId, personne }: { recap: number; person
 
 type Donnees = {
   recap: { id: number }; cible?: { personne_id: number | null }; visuel?: Visuel;
-  marques: Awaited<ReturnType<typeof studio.marques>>["marques"]; musiques: Awaited<ReturnType<typeof studio.musiques>>; moteurs: Awaited<ReturnType<typeof travail.moteurs>>;
+  marques: Awaited<ReturnType<typeof studio.marques>>["marques"]; signature: number | null; musiques: Awaited<ReturnType<typeof studio.musiques>>; moteurs: Awaited<ReturnType<typeof travail.moteurs>>;
 };
 
 function Creer({ donnees: d, apres, recharger }: { donnees: Donnees; apres: (id?: number) => Promise<void>; recharger: () => Promise<void> }) {
   const v = d.visuel;
   const [habillage, setHabillage] = useState({
-    marque: d.marques.find((m) => m.id === v?.marque.id)?.id ?? d.marques[0]!.id, musique: v ? v.musique ?? "" : d.musiques[0]?.id ?? "",
+    marque: d.marques.find((m) => m.id === v?.marque.id)?.id ?? d.signature ?? d.marques[0]!.id, musique: v ? v.musique ?? "" : d.musiques[0]?.id ?? "",
   });
   const [moteur, setMoteur] = useState(0);
   const { message, enCours, agir } = useAction();
@@ -122,7 +122,7 @@ function Creer({ donnees: d, apres, recharger }: { donnees: Donnees; apres: (id?
       </div>
       {choisi?.en_ligne && <p className="mt-3 text-sm text-on-surface-variant">Partent vers {choisi.nom} : l'histoire avec des numéros à la place des noms, le format des photos et ce qu'on y voit. Aucune photo.</p>}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        {v && <button type="button" disabled={enCours} onClick={rhabiller} className={bouton}>Changer la marque et la musique</button>}
+        {v && <button type="button" disabled={enCours} onClick={rhabiller} className={bouton}>Changer la signature et la musique</button>}
         <button disabled={enCours} className={v ? boutonCadre : bouton}>{enCours ? "Un instant…" : v ? "Refaire la mise en scène" : "Mettre en images"}</button>
         <p role="status" className="text-sm text-error">{message}</p>
       </div>

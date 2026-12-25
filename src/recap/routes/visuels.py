@@ -56,7 +56,7 @@ class Deduire(BaseModel):
 @routes.get("/marques")
 def lister_marques(c: Base):
     return {"marques": [marques.en_json(g) for g in c.execute("SELECT * FROM guide WHERE type = 'marque' ORDER BY fourni DESC, id")],
-            "possibles": marques.REGLAGES}
+            "signature": marques.signature(c), "possibles": marques.REGLAGES}
 
 
 @routes.post("/marques", status_code=201)
@@ -66,7 +66,13 @@ def ajouter_marque(m: Marque, c: Base):
 
 @routes.put("/marques/{id_}", status_code=204)
 def modifier_marque(id_: int, m: Marque, c: Base):
-    guides.modifier(c, "marque", id_, m.nom, m.texte, m.en_reglages())
+    signee = marques.signature(c) == id_
+    guides.modifier(c, "marque", id_, m.nom, m.texte, m.en_reglages() | {"signature": int(signee)})
+
+
+@routes.put("/marques/{id_}/signature", status_code=204)
+def signer(id_: int, c: Base):
+    marques.signer(c, id_)
 
 
 @routes.post("/marques/exemple")

@@ -30,11 +30,11 @@ export function ChoixHabillage({ marques, musiques, marque, musique, changer, re
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <label className="block text-sm">
-        Marque
+        Signature
         <select value={marque} onChange={(e) => changer({ marque: Number(e.target.value) })} className={champ}>
-          {marques.map((m) => <option key={m.id} value={m.id}>{m.nom}</option>)}
+          {marques.map((m) => <option key={m.id} value={m.id}>{m.nom}{m.fourni && " (modèle)"}</option>)}
         </select>
-        <a href={`#/marques/${marque}`} className="mt-1 inline-block text-tertiary underline">Voir ou créer une marque</a>
+        <a href={`#/marques/${marque}`} className="mt-1 inline-block text-tertiary underline">Voir ou changer les signatures</a>
       </label>
       <div className="text-sm">
         <label>

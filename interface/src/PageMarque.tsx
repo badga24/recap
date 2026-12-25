@@ -15,35 +15,48 @@ import { studio, type Marque } from "./visuels";
 const NOUVELLE = "#B93A0B";
 const ENREGISTRE = "Enregistré.";
 
-/** Une marque : des couleurs, une ambiance écrite, et des réglages qu'on voit tout de suite. */
+/** La signature du créateur, dans le code une « marque » : des couleurs, une ambiance écrite, et des réglages qu'on voit tout de suite. */
 export function PageMarque({ id }: { id: number }) {
   const { donnees, erreur, recharger } = useDonnees(async () => {
-    const [{ marques, possibles }, moteurs] = await Promise.all([studio.marques(), travail.moteurs()]);
-    return { marques, possibles, moteurs: moteurs.filter((m) => "deduire_marque" in m.travaux && m.genre !== "mcp") };
+    const [{ marques, signature, possibles }, moteurs] = await Promise.all([studio.marques(), travail.moteurs()]);
+    return { marques, signature, possibles, moteurs: moteurs.filter((m) => "deduire_marque" in m.travaux && m.genre !== "mcp") };
   });
   const depart = donnees?.marques.find((m) => m.id === id) ?? donnees?.marques[0];
   return (
     <main className="mt-6">
-      <a href="#/reglages" className="text-sm text-on-surface-variant hover:underline">← Réglages</a>
+      <a href="#/" className="text-sm text-on-surface-variant hover:underline">← Accueil</a>
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {depart && donnees && (
         <>
-          <h2 className="mt-4 text-xl titre">Marques</h2>
-          <nav aria-label="Marques" className="mt-3 flex flex-wrap gap-2">
-            {donnees.marques.map((m) => (
-              <a key={m.id} href={`#/marques/${m.id}`} aria-current={m.id === depart.id ? "page" : undefined} className={m.id === depart.id ? pastilleCochee : pastille}>{m.nom}</a>
-            ))}
-          </nav>
-          <Edition key={depart.id} depart={depart} moteurs={donnees.moteurs} possibles={donnees.possibles} recharger={recharger} />
+          <h2 className="mt-4 text-2xl titre">Ta signature</h2>
+          <p className="mt-1 text-on-surface-variant">Tes couleurs, tes formes, ton ambiance : ce qui fait qu'on reconnaît un récap de toi.</p>
+          <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+            {([["Les tiennes", false], ["Partir d'un modèle", true]] as const).map(([titre, fourni]) => {
+              const liste = donnees.marques.filter((m) => m.fourni === fourni);
+              return liste.length > 0 && (
+                <nav key={titre} aria-label={titre}>
+                  <p className="text-sm text-on-surface-variant">{titre}</p>
+                  <div className="mt-1 flex flex-wrap gap-2">
+                    {liste.map((m) => (
+                      <a key={m.id} href={`#/marques/${m.id}`} aria-current={m.id === depart.id ? "page" : undefined} className={m.id === depart.id ? pastilleCochee : pastille}>
+                        {m.nom}{m.id === donnees.signature && liste.length > 1 && " · ta signature"}
+                      </a>
+                    ))}
+                  </div>
+                </nav>
+              );
+            })}
+          </div>
+          <Edition key={depart.id} depart={depart} signature={donnees.signature} moteurs={donnees.moteurs} possibles={donnees.possibles} recharger={recharger} />
         </>
       )}
     </main>
   );
 }
 
-type Props = { depart: Marque; moteurs: Awaited<ReturnType<typeof travail.moteurs>>; possibles: Record<string, string[]>; recharger: () => Promise<void> };
+type Props = { depart: Marque; signature: number | null; moteurs: Awaited<ReturnType<typeof travail.moteurs>>; possibles: Record<string, string[]>; recharger: () => Promise<void> };
 
-function Edition({ depart, moteurs, possibles, recharger }: Props) {
+function Edition({ depart, signature, moteurs, possibles, recharger }: Props) {
   const [m, setM] = useState(depart);
   const [moteur, setMoteur] = useState(0);
   const [retour, setRetour] = useState<string[]>([]);
@@ -72,7 +85,7 @@ function Edition({ depart, moteurs, possibles, recharger }: Props) {
   const enregistrer = (copie: boolean) => agir(async () => {
     const { id, fourni, ...contenu } = m;
     if (copie) {
-      const nom = m.nom === depart.nom ? `${m.nom} (copie)` : m.nom;
+      const nom = m.nom !== depart.nom ? m.nom : signature === null ? "Ma signature" : `${m.nom} (copie)`;
       const { id: nouvelle } = await studio.ajouterMarque({ ...contenu, nom });
       await recharger();
       location.hash = `#/marques/${nouvelle}`;
@@ -82,7 +95,11 @@ function Edition({ depart, moteurs, possibles, recharger }: Props) {
       setMessage(ENREGISTRE);
     }
   });
-  const supprimer = () => confirm(`Supprimer la marque « ${depart.nom} » ? Les visuels déjà faits ne changent pas.`) && agir(async () => {
+  const signer = () => agir(async () => {
+    await studio.signer(depart.id);
+    await recharger();
+  });
+  const supprimer = () => confirm(`Supprimer la signature « ${depart.nom} » ? Les visuels déjà faits ne changent pas.`) && agir(async () => {
     await recits.supprimerGuide(depart.id);
     await recharger();
     location.hash = "#/marques/0";
@@ -99,8 +116,8 @@ function Edition({ depart, moteurs, possibles, recharger }: Props) {
   const mot = (texte: string) => modifier({ texte: `${m.texte.trim()} ${texte}`.trim() });
 
   return (
-    <div className="mt-6 grid gap-6 sm:grid-cols-[1fr_16rem]">
-      <div className="order-2 space-y-4 sm:order-1">
+    <div className="mt-6 grid gap-6 md:grid-cols-[1fr_18rem] lg:gap-10">
+      <div className="order-2 space-y-4 md:order-1">
         <label className="block text-sm">Nom<input value={m.nom} maxLength={60} onChange={(e) => modifier({ nom: e.target.value })} className={champ} /></label>
 
         <fieldset className={carte}>
@@ -153,15 +170,16 @@ function Edition({ depart, moteurs, possibles, recharger }: Props) {
         <ReglagesMarque marque={m} possibles={possibles} modifier={modifier} />
       </div>
 
-      <div className="order-1 sm:order-2">
-        <div className="sm:sticky sm:top-4">
-          {html && <Apercu titre="Aperçu de la marque" html={html} />}
-          <div className="mt-4 flex flex-wrap gap-2">
+      <div className="order-1 md:order-2">
+        <div className="md:sticky md:top-4">
+          <div className="flex flex-wrap gap-2">
             {!depart.fourni && <button disabled={enCours || !changee} onClick={() => enregistrer(false)} className={bouton}>Enregistrer</button>}
             <button disabled={enCours} onClick={() => enregistrer(true)} className={depart.fourni ? bouton : boutonCadre}>{depart.fourni ? "Enregistrer ma version" : "Dupliquer"}</button>
+            {!depart.fourni && depart.id !== signature && <button disabled={enCours} onClick={signer} className={boutonCadre}>En faire ma signature</button>}
             {!depart.fourni && <button disabled={enCours} onClick={supprimer} className={boutonDiscret}>Supprimer</button>}
           </div>
-          <p role="status" className={`mt-2 text-sm wrap-anywhere ${message === ENREGISTRE ? "text-success" : "text-error"}`}>{message}</p>
+          <p role="status" className={`my-2 min-h-5 text-sm wrap-anywhere ${message === ENREGISTRE ? "text-success" : "text-error"}`}>{message}</p>
+          {html && <Apercu titre="Aperçu de la signature" html={html} />}
         </div>
       </div>
     </div>

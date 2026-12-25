@@ -46,7 +46,7 @@ SCHEMA = objet(
 def lire(c: sqlite3.Connection, id_: int) -> dict:
     g = c.execute("SELECT id, nom, contenu, reglages, fourni FROM guide WHERE id = ? AND type = 'marque'", (id_,)).fetchone()
     if not g:
-        raise Introuvable("Cette marque n'existe plus.")
+        raise Introuvable("Cette signature n'existe plus.")
     return en_json(g)
 
 
@@ -64,6 +64,21 @@ def completer(m: dict) -> dict:
             "verrouilles": [n for n in m.get("verrouilles", []) if n in REGLAGES],
             "univers": str(m.get("univers", ""))[:500], "consigne_decors": str(m.get("consigne_decors", ""))[:500],
             "interdits": [str(x)[:100] for x in m.get("interdits", [])][:20]}
+
+
+# ---- La signature : la marque que portent les nouveaux récaps ----
+
+def signature(c: sqlite3.Connection) -> int | None:
+    """Celle que le créateur a choisie, sinon sa première. Celles livrées avec l'app sont des modèles, pas une signature."""
+    g = c.execute("""SELECT id FROM guide WHERE type = 'marque' AND fourni = 0
+                     ORDER BY IFNULL(json_extract(reglages, '$.signature'), 0) DESC, id LIMIT 1""").fetchone()
+    return g and g["id"]
+
+
+def signer(c: sqlite3.Connection, id_: int) -> None:
+    if not c.execute("SELECT 1 FROM guide WHERE id = ? AND type = 'marque' AND fourni = 0", (id_,)).fetchone():
+        raise Introuvable("Cette signature n'existe plus.")
+    c.execute("UPDATE guide SET reglages = json_set(reglages, '$.signature', id = ?) WHERE type = 'marque' AND fourni = 0", (id_,))
 
 
 # ---- Couleurs ----

@@ -6,7 +6,7 @@ import { compter } from "./textes";
 import { useAction } from "./useAction";
 
 const ETATS = { en_cours: "En cours", pause: "En pause", arretee: "Arrêtée", terminee: "Terminée" };
-const TYPES = { lier: "Analyse", raconter: "Histoires", mettre_en_scene: "Mise en scène", deduire_marque: "Marque", decorer: "Décors" };
+const TYPES = { lier: "Analyse", raconter: "Histoires", mettre_en_scene: "Mise en scène", deduire_marque: "Signature", decorer: "Décors" };
 
 type Props = { session: Session; noms?: Map<string, string>; moteurs?: Moteur[]; lien?: string; apres: () => Promise<void> };
 

@@ -21,8 +21,9 @@ Navigateur ──► SERVEUR LOCAL (Python, FastAPI) ──► SQLite + dossier 
 | `moteurs` | un adaptateur par modèle |
 | `contrats` | formats et vérifications |
 | `calculs` | moments, constats, `croiser` |
-| `marque` | palette calculée dans l'interface, réglages déduits, vérification des contrastes |
-| `rendu` | page et vidéo |
+| `marques` | réglages déduits, vérification des contrastes ; la palette est calculée dans l'interface |
+| `mise_en_scene`, `visuels` | quelle scène montrer comment |
+| `page`, `films` | la page HTML (`lecteur/`) et la vidéo |
 | `connexions` | MCP, adresse en ligne, partage |
 
 ## 2. Les moteurs
@@ -71,7 +72,9 @@ donnees/
 ├── recap.db
 ├── fichiers/<événement>/     originaux, jamais modifiés
 ├── extraits/<fichier>/       images tirées des vidéos
-└── creations/<récap>/        décors, pages, vidéos
+├── films/                    vidéos des visuels
+├── musiques/                 morceaux ajoutés
+└── modeles/                  modèles installés
 ```
 - Les clés d'API vont dans le trousseau du système, jamais dans la base
 - Supprimer un événement supprime aussi ses fichiers. L'app montre avant ce qui sera perdu, dont les histoires qui en dépendent

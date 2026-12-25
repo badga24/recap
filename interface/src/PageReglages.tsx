@@ -4,6 +4,7 @@ import { Alerte } from "./Communs";
 import { LigneMoteur } from "./LigneMoteur";
 import { NouveauService } from "./NouveauService";
 import { carte } from "./styles";
+import { Marques } from "./Marques";
 import { Tons } from "./Tons";
 import { useDonnees } from "./useDonnees";
 
@@ -46,6 +47,7 @@ export function PageReglages() {
           ))}
           <NouveauService apres={recharger} />
           <Tons />
+          <Marques />
         </div>
       )}
     </main>

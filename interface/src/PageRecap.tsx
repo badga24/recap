@@ -31,7 +31,7 @@ export function PageRecap({ id }: { id: number }) {
           {donnees.sessions.length > 0 && <ul className="mb-6 space-y-2">{donnees.sessions.map((s) => <CarteSession key={s.id} session={s} apres={recharger} />)}</ul>}
           {recap.histoires.some((h) => h.assez) && !ecriture && <FormulaireRaconter recap={recap} apres={recharger} />}
           <ul className="mt-6 space-y-2">
-            {recap.histoires.map((h) => <LigneHistoire key={h.personne_id ?? 0} cible={h} evenement={recap.evenements[0]?.id} enCours={ecriture !== undefined} />)}
+            {recap.histoires.map((h) => <LigneHistoire key={h.personne_id ?? 0} cible={h} recap={recap.id} evenement={recap.evenements[0]?.id} enCours={ecriture !== undefined} />)}
           </ul>
         </>
       )}
@@ -75,7 +75,7 @@ function EnTete({ recap, apres }: { recap: RecapOuvert; apres: () => Promise<voi
   );
 }
 
-function LigneHistoire({ cible: h, evenement, enCours }: { cible: Cible; evenement?: number; enCours: boolean }) {
+function LigneHistoire({ cible: h, recap, evenement, enCours }: { cible: Cible; recap: number; evenement?: number; enCours: boolean }) {
   const choisie = h.versions.find((v) => v.choisie);
   const derniere = h.versions[0];
   const nouvelle = derniere?.faite && derniere !== choisie;
@@ -84,6 +84,7 @@ function LigneHistoire({ cible: h, evenement, enCours }: { cible: Cible; eveneme
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium wrap-anywhere">{h.nom}</p>
         {choisie && <a href={`#/histoires/${nouvelle ? derniere.id : choisie.id}`} className="text-accent underline">{nouvelle ? "Comparer la nouvelle version" : "Lire l'histoire"}</a>}
+        {choisie && <a href={`#/recaps/${recap}/visuel/${h.personne_id ?? 0}`} className="text-accent underline">{h.visuels.some((v) => v.faite) ? "Voir en images" : "Mettre en images"}</a>}
         {!choisie && !h.assez && (
           <a href={h.personne_id === null ? `#/evenements/${evenement}` : `#/personnes/${h.personne_id}`} className="text-accent underline">Ajouter une anecdote</a>
         )}
@@ -94,6 +95,7 @@ function LigneHistoire({ cible: h, evenement, enCours }: { cible: Cible; eveneme
           : h.assez ? `Prête à raconter : ${compter(h.matiere, "fait")}`
           : `Pas assez de matière : ${compter(h.matiere, "fait")}`}
       </p>
+      {h.visuels.some((v) => v.choisie && v.a_revoir) && <p className="mt-1 text-sm text-accent">Les images ne suivent plus l'histoire choisie.</p>}
       {choisie?.a_revoir && <p className="mt-1 text-sm text-accent">À revoir : des faits utilisés ont été corrigés depuis.</p>}
       {derniere?.echec && <p className="mt-1 text-sm text-accent wrap-anywhere">{derniere.echec}</p>}
     </li>

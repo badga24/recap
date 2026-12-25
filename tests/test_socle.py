@@ -60,7 +60,8 @@ def test_relancer_ne_perd_rien(tmp_path):
     base.preparer(chemin)
     assert c.execute("SELECT COUNT(*) FROM type_lien WHERE actif = 1").fetchone()[0] == avant
     assert c.execute("SELECT nom FROM evenement").fetchone()[0] == "Sortie"
-    assert {n for (n,) in c.execute("SELECT nom FROM guide")} == {"Humour", "Album photo", "Le mien"}
+    assert {n for (n,) in c.execute("SELECT nom FROM guide")} == {
+        "Humour", "Chaleureux", "Documentaire animalier", "Album photo", "Affiche", "Soirée", "Le mien"}
     c.close()
 
 

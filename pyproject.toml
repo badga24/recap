@@ -8,7 +8,8 @@ license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = ["fastapi>=0.115", "uvicorn>=0.30", "platformdirs>=4", "pillow>=11.1",
                 "pi-heif>=1", "pypdf>=6", "imageio-ffmpeg>=0.6",
-                "anthropic>=2", "httpx2>=2", "keyring>=25", "mediapipe>=1", "numpy>=2", "psutil>=7"]
+                "anthropic>=2", "httpx2>=2", "keyring>=25", "mediapipe>=1", "numpy>=2", "psutil>=7",
+                "websockets>=15"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-xdist>=3", "pyinstaller>=6.10"]

@@ -4,12 +4,14 @@ import { PageEvenement } from "./PageEvenement";
 import { NouvelEvenement } from "./NouvelEvenement";
 import { PageAnalyse } from "./PageAnalyse";
 import { PageLiens } from "./PageLiens";
+import { PageMarque } from "./PageMarque";
 import { PagePersonne } from "./PagePersonne";
 import { PageHistoire } from "./PageHistoire";
 import { PageRecap } from "./PageRecap";
 import { PageReglages } from "./PageReglages";
 import { PageRelecture } from "./PageRelecture";
 import { PageVisages } from "./PageVisages";
+import { PageVisuel } from "./PageVisuel";
 import { Recaps } from "./Recaps";
 import { SessionsEnCours } from "./SessionsEnCours";
 import { boutonDiscret } from "./styles";
@@ -25,6 +27,8 @@ const ECRANS: [RegExp, (n: Numeros) => ReactNode][] = [
   [/^evenements\/(\d+)\/visages$/, ([e]) => <PageVisages key={e} id={e} />],
   [/^evenements\/(\d+)\/relecture$/, ([e]) => <PageRelecture key={e} id={e} />],
   [/^recaps\/(\d+)$/, ([r]) => <PageRecap key={r} id={r} />],
+  [/^recaps\/(\d+)\/visuel\/(\d+)$/, ([r, p]) => <PageVisuel key={`${r}-${p}`} recap={r} personne={p || null} />],
+  [/^marques\/(\d+)$/, ([m]) => <PageMarque id={m} />],
   [/^histoires\/(\d+)$/, ([h]) => <PageHistoire key={h} id={h} />],
   [/^reglages$/, () => <PageReglages />],
   [/^personnes\/(\d+)$/, ([p]) => <PagePersonne key={p} id={p} />],

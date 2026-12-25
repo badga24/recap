@@ -9,10 +9,10 @@ from collections import Counter
 import pytest
 from fastapi.testclient import TestClient
 
-from recap import base, catalogue
-from recap.chemins import ressource
+from recap.entrees.serveur import creer_app
 from recap.lancement import recap_repond
-from recap.serveur import creer_app
+from recap.socle import base, catalogue
+from recap.socle.chemins import ressource
 
 
 @pytest.fixture

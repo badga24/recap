@@ -5,7 +5,7 @@ import pytest
 from conftest import png
 from PIL import Image
 
-from recap import preparation
+from recap.socle.ffmpeg import ffmpeg
 
 # 64 x 48, tout rouge : l'app sait lire ce format, pas l'écrire.
 ROUGE_HEIC = (
@@ -21,7 +21,7 @@ ROUGE_HEIC = (
 def video(tmp_path):
     """Six secondes de rouge puis de bleu, une image clé par seconde."""
     chemin = tmp_path / "essai.mp4"
-    r = preparation.ffmpeg("-f", "lavfi", "-i", "color=red:s=320x180:r=10:d=3", "-f", "lavfi", "-i", "color=blue:s=320x180:r=10:d=3",
+    r = ffmpeg("-f", "lavfi", "-i", "color=red:s=320x180:r=10:d=3", "-f", "lavfi", "-i", "color=blue:s=320x180:r=10:d=3",
                            "-filter_complex", "[0][1]concat", "-c:v", "libx264", "-g", "10", "-pix_fmt", "yuv420p", str(chemin))
     assert r.returncode == 0, r.stderr
     return chemin.read_bytes()

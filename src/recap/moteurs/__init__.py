@@ -5,22 +5,9 @@ from pathlib import Path
 
 from recap.moteurs import api, commande, local
 from recap.moteurs.commun import Appel, ErreurMoteur
+from recap.socle.catalogue import LANGAGE, VISION
 
-__all__ = ["Appel", "ErreurMoteur", "FOURNIS", "etat", "ouvrir", "paralleles"]
-
-VISION = ["expressions", "postures", "activites", "relations", "scene"]
-LANGAGE = ["textes", "raconter", "mettre_en_scene", "deduire_marque", "decorer"]
-
-# Ceux que l'app connaît d'avance : nom, genre, réglages, travaux.
-FOURNIS = [
-    ("Recap", "local", {}, ["positions", "filmer"]),
-    ("Visages", "local", {"modeles": ["visages"]}, ["visages"]),
-    ("MediaPipe visage", "local", {"modeles": ["expressions"]}, ["expressions"]),
-    ("MediaPipe posture", "local", {"modeles": ["postures"]}, ["postures"]),
-    ("Claude Code", "commande", {"programme": "claude"}, VISION + LANGAGE),
-    ("Codex", "commande", {"programme": "codex"}, VISION + LANGAGE),
-]
-
+__all__ = ["Appel", "ErreurMoteur", "etat", "ouvrir", "paralleles"]
 
 def travaux(genre: str, reglages: dict) -> list[str]:
     """Ce que sait faire un moteur ajouté par le créateur."""

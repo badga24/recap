@@ -40,6 +40,9 @@ N'importe qui doit pouvoir cloner le projet et lancer un récap chez lui.
 - Le code ne dépend d'aucun fichier hors du dépôt. Une nouvelle étape d'installation va dans le `README.md`.
 - Avant un commit, relire la liste des fichiers ajoutés.
 
+## Couches
+Le serveur est en couches (`src/recap/README.md`) : un domaine de `domaines/` n'en importe jamais un autre, et `tests/test_architecture_serveur.py` le vérifie.
+
 ## Commandes
 ```bash
 .venv/bin/python -m pytest                # tests

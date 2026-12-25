@@ -13,7 +13,6 @@ import httpx2
 import numpy as np
 from PIL import Image
 
-from recap.contrats import lier
 from recap.moteurs.commun import Appel, ErreurMoteur
 
 
@@ -130,10 +129,10 @@ class _ParPersonne:
     """Regarde chaque visage à part, et rend une réponse au format du contrat."""
 
     def repondre(self, appel: Appel) -> tuple[dict, str | None]:
-        demande: lier.Demande = appel.contexte
+        demande = appel.contexte  # voir Demande, dans domaines/analyse/lier.py
         permis = {t["id"] for t in demande.json["liens_possibles"]}
         liens = [li for li in self._relever(demande.image, demande.cadres) if li["lien"] in permis]
-        return {"contrat": lier.CONTRAT, "tache": demande.json["tache"], "liens": liens}, None
+        return {"contrat": demande.json["contrat"], "tache": demande.json["tache"], "liens": liens}, None
 
     def _relever(self, im: Image.Image, cadres: dict[str, tuple]) -> list[dict]:
         return [{"lien": lien, "personne": v} for v, cadre in cadres.items() for lien in self._regarder(im, cadre)]

@@ -28,6 +28,8 @@ Navigateur ──► SERVEUR LOCAL (Python, FastAPI) ──► SQLite + dossier 
 | `mcp`, `pont` | les outils donnés à une IA reliée, et le petit programme pour celles qui ne savent parler qu'à un programme |
 | `exterieur` | l'adresse en ligne : un second serveur et son tunnel |
 
+Où se trouve chaque module, et qui peut dépendre de qui : [les couches du serveur](../src/recap/README.md).
+
 ## 2. Les moteurs
 Tous offrent la même chose : dire ce qu'ils savent faire, traiter une tâche, s'arrêter.
 

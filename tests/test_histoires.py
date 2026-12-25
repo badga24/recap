@@ -4,8 +4,8 @@ import re
 import pytest
 from conftest import ANNA, KARIM, histoire, raconter
 
+from recap.communs.signalements import nombres, signaler
 from recap.moteurs import ErreurMoteur
-from recap.signalements import nombres, signaler
 
 def versions(client, recap, personne=KARIM):
     return next(h for h in client.get(f"/api/recaps/{recap}").json()["histoires"] if h["personne_id"] == personne)["versions"]
@@ -79,7 +79,7 @@ def test_echec_montre_puis_efface(client, recap, conteur):
 
 
 def test_panne_puis_reprise(client, recap, conteur, monkeypatch):
-    from recap import sessions
+    from recap.communs import sessions
     monkeypatch.setattr(sessions.threading.Event, "wait", lambda self, delai=None: self.is_set())
     conteur.prevues = [ErreurMoteur("Limite atteinte.")] * 20
     s = raconter(client, recap).json()["session"]

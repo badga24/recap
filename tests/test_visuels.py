@@ -10,10 +10,9 @@ import pytest
 from conftest import KARIM, histoire, png, raconter
 from PIL import Image
 
-from recap import films, marques
-from recap.contrats import visuel as contrat
-from recap.contrats.commun import ReponseRefusee
-from recap.mise_en_scene import MODELES, mettre_en_scene, repartir
+from recap.communs.contrat import ReponseRefusee
+from recap.domaines.visuels import contrat, films, marques
+from recap.domaines.visuels.mise_en_scene import mettre_en_scene, repartir
 
 ROLES = {"fond": "#fff8f6", "texte": "#231917", "accent": "#b02f00", "sur_accent": "#ffffff", "accent_doux": "#ffdbd1", "sur_accent_doux": "#3b0900",
          "accent2": "#6c5d2f", "sur_accent2": "#ffffff"}

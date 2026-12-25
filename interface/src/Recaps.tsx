@@ -24,7 +24,7 @@ export function Recaps({ evenements }: { evenements: Evenement[] }) {
         />
       )}
       {!nouveau && donnees.length === 0 && <p className="mt-3 text-on-surface-variant">Quand la matière est prête, crée un récap pour en faire des histoires.</p>}
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {donnees.map((r) => (
           <li key={r.id}>
             <a href={`#/recaps/${r.id}`} className="block h-full rounded-xl border border-outline-variant bg-surface p-5 hover:border-primary">

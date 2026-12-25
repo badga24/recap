@@ -15,6 +15,7 @@ import uvicorn
 from recap import __version__
 from recap.chemins import dossier_donnees
 from recap.serveur import creer_app
+from recap.systeme import environnement
 
 PORT = 8756
 
@@ -38,13 +39,9 @@ def reserver(port: int) -> socket.socket:
 
 
 def ouvrir_navigateur(port: int) -> None:
-    if getattr(sys, "frozen", False) and sys.platform.startswith("linux"):
-        # PyInstaller impose ses bibliothèques aux programmes lancés, ce qui peut casser le navigateur.
-        origine = os.environ.get("LD_LIBRARY_PATH_ORIG")
-        if origine is None:
-            os.environ.pop("LD_LIBRARY_PATH", None)
-        else:
-            os.environ["LD_LIBRARY_PATH"] = origine
+    if getattr(sys, "frozen", False):  # le navigateur ne doit pas hériter des bibliothèques du programme
+        os.environ.pop("LD_LIBRARY_PATH", None)
+        os.environ.update(environnement())
     webbrowser.open(f"http://127.0.0.1:{port}")
 
 

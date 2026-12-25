@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Anecdotes } from "./Anecdotes";
 import { api, raison, Refus, type EvenementOuvert, type Fichier } from "./api";
 import { CarteFichier } from "./CarteFichier";
+import { Etapes } from "./Communs";
 import { Consignes } from "./Consignes";
 import { Depot } from "./Depot";
 import { EnTeteEvenement } from "./EnTeteEvenement";
@@ -43,6 +44,7 @@ export function PageEvenement({ id }: { id: number }) {
       {evenement && (
         <>
           <EnTeteEvenement evenement={evenement} apres={charger} />
+          <Etapes evenement={id} ici="" />
           <div className="space-y-10">
             <Participants evenement={id} participants={evenement.participants} apres={charger} />
             <Anecdotes evenement={id} anecdotes={evenement.anecdotes} participants={evenement.participants} apres={charger} />

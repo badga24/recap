@@ -79,6 +79,7 @@ donnees/
 
 ## 7. À vérifier au moment de coder
 - Licences : les modèles d'InsightFace et YOLO d'Ultralytics ont des conditions qui comptent si l'app est distribuée
+- Choisis pour la première version, installés à la demande avec vérification de leur empreinte : YuNet (MIT) et SFace (Apache 2.0) pour les visages, MediaPipe (Apache 2.0) pour les expressions et les postures
 - Options exactes de Claude Code et Codex en ligne de commande, et conditions d'usage des abonnements
 - Existence d'un mode comparable pour Antigravity
 - Mode de connexion exigé par ChatGPT, et abonnements qui l'acceptent

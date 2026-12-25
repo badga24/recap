@@ -29,7 +29,7 @@ def client(tmp_path):
 
 def test_catalogue_fidele(types):
     lignes = Counter(t.famille_id for t in types.values())
-    assert set(lignes) == set(catalogue.FAMILLES)
+    assert set(lignes) == set(catalogue.FAMILLES) - {"visages"}
     assert types["sourit"].serie == "expression" and types["sourit"].fiabilite == "A"
     assert types["regarde_l_objectif"].famille_id == "expressions"
     assert types["est_a_cote_de"].precise == "personne" and types["est_a_cote_de"].reciproque

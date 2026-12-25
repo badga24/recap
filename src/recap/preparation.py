@@ -10,13 +10,13 @@ import imageio_ffmpeg
 from pypdf import PdfReader
 
 from recap.base import en_une_fois
+from recap.systeme import SANS_FENETRE
 
 _PASSAGE_MAX = 1200
 _PASSAGES_MAX = 200
 _IMAGES_MAX = 40
 _PAS_MIN = 2.0  # secondes entre deux images d'une vidéo
 _COTE_IMAGE = 1600
-SANS_FENETRE = getattr(subprocess, "CREATE_NO_WINDOW", 0)  # Windows : pas de terminal qui clignote
 
 
 def ffmpeg(*options: str, delai: int = 600) -> subprocess.CompletedProcess:

@@ -22,3 +22,11 @@ export const duree = (ms: number) => {
 export const nomComplet = ({ prenom, nom }: { prenom: string; nom: string | null }) => (nom ? `${prenom} ${nom}` : prenom);
 
 export const enListe = (mots: string[]) => new Intl.ListFormat("fr-FR").format(mots);
+
+/** Un temps d'attente, arrondi : une estimation à la seconde serait trompeuse. */
+export const environ = (ms: number) => {
+  const s = ms / 1000;
+  if (s < 60) return "moins d'une minute";
+  if (s < 3600) return `environ ${Math.round(s / 60)} min`;
+  return `environ ${Math.round(s / 3600)} h`;
+};

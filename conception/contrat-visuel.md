@@ -122,7 +122,7 @@ Le modèle rend un dessin par scène : `{"scene": "s1", "svg": "<svg ...>"}`. Le
 
 Les photos copiées dans le résultat sont réduites et sans métadonnées. Seules celles qui sont montrées y figurent.
 
-**Musique** : un morceau du créateur, ou un de ceux fournis avec l'app. Ceux-là sont calculés par `outils/composer.py`, sans échantillon : il n'y a aucun droit à demander.
+**Musique** : un morceau du créateur, ou un de ceux fournis avec l'app. Ceux-là sont calculés par `scripts/composer.py`, sans échantillon : il n'y a aucun droit à demander.
 
 ## 4. Refaire
 

@@ -45,8 +45,8 @@ N'importe qui doit pouvoir cloner le projet et lancer un récap chez lui.
 .venv/bin/python -m pytest                # tests
 npm --prefix interface run build          # interface, vérification des types comprise
 .venv/bin/recap --sans-navigateur         # lancer
-.venv/bin/python outils/construire.py     # programme cliquable
-.venv/bin/python outils/verifier_version.py origin/master   # nouvelle version ?
+.venv/bin/python scripts/construire.py     # programme cliquable
+.venv/bin/python scripts/verifier_version.py origin/master   # nouvelle version ?
 ```
 
-`liens.md`, `guides/`, `marques/`, `lecteur/` et `conception/schema.sql` sont lus par l'app : les déplacer demande de changer `src/recap/` et `outils/construire.py`.
+`liens.md`, `guides/`, `marques/`, `lecteur/` et `conception/schema.sql` sont lus par l'app : les déplacer demande de changer `src/recap/` et `scripts/construire.py`.

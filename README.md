@@ -52,9 +52,9 @@ Sans aucune IA, on peut relever les liens à la main, et la mise en images se fa
 
 ## Fabriquer le programme cliquable
 ```bash
-.venv/bin/python outils/construire.py
+.venv/bin/python scripts/construire.py
 ```
-Le programme arrive dans `dist/`. Sous Linux, `--raccourci` l'ajoute au menu des applications.
+Le programme `recap` arrive à la racine du projet, avec le logo : double-clique dessus. Il contient une copie de l'app : refabrique-le après un changement du code. Sous Linux, `--raccourci` l'ajoute au menu des applications.
 
 ## Tests
 ```bash
@@ -72,7 +72,7 @@ Le programme arrive dans `dist/`. Sous Linux, `--raccourci` l'ajoute au menu des
 | `lecteur/` | la page animée, ses musiques, et les polices, dont celles de l'app |
 | `src/recap/` | le serveur (Python, FastAPI, SQLite) |
 | `interface/` | l'interface (React, Vite) |
-| `outils/` | fabriquer le programme, les musiques, vérifier la version |
+| `scripts/` | fabriquer le programme, les musiques, vérifier la version |
 | `tests/` | les tests |
 
 ## Où vont tes données

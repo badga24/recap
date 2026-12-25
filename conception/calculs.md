@@ -80,7 +80,7 @@ Quand l'écart est négatif (la personne sourit moins que les autres), les 3 mom
 ## 6. Ce que l'app propose
 1. Elle teste toutes les combinaisons d'une personne.
 2. Elle retire les évidences : deux liens de la même série, deux positions, et une liste tenue par le code (« pose » et « regarde l'objectif »). Ce qui est vrai de presque tout le monde (être debout, avoir les yeux ouverts) n'est ni une habitude ni une exception. Un duo remplace l'association qui dit la même chose.
-3. Si « A avec B » et « B avec A » sortent tous les deux, elle garde le plus grand écart.
+3. Si « A avec B » et « B avec A » sortent tous les deux, elle garde le plus grand écart. De même dans une série : « sourit toujours » et « jamais le visage neutre » au même endroit ne font qu'un constat.
 4. Dans chaque type, elle classe par `écart × force du hasard`, où la force est `-log10(hasard)`, plafonnée à 3. Les habitudes sont classées par taux, les exceptions par rareté du lien dans le groupe.
 5. Elle garde **3 constats par type, 12 au plus** hors liens directs, pour varier la matière.
 

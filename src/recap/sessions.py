@@ -12,7 +12,7 @@ from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 
-from recap import base, moteurs, preparation, visages
+from recap import base, creations, moteurs, preparation, visages
 from recap.base import en_une_fois
 from recap.contrats import lier
 from recap.contrats.commun import ReponseRefusee
@@ -96,7 +96,7 @@ def _ouvrir_liens(c: sqlite3.Connection, evenement_id: int, familles: list[str],
 
 # ---- Prendre et rendre le travail ----
 
-ATTENDRE, FINI, SUITE = "attendre", "fini", "suite"
+ATTENDRE, FINI, SUITE = creations.ATTENDRE, creations.FINI, "suite"
 
 
 @dataclass(frozen=True)
@@ -223,6 +223,7 @@ class Ouvriers:
         self._base, self._donnees = chemin_base, donnees
         self._fermeture, self._verrou, self._eveil = threading.Event(), threading.Lock(), Eveil()
         self._actives: dict[int, list[threading.Thread]] = {}
+        self._erreurs: dict[int, int] = {}  # pannes de suite, tous fils confondus
         self._local = threading.Lock()  # un seul modèle local à la fois : il occupe tous les cœurs
         self.avancement: dict[int, float] = {}  # création -> de 0 à 1
         with closing(base.connecter(chemin_base)) as c:
@@ -239,7 +240,7 @@ class Ouvriers:
                 return
             fils = [threading.Thread(target=self._tourner, args=(session_id,), name=f"session-{session_id}-{n}", daemon=True)
                     for n in range(moteurs.paralleles(s))]
-            self._actives[session_id] = fils
+            self._actives[session_id], self._erreurs[session_id] = fils, 0
             for f in fils:
                 f.start()
 
@@ -267,7 +268,6 @@ class Ouvriers:
         ligne = c.execute("SELECT * FROM moteur WHERE id = ?", (session["moteur_id"],)).fetchone()
         x = Contexte(c, self._donnees, session, ligne["genre"], moteurs.ouvrir(ligne, session["modele"], self._donnees),
                      lambda creation, part: self.avancement.__setitem__(creation, part))
-        erreurs = 0
         while not self._fermeture.is_set():
             if not c.execute("UPDATE session SET vue_le = CURRENT_TIMESTAMP WHERE id = ? AND etat = 'en_cours'", (session_id,)).rowcount:
                 break
@@ -277,12 +277,15 @@ class Ouvriers:
                         suite = PAS[session["type"]](x)
                 else:
                     suite = PAS[session["type"]](x)
-                erreurs = 0
+                if suite == SUITE:
+                    self._erreurs[session_id] = 0
             except ErreurMoteur:
-                erreurs += 1
-                if erreurs == _ERREURS_MAX:
+                with self._verrou:
+                    self._erreurs[session_id] += 1
+                    combien = self._erreurs[session_id]
+                if combien >= _ERREURS_MAX:
                     raise
-                self._fermeture.wait(2 ** erreurs)
+                self._fermeture.wait(2 ** combien)
                 continue
             if suite == FINI:
                 finir(c, session_id)
@@ -308,6 +311,7 @@ def _reprendre_apres_arret(c: sqlite3.Connection) -> None:
     c.execute("""UPDATE session SET etat = 'pause' WHERE etat = 'en_cours'
                  AND moteur_id IN (SELECT id FROM moteur WHERE genre <> 'mcp')""")
     c.execute("UPDATE tache SET etat = 'attente' WHERE etat = 'en_cours'")
+    creations.relancer_file(c)
 
 
 def oublier_les_perdues(c: sqlite3.Connection) -> None:
@@ -339,6 +343,7 @@ def changer(c: sqlite3.Connection, id_: int, vers: str) -> None:
             c.execute("DELETE FROM creation WHERE session_id = ? AND contenu IS NULL AND chemin IS NULL", (id_,))
     if vers == "en_cours":
         c.execute("UPDATE tache SET etat = 'attente' WHERE session_id = ? AND etat = 'echouee'", (id_,))
+        creations.relancer_file(c, id_)
 
 
 def ecarter(c: sqlite3.Connection, id_: int, ecartee: bool) -> None:
@@ -372,14 +377,19 @@ def resumer(c: sqlite3.Connection, evenement_id: int | None = None, actives: boo
     lignes = c.execute(
         """SELECT s.id, s.type, s.etat, s.erreur, s.ecartee, s.debut, s.modele, s.reglages, m.nom AS moteur, m.genre,
                   COUNT(t.id) AS total, SUM(t.etat = 'terminee') AS faites, SUM(t.etat = 'echouee') AS echouees,
-                  group_concat(DISTINCT t.famille_id) AS familles
+                  group_concat(DISTINCT t.famille_id) AS familles,
+                  (SELECT COUNT(*) FROM creation x WHERE x.session_id = s.id) AS creations,
+                  (SELECT COUNT(*) FROM creation x WHERE x.session_id = s.id AND (x.contenu IS NOT NULL OR x.chemin IS NOT NULL)) AS creees
            FROM session s JOIN moteur m ON m.id = s.moteur_id LEFT JOIN tache t ON t.session_id = s.id
            WHERE :a = 0 OR s.etat IN ('en_cours', 'pause') GROUP BY s.id ORDER BY s.id DESC""", {"a": actives}).fetchall()
     rendus = []
     for s in lignes:
         reglages = json.loads(s["reglages"])
         if evenement_id is None or (s["type"] == "lier" and reglages.get("evenement") == evenement_id):
-            rendus.append({**dict(s), "reglages": None, "ecartee": bool(s["ecartee"]), "faites": s["faites"] or 0, "echouees": s["echouees"] or 0,
+            comptes = ({"total": s["total"], "faites": s["faites"] or 0, "echouees": s["echouees"] or 0} if s["type"] == "lier" else
+                       {"total": s["creations"], "faites": s["creees"], "echouees": len(reglages.get("echecs", {}))})
+            rendus.append({**{k: s[k] for k in ("id", "type", "etat", "erreur", "debut", "modele", "moteur", "genre")}, **comptes,
+                           "ecartee": bool(s["ecartee"]),
                            "familles": s["familles"].split(",") if s["familles"] else [],
                            "evenement_id": reglages.get("evenement"), "recap_id": reglages.get("recap")})
     return rendus

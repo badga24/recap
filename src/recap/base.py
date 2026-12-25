@@ -16,6 +16,7 @@ def connecter(chemin: Path) -> sqlite3.Connection:
     c = sqlite3.connect(chemin, timeout=10, isolation_level=None, check_same_thread=False)
     c.row_factory = sqlite3.Row
     c.execute("PRAGMA foreign_keys = ON")
+    c.execute("PRAGMA synchronous = NORMAL")  # sûr avec le journal WAL, et bien plus rapide
     return c
 
 

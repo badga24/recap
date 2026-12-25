@@ -263,6 +263,15 @@ class Matiere:
             self._simple(type_, personne, cle, suivi, suivi.total & dedans), contexte=contexte, dans=dans, hors=hors,
             hasard=fisher(dans[0], dans[1] - dans[0], hors[0], hors[1] - hors[0]))
 
+    def _si_utile(self, type_: str, personne: int, cle: Cle, suivi: Suivi, dedans: set[int], dehors: set[int],
+                  contexte: dict) -> Constat | None:
+        """Le constat, s'il vaut la peine. Presque tous sont écartés ici : on compte avant de chercher les preuves."""
+        dans, hors = (len(suivi.oui & dedans), len(suivi.total & dedans)), (len(suivi.oui & dehors), len(suivi.total & dehors))
+        if min(dans[1], hors[1]) < MOMENTS_MIN or abs(_taux(dans) - _taux(hors)) < ECART_MIN - 1e-9:
+            return None
+        k = self._constat(type_, personne, cle, suivi, dedans, dehors, contexte)
+        return k if self._utile(k) else None
+
     def _simple(self, type_: str, personne: int, cle: Cle, suivi: Suivi, moments: set[int]) -> Constat:
         """Le compte sans comparaison, avec ses preuves et le nombre de photos."""
         preuves = self.preuves[personne, cle]
@@ -303,17 +312,17 @@ class Matiere:
             for autour, contexte in [*suivis.items(), *self.scene.items()]:
                 if self._evident(cle, autour) or not MOMENTS_MIN <= len(contexte.oui) <= len(contexte.total) - MOMENTS_MIN:
                     continue
-                k = self._constat("association", personne, cle, suivi, contexte.oui, contexte.total - contexte.oui,
-                                  _ecrire_contexte(autour))
-                if self._utile(k):
+                if k := self._si_utile("association", personne, cle, suivi, contexte.oui, contexte.total - contexte.oui,
+                                       _ecrire_contexte(autour)):
                     trouves.append(k)
-        # « A avec B » et « B avec A » : on garde le plus grand écart.
+        # « A avec B » et « B avec A » : on garde le plus grand écart, et à égalité celui qui dit ce que fait la personne.
+        poids = lambda k: (abs(k.ecart), self.types[k.lien]["famille_id"] != "positions")
         meilleurs: dict[frozenset, Constat] = {}
         for k in trouves:
             paire = frozenset([Cle(k.lien, k.autre, k.texte), _lire_contexte(k.contexte)])
-            if paire not in meilleurs or abs(k.ecart) > abs(meilleurs[paire].ecart):
+            if paire not in meilleurs or poids(k) > poids(meilleurs[paire]):
                 meilleurs[paire] = k
-        return list(meilleurs.values())
+        return self._un_par_serie(list(meilleurs.values()))
 
     def _duos(self, personne: int) -> list[Constat]:
         suivis, trouves = self.suivis[personne], []
@@ -325,10 +334,16 @@ class Matiere:
                 if cle.autre is not None or frozenset((cle.type, A_COTE)) in _EVIDENCES:
                     continue
                 ailleurs = set().union(*(s.oui for a, s in voisins.items() if a != autre)) - voisin.oui
-                k = self._constat("duo", personne, cle, suivi, voisin.oui, ailleurs, _ecrire_contexte(Cle(A_COTE, autre)))
-                if self._utile(k):
+                if k := self._si_utile("duo", personne, cle, suivi, voisin.oui, ailleurs, _ecrire_contexte(Cle(A_COTE, autre))):
                     trouves.append(k)
-        return trouves
+        return self._un_par_serie(trouves)
+
+    def _un_par_serie(self, constats: list[Constat]) -> list[Constat]:
+        """« Sourit toujours » et « n'a jamais le visage neutre » au même endroit : un seul des deux, celui qui affirme."""
+        gardes: dict[tuple, Constat] = {}
+        for k in sorted(constats, key=lambda k: (k.ecart > 0, abs(k.ecart)), reverse=True):
+            gardes.setdefault((self.types[k.lien]["serie"] or k.lien, k.autre, _lire_contexte(k.contexte)), k)
+        return list(gardes.values())
 
     def _face_au_groupe(self, personne: int, cle: Cle, suivi: Suivi) -> Constat | None:
         autres = {p: self._suivi_ou_vide(p, cle) for p in self.suivis if p != personne}
@@ -368,9 +383,9 @@ class Matiere:
 
     def _evolutions(self, personne: int) -> list[Constat]:
         debut, fin = self._moities()
-        essais = (self._constat("evolution", personne, cle, s, fin, debut, {"periode": "fin"})
+        essais = (self._si_utile("evolution", personne, cle, s, fin, debut, {"periode": "fin"})
                   for cle, s in self.suivis[personne].items() if not cle.texte and self.types[cle.type]["famille_id"] != "positions")
-        return [k for k in essais if self._utile(k)]
+        return [k for k in essais if k]
 
     def _comptes(self, personne: int) -> tuple[list[Constat], list[Constat]]:
         habitudes, exceptions = [], []

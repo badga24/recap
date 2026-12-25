@@ -36,6 +36,8 @@ class Masque:
                 self._ajouter(f"{p['nom']} {p['prenom']}", p["id"])
                 if len(p["nom"]) >= 3:  # « B. » se retrouverait partout
                     self._ajouter(p["nom"], p["id"])
+        for id_, affiche in prenoms(c).items():  # « Karim B. », comme l'app l'écrit
+            self._ajouter(affiche, id_)
         for a in c.execute("SELECT personne_id, texte FROM alias"):
             self._ajouter(a["texte"], a["personne_id"])
         formes = sorted(self._qui, key=len, reverse=True)

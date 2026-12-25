@@ -1,0 +1,219 @@
+"""Les récaps : ce qu'ils couvrent, et l'histoire de chacun."""
+import json
+import sqlite3
+
+from recap import creations, sessions
+from recap.base import en_une_fois
+from recap.calculs import Matiere
+from recap.contrats import raconter
+from recap.contrats.commun import ReponseRefusee
+from recap.creations import HISTOIRE, VISUEL
+from recap.groupe import Introuvable
+from recap.masque import Masque, montrer, prenoms
+from recap.moteurs import Appel
+from recap.sessions import SUITE, Contexte, SessionRefusee
+from recap.signalements import signaler
+
+
+def _recap(c: sqlite3.Connection, id_: int) -> sqlite3.Row:
+    if not (r := c.execute("SELECT * FROM recap WHERE id = ?", (id_,)).fetchone()):
+        raise Introuvable("Ce récap n'existe pas.")
+    return r
+
+
+def lister(c: sqlite3.Connection) -> list[dict]:
+    return [dict(r) for r in c.execute(
+        """SELECT r.id, r.titre, (SELECT group_concat(e.nom, ', ') FROM recap_evenement x JOIN evenement e ON e.id = x.evenement_id
+                                  WHERE x.recap_id = r.id) AS evenements
+           FROM recap r ORDER BY r.id DESC""")]
+
+
+def ecrire(c: sqlite3.Connection, id_: int | None, titre: str, evenements: list[int]) -> int:
+    with en_une_fois(c):
+        if id_ is None:
+            id_ = c.execute("INSERT INTO recap(titre) VALUES (?)", (titre,)).lastrowid
+        else:
+            _recap(c, id_)
+            c.execute("UPDATE recap SET titre = ? WHERE id = ?", (titre, id_))
+            c.execute("DELETE FROM recap_evenement WHERE recap_id = ?", (id_,))
+        if c.execute(f"INSERT INTO recap_evenement SELECT ?, id FROM evenement WHERE id IN ({','.join('?' * len(evenements))})",
+                     (id_, *evenements)).rowcount != len(evenements):
+            raise Introuvable("Un de ces événements n'existe plus.")
+    return id_
+
+
+def supprimer(c: sqlite3.Connection, id_: int) -> None:
+    _recap(c, id_)
+    c.execute("DELETE FROM recap WHERE id = ?", (id_,))
+
+
+def ouvrir(c: sqlite3.Connection, id_: int) -> dict:
+    """Une ligne par histoire : le groupe, puis chacun, avec ses versions et ce qui manque pour raconter."""
+    r = _recap(c, id_)
+    evenements = [dict(e) for e in c.execute(
+        "SELECT e.id, e.nom FROM evenement e JOIN recap_evenement x ON x.evenement_id = e.id WHERE x.recap_id = ? ORDER BY e.debut, e.id", (id_,))]
+    atelier = raconter.Atelier(c, id_)
+    a_revoir = {x["id"] for x in c.execute("SELECT id FROM creation_a_revoir WHERE recap_id = ?", (id_,))}
+    noms = prenoms(c)
+    versions: dict[tuple, list] = {}
+    for v in c.execute(
+            """SELECT c.id, c.type, c.personne_id, c.version, c.choisie, c.cree_le, s.modele, m.nom AS moteur,
+                      json_extract(s.reglages, '$.echecs."' || c.id || '"') AS echec, c.contenu IS NOT NULL OR c.chemin IS NOT NULL AS faite
+               FROM creation c LEFT JOIN session s ON s.id = c.session_id LEFT JOIN moteur m ON m.id = s.moteur_id
+               WHERE c.recap_id = ? AND c.partie IS NULL ORDER BY c.version DESC""", (id_,)):
+        versions.setdefault((v["type"], v["personne_id"]), []).append(
+            {k: v[k] for k in ("id", "version", "cree_le", "modele", "moteur", "echec")}
+            | {"choisie": bool(v["choisie"]), "faite": bool(v["faite"]), "a_revoir": v["id"] in a_revoir})
+    # Quelqu'un retiré de l'événement garde les histoires déjà écrites.
+    cibles = [None, *sorted({*atelier.participants, *(p for _, p in versions if p is not None)}, key=lambda p: noms.get(p, ""))]
+    faits = {p: atelier.quantite(p) for p in cibles}
+    return {"id": r["id"], "titre": r["titre"], "evenements": evenements, "histoires": [
+        {"personne_id": p, "nom": "Le groupe" if p is None else noms[p], "matiere": faits[p],
+         "assez": faits[p] >= raconter.MATIERE_MIN, "versions": versions.get((HISTOIRE, p), []),
+         "visuels": versions.get((VISUEL, p), [])} for p in cibles]}
+
+
+# ---- Écrire ----
+
+def raconter_histoires(c: sqlite3.Connection, donnees, id_: int, cibles: list[int | None], moteur_id: int, modele: str | None, guide_id: int,
+                       indications: str | None, depuis: int | None = None, a_refaire: list[str] | None = None) -> int:
+    """Ouvre une session avec une version vide par histoire. « depuis » : la version à reprendre."""
+    _recap(c, id_)
+    sessions.moteur_ou_erreur(c, donnees, moteur_id, "raconter")
+    guide = c.execute("SELECT * FROM guide WHERE id = ? AND type = 'ton'", (guide_id,)).fetchone()
+    if not guide:
+        raise Introuvable("Ce ton n'existe plus.")
+    atelier, noms = raconter.Atelier(c, id_), prenoms(c)
+    if maigres := [p for p in cibles if atelier.quantite(p) < raconter.MATIERE_MIN]:
+        qui = ", ".join("le groupe" if p is None else noms.get(p, "?") for p in maigres)
+        raise SessionRefusee(f"Pas assez de matière pour {qui}. Ajoute une anecdote, puis réessaie.")
+    if depuis is not None:
+        avant = creations.lire(c, depuis, HISTOIRE)
+        connues = {s["id"] for s in json.loads(avant["contenu"] or '{"scenes": []}')["scenes"]}
+        if avant["recap_id"] != id_ or cibles != [avant["personne_id"]] or not set(a_refaire or []) <= connues:
+            raise SessionRefusee("Cette version ne peut pas être refaite ainsi.")
+    with en_une_fois(c):
+        if c.execute("""SELECT 1 FROM creation x JOIN session s ON s.id = x.session_id WHERE x.recap_id = ? AND x.type = ?
+                        AND s.etat IN ('en_cours', 'pause') AND x.contenu IS NULL""", (id_, HISTOIRE)).fetchone():
+            raise SessionRefusee("Des histoires de ce récap sont déjà en cours d'écriture.")
+        c.execute("DELETE FROM creation WHERE recap_id = ? AND type = ? AND contenu IS NULL", (id_, HISTOIRE))  # les échecs d'avant
+        s = sessions.ouvrir(c, "raconter", moteur_id, modele, guide_id=guide_id, guide_texte=guide["contenu"], indications=indications,
+                            reglages=creations.ouvrir_file({"recap": id_, "depuis": depuis, "a_refaire": a_refaire}))
+        for p in dict.fromkeys(cibles):
+            creations.nouvelle(c, id_, HISTOIRE, p, s)
+    return s
+
+
+def dossier_pour(c: sqlite3.Connection, session: sqlite3.Row, creation: sqlite3.Row) -> tuple[raconter.Atelier, raconter.Dossier]:
+    reglages = json.loads(session["reglages"])
+    avant = json.loads(creations.lire(c, reglages["depuis"], HISTOIRE)["contenu"]) if reglages.get("depuis") else None
+    atelier = raconter.Atelier(c, creation["recap_id"])
+    return atelier, atelier.dossier(creation, session["guide_texte"], session["indications"], avant, reglages.get("a_refaire"))
+
+
+def _pas_raconter(x: Contexte) -> str:
+    creation = creations.prendre(x.c, x.session["id"])
+    if isinstance(creation, str):
+        return creation
+    try:
+        atelier, dossier = dossier_pour(x.c, x.session, creation)
+        for tour in range(raconter.TOURS_DE_CALCUL + 1):
+            encore = tour < raconter.TOURS_DE_CALCUL
+
+            def recevoir(reponse: dict) -> dict | list:
+                demandes = reponse.get("croiser") if isinstance(reponse, dict) else None
+                if demandes and not reponse.get("scenes"):
+                    if encore and isinstance(demandes, list):
+                        return demandes
+                    raise ReponseRefusee("Plus aucun calcul n'est possible. Écris l'histoire avec les constats fournis.")
+                return atelier.verifier(dossier, reponse)
+            rendu = x.demander(Appel(raconter.consignes(outil=False), dossier.demande, raconter.SCHEMA), recevoir)
+            if isinstance(rendu, dict):
+                raconter.enregistrer(x.c, creation["id"], rendu, dossier.histoires)
+                return SUITE
+            _, refus = atelier.croiser(dossier, rendu)
+            dossier.demande["calculs_impossibles"] = refus
+    except ReponseRefusee as e:
+        creations.noter(x.c, creation, "echecs", "Le modèle n'a pas respecté le format : " + " ".join(e.raisons)[:500])
+    except BaseException:
+        creations.reposer(x.c, creation)
+        raise
+    return SUITE
+
+
+sessions.PAS["raconter"] = _pas_raconter
+
+
+# ---- Relire et corriger ----
+
+def lire_histoire(c: sqlite3.Connection, creation_id: int) -> dict:
+    """Prête à relire : les prénoms remis, les sources en clair et ce qui mérite un coup d'œil."""
+    v = creations.lire(c, creation_id, HISTOIRE)
+    if not v["contenu"]:
+        raise Introuvable("Cette histoire n'est pas encore écrite.")
+    contenu, noms = json.loads(v["contenu"]), prenoms(c)
+    eviter = [k["texte"] for k in raconter.consignes_du_recap(c, v["recap_id"]) if k["type"] == "eviter"]
+    libelles = {t["id"]: t["libelle"] for t in c.execute("SELECT id, libelle FROM type_lien")}
+    existe = {f"e{e['id']}" for e in c.execute("SELECT id FROM extrait")}
+    ev = {f"ev{e['id']}": e["nom"] for e in c.execute("SELECT id, nom FROM evenement")}
+    return {"id": v["id"], "recap_id": v["recap_id"], "personne_id": v["personne_id"], "version": v["version"], "choisie": bool(v["choisie"]),
+            "titre": montrer(contenu["titre"], noms), "scenes": [
+                {"id": s["id"], "role": s["role"], "texte": montrer(s["texte"], noms),
+                 "images": [int(i[1:]) for i in s["images"] if i in existe],
+                 "sources": [montrer(en_clair(contenu["sources"][x], libelles, ev), noms) for x in s["sources"] if x in contenu["sources"]],
+                 "signalements": [montrer(r, noms) for r in signaler(contenu, s, v["personne_id"], eviter)]} for s in contenu["scenes"]]}
+
+
+def modifier_histoire(c: sqlite3.Connection, creation_id: int, titre: str, textes: dict[str, str], images: dict[str, list[int]]) -> int:
+    """Une nouvelle version, faite à la main et choisie aussitôt. Une scène absente de « textes » est retirée."""
+    v = creations.lire(c, creation_id, HISTOIRE)
+    contenu = json.loads(v["contenu"] or "null")
+    if not contenu:
+        raise Introuvable("Cette histoire n'est pas encore écrite.")
+    evenements = [e["evenement_id"] for e in c.execute("SELECT evenement_id FROM recap_evenement WHERE recap_id = ?", (v["recap_id"],))]
+    masque = Masque(c, Matiere(c, evenements).participants)
+    scenes = []
+    for s in contenu["scenes"]:
+        if s["id"] in textes:
+            vues = [f"e{i}" for i in images[s["id"]]] if s["id"] in images else s["images"]
+            scenes.append({**s, "id": f"s{len(scenes) + 1}", "texte": masque.cacher(textes[s["id"]]), "images": vues})
+    if not scenes:
+        raise SessionRefusee("Il faut garder au moins une scène.")
+    contenu |= {"titre": masque.cacher(titre), "scenes": scenes, "images_citees": list(dict.fromkeys(i for s in scenes for i in s["images"]))}
+    with en_une_fois(c):
+        id_ = creations.nouvelle(c, v["recap_id"], HISTOIRE, v["personne_id"])
+        liens = {li["lien_id"]: li["cle"] for li in c.execute("SELECT lien_id, cle FROM creation_lien WHERE creation_id = ?", (creation_id,))}
+        sources = [s["source_id"] for s in c.execute("SELECT source_id FROM creation_source WHERE creation_id = ?", (creation_id,))]
+        creations.terminer(c, id_, contenu, liens, sources)
+    creations.garder(c, id_)
+    return id_
+
+
+def en_clair(source: dict, libelles: dict[str, str], evenements: dict[str, str]) -> str:
+    """Un constat tel que le lirait quelqu'un : « Karim sourit : 6 moments sur 6 à côté de Léa, 4 sur 14 sinon »."""
+    if "lien" not in source:
+        return f"« {source['texte']} »"
+    precise = f" {{{source['autre']}}}" if source.get("autre") else ""
+    precise += f" : {source['texte']}" if source.get("texte") else ""
+    phrase = f"{{{source['personne']}}} " if source.get("personne") else ""
+    phrase += libelles.get(source["lien"], source["lien"]) + precise
+    dans, hors, contexte = source.get("dans"), source.get("hors"), source.get("contexte") or {}
+    if dans:
+        phrase += f" · {dans['oui']} moment{'s' if dans['oui'] > 1 else ''} sur {dans['total']}"
+        if autour := _contexte_en_clair(contexte, libelles, evenements):
+            phrase += f" {autour}"
+        if hors:
+            phrase += f", {hors['oui']} sur {hors['total']} {'chez les autres' if contexte.get('groupe') else 'sinon'}"
+    return phrase
+
+
+def _contexte_en_clair(x: dict, libelles: dict[str, str], evenements: dict[str, str]) -> str:
+    if x.get("periode"):
+        return "à la fin" if x["periode"] == "fin" else "au début"
+    if x.get("evenement"):
+        return f"pendant « {evenements.get(x['evenement'], '?')} »"
+    if x.get("lien"):
+        avec = f" {{{x['autre']}}}" if x.get("autre") else f" : {x['texte']}" if x.get("texte") else ""
+        return f"quand : {libelles.get(x['lien'], x['lien'])}{avec}"
+    return ""
+

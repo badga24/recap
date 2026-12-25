@@ -2,8 +2,14 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { api, type Etat, type Evenement } from "./api";
 import { PageEvenement } from "./PageEvenement";
 import { NouvelEvenement } from "./NouvelEvenement";
+import { PageAnalyse } from "./PageAnalyse";
 import { PageLiens } from "./PageLiens";
 import { PagePersonne } from "./PagePersonne";
+import { PageReglages } from "./PageReglages";
+import { PageRelecture } from "./PageRelecture";
+import { PageVisages } from "./PageVisages";
+import { SessionsEnCours } from "./SessionsEnCours";
+import { boutonDiscret } from "./styles";
 import { compter, periode } from "./textes";
 
 type Numeros = [number, number];
@@ -12,6 +18,10 @@ type Numeros = [number, number];
 const ECRANS: [RegExp, (n: Numeros) => ReactNode][] = [
   [/^evenements\/(\d+)$/, ([e]) => <PageEvenement key={e} id={e} />],
   [/^evenements\/(\d+)\/liens\/(\d+)$/, ([e, x]) => <PageLiens key={e} evenement={e} extrait={x} />],
+  [/^evenements\/(\d+)\/analyse$/, ([e]) => <PageAnalyse key={e} id={e} />],
+  [/^evenements\/(\d+)\/visages$/, ([e]) => <PageVisages key={e} id={e} />],
+  [/^evenements\/(\d+)\/relecture$/, ([e]) => <PageRelecture key={e} id={e} />],
+  [/^reglages$/, () => <PageReglages />],
   [/^personnes\/(\d+)$/, ([p]) => <PagePersonne key={p} id={p} />],
 ];
 
@@ -77,9 +87,10 @@ export function App() {
     <div className="mx-auto max-w-2xl px-5 py-10">
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight"><a href="#/">Recap</a></h1>
-        <button onClick={quitter} className="rounded-lg px-3 py-2 text-sm text-discret hover:bg-trait/50">
-          Quitter
-        </button>
+        <div className="flex">
+          <a href="#/reglages" className={boutonDiscret}>Réglages</a>
+          <button onClick={quitter} className={boutonDiscret}>Quitter</button>
+        </div>
       </header>
 
       {erreur && (
@@ -91,6 +102,7 @@ export function App() {
 
       {ouvert}
       {accueil && <main className="mt-10 space-y-10">
+        <SessionsEnCours />
         <NouvelEvenement apres={charger} />
         <section aria-labelledby="evenements">
           <h2 id="evenements" className="text-lg font-semibold">Tes événements</h2>

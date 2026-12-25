@@ -10,10 +10,13 @@ Ce que l'app envoie à un modèle, ce qu'il rend, et ce que l'app en fait. Tout 
 
 Une **tâche** = un extrait + une famille de liens. Une **session** = un modèle et une liste de tâches.
 
+Quand une session demande plusieurs familles à un modèle qui lit les consignes, celles d'un même extrait partent en une seule demande : l'image n'est envoyée qu'une fois. `tache` est alors le numéro de la première. Un modèle spécialisé reçoit une famille à la fois.
+
 ## 2. Les familles
 
 | Famille | Types de `liens.md` | Modèle conseillé |
 |---|---|---|
+| `visages` | aucun : cette famille trouve les visages, et passe avant les cinq suivantes | modèle local de visage |
 | `positions` | place, coupé, seul, à côté de | calcul de l'app, à partir des cadres |
 | `expressions` | expression, yeux, regard, flou | modèle local de visage |
 | `postures` | posture, gestes, pose ou sur le vif | modèle local ou vision |
@@ -141,7 +144,7 @@ En une seule fois, pour ne jamais avoir une tâche à moitié faite :
 L'écran montre d'abord les liens que plusieurs modèles ont trouvés. Ne pas tout relire ne bloque pas la suite.
 
 ## 9. Par MCP
-Deux outils suffisent :
+Une session est ouverte dans l'app, puis deux outils suffisent :
 
 | Outil | Rôle |
 |---|---|
@@ -154,4 +157,4 @@ Si la connexion n'a pas le droit de voir les images, elle ne reçoit que des tâ
 - la fiabilité A, B ou C de chaque type
 - la taille d'image nécessaire pour voir les gestes
 - la capacité du modèle à suivre les identifiants dessinés quand il y a beaucoup de monde
-- demander plusieurs familles d'un coup : plus rapide, mais peut-être moins juste
+- demander plusieurs familles d'un coup est plus rapide : est-ce aussi juste ?

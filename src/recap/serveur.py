@@ -1,27 +1,37 @@
 """Le serveur local : l'API et l'interface."""
 from collections.abc import Callable
+from contextlib import asynccontextmanager
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
-from recap import __version__, base, groupe, liens, matiere
+from recap import __version__, base, groupe, liens, matiere, moteurs, sessions
 from recap.chemins import ressource
-from recap.routes import evenements
+from recap.routes import analyse, evenements
 from recap.routes.commun import Base, Donnees
 
 HOTES = {"127.0.0.1", "localhost"}
-_STATUTS = {groupe.Introuvable: 404, liens.LienRefuse: 422}  # leur message est montré tel quel au créateur
+_STATUTS = {groupe.Introuvable: 404, liens.LienRefuse: 422, sessions.SessionRefusee: 409,
+            moteurs.ErreurMoteur: 502}  # leur message est montré tel quel au créateur
 
 
 def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None) -> FastAPI:
     base.preparer(chemin_base)
     donnees = chemin_base.parent
     matiere.vider_attente(donnees)
-    app = FastAPI(title="Recap", version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
-    app.state.base, app.state.donnees = chemin_base, donnees
+    ouvriers = sessions.Ouvriers(chemin_base, donnees)
+
+    @asynccontextmanager
+    async def vie(_: FastAPI):
+        yield
+        await run_in_threadpool(ouvriers.fermer)
+
+    app = FastAPI(title="Recap", version=__version__, docs_url=None, redoc_url=None, openapi_url=None, lifespan=vie)
+    app.state.base, app.state.donnees, app.state.ouvriers = chemin_base, donnees, ouvriers
 
     @app.middleware("http")
     async def seulement_cette_app(requete: Request, suite):
@@ -47,7 +57,8 @@ def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None) -> 
         return {"app": "recap", "version": __version__, "types_de_lien": types, "guides": guides,
                 "donnees": str(donnees)}
 
-    app.include_router(evenements.routes)
+    for domaine in (evenements, analyse):
+        app.include_router(domaine.routes)
 
     @app.post("/api/quitter", status_code=202)
     def arreter():

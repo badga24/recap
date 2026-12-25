@@ -1,0 +1,139 @@
+import { useState } from "react";
+import { api } from "./api";
+import { travail, type Moteur } from "./analyse";
+import { AvantEnvoi } from "./AvantEnvoi";
+import { CarteSession } from "./CarteSession";
+import { Alerte, Avancement, Etapes } from "./Communs";
+import { bouton, carte } from "./styles";
+import { environ } from "./textes";
+import { useAction } from "./useAction";
+import { useDonnees } from "./useDonnees";
+
+/** Une ligne par famille de liens : où on en est, avec quel modèle, et le bouton pour lancer. */
+export function PageAnalyse({ id }: { id: number }) {
+  const { donnees, erreur, recharger } = useDonnees(
+    async () => ({ evenement: await api.evenement(id), ...(await travail.analyse(id)), moteurs: await travail.moteurs() }),
+    (d) => d.sessions.some((s) => s.etat === "en_cours"));
+  const [choix, setChoix] = useState<Record<string, number>>({});
+  const [exact, setExact] = useState("");
+  const { message, enCours, agir } = useAction();
+
+  const { familles = [], sessions = [], moteurs = [] } = donnees ?? {};
+  const noms = new Map(familles.map((f) => [f.id, f.nom]));
+  const aFaire = familles.filter((f) => f.faits < f.total);
+  const modeleDe = (famille: string): Moteur | undefined => {
+    const capables = moteurs.filter((m) => m.pret && famille in m.travaux);
+    // Par défaut, seulement ce qui reste sur l'ordinateur. Envoyer en ligne est toujours un choix.
+    return famille in choix ? capables.find((m) => m.id === choix[famille]) : capables.find((m) => !m.en_ligne);
+  };
+  const parModele = new Map<Moteur, string[]>();
+  for (const f of aFaire) {
+    const m = modeleDe(f.id);
+    if (m) parModele.set(m, [...(parModele.get(m) ?? []), f.id]);
+  }
+  const enLigne = [...parModele].filter(([m]) => m.en_ligne);
+
+  const lancer = () => agir(async () => {
+    // Les visages d'abord : les autres en ont besoin.
+    const suite = [...parModele].sort(([, a], [, b]) => Number(b.includes("visages")) - Number(a.includes("visages")));
+    try {
+      for (const [m, ids] of suite) await travail.lancer(id, { familles: ids, moteur_id: m.id, modele: m.en_ligne && exact.trim() ? exact.trim() : null });
+    } finally {
+      await recharger();
+    }
+  });
+
+  return (
+    <main className="mt-6">
+      <a href="#/" className="text-sm text-discret hover:underline">← Tes événements</a>
+      <h2 className="mt-4 text-xl font-semibold wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
+      <Etapes evenement={id} ici="analyse" />
+      <Alerte reessayer={recharger}>{erreur}</Alerte>
+      {donnees && familles.every((f) => f.total === 0) && (
+        <p className="text-discret">Rien à analyser pour l'instant. <a href={`#/evenements/${id}`} className="text-accent underline">Dépose des photos ou raconte une anecdote.</a></p>
+      )}
+      {donnees && familles.some((f) => f.total > 0) && (
+        <>
+          <p className="text-sm text-discret">
+            Les modèles notent ce qui se voit sur tes photos et ce qui se lit dans tes textes. Tu peux tout relever à la main à la place.
+          </p>
+          <ul className="mt-4 divide-y divide-trait rounded-xl border border-trait bg-carte">
+            {familles.filter((f) => f.total > 0).map((f) => {
+              const fini = f.faits >= f.total;
+              const m = modeleDe(f.id);
+              const vitesse = m?.travaux[f.id];
+              const capables = moteurs.filter((x) => f.id in x.travaux);
+              return (
+                <li key={f.id} className="grid gap-x-4 gap-y-2 p-4 sm:grid-cols-[1fr_15rem] sm:items-center">
+                  <div>
+                    <p className="flex items-baseline justify-between gap-2">
+                      <span className="font-medium">{f.nom}</span>
+                      <span className="text-sm text-discret">{fini ? "Fini" : `${f.faits} sur ${f.total}`}{!fini && vitesse && ` · ${environ(vitesse * (f.total - f.faits))}`}</span>
+                    </p>
+                    <div className="mt-2"><Avancement part={f.faits / f.total} nom={f.nom} /></div>
+                  </div>
+                  {!fini && (
+                    <select
+                      aria-label={`Modèle pour ${f.nom}`}
+                      value={m?.id ?? 0}
+                      onChange={(e) => setChoix({ ...choix, [f.id]: Number(e.target.value) })}
+                      className="w-full rounded-lg border border-trait bg-carte px-3 py-2 text-sm"
+                    >
+                      <option value={0}>Pas maintenant</option>
+                      {capables.map((x) => (
+                        <option key={x.id} value={x.id} disabled={!x.pret}>
+                          {x.nom}{x.en_ligne ? " (en ligne)" : ""}{x.pret ? "" : ` : ${x.detail.toLowerCase()}`}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-3 text-sm text-discret">
+            Un modèle manque ? <a href="#/reglages" className="text-accent underline">Installe-le ou relie un service dans les réglages.</a>
+          </p>
+
+          {enLigne.map(([m, ids]) => (
+            <AvantEnvoi key={`${m.id}-${ids.join()}`} evenement={id} moteur={m} familles={familles.filter((f) => ids.includes(f.id))} />
+          ))}
+          {enLigne.length > 0 && (
+            <label className="mt-3 block text-sm">
+              Modèle exact, si tu veux en imposer un
+              <input value={exact} onChange={(e) => setExact(e.target.value)} placeholder="Celui par défaut" className="mt-1 w-full rounded-lg border border-trait bg-carte px-3 py-2" />
+            </label>
+          )}
+
+          {aFaire.length > 0 && (
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              <button disabled={enCours || parModele.size === 0} onClick={lancer} className={bouton}>
+                {enCours ? "Lancement…" : enLigne.length > 0 ? "Envoyer et lancer" : "Lancer l'analyse"}
+              </button>
+              <p role="status" className="text-sm text-accent">{message}</p>
+            </div>
+          )}
+
+          {sessions.some((s) => s.etat === "en_cours") && (
+            <p className={`mt-6 text-sm ${carte}`}>Garde l'ordinateur allumé et sorti de veille. Si ça coupe, rien n'est perdu : le travail reprendra où il en était.</p>
+          )}
+          {donnees.visages_sans_nom > 0 && <Suite href={`#/evenements/${id}/visages`}>Donner un nom aux visages ({donnees.visages_sans_nom})</Suite>}
+          {donnees.a_relire > 0 && <Suite href={`#/evenements/${id}/relecture`}>Relire les liens incertains ({donnees.a_relire})</Suite>}
+
+          {sessions.length > 0 && (
+            <section aria-labelledby="sessions" className="mt-8">
+              <h3 id="sessions" className="text-lg font-semibold">Passages</h3>
+              <ul className="mt-3 space-y-2">
+                {sessions.map((s) => <CarteSession key={s.id} session={s} noms={noms} moteurs={moteurs} apres={recharger} />)}
+              </ul>
+            </section>
+          )}
+        </>
+      )}
+    </main>
+  );
+}
+
+function Suite({ href, children }: { href: string; children: React.ReactNode }) {
+  return <a href={href} className="mt-3 block rounded-xl border border-accent/40 bg-accent/5 p-4 font-medium text-accent hover:border-accent">{children} →</a>;
+}

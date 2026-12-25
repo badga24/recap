@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 FAMILLES = {
+    "visages": ("Visages", "image"),  # aucun type de lien : cette famille crée les apparitions
     "positions": ("Positions", "image"),
     "expressions": ("Expressions", "image"),
     "postures": ("Postures et gestes", "image"),
@@ -14,6 +15,8 @@ FAMILLES = {
     "scene": ("Scène", "image"),
     "textes": ("Textes", "texte"),
 }
+# On ne peut rien dire de quelqu'un avant de l'avoir trouvé sur l'image.
+PREREQUIS = dict.fromkeys(("positions", "expressions", "postures", "activites", "relations"), "visages")
 _FAMILLE_PAR_SERIE = {
     "place": "positions", "expression": "expressions", "yeux": "expressions", "regard": "expressions",
     "posture": "postures", "pose": "postures", "cadre": "scene",

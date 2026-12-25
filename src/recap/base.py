@@ -1,4 +1,5 @@
 """Ouverture et mise à jour de la base SQLite."""
+import json
 import sqlite3
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
@@ -43,14 +44,16 @@ def preparer(chemin: Path) -> None:
         c.execute("BEGIN")
         _charger_catalogue(c)
         _charger_guides(c)
+        _charger_moteurs(c)
         c.execute("COMMIT")
 
 
 def _charger_catalogue(c: sqlite3.Connection) -> None:
     c.executemany(
-        """INSERT INTO famille(id, nom, type_extrait) VALUES (?, ?, ?)
-           ON CONFLICT(id) DO UPDATE SET nom = excluded.nom, type_extrait = excluded.type_extrait""",
-        [(id_, nom, type_) for id_, (nom, type_) in catalogue.FAMILLES.items()])
+        """INSERT INTO famille(id, nom, type_extrait, prerequis_id) VALUES (?, ?, ?, ?)
+           ON CONFLICT(id) DO UPDATE SET nom = excluded.nom, type_extrait = excluded.type_extrait,
+             prerequis_id = excluded.prerequis_id""",
+        [(id_, nom, type_, catalogue.PREREQUIS.get(id_)) for id_, (nom, type_) in catalogue.FAMILLES.items()])
     types = catalogue.lire_types(ressource("liens.md").read_text(encoding="utf-8"))
     c.execute("UPDATE type_lien SET actif = 0")  # un type retiré du catalogue garde ses liens
     c.executemany(
@@ -71,3 +74,13 @@ def _charger_guides(c: sqlite3.Connection) -> None:
            ON CONFLICT(type, nom) DO UPDATE SET contenu = excluded.contenu, reglages = excluded.reglages
            WHERE fourni = 1""",
         tons + marques)
+
+
+def _charger_moteurs(c: sqlite3.Connection) -> None:
+    from recap.moteurs import FOURNIS  # ici, car les moteurs ont eux-mêmes besoin de la base
+    for nom, genre, reglages, travaux in FOURNIS:
+        c.execute("""INSERT INTO moteur(nom, genre, reglages) VALUES (?, ?, ?)
+                     ON CONFLICT(nom, version) DO UPDATE SET genre = excluded.genre, reglages = excluded.reglages""",
+                  (nom, genre, json.dumps(reglages)))
+        id_ = c.execute("SELECT id FROM moteur WHERE nom = ? AND version = ''", (nom,)).fetchone()["id"]
+        c.executemany("INSERT OR IGNORE INTO capacite(moteur_id, travail) VALUES (?, ?)", [(id_, t) for t in travaux])

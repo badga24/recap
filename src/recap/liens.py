@@ -8,8 +8,8 @@ from pydantic import BaseModel, StringConstraints
 from recap.base import en_une_fois
 from recap.groupe import Introuvable, verifier_personnes
 
-_TEXTE_MAX = 80
-_CITATION_MAX = 300
+TEXTE_MAX = 80
+CITATION_MAX = 300
 
 
 class LienRefuse(Exception):
@@ -131,6 +131,34 @@ def retirer(c: sqlite3.Connection, id_: int) -> None:
                 (lien["extrait_id"], lien["type_lien_id"], lien["autre_personne_id"], lien["personne_id"]))
 
 
+# ---- Relecture des liens incertains ----
+
+def a_relire(c: sqlite3.Connection, evenement_id: int) -> list[dict]:
+    """Ceux que plusieurs modèles ont trouvés d'abord, puis image par image. Les inconnus attendent d'avoir un nom."""
+    return [dict(li) for li in c.execute(
+        """SELECT r.id, r.type_lien_id AS type, t.libelle, t.concerne, r.extrait_id, r.personne_id AS personne, r.autre_personne_id AS autre,
+                  r.texte, r.nb_sessions, a.x, a.y, a.largeur, a.hauteur, e.type AS source
+           FROM lien_a_relire r JOIN type_lien t ON t.id = r.type_lien_id JOIN lien l ON l.id = r.id
+           JOIN extrait e ON e.id = r.extrait_id LEFT JOIN apparition a ON a.id = l.apparition_id
+           LEFT JOIN fichier f ON f.id = e.fichier_id LEFT JOIN anecdote n ON n.id = e.anecdote_id
+           WHERE :e IN (f.evenement_id, n.evenement_id) AND (t.concerne = 'extrait' OR r.personne_id IS NOT NULL)
+             AND (t.precise <> 'personne' OR r.autre_personne_id IS NOT NULL)
+             AND (t.reciproque = 0 OR r.personne_id < r.autre_personne_id)
+           ORDER BY r.nb_sessions DESC, r.extrait_id, r.personne_id, r.id""", {"e": evenement_id})]
+
+
+def confirmer(c: sqlite3.Connection, id_: int) -> None:
+    """Le même lien, créé cette fois par le créateur."""
+    li = c.execute("SELECT * FROM lien_juge WHERE id = ?", (id_,)).fetchone()
+    if not li:
+        raise Introuvable("Ce lien n'existe plus. Recharge la page.")
+    with en_une_fois(c):
+        type_ = c.execute("SELECT * FROM type_lien WHERE id = ?", (li["type_lien_id"],)).fetchone()
+        _affirmer(c, li["extrait_id"], type_, li["personne_id"], li["autre_personne_id"], li["texte"])
+        if type_["reciproque"]:
+            _affirmer(c, li["extrait_id"], type_, li["autre_personne_id"], li["personne_id"], li["texte"])
+
+
 def _extrait(c: sqlite3.Connection, id_: int) -> sqlite3.Row:
     e = c.execute("SELECT id, type, texte, anecdote_id FROM extrait WHERE id = ?", (id_,)).fetchone()
     if not e:
@@ -151,7 +179,7 @@ def _verifier(extrait: sqlite3.Row, type_: sqlite3.Row | None, f: FicheLien) -> 
     texte = " ".join((f.texte or "").split())
     if bool(texte) != (type_["precise"] == "texte"):
         raise LienRefuse("Ce lien ne se précise pas avec un texte." if texte else "Il manque la précision.")
-    maximum = _CITATION_MAX if type_["id"] == "a_dit" else _TEXTE_MAX
+    maximum = CITATION_MAX if type_["id"] == "a_dit" else TEXTE_MAX
     if len(texte) > maximum:
         raise LienRefuse(f"La précision est trop longue : {maximum} caractères au plus.")
     if type_["id"] == "a_dit" and texte not in " ".join(extrait["texte"].split()):

@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import logo from "../../docs/logo/logo.svg";
 import signe from "../../docs/logo/signe.svg";
-import { api, type Etat, type Evenement } from "./api";
+import { Accueil } from "./Accueil";
+import { api, raison, type Etat } from "./api";
+import { Alerte } from "./Communs";
+import { IconeReglages } from "./Icones";
 import { PageEvenement } from "./PageEvenement";
-import { NouvelEvenement } from "./NouvelEvenement";
 import { PageAnalyse } from "./PageAnalyse";
 import { PageLiens } from "./PageLiens";
 import { PageMarque } from "./PageMarque";
@@ -14,10 +16,7 @@ import { PageReglages } from "./PageReglages";
 import { PageRelecture } from "./PageRelecture";
 import { PageVisages } from "./PageVisages";
 import { PageVisuel } from "./PageVisuel";
-import { Recaps } from "./Recaps";
-import { SessionsEnCours } from "./SessionsEnCours";
-import { alerte, boutonDiscret } from "./styles";
-import { compter, periode } from "./textes";
+import { boutonDiscret, boutonIcone } from "./styles";
 
 type Numeros = [number, number];
 
@@ -36,6 +35,9 @@ const ECRANS: [RegExp, (n: Numeros) => ReactNode][] = [
   [/^personnes\/(\d+)$/, ([p]) => <PagePersonne key={p} id={p} />],
 ];
 
+/** Les écrans en deux colonnes. Les autres se lisent de haut en bas, sur une colonne. */
+const LARGES = /^marques\//;
+
 const lireAdresse = () => location.hash.replace(/^#\/?/, "");
 
 const ecran = (adresse: string) => {
@@ -48,12 +50,10 @@ const ecran = (adresse: string) => {
 
 export function App() {
   const [etat, setEtat] = useState<Etat>();
-  const [evenements, setEvenements] = useState<Evenement[]>();
-  const [erreur, setErreur] = useState(false);
+  const [erreur, setErreur] = useState("");
   const [arrete, setArrete] = useState(false);
   const [adresse, setAdresse] = useState(lireAdresse);
   const ouvert = ecran(adresse);
-  const accueil = ouvert === null;
 
   useEffect(() => {
     const suivre = () => setAdresse(lireAdresse());
@@ -61,27 +61,15 @@ export function App() {
     return () => removeEventListener("hashchange", suivre);
   }, []);
 
-  const charger = useCallback(async () => {
-    try {
-      const [e, liste] = await Promise.all([api.etat(), api.evenements()]);
-      setEtat(e);
-      setEvenements(liste);
-      setErreur(false);
-    } catch {
-      setErreur(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (accueil) void charger();
-  }, [charger, accueil]);
+  // Seulement pour le bas de page : si l'app ne répond pas, l'écran ouvert le dit déjà.
+  useEffect(() => void api.etat().then(setEtat, () => undefined), []);
 
   const quitter = async () => {
     try {
       await api.quitter();
       setArrete(true);
-    } catch {
-      setErreur(true);
+    } catch (e) {
+      setErreur(raison(e));
     }
   };
 
@@ -96,44 +84,17 @@ export function App() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-5 py-10">
+    <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8">
       <header className="flex items-center justify-between">
         <h1><a href="#/"><img src={logo} alt="Recap" className="-ml-[7px] h-12" /></a></h1>
-        <div className="flex">
-          <a href="#/reglages" className={boutonDiscret}>Réglages</a>
+        <div className="flex items-center gap-1">
+          <a href="#/reglages" aria-label="Réglages" title="Réglages" className={boutonIcone}><IconeReglages /></a>
           <button onClick={quitter} className={boutonDiscret}>Quitter</button>
         </div>
       </header>
+      <Alerte>{erreur}</Alerte>
 
-      {erreur && (
-        <p role="alert" className={`mt-6 ${alerte}`}>
-          L'app ne répond pas. Vérifie qu'elle est lancée, puis{" "}
-          <button onClick={charger} className="underline">réessaie</button>.
-        </p>
-      )}
-
-      {ouvert}
-      {accueil && <main className="mt-10 space-y-10">
-        <SessionsEnCours />
-        <NouvelEvenement apres={charger} />
-        <section aria-labelledby="evenements">
-          <h2 id="evenements" className="text-lg titre">Tes événements</h2>
-          {evenements?.length === 0 && (
-            <p className="mt-3 text-on-surface-variant">Aucun pour l'instant. Une sortie, une fête, une réunion : commence par là.</p>
-          )}
-          <ul className="mt-3 space-y-2">
-            {evenements?.map((e) => (
-              <li key={e.id}>
-                <a href={`#/evenements/${e.id}`} className="block rounded-xl border border-outline-variant bg-surface p-5 hover:border-primary">
-                  <span className="block font-medium wrap-anywhere">{e.nom}</span>
-                  <span className="block text-sm text-on-surface-variant">{periode(e)} · {compter(e.nb_fichiers, "fichier")}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-        {evenements && <Recaps evenements={evenements} />}
-      </main>}
+      {ouvert ? <div className={`mx-auto ${LARGES.test(adresse) ? "max-w-5xl" : "max-w-2xl"}`}>{ouvert}</div> : <Accueil />}
 
       {etat && (
         <footer className="mt-16 text-xs text-on-surface-variant wrap-anywhere">

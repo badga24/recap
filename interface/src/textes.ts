@@ -7,6 +7,8 @@ export const periode = ({ debut, fin }: { debut: string | null; fin: string | nu
   return jour ? enDate(jour) : "Sans date";
 };
 
+export const jourEtMois = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+
 export const compter = (n: number, mot: string) => (n === 0 ? `aucun ${mot}` : `${n} ${mot}${n > 1 ? "s" : ""}`);
 
 export const relever = (nb: number) => (nb === 0 ? "Relever" : compter(nb, "lien"));

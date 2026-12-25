@@ -64,7 +64,8 @@ export type DemandeVisuel = {
 };
 
 export const studio = {
-  marques: () => appeler<{ marques: Marque[]; possibles: Record<string, string[]> }>("marques"),
+  marques: () => appeler<{ marques: Marque[]; signature: number | null; possibles: Record<string, string[]> }>("marques"),
+  signer: (id: number) => appeler<void>(`marques/${id}/signature`, { method: "PUT" }),
   ajouterMarque: (m: Omit<Marque, "id" | "fourni">) => envoyer<{ id: number }>("marques", m),
   modifierMarque: (id: number, m: Omit<Marque, "id" | "fourni">) => envoyer<void>(`marques/${id}`, m, "PUT"),
   deduire: (d: { texte: string; couleurs: string[]; verrouilles: Record<string, string>; moteur_id: number }) => envoyer<Deduction>("marques/deduction", d),

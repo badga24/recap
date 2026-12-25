@@ -1,5 +1,6 @@
 export const champ = "mt-1 w-full rounded-lg border border-outline bg-surface px-4 py-2";
 export const bouton = "rounded-full bg-primary px-5 py-2 font-medium text-on-primary disabled:opacity-60";
+export const boutonIcone = "grid size-10 place-items-center rounded-full text-on-surface-variant hover:bg-on-surface/8";
 export const boutonDiscret = "rounded-full px-3 py-2 text-sm text-on-surface-variant hover:bg-on-surface/8 disabled:opacity-60";
 
 // Une seule de ces trois à la fois : deux couleurs de fond sur le même élément se contredisent.

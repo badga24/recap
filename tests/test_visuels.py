@@ -126,6 +126,20 @@ def test_marques_du_createur(client):
     assert client.post("/api/marques/exemple", json={"reglages": {}, "roles": {"fond": "red"}}).status_code == 422
 
 
+def test_signature(client):
+    lire = lambda: client.get("/api/marques").json()
+    creer_marque = lambda nom: client.post("/api/marques", json={"nom": nom}).json()["id"]
+    assert lire()["signature"] is None  # les modèles livrés n'en sont pas une
+    premiere, seconde = creer_marque("La mienne"), creer_marque("Une autre")
+    assert lire()["signature"] == premiere
+    assert client.put(f"/api/marques/{seconde}/signature").status_code == 204
+    assert client.put(f"/api/marques/{seconde}", json={"nom": "Renommée"}).status_code == 204
+    assert lire()["signature"] == seconde  # la modifier ne la perd pas
+    assert client.put(f"/api/marques/{lire()['marques'][0]['id']}/signature").status_code == 404
+    client.delete(f"/api/guides/{seconde}")
+    assert lire()["signature"] == premiere
+
+
 # ---- Visuels ----
 
 @pytest.fixture

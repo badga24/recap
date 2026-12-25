@@ -130,6 +130,15 @@ def test_vignette_reduite_redressee_et_sans_metadonnees(client):
         assert im.size == (240, 480) and not im.getexif()
 
 
+def test_couverture_d_un_evenement(client):
+    couverture = lambda: client.get("/api/evenements").json()[0]["couverture"]
+    assert couverture() is None
+    client.post("/api/evenements/1/fichiers?nom=apres.jpg", content=photo("blue", date="2026:06:15 10:00:00"))
+    avant = client.post("/api/evenements/1/fichiers?nom=avant.jpg", content=photo("red", date="2026:06:14 10:00:00")).json()["id"]
+    assert couverture()["id"] == avant  # la première de l'événement, pas la première déposée
+    assert client.get(f"/api/fichiers/{avant}/vignette?v={couverture()['marque']}").status_code == 200
+
+
 def test_vignette_absente_pour_un_document(client):
     id_ = deposer(client, b"%PDF-1.7", "a.pdf").json()["id"]
     assert client.get(f"/api/fichiers/{id_}/vignette").status_code == 404

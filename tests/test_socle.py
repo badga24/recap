@@ -123,6 +123,6 @@ def test_lancer_deux_fois_puis_quitter(tmp_path):
 
 
 def test_aucun_fichier_confondu_sous_windows_ou_macos():
-    """Recaps.tsx et recaps.ts y sont le même « ./recaps » : l'interface ne se construirait pas."""
-    noms = Counter(f.stem.lower() for f in ressource("interface/src").glob("*.ts*"))
+    """Recaps.tsx et recaps.ts dans un dossier y sont le même « ./recaps » : l'interface ne se construirait pas."""
+    noms = Counter((f.parent, f.stem.lower()) for f in ressource("interface/src").rglob("*.ts*"))
     assert [n for n, combien in noms.items() if combien > 1] == []

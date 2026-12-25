@@ -13,7 +13,7 @@ Navigateur ──► SERVEUR LOCAL (Python, FastAPI) ──► SQLite + dossier 
 
 | Module | Rôle |
 |---|---|
-| `web` | les écrans |
+| `interface/` | les écrans, rangés par domaine : [ses couches](../interface/README.md) |
 | `matiere` | dépôt, découpe des vidéos et des textes, doublons |
 | `groupe` | personnes, participants, anecdotes |
 | `masque` | remplacer les noms par des variables, et l'inverse. **Rien ne part vers un modèle sans passer par lui** |

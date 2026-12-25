@@ -1,0 +1,65 @@
+# L'interface
+
+React, Vite et Tailwind. Le code est rangé en couches : **une couche n'utilise que celles qui sont en dessous d'elle.** Modifier un écran ne peut donc rien casser dans un autre.
+
+```
+app            assemble les écrans : adresses, en-tête, arrêt du programme
+ └─ ecrans     un dossier par domaine ; un domaine n'utilise jamais un autre domaine
+     └─ communs        ce qui connaît Recap et sert à plusieurs domaines
+         ├─ api            les appels au serveur et leurs types
+         └─ bibliotheque   les composants visuels, qui ne savent rien de Recap
+
+vitrine        la page qui montre bibliotheque et communs aux contributeurs
+```
+
+`tests/test_architecture.py` vérifie cette règle sur chaque PR, et dit quel import la casse.
+
+## Les domaines
+
+| Dossier de `ecrans/` | Ce qu'on y fait | Données |
+|---|---|---|
+| `accueil` | retrouver ses événements, ses récaps et sa signature | toutes |
+| `evenements` | déposer la matière : fichiers, participants, anecdotes, consignes, fiche d'une personne | `evenements` |
+| `liens` | relever les liens à la main | `evenements` |
+| `analyse` | lancer les modèles, nommer les visages, relire | `analyse` |
+| `recaps` | composer un récap, écrire et corriger les histoires | `recaps` |
+| `visuels` | mettre une histoire en images, filmer, partager | `visuels`, `connexions` |
+| `marques` | régler une signature | `visuels` |
+| `reglages` | modèles, connexions, tons | `analyse`, `connexions`, `recaps` |
+
+## Qu'est-ce que je touche ?
+
+| Je modifie | À revoir |
+|---|---|
+| un fichier de `ecrans/recaps/` | les écrans des récaps |
+| `communs/` | les domaines qui l'importent : `grep -rl communs/CarteSession interface/src` |
+| `api/` | les écrans qui lisent ces données, et la route du serveur en face |
+| `bibliotheque/` | toute l'app |
+
+La page de la bibliothèque dit pour chaque composant quels domaines l'utilisent, directement ou non.
+
+## La bibliothèque
+Une page montre tous les composants partagés, avec leurs variantes. Regarde-la avant d'en créer un :
+```bash
+npm --prefix interface run dev        # puis http://127.0.0.1:5173/bibliotheque.html
+```
+Elle n'entre pas dans l'app construite. Un écran ne style pas lui-même un bouton, un champ ou une carte : il prend ceux de la bibliothèque, et leur donne seulement sa mise en page (`className="mt-3"`).
+
+Pour ajouter un composant à `bibliotheque/` ou à `communs/` :
+1. Un fichier à son nom, avec un commentaire qui dit quand s'en servir
+2. Ses variantes sont une option nommée (`genre`, `etat`), pas des classes à recopier
+3. Une `Fiche` dans `src/vitrine/Vitrine.tsx`, avec chaque variante. Un test échoue si elle manque
+
+## Où mettre un nouveau fichier ?
+1. Il sert à un seul domaine : dans le dossier de ce domaine. C'est le cas le plus courant.
+2. Il sert à deux domaines ou plus, et il connaît Recap (une session, un modèle, un récap) : `communs/`.
+3. Il pourrait servir tel quel dans une autre app : `bibliotheque/`.
+
+Un import vers une autre couche s'écrit `@/api/recaps` ; dans le même dossier, `./SceneHistoire`.
+
+## Travailler dessus
+```bash
+.venv/bin/recap --sans-navigateur     # le serveur, dans un premier terminal
+npm --prefix interface run dev        # l'interface, qui se met à jour toute seule
+```
+Avant une PR : `npm --prefix interface run build` et `.venv/bin/python -m pytest`.

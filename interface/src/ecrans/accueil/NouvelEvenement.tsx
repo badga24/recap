@@ -1,0 +1,71 @@
+import { useState, type FormEvent } from "react";
+import { api } from "@/api/evenements";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { Carte } from "@/bibliotheque/Carte";
+import { Etiquette, Saisie } from "@/bibliotheque/Champs";
+import { IconePlus } from "@/bibliotheque/Icones";
+
+/** La carte d'ajout, à plat parmi les événements. Le formulaire s'ouvre à sa place. */
+export function NouvelEvenement({ premier }: { premier: boolean }) {
+  const [ouvert, setOuvert] = useState(false);
+  const [message, setMessage] = useState("");
+  const [envoi, setEnvoi] = useState(false);
+
+  const creer = async (evt: FormEvent<HTMLFormElement>) => {
+    evt.preventDefault();
+    const lu = new FormData(evt.currentTarget);
+    const texte = (nom: string) => String(lu.get(nom) ?? "").trim();
+    const [nom, debut, fin] = [texte("nom"), texte("debut"), texte("fin")];
+    if (!nom) return setMessage("Donne un nom à l'événement.");
+    if (debut && fin && fin < debut) return setMessage("La fin est avant le début.");
+    setEnvoi(true);
+    try {
+      const { id } = await api.creerEvenement({ nom, debut: debut || null, fin: fin || null });
+      location.hash = `#/evenements/${id}`;
+    } catch {
+      setMessage("L'événement n'a pas pu être créé. Réessaie.");
+      setEnvoi(false);
+    }
+  };
+
+  if (!ouvert) {
+    return (
+      <li className={premier ? "col-span-full" : ""}>
+        <button
+          onClick={() => setOuvert(true)}
+          className={`${premier ? "min-h-96" : "min-h-60"} group flex h-full w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-primary-container bg-primary-container p-5 text-center text-on-primary-container hover:border-primary`}
+        >
+          <span className="mb-3 grid size-14 place-items-center rounded-full bg-primary text-on-primary transition-transform group-hover:scale-110 motion-reduce:transition-none"><IconePlus className="size-7" /></span>
+          <span className="text-lg titre">{premier ? "Ajoute ton premier événement" : "Ajouter un événement"}</span>
+          <span className="text-sm">{premier ? "Une sortie, une fête, une réunion : commence par là." : "Une sortie, une fête, une réunion"}</span>
+        </button>
+      </li>
+    );
+  }
+  return (
+    <li className="col-span-full">
+      <Carte en="form" onSubmit={creer} noValidate>
+        <h3 className="text-lg titre">Nouvel événement</h3>
+        <Etiquette className="mt-4">
+          Nom
+          <Saisie name="nom" autoFocus maxLength={120} placeholder="Sortie de juin" />
+        </Etiquette>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <Etiquette>
+            Début (facultatif)
+            <Saisie name="debut" type="date" />
+          </Etiquette>
+          <Etiquette>
+            Fin (facultatif)
+            <Saisie name="fin" type="date" />
+          </Etiquette>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <Bouton disabled={envoi}>Créer</Bouton>
+          <Bouton type="button" onClick={() => { setOuvert(false); setMessage(""); }} genre="discret">Annuler</Bouton>
+          <p role="status" className="text-sm text-error">{message}</p>
+        </div>
+      </Carte>
+    </li>
+  );
+}

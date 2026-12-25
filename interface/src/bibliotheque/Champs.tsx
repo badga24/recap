@@ -1,0 +1,32 @@
+import type { ComponentPropsWithRef } from "react";
+import { classes } from "./en";
+
+const CHAMP = "mt-1 w-full rounded-lg border border-outline bg-surface px-4 py-2";
+
+/** Le nom d'un champ, avec le champ dedans : cliquer sur le nom y amène. Sans elle, donner un aria-label au champ. */
+export const Etiquette = ({ className, ...reste }: ComponentPropsWithRef<"label">) => <label {...reste} className={classes("block text-sm", className)} />;
+
+/** Une ligne de texte, une date, un nombre. */
+export const Saisie = ({ className, ...reste }: ComponentPropsWithRef<"input">) => <input {...reste} className={classes(CHAMP, className)} />;
+
+/** Un texte de plusieurs lignes. */
+export const Zone = ({ className, ...reste }: ComponentPropsWithRef<"textarea">) => <textarea {...reste} className={classes(CHAMP, className)} />;
+
+const LISTES = {
+  champ: CHAMP,
+  petite: "rounded-lg border border-outline bg-surface px-4 py-2 text-sm",
+  discrete: "rounded-full bg-transparent px-2 py-2 text-sm text-on-surface-variant hover:bg-on-surface/8",
+};
+
+/** Un choix dans une liste, avec des <option>. petite : hors d'un formulaire. discrete : au milieu de boutons discrets. */
+export const Liste = ({ genre = "champ", className, ...reste }: ComponentPropsWithRef<"select"> & { genre?: keyof typeof LISTES }) => (
+  <select {...reste} className={classes(LISTES[genre], className)} />
+);
+
+/** Une case à cocher et son texte. */
+export const Case = ({ className, children, ...reste }: ComponentPropsWithRef<"input">) => (
+  <label className={classes("flex items-center gap-2", className)}>
+    <input {...reste} type="checkbox" />
+    {children}
+  </label>
+);

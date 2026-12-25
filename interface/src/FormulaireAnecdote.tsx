@@ -34,7 +34,7 @@ export function FormulaireAnecdote({ anecdote, participants, enregistrer, fermer
   };
 
   return (
-    <form onSubmit={envoyer} noValidate className="mt-3 rounded-xl border border-trait bg-carte p-4">
+    <form onSubmit={envoyer} noValidate className="mt-3 rounded-xl border border-outline-variant bg-surface p-4">
       <label className="block text-sm">
         Ce qui s'est passé
         <textarea
@@ -53,13 +53,12 @@ export function FormulaireAnecdote({ anecdote, participants, enregistrer, fermer
             <legend>Qui est concerné</legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {personnes.map((p) => (
-                <label key={p.id} className="flex cursor-pointer items-center gap-2 rounded-full border border-trait px-3 py-1.5 hover:border-accent has-checked:border-accent has-checked:bg-accent/5">
+                <label key={p.id} className="flex cursor-pointer items-center gap-2 rounded-full border border-outline-variant px-3 py-1.5 hover:border-primary has-checked:border-primary has-checked:bg-primary-container">
                   <input
                     type="checkbox"
                     name="personnes"
                     value={p.id}
                     defaultChecked={anecdote?.personnes.some((q) => q.id === p.id)}
-                    className="accent-accent"
                   />
                   <span className="wrap-anywhere">{nomComplet(p)}</span>
                 </label>
@@ -75,12 +74,12 @@ export function FormulaireAnecdote({ anecdote, participants, enregistrer, fermer
           </label>
         </>
       ) : (
-        <p className="mt-2 text-sm text-discret">Ajoute d'abord les participants pour dire qui est concerné. Tu peux aussi le faire après.</p>
+        <p className="mt-2 text-sm text-on-surface-variant">Ajoute d'abord les participants pour dire qui est concerné. Tu peux aussi le faire après.</p>
       )}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button disabled={enCours} className={bouton}>Enregistrer</button>
         <button type="button" onClick={fermer} className={boutonDiscret}>Annuler</button>
-        <p role="status" className="text-sm text-accent">{message}</p>
+        <p role="status" className="text-sm text-error">{message}</p>
       </div>
     </form>
   );

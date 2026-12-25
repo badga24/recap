@@ -36,12 +36,12 @@ export function PageRelecture({ id }: { id: number }) {
 
   return (
     <main className="mt-6">
-      <a href="#/" className="text-sm text-discret hover:underline">← Tes événements</a>
+      <a href="#/" className="text-sm text-on-surface-variant hover:underline">← Tes événements</a>
       <h2 className="mt-4 text-xl font-semibold wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
       <Etapes evenement={id} ici="relecture" />
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {donnees && !lien && (
-        <p className="text-discret">
+        <p className="text-on-surface-variant">
           {rang > 0 ? "C'est fini. " : "Rien à relire. "}
           Les liens incertains arrivent ici une fois les photos analysées et les visages nommés.
         </p>
@@ -50,7 +50,7 @@ export function PageRelecture({ id }: { id: number }) {
         <section aria-live="polite">
           <Preuve key={lien.extrait_id} lien={lien} />
           <h3 className="mt-5 text-center text-2xl font-semibold wrap-anywhere">{question(lien, donnees.noms)}</h3>
-          <p className="mt-1 text-center text-sm text-discret">
+          <p className="mt-1 text-center text-sm text-on-surface-variant">
             {lien.nb_sessions > 1 && `Vu par ${lien.nb_sessions} modèles · `}{reste > 1 ? `Encore ${reste}` : "La dernière"}
           </p>
           <div className="mt-5 grid grid-cols-2 gap-3">
@@ -61,8 +61,8 @@ export function PageRelecture({ id }: { id: number }) {
             <a href={`#/evenements/${id}/liens/${lien.extrait_id}`} className={boutonDiscret}>Corriger</a>
             <button onClick={() => setRang(rang + 1)} aria-keyshortcuts="p" className={boutonDiscret}>Passer</button>
           </div>
-          <p className="mt-3 text-center text-xs text-discret">Au clavier : O, N, P</p>
-          <p role="status" className="text-center text-sm text-accent">{message}</p>
+          <p className="mt-3 text-center text-xs text-on-surface-variant">Au clavier : O, N, P</p>
+          <p role="status" className="text-center text-sm text-error">{message}</p>
         </section>
       )}
     </main>
@@ -79,14 +79,14 @@ function Preuve({ lien }: { lien: LienARelire }) {
   useEffect(() => {
     if (lien.source === "texte") void api.extrait(lien.extrait_id).then((e) => setTexte(e.texte ?? ""), () => setTexte("Ce texte n'a pas pu être lu."));
   }, [lien]);
-  if (lien.source === "texte") return <p className="rounded-xl border border-trait bg-carte p-4 whitespace-pre-wrap wrap-anywhere">{texte}</p>;
+  if (lien.source === "texte") return <p className="rounded-xl border border-outline-variant bg-surface p-4 whitespace-pre-wrap wrap-anywhere">{texte}</p>;
   const cent = (n: number | null) => `${(n ?? 0) * 100}%`;
   return (
     <div className="flex justify-center">
       <div className="relative">
-        <img src={adresseImage(lien.extrait_id)} alt="" className="max-h-[55vh] rounded-xl bg-trait/40" />
+        <img src={adresseImage(lien.extrait_id)} alt="" className="max-h-[55vh] rounded-xl bg-surface-container" />
         {lien.x !== null && (
-          <span className="absolute rounded-lg border-3 border-white shadow-[0_0_0_2px_var(--color-accent)]" style={{ left: cent(lien.x), top: cent(lien.y), width: cent(lien.largeur), height: cent(lien.hauteur) }} />
+          <span className="absolute rounded-lg border-3 border-surface shadow-[0_0_0_2px_var(--color-primary)]" style={{ left: cent(lien.x), top: cent(lien.y), width: cent(lien.largeur), height: cent(lien.hauteur) }} />
         )}
       </div>
     </div>

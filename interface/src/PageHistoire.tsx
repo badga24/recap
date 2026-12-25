@@ -37,27 +37,27 @@ export function PageHistoire({ id }: { id: number }) {
 
   return (
     <main className="mt-6">
-      <a href={`#/recaps/${recap.id}`} className="text-sm text-discret hover:underline">← {recap.titre}</a>
-      <p className="mt-4 text-sm text-discret">{cible.nom}</p>
+      <a href={`#/recaps/${recap.id}`} className="text-sm text-on-surface-variant hover:underline">← {recap.titre}</a>
+      <p className="mt-4 text-sm text-on-surface-variant">{cible.nom}</p>
       <h2 className="text-2xl font-semibold wrap-anywhere">{h.titre}</h2>
       <Alerte>{erreur}</Alerte>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        {h.choisie ? <span className="rounded-full bg-accent/10 px-3 py-1.5 text-sm text-accent">Version choisie</span> : <button disabled={enCours} onClick={garder} className={bouton}>Garder cette version</button>}
+        {h.choisie ? <span className="rounded-full bg-primary-container px-3 py-1.5 text-sm text-on-primary-container">Version choisie</span> : <button disabled={enCours} onClick={garder} className={bouton}>Garder cette version</button>}
         <button onClick={() => setMode("modifier")} className={boutonCadre}>Modifier</button>
         <button onClick={() => refaire([])} className={boutonCadre}>Tout refaire</button>
         {h.choisie && <a href={`#/recaps/${recap.id}/visuel/${h.personne_id ?? 0}`} className={bouton}>Mettre en images</a>}
-        <p role="status" className="text-sm text-accent">{message}</p>
+        <p role="status" className="text-sm text-error">{message}</p>
       </div>
       {versions.length > 1 && (
         <div className="mt-3 flex flex-wrap gap-3 text-sm">
           <label>Version{" "}
-            <select value={h.id} onChange={(e) => { location.hash = `#/histoires/${e.target.value}`; }} className="rounded-lg border border-trait bg-carte px-2 py-1.5">
+            <select value={h.id} onChange={(e) => { location.hash = `#/histoires/${e.target.value}`; }} className="rounded-lg border border-outline bg-surface px-2 py-1.5">
               {versions.map((v) => <option key={v.id} value={v.id}>{v.version} · {v.moteur ?? "à la main"} · {moment(`${v.cree_le}Z`)}{v.choisie ? " · choisie" : ""}</option>)}
             </select>
           </label>
           <label>À côté de{" "}
-            <select value={autre?.id ?? 0} onChange={(e) => comparer(Number(e.target.value))} className="rounded-lg border border-trait bg-carte px-2 py-1.5">
+            <select value={autre?.id ?? 0} onChange={(e) => comparer(Number(e.target.value))} className="rounded-lg border border-outline bg-surface px-2 py-1.5">
               <option value={0}>rien</option>
               {versions.filter((v) => v.id !== h.id).map((v) => <option key={v.id} value={v.id}>version {v.version}</option>)}
             </select>

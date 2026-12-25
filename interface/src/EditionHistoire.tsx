@@ -33,7 +33,7 @@ export function EditionHistoire({ histoire, annuler }: { histoire: Histoire; ann
             {s.images.map((i) => (
               <button key={i} onClick={() => changer(s.id, { images: s.images.filter((x) => x !== i) })} aria-label="Retirer cette photo" className="group relative">
                 <img src={adresseImage(i, 480)} alt="" className="h-20 rounded-lg" />
-                <span className="absolute top-1 right-1 rounded-full bg-encre/70 px-2 text-white">×</span>
+                <span className="absolute top-1 right-1 rounded-full bg-inverse-surface/70 px-2 text-inverse-on-surface">×</span>
               </button>
             ))}
             <span className="grow" />
@@ -44,7 +44,7 @@ export function EditionHistoire({ histoire, annuler }: { histoire: Histoire; ann
       <div className="flex flex-wrap items-center gap-2">
         <button disabled={enCours} onClick={enregistrer} className={bouton}>Enregistrer</button>
         <button onClick={annuler} className={boutonDiscret}>Annuler</button>
-        <p role="status" className="text-sm text-accent">{message}</p>
+        <p role="status" className="text-sm text-error">{message}</p>
       </div>
     </div>
   );

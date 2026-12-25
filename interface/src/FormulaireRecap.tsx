@@ -24,7 +24,7 @@ export function FormulaireRecap({ evenements, depart, valider, annuler }: Props)
   };
 
   return (
-    <form onSubmit={envoyer} noValidate className="mt-3 rounded-xl border border-trait bg-carte p-4">
+    <form onSubmit={envoyer} noValidate className="mt-3 rounded-xl border border-outline-variant bg-surface p-4">
       <label className="block text-sm">Titre<input name="titre" defaultValue={depart?.titre} autoFocus maxLength={120} placeholder="Notre année 2026" className={champ} /></label>
       <fieldset className="mt-3">
         <legend className="text-sm">Événements racontés</legend>
@@ -40,7 +40,7 @@ export function FormulaireRecap({ evenements, depart, valider, annuler }: Props)
       <div className="mt-3 flex items-center gap-2">
         <button disabled={enCours} className={bouton}>Enregistrer</button>
         <button type="button" onClick={annuler} className={boutonDiscret}>Annuler</button>
-        <p role="status" className="text-sm text-accent">{message}</p>
+        <p role="status" className="text-sm text-error">{message}</p>
       </div>
     </form>
   );

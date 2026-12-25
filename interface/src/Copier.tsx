@@ -17,7 +17,7 @@ export function Copier({ texte, nom }: { texte: string; nom: string }) {
     <div className="mt-2">
       <p className="text-sm">{nom}</p>
       <div className="mt-1 flex items-start gap-2">
-        <code className="min-w-0 flex-1 rounded-lg bg-trait/40 px-3 py-2 text-sm wrap-anywhere select-all">{texte}</code>
+        <code className="min-w-0 flex-1 rounded-lg bg-surface-container px-3 py-2 text-sm wrap-anywhere select-all">{texte}</code>
         <button type="button" onClick={copier} className={boutonCadre}><span aria-live="polite">{copie ? "Copié" : "Copier"}</span></button>
       </div>
     </div>

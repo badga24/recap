@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, raison, type Extrait, type Famille, type FicheLien, type Lien, type Personne } from "./api";
 import { ChoixLiens } from "./ChoixLiens";
-import { boutonDiscret, pastille, pastilleOuverte } from "./styles";
+import { alerte, boutonDiscret, pastille, pastilleCochee } from "./styles";
 import { nomComplet } from "./textes";
 import { useAction } from "./useAction";
 
@@ -17,7 +17,7 @@ export function Releve({ id, participants, familles }: Props) {
   const charger = useCallback(async () => setExtrait(await api.extrait(id)), [id]);
   useEffect(() => void charger().catch((e) => setErreur(raison(e))), [charger]);
 
-  if (erreur) return <p role="alert" className="mt-4 rounded-lg border border-accent/30 bg-carte p-4">{erreur}</p>;
+  if (erreur) return <p role="alert" className={`mt-4 ${alerte}`}>{erreur}</p>;
   if (!extrait) return null;
 
   const { personnes, liens } = extrait;
@@ -47,16 +47,16 @@ export function Releve({ id, participants, familles }: Props) {
     void faire(() => api.enlever(id, p.id));
   };
 
-  const onglet = (actif: boolean) => (actif ? pastilleOuverte : pastille);
+  const onglet = (actif: boolean) => (actif ? pastilleCochee : pastille);
 
   return (
     <>
-      {!image && <p className="mt-3 rounded-xl border border-trait bg-carte p-4 whitespace-pre-wrap wrap-anywhere">{extrait.texte}</p>}
+      {!image && <p className="mt-3 rounded-xl border border-outline-variant bg-surface p-4 whitespace-pre-wrap wrap-anywhere">{extrait.texte}</p>}
 
       <section aria-labelledby="qui" className="mt-6">
         <h2 id="qui" className="text-lg font-semibold">{image ? "Qui est sur l'image" : "De qui parle ce texte"}</h2>
         {participants.length === 0 && personnes.length === 0 && (
-          <p className="mt-2 text-sm text-discret">Ajoute d'abord les participants sur la page de l'événement.</p>
+          <p className="mt-2 text-sm text-on-surface-variant">Ajoute d'abord les participants sur la page de l'événement.</p>
         )}
         <div className="mt-3 flex flex-wrap gap-2">
           {personnes.map((p) => (
@@ -73,7 +73,7 @@ export function Releve({ id, participants, familles }: Props) {
               disabled={enCours}
               onClick={() => placer(p)}
               aria-label={`Ajouter ${nomComplet(p)}`}
-              className={`${pastille} border-dashed text-discret`}
+              className={`${pastille} border-dashed text-on-surface-variant`}
             >
               + {nomComplet(p)}
             </button>
@@ -81,9 +81,9 @@ export function Releve({ id, participants, familles }: Props) {
         </div>
       </section>
 
-      <p role="status" className="mt-3 min-h-5 text-sm text-accent">{message}</p>
+      <p role="status" className="mt-3 min-h-5 text-sm text-error">{message}</p>
 
-      <section aria-labelledby="sujet" className="mt-3 rounded-xl border border-trait bg-carte p-4">
+      <section aria-labelledby="sujet" className="mt-3 rounded-xl border border-outline-variant bg-surface p-4">
         <div className="flex items-center justify-between gap-2">
           <h3 id="sujet" className="font-semibold wrap-anywhere">
             {personne ? nomComplet(personne) : image ? "L'image entière" : "Le texte entier"}

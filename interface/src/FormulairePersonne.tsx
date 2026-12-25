@@ -40,7 +40,7 @@ export function FormulairePersonne({ personne: p, evenement, apres, fermer }: Pr
   };
 
   return (
-    <form onSubmit={enregistrer} noValidate aria-label={`Fiche de ${nomComplet(p)}`} className="mt-3 rounded-xl border border-trait bg-carte p-4">
+    <form onSubmit={enregistrer} noValidate aria-label={`Fiche de ${nomComplet(p)}`} className="mt-3 rounded-xl border border-outline-variant bg-surface p-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">
           Prénom
@@ -63,7 +63,7 @@ export function FormulairePersonne({ personne: p, evenement, apres, fermer }: Pr
           </select>
         </label>
       </div>
-      <p className="mt-2 text-xs text-discret">Les surnoms servent à reconnaître la personne dans les textes, et à cacher son nom aux modèles.</p>
+      <p className="mt-2 text-xs text-on-surface-variant">Les surnoms servent à reconnaître la personne dans les textes, et à cacher son nom aux modèles.</p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button disabled={enCours} className={bouton}>Enregistrer</button>
         <button type="button" onClick={fermer} className={boutonDiscret}>Annuler</button>
@@ -74,7 +74,7 @@ export function FormulairePersonne({ personne: p, evenement, apres, fermer }: Pr
         </button>
         <button type="button" disabled={enCours} onClick={supprimer} className={boutonDiscret}>Supprimer</button>
       </div>
-      <p role="status" className="mt-1 text-sm text-accent">{message}</p>
+      <p role="status" className="mt-1 text-sm text-error">{message}</p>
     </form>
   );
 }

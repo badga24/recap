@@ -8,7 +8,7 @@ import { useAction } from "./useAction";
 type Props = { evenement: number; groupe: GroupeVisages; autres: GroupeVisages[]; participants: Personne[]; personnes: Personne[]; apres: () => Promise<void> };
 
 const PREMIERS = 12;
-const menu = "rounded-lg border border-trait bg-carte px-3 py-2 text-sm";
+const menu = "rounded-lg border border-outline bg-surface px-3 py-2 text-sm";
 
 export function GroupeDeVisages({ evenement, groupe: g, autres, participants, personnes, apres }: Props) {
   const [choisis, setChoisis] = useState<number[]>([]);
@@ -41,12 +41,12 @@ export function GroupeDeVisages({ evenement, groupe: g, autres, participants, pe
     <li className={carte}>
       <p className="font-medium">
         {nom ?? (g.ignoree ? "Ignoré" : "Qui est-ce ?")}
-        <span className="ml-2 text-sm font-normal text-discret">{compter(g.nb_fichiers, "fichier")}</span>
+        <span className="ml-2 text-sm font-normal text-on-surface-variant">{compter(g.nb_fichiers, "fichier")}</span>
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         {g.visages.slice(0, tous ? undefined : PREMIERS).map((v, n) => (
-          <button key={v.id} onClick={() => basculer(v.id)} aria-pressed={choisis.includes(v.id)} aria-label={`Visage ${n + 1}`} className={`overflow-hidden rounded-lg border-2 ${choisis.includes(v.id) ? "border-accent" : "border-transparent"}`}>
-            <img src={adresseVisage(v.id)} alt="" loading="lazy" className="size-16 bg-trait object-cover" />
+          <button key={v.id} onClick={() => basculer(v.id)} aria-pressed={choisis.includes(v.id)} aria-label={`Visage ${n + 1}`} className={`overflow-hidden rounded-lg border-2 ${choisis.includes(v.id) ? "border-primary" : "border-transparent"}`}>
+            <img src={adresseVisage(v.id)} alt="" loading="lazy" className="size-16 bg-surface-container object-cover" />
           </button>
         ))}
         {!tous && g.visages.length > PREMIERS && <button onClick={() => setTous(true)} className={boutonDiscret}>+ {g.visages.length - PREMIERS}</button>}
@@ -85,11 +85,11 @@ export function GroupeDeVisages({ evenement, groupe: g, autres, participants, pe
       </div>
       {nouvelle && (
         <form onSubmit={creer} className="mt-3 flex items-end gap-2">
-          <label className="block grow text-sm">Prénom<input name="prenom" autoFocus maxLength={60} autoComplete="off" className="mt-1 w-full rounded-lg border border-trait bg-carte px-3 py-2" /></label>
+          <label className="block grow text-sm">Prénom<input name="prenom" autoFocus maxLength={60} autoComplete="off" className="mt-1 w-full rounded-lg border border-outline bg-surface px-3 py-2" /></label>
           <button disabled={enCours} className={bouton}>Ajouter</button>
         </form>
       )}
-      <p role="status" className="text-sm text-accent">{message}</p>
+      <p role="status" className="text-sm text-error">{message}</p>
     </li>
   );
 }

@@ -28,7 +28,7 @@ export function NouvelEvenement({ apres }: { apres: () => Promise<void> }) {
   };
 
   return (
-    <form onSubmit={creer} noValidate className="rounded-xl border border-trait bg-carte p-5">
+    <form onSubmit={creer} noValidate className="rounded-xl border border-outline-variant bg-surface p-5">
       <h2 className="text-lg font-semibold">Nouvel événement</h2>
       <label className="mt-4 block text-sm">
         Nom
@@ -48,7 +48,7 @@ export function NouvelEvenement({ apres }: { apres: () => Promise<void> }) {
         <button disabled={envoi} className={bouton}>
           Créer
         </button>
-        <p role="status" className="text-sm text-accent">{message}</p>
+        <p role="status" className="text-sm text-error">{message}</p>
       </div>
     </form>
   );

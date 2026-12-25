@@ -52,7 +52,7 @@ export function Participants({ evenement, participants, apres }: Props) {
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-sm text-discret">Ajoute les personnes du groupe : le récap parlera d'elles.</p>
+        <p className="mt-2 text-sm text-on-surface-variant">Ajoute les personnes du groupe : le récap parlera d'elles.</p>
       )}
 
       {choisie && (
@@ -72,11 +72,11 @@ export function Participants({ evenement, participants, apres }: Props) {
         </label>
         <button disabled={enCours} className={bouton}>Ajouter</button>
       </form>
-      <p role="status" className="text-sm text-accent">{message}</p>
+      <p role="status" className="text-sm text-error">{message}</p>
 
       {ailleurs.length > 0 && (
         <div className="mt-3">
-          <p className="text-sm text-discret">Déjà dans Recap :</p>
+          <p className="text-sm text-on-surface-variant">Déjà dans Recap :</p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {ailleurs.map((p) => (
               <li key={p.id}>
@@ -87,7 +87,7 @@ export function Participants({ evenement, participants, apres }: Props) {
                     await recharger();
                   })}
                   aria-label={`Ajouter ${nomComplet(p)} à l'événement`}
-                  className={`${pastille} border-dashed text-discret`}
+                  className={`${pastille} border-dashed text-on-surface-variant`}
                 >
                   + {nomComplet(p)}
                 </button>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { adresseVignette, api, raison, type PersonneOuverte } from "./api";
 import { FormulaireAnecdote } from "./FormulaireAnecdote";
-import { boutonDiscret } from "./styles";
+import { alerte, boutonDiscret } from "./styles";
 import { compter, nomComplet } from "./textes";
 
 /** L'album d'une personne et ses anecdotes, tous événements confondus. */
@@ -21,19 +21,19 @@ export function PagePersonne({ id }: { id: number }) {
 
   return (
     <main className="mt-6">
-      <button onClick={() => history.back()} className="text-sm text-discret hover:underline">← Retour</button>
-      {erreur && <p role="alert" className="mt-4 rounded-lg border border-accent/30 bg-carte p-4">{erreur}</p>}
+      <button onClick={() => history.back()} className="text-sm text-on-surface-variant hover:underline">← Retour</button>
+      {erreur && <p role="alert" className={`mt-4 ${alerte}`}>{erreur}</p>}
       {personne && (
         <>
           <h2 className="mt-4 text-xl font-semibold wrap-anywhere">{nomComplet(personne)}</h2>
-          <p className="text-sm text-discret">
+          <p className="text-sm text-on-surface-variant">
             {compter(personne.album.length, "image")}
             {personne.surnoms.length > 0 && ` · ${personne.surnoms.join(", ")}`}
           </p>
 
           <section aria-labelledby="album" className="mt-8">
             <h3 id="album" className="text-lg font-semibold">Album</h3>
-            {personne.album.length === 0 && <p className="mt-2 text-sm text-discret">Rien pour l'instant. Nomme les visages, ou relève une photo.</p>}
+            {personne.album.length === 0 && <p className="mt-2 text-sm text-on-surface-variant">Rien pour l'instant. Nomme les visages, ou relève une photo.</p>}
             <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
               {personne.album.map((f) => (
                 <li key={f.id}>
@@ -49,9 +49,9 @@ export function PagePersonne({ id }: { id: number }) {
             <h3 id="siennes" className="text-lg font-semibold">Anecdotes</h3>
             <ul className="mt-3 space-y-2">
               {personne.anecdotes.map((a) => (
-                <li key={a.id} className="rounded-xl border border-trait bg-carte p-4">
+                <li key={a.id} className="rounded-xl border border-outline-variant bg-surface p-4">
                   <p className="whitespace-pre-wrap wrap-anywhere">{a.texte}</p>
-                  <p className="mt-1 text-sm text-discret">{a.evenement ?? "Sans événement"}</p>
+                  <p className="mt-1 text-sm text-on-surface-variant">{a.evenement ?? "Sans événement"}</p>
                 </li>
               ))}
             </ul>

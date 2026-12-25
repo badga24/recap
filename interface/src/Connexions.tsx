@@ -15,7 +15,7 @@ export function Connexions() {
   return (
     <section aria-labelledby="connexions">
       <h3 id="connexions" className="text-lg font-semibold">Relier ton IA</h3>
-      <p className="mt-1 text-sm text-discret">
+      <p className="mt-1 text-sm text-on-surface-variant">
         Une app comme Claude Code ou ChatGPT vient chercher le travail et le rend, dans ta propre conversation. Elle ne voit que les sessions que tu lui confies, sans aucun prénom.
       </p>
       <Alerte reessayer={recharger}>{erreur}</Alerte>
@@ -48,7 +48,7 @@ function Ligne({ connexion: x, apres }: { connexion: Connexion; apres: () => Pro
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-medium wrap-anywhere">{x.nom}</p>
-          <p className="text-sm text-discret">
+          <p className="text-sm text-on-surface-variant">
             {x.portee === "locale" ? "Sur cet ordinateur" : "En ligne"} · {x.voir_images ? "voit les images" : "ne voit pas les images"}
             {x.expire_le && ` · jusqu'au ${moment(`${x.expire_le}Z`)}`}
             {x.vue_le ? ` · dernière activité : ${moment(`${x.vue_le}Z`)}` : " · pas encore utilisée"}
@@ -56,7 +56,7 @@ function Ligne({ connexion: x, apres }: { connexion: Connexion; apres: () => Pro
         </div>
         <button disabled={enCours} onClick={couper} className={boutonDiscret}>Couper</button>
       </div>
-      <p role="status" className="text-sm text-accent">{message}</p>
+      <p role="status" className="text-sm text-error">{message}</p>
     </li>
   );
 }
@@ -78,7 +78,7 @@ function Relier({ accueil: a, apres }: { accueil: Accueil; apres: (a: { nom: str
   return (
     <form onSubmit={relier} className={`space-y-3 ${carte}`}>
       <p className="font-medium">Relier une IA</p>
-      {a.apps.length > 0 && <p className="text-sm text-discret">Trouvées sur cet ordinateur : {a.apps.join(", ")}.</p>}
+      {a.apps.length > 0 && <p className="text-sm text-on-surface-variant">Trouvées sur cet ordinateur : {a.apps.join(", ")}.</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">Nom<input name="nom" required maxLength={60} defaultValue={enLigne ? "" : libre ?? ""} key={String(enLigne)} placeholder="ChatGPT" className={champ} /></label>
         <label className="block text-sm">
@@ -103,7 +103,7 @@ function Relier({ accueil: a, apres }: { accueil: Accueil; apres: (a: { nom: str
         <span>Elle peut voir les images des analyses que je lui confie. Sans cela, elle ne reçoit que du texte.</span>
       </label>
       <button disabled={enCours} className={bouton}>Créer l'accès</button>
-      <p role="status" className="text-sm text-accent">{message}</p>
+      <p role="status" className="text-sm text-error">{message}</p>
     </form>
   );
 }
@@ -111,9 +111,9 @@ function Relier({ accueil: a, apres }: { accueil: Accueil; apres: (a: { nom: str
 /** Montré une seule fois : l'app ne garde pas le code de l'accès. */
 function Mode({ acces: a }: { acces: { nom: string; enLigne: boolean } & Acces }) {
   return (
-    <div className="rounded-xl border border-accent bg-carte p-4">
+    <div className="rounded-xl border border-primary bg-surface p-4">
       <p className="font-medium">{a.nom} : à faire maintenant</p>
-      <p className="mt-1 text-sm text-discret">Garde cette adresse pour toi : elle contient le code de l'accès, et ne sera plus montrée.</p>
+      <p className="mt-1 text-sm text-on-surface-variant">Garde cette adresse pour toi : elle contient le code de l'accès, et ne sera plus montrée.</p>
       {a.enLigne
         ? <Copier nom="Adresse du serveur MCP, à donner dans les réglages de ton IA (connecteurs)" texte={a.adresse} />
         : (

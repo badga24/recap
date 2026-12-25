@@ -21,7 +21,7 @@ export function PageReglages() {
 
   return (
     <main className="mt-6">
-      <a href="#/" className="text-sm text-discret hover:underline">← Accueil</a>
+      <a href="#/" className="text-sm text-on-surface-variant hover:underline">← Accueil</a>
       <h2 className="mt-4 text-xl font-semibold">Réglages</h2>
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {a && donnees && (
@@ -36,7 +36,7 @@ export function PageReglages() {
           {[false, true].map((enLigne) => (
             <section key={String(enLigne)}>
               <h3 className="text-lg font-semibold">{enLigne ? "Modèles en ligne" : "Modèles sur cet ordinateur"}</h3>
-              <p className="mt-1 text-sm text-discret">
+              <p className="mt-1 text-sm text-on-surface-variant">
                 {enLigne
                   ? "Ils savent tout faire, mais ta matière leur est envoyée. Les prénoms sont toujours remplacés par des numéros."
                   : "Rien ne sort de chez toi. Un essai mesure le temps réel sur trois de tes photos."}

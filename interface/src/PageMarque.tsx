@@ -7,12 +7,13 @@ import { Alerte } from "./Communs";
 import { couleursDe, palette } from "./palette";
 import { recits } from "./recits";
 import { ReglagesMarque } from "./ReglagesMarque";
-import { bouton, boutonCadre, boutonDiscret, carte, champ } from "./styles";
+import { bouton, boutonCadre, boutonDiscret, carte, champ, pastille, pastilleCochee } from "./styles";
 import { useAction } from "./useAction";
 import { useDonnees } from "./useDonnees";
 import { studio, type Marque } from "./visuels";
 
 const NOUVELLE = "#B93A0B";
+const ENREGISTRE = "Enregistré.";
 
 /** Une marque : des couleurs, une ambiance écrite, et des réglages qu'on voit tout de suite. */
 export function PageMarque({ id }: { id: number }) {
@@ -23,14 +24,14 @@ export function PageMarque({ id }: { id: number }) {
   const depart = donnees?.marques.find((m) => m.id === id) ?? donnees?.marques[0];
   return (
     <main className="mt-6">
-      <a href="#/reglages" className="text-sm text-discret hover:underline">← Réglages</a>
+      <a href="#/reglages" className="text-sm text-on-surface-variant hover:underline">← Réglages</a>
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {depart && donnees && (
         <>
           <h2 className="mt-4 text-xl font-semibold">Marques</h2>
           <nav aria-label="Marques" className="mt-3 flex flex-wrap gap-2">
             {donnees.marques.map((m) => (
-              <a key={m.id} href={`#/marques/${m.id}`} aria-current={m.id === depart.id ? "page" : undefined} className={`rounded-full border px-3 py-1.5 text-sm ${m.id === depart.id ? "border-accent bg-accent/5" : "border-trait bg-carte hover:border-accent"}`}>{m.nom}</a>
+              <a key={m.id} href={`#/marques/${m.id}`} aria-current={m.id === depart.id ? "page" : undefined} className={m.id === depart.id ? pastilleCochee : pastille}>{m.nom}</a>
             ))}
           </nav>
           <Edition key={depart.id} depart={depart} moteurs={donnees.moteurs} possibles={donnees.possibles} recharger={recharger} />
@@ -78,7 +79,7 @@ function Edition({ depart, moteurs, possibles, recharger }: Props) {
     } else {
       await studio.modifierMarque(id, contenu);
       await recharger();
-      setMessage("Enregistré.");
+      setMessage(ENREGISTRE);
     }
   });
   const supprimer = () => confirm(`Supprimer la marque « ${depart.nom} » ? Les visuels déjà faits ne changent pas.`) && agir(async () => {
@@ -107,15 +108,15 @@ function Edition({ depart, moteurs, possibles, recharger }: Props) {
           <p className="font-semibold">Couleurs</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {couleurs.map((c, n) => (
-              <span key={n} className="flex items-center rounded-lg border border-trait">
+              <span key={n} className="flex items-center rounded-lg border border-outline-variant">
                 <input type="color" aria-label={`Couleur ${n + 1}`} value={c} onChange={(e) => modifier({ couleurs: couleurs.map((x, i) => (i === n ? e.target.value : x)) })} className="size-10 cursor-pointer rounded-lg bg-transparent p-1" />
-                <button type="button" aria-label={`Retirer la couleur ${n + 1}`} onClick={() => modifier({ couleurs: couleurs.filter((_, i) => i !== n) })} className="px-2 text-discret">×</button>
+                <button type="button" aria-label={`Retirer la couleur ${n + 1}`} onClick={() => modifier({ couleurs: couleurs.filter((_, i) => i !== n) })} className="px-2 text-on-surface-variant">×</button>
               </span>
             ))}
             {couleurs.length < 3 && <button type="button" onClick={() => modifier({ couleurs: [...couleurs, NOUVELLE] })} className={boutonCadre}>Ajouter</button>}
             <label className={`cursor-pointer ${boutonCadre}`}>Prendre celles d'une photo<input type="file" accept="image/*" onChange={depuisPhoto} className="sr-only" /></label>
           </div>
-          <div aria-hidden="true" className="mt-3 flex h-6 overflow-hidden rounded-lg border border-trait">
+          <div aria-hidden="true" className="mt-3 flex h-6 overflow-hidden rounded-lg border border-outline-variant">
             {[roles.fond, roles.accent_doux, roles.accent, roles.accent2, roles.texte].map((c, n) => <span key={n} className="flex-1" style={{ background: c }} />)}
           </div>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
@@ -145,7 +146,7 @@ function Edition({ depart, moteurs, possibles, recharger }: Props) {
             <div className="min-w-48 flex-1"><ChoixModele nom="Déduire les réglages avec" moteurs={moteurs} valeur={moteur} changer={setMoteur} /></div>
             <button type="button" disabled={enCours || !moteur || m.texte.trim().length < 5} onClick={deduire} className={boutonCadre}>{enCours ? "Un instant…" : "Déduire"}</button>
           </div>
-          <p className="mt-2 text-sm text-discret">Ce texte et tes couleurs partent vers le modèle, rien d'autre. Tu peux aussi tout régler toi-même, ci-dessous.</p>
+          <p className="mt-2 text-sm text-on-surface-variant">Ce texte et tes couleurs partent vers le modèle, rien d'autre. Tu peux aussi tout régler toi-même, ci-dessous.</p>
           {retour.length > 0 && <ul className="mt-2 list-disc pl-5 text-sm">{retour.map((q) => <li key={q}>{q}</li>)}</ul>}
         </div>
 
@@ -160,7 +161,7 @@ function Edition({ depart, moteurs, possibles, recharger }: Props) {
             <button disabled={enCours} onClick={() => enregistrer(true)} className={depart.fourni ? bouton : boutonCadre}>{depart.fourni ? "Enregistrer ma version" : "Dupliquer"}</button>
             {!depart.fourni && <button disabled={enCours} onClick={supprimer} className={boutonDiscret}>Supprimer</button>}
           </div>
-          <p role="status" className="mt-2 text-sm text-accent wrap-anywhere">{message}</p>
+          <p role="status" className={`mt-2 text-sm wrap-anywhere ${message === ENREGISTRE ? "text-success" : "text-error"}`}>{message}</p>
         </div>
       </div>
     </div>

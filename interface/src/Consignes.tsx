@@ -28,13 +28,13 @@ export function Consignes({ evenement, consignes, participants, apres }: Props) 
   return (
     <section aria-labelledby="consignes">
       <h3 id="consignes" className="text-lg font-semibold">À savoir avant de raconter</h3>
-      <p className="mt-1 text-sm text-discret">Un sujet à éviter, une habitude du groupe. L'histoire en tiendra compte avant tout le reste.</p>
+      <p className="mt-1 text-sm text-on-surface-variant">Un sujet à éviter, une habitude du groupe. L'histoire en tiendra compte avant tout le reste.</p>
       <ul className="mt-3 space-y-2">
         {consignes.map((c) => {
           const qui = participants.find((p) => p.id === c.personne_id);
           return (
-            <li key={c.id} className="flex items-start justify-between gap-2 rounded-xl border border-trait bg-carte px-4 py-3 text-sm">
-              <span className="wrap-anywhere"><span className="text-discret">{GENRES[c.type]}{qui && `, ${nomComplet(qui)}`} : </span>{c.texte}</span>
+            <li key={c.id} className="flex items-start justify-between gap-2 rounded-xl border border-outline-variant bg-surface px-4 py-3 text-sm">
+              <span className="wrap-anywhere"><span className="text-on-surface-variant">{GENRES[c.type]}{qui && `, ${nomComplet(qui)}`} : </span>{c.texte}</span>
               <button
                 disabled={enCours}
                 onClick={() => agir(async () => {
@@ -42,7 +42,7 @@ export function Consignes({ evenement, consignes, participants, apres }: Props) 
                   await apres();
                 })}
                 aria-label={`Retirer « ${c.texte} »`}
-                className="text-discret hover:text-accent hover:underline"
+                className="text-on-surface-variant hover:text-on-surface hover:underline"
               >
                 Retirer
               </button>
@@ -61,7 +61,7 @@ export function Consignes({ evenement, consignes, participants, apres }: Props) 
         <input name="texte" aria-label="Consigne" maxLength={500} placeholder="Ne pas parler du retard" autoComplete="off" className={`${champ} min-w-48 flex-1`} />
         <button disabled={enCours} className={bouton}>Ajouter</button>
       </form>
-      <p role="status" className="text-sm text-accent">{message}</p>
+      <p role="status" className="text-sm text-error">{message}</p>
     </section>
   );
 }

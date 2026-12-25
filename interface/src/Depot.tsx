@@ -24,11 +24,11 @@ export function Depot({ evenement, apres }: { evenement: number; apres: () => Pr
         }}
         onDragLeave={() => setSurvol(false)}
         onDrop={lacher}
-        className={`block cursor-pointer rounded-xl border-2 border-dashed p-8 text-center focus-within:border-accent hover:border-accent ${
-          survol ? "border-accent bg-accent/5" : "border-trait bg-carte"}`}
+        className={`block cursor-pointer rounded-xl border-2 border-dashed p-8 text-center focus-within:border-primary hover:border-primary ${
+          survol ? "border-primary bg-primary-container" : "border-outline bg-surface"}`}
       >
         <span className="block font-medium">Dépose tes photos, vidéos et documents ici</span>
-        <span className="mt-1 block text-sm text-discret">ou clique pour les choisir · JPEG, PNG, WebP, HEIC, MP4, MOV, WebM, PDF, TXT</span>
+        <span className="mt-1 block text-sm text-on-surface-variant">ou clique pour les choisir · JPEG, PNG, WebP, HEIC, MP4, MOV, WebM, PDF, TXT</span>
         <input
           type="file"
           multiple
@@ -43,17 +43,17 @@ export function Depot({ evenement, apres }: { evenement: number; apres: () => Pr
 
       {bilan.total > 0 && (
         <div className="mt-3 text-sm">
-          {enCours && <progress value={bilan.faits} max={bilan.total} aria-label="Avancement" className="h-2 w-full accent-accent" />}
-          <p role="status" className="text-discret">
+          {enCours && <progress value={bilan.faits} max={bilan.total} aria-label="Avancement" className="h-2 w-full" />}
+          <p role="status" className="text-on-surface-variant">
             {enCours
               ? `${bilan.faits} sur ${bilan.total}. Garde cette page ouverte.`
               : `${compter(ajoutes, "fichier")} ajouté${ajoutes > 1 ? "s" : ""}.`}
           </p>
           {bilan.doublons.length > 0 && (
-            <p className="mt-1 text-discret wrap-anywhere">Déjà là, pas ajouté en double : {bilan.doublons.join(", ")}</p>
+            <p className="mt-1 text-on-surface-variant wrap-anywhere">Déjà là, pas ajouté en double : {bilan.doublons.join(", ")}</p>
           )}
           {bilan.refus.length > 0 && (
-            <ul className="mt-1 text-accent">
+            <ul className="mt-1 text-error">
               {bilan.refus.map((r, i) => (
                 <li key={i} className="wrap-anywhere">{r.nom} : {r.raison}</li>
               ))}

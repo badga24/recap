@@ -23,7 +23,7 @@ export function ReglagesMarque({ marque: m, possibles, modifier }: Props) {
                     {possibles[nom]!.map((v) => <option key={v} value={v}>{valeurs[v] ?? v}</option>)}
                   </select>
                 </label>
-                <label className="mt-1 flex items-center gap-2 text-discret">
+                <label className="mt-1 flex items-center gap-2 text-on-surface-variant">
                   <input type="checkbox" checked={fixe} onChange={(e) => modifier({ verrouilles: verrouiller(nom, e.target.checked) })} />
                   {fixe ? "Verrouillé" : o?.d_apres ? `D'après « ${o.d_apres} »` : o?.origine === "deduit" ? "Interprété" : "Verrouiller"}
                 </label>

@@ -25,7 +25,7 @@ export function CarteSession({ session: s, noms, moteurs = [], lien, apres }: Pr
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-medium">{lien ? <a href={lien} className="hover:underline">{titre}</a> : titre}</p>
-          <p className="text-sm text-discret">
+          <p className="text-sm text-on-surface-variant">
             {s.moteur}{s.modele && ` · ${s.modele}`} · {s.ecartee ? "Écartée" : ETATS[s.etat]}
             {s.total > 0 && ` · ${s.faites} sur ${s.total}`}
             {s.echouees > 0 && ` · ${compter(s.echouees, "échec")}`}
@@ -36,10 +36,10 @@ export function CarteSession({ session: s, noms, moteurs = [], lien, apres }: Pr
       {s.genre === "mcp" && s.etat === "en_cours" && (
         <div className="mt-2">
           <Copier nom={`À dire à ${s.moteur}`} texte={`Continue la session ${s.id} de Recap.`} />
-          <p className="mt-2 text-sm text-discret">Garde l'ordinateur allumé et sorti de veille. Si ça coupe, rien n'est perdu : la session reprendra.</p>
+          <p className="mt-2 text-sm text-on-surface-variant">Garde l'ordinateur allumé et sorti de veille. Si ça coupe, rien n'est perdu : la session reprendra.</p>
         </div>
       )}
-      {s.erreur && <p className="mt-2 text-sm text-accent wrap-anywhere">{s.erreur}</p>}
+      {s.erreur && <p className="mt-2 text-sm text-error wrap-anywhere">{s.erreur}</p>}
       <div className="-mx-2 mt-1 flex flex-wrap items-center">
         {s.etat === "en_cours" && <button disabled={enCours} onClick={() => faire(() => travail.changer(s.id, "pause"))} className={boutonDiscret}>Mettre en pause</button>}
         {s.etat === "pause" && <button disabled={enCours} onClick={() => faire(() => travail.changer(s.id, "reprendre"))} className={boutonDiscret}>Reprendre</button>}
@@ -50,7 +50,7 @@ export function CarteSession({ session: s, noms, moteurs = [], lien, apres }: Pr
             value=""
             disabled={enCours}
             onChange={(e) => faire(() => travail.confier(s.id, Number(e.target.value)))}
-            className="rounded-lg bg-transparent px-2 py-2 text-sm text-discret hover:bg-trait/50"
+            className="rounded-lg bg-transparent px-2 py-2 text-sm text-on-surface-variant hover:bg-on-surface/8"
           >
             <option value="" disabled>Confier le reste à…</option>
             {relais.map((m) => <option key={m.id} value={m.id}>{m.nom}{m.en_ligne ? " (en ligne)" : ""}</option>)}
@@ -62,7 +62,7 @@ export function CarteSession({ session: s, noms, moteurs = [], lien, apres }: Pr
           </button>
         )}
       </div>
-      <p role="status" className="text-sm text-accent">{message}</p>
+      <p role="status" className="text-sm text-error">{message}</p>
     </li>
   );
 }

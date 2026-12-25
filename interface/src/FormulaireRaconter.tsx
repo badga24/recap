@@ -68,14 +68,14 @@ export function FormulaireRaconter({ recap, apres, depuis }: Props) {
       {choisi?.en_ligne && (
         <>
           <label className="mt-3 block text-sm">Modèle exact, si tu veux en imposer un<input name="modele" maxLength={120} placeholder={choisi.modele ?? "Celui par défaut"} className={champ} /></label>
-          <p className="mt-3 text-sm text-discret">
+          <p className="mt-3 text-sm text-on-surface-variant">
             Partent vers {choisi.nom} : les faits chiffrés, tes anecdotes et le guide de ton, avec des numéros à la place des noms. Aucune photo.
           </p>
         </>
       )}
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <button disabled={enCours} className={bouton}>{enCours ? "Lancement…" : depuis ? "Refaire" : "Écrire"}</button>
-        <p role="status" className="text-sm text-accent">{message}</p>
+        <p role="status" className="text-sm text-error">{message}</p>
       </div>
     </form>
   );

@@ -26,12 +26,12 @@ export function AdresseEnLigne({ exterieur: e, apres }: { exterieur: Exterieur; 
           : possible && <button disabled={enCours} onClick={() => faire(portes.ouvrir)} className={boutonCadre}>{enCours ? "Ouverture…" : "Ouvrir"}</button>}
       </div>
       {e.ouverte
-        ? <p className="mt-1 text-sm text-discret wrap-anywhere">{e.adresse}. Garde l'ordinateur allumé et l'app ouverte : tout s'arrête quand tu quittes.</p>
-        : <p className="mt-1 text-sm text-discret">Elle sert aux IA en ligne et aux liens de partage. On n'y trouve ni tes photos, ni tes réglages : seulement ce que tu relies ou partages.</p>}
-      {!e.fixe && e.tunnel_installe && <p className="mt-1 text-sm text-discret">Elle passe par Cloudflare et change à chaque ouverture : les anciens liens ne marchent plus.</p>}
+        ? <p className="mt-1 text-sm text-on-surface-variant wrap-anywhere">{e.adresse}. Garde l'ordinateur allumé et l'app ouverte : tout s'arrête quand tu quittes.</p>
+        : <p className="mt-1 text-sm text-on-surface-variant">Elle sert aux IA en ligne et aux liens de partage. On n'y trouve ni tes photos, ni tes réglages : seulement ce que tu relies ou partages.</p>}
+      {!e.fixe && e.tunnel_installe && <p className="mt-1 text-sm text-on-surface-variant">Elle passe par Cloudflare et change à chaque ouverture : les anciens liens ne marchent plus.</p>}
       {!possible && (
         <p className="mt-2 text-sm">
-          Pour l'ouvrir, installe <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/" target="_blank" rel="noreferrer" className="text-accent underline">cloudflared</a>, gratuit et sans compte, puis recharge cette page.
+          Pour l'ouvrir, installe <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/" target="_blank" rel="noreferrer" className="text-tertiary underline">cloudflared</a>, gratuit et sans compte, puis recharge cette page.
         </p>
       )}
       <details className="mt-2">
@@ -44,7 +44,7 @@ export function AdresseEnLigne({ exterieur: e, apres }: { exterieur: Exterieur; 
           <button disabled={enCours} className={`mt-2 ${boutonCadre}`}>Enregistrer</button>
         </form>
       </details>
-      <p role="status" className="text-sm text-accent">{message}</p>
+      <p role="status" className="text-sm text-error">{message}</p>
     </div>
   );
 }

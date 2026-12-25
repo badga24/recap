@@ -25,16 +25,16 @@ export function AvantEnvoi({ evenement, moteur, familles }: { evenement: number;
   return (
     <section className={`mt-4 text-sm ${carte}`}>
       <h3 className="font-semibold">Ce qui part vers {moteur.nom}</h3>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-discret">
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-on-surface-variant">
         {combien("image") > 0 && <li>{compter(combien("image"), "image")}, en copie réduite, sans lieu ni date. Les visages y sont visibles, avec un numéro à la place du nom.</li>}
         {combien("texte") > 0 && <li>{compter(combien("texte"), "texte")}, les noms et surnoms connus étant remplacés par des numéros.</li>}
       </ul>
       {!apercus && <button onClick={voir} className={`-mx-2 mt-1 ${boutonDiscret}`}>Voir un exemple exact</button>}
-      {erreur && <p className="text-accent">{erreur}</p>}
+      {erreur && <p className="text-error">{erreur}</p>}
       {apercus?.map((a) => (
         <div key={a.extrait_id} className="mt-3">
           {a.demande.extrait.type === "image" && <img src={`/api/extraits/${a.extrait_id}/annotee`} alt="L'image telle qu'elle est envoyée" className="max-h-72 rounded-lg" />}
-          <pre className="mt-2 max-h-56 overflow-auto rounded-lg bg-fond p-3 text-xs">{JSON.stringify(a.demande, null, 1)}</pre>
+          <pre className="mt-2 max-h-56 overflow-auto rounded-lg bg-surface-container p-3 text-xs">{JSON.stringify(a.demande, null, 1)}</pre>
         </div>
       ))}
     </section>

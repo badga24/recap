@@ -25,6 +25,8 @@ Un total ne contient que les moments où on pouvait savoir.
 | D'une série | ceux où la personne a un lien de cette série, sauf « a le visage caché » |
 | Cumulable | ceux où la personne est visible et où cette famille a été analysée |
 
+**« Analysée »** veut dire qu'une tâche de cette famille est terminée sur l'image. Une image relevée à la main compte comme regardée pour toutes les familles : le créateur a noté ce qu'il y voyait.
+
 Un moment où un lien incertain attend encore ta relecture est écarté pour ce lien.
 
 Ne pas apparaître sur les photos ne veut pas dire être absent : on n'en tire aucun constat.
@@ -71,11 +73,13 @@ Une exception se raconte comme une exception, jamais comme une habitude.
 
 Les habitudes, exceptions et liens directs n'ont pas de valeur de hasard : ils sont marqués `exact` et se racontent avec leur chiffre.
 
+Quand l'écart est négatif (la personne sourit moins que les autres), les 3 moments demandés avec le lien se comptent du côté où il est le plus présent.
+
 « Toujours » et « jamais » exigent un taux de 100 % ou de 0 %.
 
 ## 6. Ce que l'app propose
 1. Elle teste toutes les combinaisons d'une personne.
-2. Elle retire les évidences : deux liens de la même série, deux positions, et une liste tenue par le code (« pose » et « regarde l'objectif »).
+2. Elle retire les évidences : deux liens de la même série, deux positions, et une liste tenue par le code (« pose » et « regarde l'objectif »). Ce qui est vrai de presque tout le monde (être debout, avoir les yeux ouverts) n'est ni une habitude ni une exception. Un duo remplace l'association qui dit la même chose.
 3. Si « A avec B » et « B avec A » sortent tous les deux, elle garde le plus grand écart.
 4. Dans chaque type, elle classe par `écart × force du hasard`, où la force est `-log10(hasard)`, plafonnée à 3. Les habitudes sont classées par taux, les exceptions par rareté du lien dans le groupe.
 5. Elle garde **3 constats par type, 12 au plus** hors liens directs, pour varier la matière.

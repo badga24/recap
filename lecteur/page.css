@@ -1,0 +1,88 @@
+/* La page d'un récap. Les couleurs ne sont que des rôles : changer de marque recolore tout. */
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: color-mix(in srgb, var(--accent) 18%, #14100d); overscroll-behavior: none; }
+body { display: grid; place-items: center; font-family: var(--police-texte), system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+/* --u : un centième de la largeur d'un écran 9:16. Toutes les tailles en découlent. */
+#cadre, #commandes { grid-area: 1 / 1; position: relative; width: min(100vw, 56.25dvh); height: min(100dvh, 177.78vw); container-type: size; overflow: hidden; }
+#commandes { overflow: visible; }
+@media (max-aspect-ratio: 3/4) { #cadre, #commandes { width: 100vw; height: 100dvh; } }
+@media (min-aspect-ratio: 3/4) { body:not(.export) #cadre { border-radius: 14px; } }
+
+.scene { --u: min(1cqw, 0.5625cqh); --coin: calc(var(--arrondi) * var(--u)); --coin-petit: calc(var(--arrondi) * .5 * var(--u)); position: absolute; inset: 0; overflow: hidden; background: var(--b); color: var(--t); visibility: hidden; }
+.scene.vue { visibility: visible; }
+.f-fond { --b: var(--fond); --t: var(--texte); --a: var(--accent); --sur-a: var(--sur-accent); }
+.f-doux { --b: var(--accent-doux); --t: var(--sur-accent-doux); --a: var(--sur-accent-doux); --sur-a: var(--accent-doux); }
+.f-accent { --b: var(--accent); --t: var(--sur-accent); --a: var(--sur-accent); --sur-a: var(--accent); }
+.f-accent2 { --b: var(--accent2); --t: var(--sur-accent2); --a: var(--sur-accent2); --sur-a: var(--accent2); }
+
+.matiere-papier .scene::after, .matiere-grain .scene::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; background: var(--matiere); }
+.matiere-papier .scene::after { opacity: .5; }
+.matiere-grain .scene::after { opacity: .35; mix-blend-mode: overlay; }
+
+.corps { --marge: calc(7 * var(--u)); position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; gap: calc(5 * var(--u)); padding: calc(15 * var(--u)) var(--marge) calc(10 * var(--u)); }
+.espace-aere .corps { --marge: calc(9 * var(--u)); gap: calc(7 * var(--u)); }
+.espace-dense .corps { --marge: calc(5 * var(--u)); gap: calc(3 * var(--u)); padding-top: calc(13 * var(--u)); padding-bottom: calc(7 * var(--u)); }
+.corps.inverse { flex-direction: column-reverse; }
+.centre { justify-content: center; }
+
+/* Les textes : la taille est réglée par le script pour tenir dans leur zone. */
+.mots { overflow-wrap: break-word; text-wrap: balance; line-height: 1.28; font-weight: 500; }
+.titre { font-family: var(--police-titre), Georgia, serif; font-weight: 700; line-height: 1.12; letter-spacing: -.01em; }
+.police-manuscrite .titre { line-height: 1.05; letter-spacing: 0; }
+.mot { display: inline-block; white-space: pre; }
+.zone-texte { position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: calc(4 * var(--u)); }
+.zone-texte .mots { flex: 1; min-width: 0; }
+.petit { font-size: calc(3.6 * var(--u)); font-weight: 600; opacity: .8; }
+.sur-titre { display: inline-block; align-self: flex-start; font-size: calc(3.8 * var(--u)); font-weight: 700; padding: calc(1.4 * var(--u)) calc(3.4 * var(--u)); background: var(--a); color: var(--sur-a); border-radius: var(--coin-petit); }
+
+/* Les photos */
+.zone-photo { position: relative; flex: 1 1 0; min-height: 0; }
+.cadre-photo { position: absolute; overflow: hidden; background: color-mix(in srgb, var(--t) 14%, var(--b)); border-radius: var(--coin); }
+.cadre-photo .vue-photo { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.cadre-photo img, .cadre-photo video { position: absolute; display: block; max-width: none; }
+.cadre-photo .derriere { inset: -8%; width: 116%; height: 116%; object-fit: cover; filter: blur(calc(4 * var(--u))) brightness(.75); }
+.photos-tirage .cadre-photo { background: #fffdf8; border-radius: calc(.6 * var(--u)); box-shadow: 0 calc(.6 * var(--u)) calc(3 * var(--u)) rgb(30 20 10 / .28); }
+.photos-tirage .cadre-photo .vue-photo { inset: calc(2.2 * var(--u)) calc(2.2 * var(--u)) calc(7 * var(--u)); border-radius: calc(.3 * var(--u)); }
+.photos-tirage .petite .vue-photo { inset: calc(1.2 * var(--u)) calc(1.2 * var(--u)) calc(3 * var(--u)); }
+.photos-bordees .cadre-photo { border: calc(1.1 * var(--u)) solid var(--a); }
+.photos-decoupees .cadre-photo.arche { border-radius: 50% 50% var(--coin) var(--coin) / 32% 32% 0 0; }
+.photos-plein_cadre .bord .zone-photo { margin: calc(-15 * var(--u)) calc(-1 * var(--marge)) 0; }
+.photos-plein_cadre .bord.inverse .zone-photo { margin: 0 calc(-1 * var(--marge)) calc(-10 * var(--u)); }
+.photos-plein_cadre .bord .cadre-photo { border-radius: 0; }
+
+.nombre { font-family: var(--police-titre), Georgia, serif; font-weight: 700; line-height: .95; font-variant-numeric: tabular-nums; letter-spacing: -.03em; color: var(--a); }
+.guillemet { font-family: var(--police-titre), Georgia, serif; font-size: calc(34 * var(--u)); line-height: .7; height: calc(15 * var(--u)); color: var(--a); }
+.diplome { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: calc(4.5 * var(--u)); padding: calc(8 * var(--u)); color: var(--texte); background: var(--fond); border: calc(.5 * var(--u)) solid var(--accent); outline: calc(1.6 * var(--u)) solid var(--accent); outline-offset: calc(1 * var(--u)); border-radius: var(--coin-petit); margin: calc(2.6 * var(--u)); }
+.zone-photo + .diplome { flex: 1.5 1 0; gap: calc(3 * var(--u)); padding: calc(5 * var(--u)); }
+.diplome .nom { font-size: calc(9 * var(--u)); color: var(--accent); }
+.sceau { width: calc(17 * var(--u)); aspect-ratio: 1; flex: none; }
+.filet { width: calc(22 * var(--u)); height: calc(.5 * var(--u)); background: currentColor; opacity: .4; }
+
+/* Les décors passent derrière, et les dessins ont leur propre place : jamais sur un visage. */
+.decor { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.decor svg { position: absolute; overflow: visible; }
+.dessin { flex: 0 1 34cqh; min-height: 0; display: grid; place-items: center; color: var(--t); }
+.dessin svg { width: 100%; height: 100%; }
+.zone-texte .dessin { flex: 0 0 calc(20 * var(--u)); height: calc(20 * var(--u)); }
+
+#commandes { --blanc: #fff; z-index: 2; pointer-events: none; }
+#commandes > * { pointer-events: auto; }
+.export #commandes { display: none; }
+#barres { position: absolute; z-index: 2; top: max(10px, env(safe-area-inset-top)); inset-inline: 12px; display: flex; gap: 4px; pointer-events: none; }
+#barres i { flex: 1; height: 3px; border-radius: 3px; background: rgb(255 255 255 / .45); box-shadow: 0 0 3px rgb(0 0 0 / .45); overflow: hidden; }
+#barres b { display: block; height: 100%; background: #fff; transform-origin: left; transform: scaleX(0); }
+#avant, #apres { position: absolute; top: 0; bottom: 0; background: none; border: 0; cursor: pointer; }
+#avant { left: 0; width: 32%; } #apres { right: 0; width: 68%; }
+#outils { position: absolute; z-index: 3; top: calc(max(10px, env(safe-area-inset-top)) + 10px); right: 8px; display: flex; }
+#outils button { width: clamp(34px, 12cqw, 44px); aspect-ratio: 1; padding: clamp(8px, 3cqw, 11px); background: none; border: 0; cursor: pointer; filter: drop-shadow(0 0 3px rgb(0 0 0 / .7)); }
+#outils svg { width: 100%; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#pause .un, .arretee #pause .deux, #son .barre { display: none; }
+.arretee #pause .un, .muet #son .barre { display: block; }
+#pause .un { fill: #fff; }
+#debut { position: absolute; z-index: 4; left: 50%; bottom: 9%; translate: -50%; padding: 16px 34px; font: 700 18px var(--police-texte), system-ui, sans-serif; color: var(--fond); background: var(--texte); border: 2px solid var(--fond); border-radius: 99px; cursor: pointer; }
+.lancee #debut { display: none; }
+body:not(.lancee) #outils, body:not(.lancee) #barres { visibility: hidden; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: -6px; box-shadow: inset 0 0 0 3px #000; }
+/* Sur un écran large, les boutons sortent du cadre : ils ne couvrent plus rien. */
+@media (min-aspect-ratio: 1/1) { #outils { top: 0; right: -52px; flex-direction: column-reverse; } #outils button { width: 44px; padding: 11px; } }

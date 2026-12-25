@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[1]
-RESSOURCES = ["conception/schema.sql", "liens.md", "guides", "marques", "interface/dist"]
+RESSOURCES = ["conception/schema.sql", "liens.md", "guides", "marques", "lecteur", "interface/dist"]
 
 
 def lancer(*commande: str, dossier: Path = RACINE) -> None:

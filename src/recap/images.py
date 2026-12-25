@@ -30,3 +30,10 @@ def en_jpeg(im: Image.Image, qualite: int = 80) -> bytes:
     im.info.clear()  # ni lieu, ni date, ni appareil
     im.save(sortie, "JPEG", quality=qualite, exif=b"")
     return sortie.getvalue()
+
+
+def dimensions(chemin: Path) -> tuple[int, int]:
+    """Largeur et hauteur une fois l'image redressée, sans la décoder."""
+    with Image.open(chemin) as im:
+        l, h = im.size
+        return (h, l) if im.getexif().get(0x0112, 1) in (5, 6, 7, 8) else (l, h)

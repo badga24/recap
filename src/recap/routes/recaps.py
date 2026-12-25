@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field, StringConstraints
 
-from recap import creations, guides, recaps
+from recap import creations, films, guides, recaps
 from recap.routes.analyse import Modele
 from recap.routes.commun import Base, Donnees
 
@@ -54,8 +54,9 @@ def modifier(id_: int, r: FicheRecap, c: Base):
 
 
 @routes.delete("/recaps/{id_}", status_code=204)
-def supprimer(id_: int, c: Base):
+def supprimer(id_: int, c: Base, donnees: Donnees):
     recaps.supprimer(c, id_)
+    films.nettoyer(c, donnees)
 
 
 @routes.get("/tons")

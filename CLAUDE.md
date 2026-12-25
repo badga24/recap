@@ -49,4 +49,4 @@ npm --prefix interface run build          # interface, vérification des types c
 .venv/bin/python outils/verifier_version.py origin/master   # nouvelle version ?
 ```
 
-`liens.md`, `guides/`, `marques/` et `conception/schema.sql` sont lus par l'app : les déplacer demande de changer `src/recap/` et `outils/construire.py`.
+`liens.md`, `guides/`, `marques/`, `lecteur/` et `conception/schema.sql` sont lus par l'app : les déplacer demande de changer `src/recap/` et `outils/construire.py`.

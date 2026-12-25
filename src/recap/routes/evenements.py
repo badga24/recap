@@ -10,7 +10,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, StringConstraints, model_validator
 
-from recap import groupe, images, liens, matiere
+from recap import films, groupe, images, liens, matiere
 from recap.routes.commun import Base, Donnees
 
 routes = APIRouter(prefix="/api")
@@ -143,8 +143,9 @@ def modifier_personne(id_: int, p: groupe.FichePersonne, c: Base):
 
 
 @routes.delete("/personnes/{id_}", status_code=204)
-def supprimer_personne(id_: int, c: Base):
+def supprimer_personne(id_: int, c: Base, donnees: Donnees):
     groupe.supprimer_personne(c, id_)
+    films.nettoyer(c, donnees)
 
 
 # ---- Anecdotes ----

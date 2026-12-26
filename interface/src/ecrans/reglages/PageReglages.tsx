@@ -42,7 +42,7 @@ export function PageReglages({ section }: { section?: string }) {
       {pret && (
         <div className="mt-6 grid gap-8 md:grid-cols-[13rem_1fr] md:gap-12">
           <MenuReglages />
-          <div className="min-w-0 space-y-12">
+          <div className="min-w-0 space-y-10">
             <RelierIA connexions={connexions} machine={machine} />
             <Signatures suivi={marques} />
             <Tons suivi={tons} />

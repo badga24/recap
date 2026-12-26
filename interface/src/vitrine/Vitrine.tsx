@@ -73,7 +73,7 @@ const BIBLIOTHEQUE = [
   ]}>Un choix qui mérite une explication : toute la carte se clique. Pour une simple action, un bouton suffit.</Fiche>,
   <Fiche fichier="bibliotheque/Fenetre" exemples={[
     ["titre, fermer, retour", <ExempleFenetre />],
-  ]}>Une question, ou quelques étapes, sans quitter l'écran. <code>large</code> : pour un formulaire.</Fiche>,
+  ]}>Une question, ou quelques étapes, sans quitter l'écran. <code>large</code> : pour un formulaire. <code>quitter</code> : pour demander avant de perdre un texte.</Fiche>,
   <Fiche fichier="bibliotheque/Infobulle" exemples={[
     ["sujet", <div className="relative flex items-center gap-1"><p className="text-lg titre">Tons</p><Infobulle sujet="Tons">Un ton est un texte que l'IA suit pour écrire.</Infobulle></div>],
   ]}>Le détail qu'on veut lire une fois, à côté d'un titre. Une phrase courte dit l'essentiel à l'écran, et ce qu'il faut savoir avant d'agir n'y est jamais caché.</Fiche>,

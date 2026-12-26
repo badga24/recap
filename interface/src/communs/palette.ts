@@ -18,6 +18,9 @@ function lisible(couleur: string, sur: string, minimum = 4.5) {
   return hexFromArgb(Hct.from(c.hue, c.chroma, ton).toInt());
 }
 
+/** Si un fond de cette couleur demande un texte clair. */
+export const estSombre = (hexa: string) => Hct.fromInt(argbFromHex(hexa)).tone < 50;
+
 /** Toute la palette à partir d'une à trois couleurs. Le créateur peut imposer un rôle ; le texte reste lisible quoi qu'il arrive. */
 export function palette({ couleurs, reglages, roles_imposes }: Pick<Marque, "couleurs" | "reglages" | "roles_imposes">): Roles {
   const [premiere = DEFAUT, deuxieme, troisieme] = couleurs;

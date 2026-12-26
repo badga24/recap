@@ -1,57 +1,77 @@
 import type { ChangeEvent } from "react";
 import { raison } from "@/api/client";
 import type { Marque, Roles } from "@/api/visuels";
-import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
-import { Case } from "@/bibliotheque/Champs";
-import { couleursDe } from "@/communs/palette";
+import { Pastille } from "@/bibliotheque/Pastille";
+import { couleursDe, estSombre } from "@/communs/palette";
+import { choisir } from "./choix";
+import { Ligne, LigneReglage } from "./LigneReglage";
 
 const NOUVELLE = "#B93A0B";
+const PLACES = ["Principale", "Deuxième", "Troisième"];
+const NUANCIER = "h-5 w-6 cursor-pointer bg-transparent";
 
-type Props = { marque: Marque; roles: Roles; modifier: (x: Partial<Marque>) => void; dire: (message: string) => void };
+type Props = { marque: Marque; roles: Roles; possibles: Record<string, string[]>; modifier: (x: Partial<Marque>) => void; dire: (message: string) => void };
 
-/** Une à trois couleurs, la palette que l'app en tire, et le fond ou l'accent s'il veut les fixer. */
-export function Couleurs({ marque: { couleurs, roles_imposes, verrouilles }, roles, modifier, dire }: Props) {
+/** Tout ce qui touche aux couleurs : les siennes, le fond, puis la palette que l'app en tire. */
+export function Couleurs({ marque: m, roles, possibles, modifier, dire }: Props) {
+  const { accent, ...autresRoles } = m.roles_imposes;
+  const couleurs = accent ? [accent, ...m.couleurs.slice(1)] : m.couleurs; // un accent fixé avant tient lieu de couleur principale
+  const colorer = (nouvelles: string[]) => modifier({ couleurs: nouvelles, roles_imposes: autresRoles });
+  const fondFixe = m.roles_imposes.fond !== undefined;
+
   const depuisPhoto = async (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
     try {
-      modifier({ couleurs: await couleursDe(f) });
+      colorer(await couleursDe(f));
       dire("");
     } catch (x) {
       dire(x instanceof DOMException ? "Cette image ne s'ouvre pas dans le navigateur. Essaie un JPEG ou un PNG." : raison(x));
     }
   };
-  /** Fixer le fond, c'est aussi choisir s'il est clair ou sombre : l'IA n'y touche plus. */
-  const fixer = (role: "fond" | "accent", couleur: string) =>
-    modifier({ roles_imposes: { ...roles_imposes, [role]: couleur }, ...(role === "fond" && { verrouilles: [...new Set([...verrouilles, "mode"])] }) });
+  const fixerFond = (fond: string) => modifier({ ...choisir(m, "mode", estSombre(fond) ? "sombre" : "clair"), roles_imposes: { ...m.roles_imposes, fond } });
+
   return (
     <Carte>
       <h3 className="titre">Couleurs</h3>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        {couleurs.map((c, n) => (
-          <span key={n} className="flex items-center rounded-lg border border-outline-variant">
-            <input type="color" aria-label={`Couleur ${n + 1}`} value={c} onChange={(e) => modifier({ couleurs: couleurs.map((x, i) => (i === n ? e.target.value : x)) })} className="size-10 cursor-pointer rounded-lg bg-transparent p-1" />
-            <button type="button" aria-label={`Retirer la couleur ${n + 1}`} onClick={() => modifier({ couleurs: couleurs.filter((_, i) => i !== n) })} className="px-2 text-on-surface-variant">×</button>
-          </span>
-        ))}
-        {couleurs.length < 3 && <Bouton type="button" onClick={() => modifier({ couleurs: [...couleurs, NOUVELLE] })} genre="cadre">Ajouter</Bouton>}
-        <Bouton en="label" genre="cadre" className="cursor-pointer">Prendre celles d'une photo<input type="file" accept="image/*" onChange={depuisPhoto} className="sr-only" /></Bouton>
-      </div>
-      <div aria-hidden="true" className="mt-3 flex h-6 overflow-hidden rounded-lg border border-outline-variant">
-        {[roles.fond, roles.accent_doux, roles.accent, roles.accent2, roles.texte].map((c, n) => <span key={n} className="flex-1" style={{ background: c }} />)}
-      </div>
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-        {(["fond", "accent"] as const).map((r) => (
-          <Case key={r} checked={r in roles_imposes} onChange={(e) => {
-              const { [r]: _, ...reste } = roles_imposes;
-              if (e.target.checked) fixer(r, roles[r]);
-              else modifier({ roles_imposes: reste });
-            }}>
-            Choisir {r === "fond" ? "le fond" : "l'accent"}
-            {roles_imposes[r] && <input type="color" aria-label={`Couleur imposée : ${r}`} value={roles_imposes[r]} onChange={(e) => fixer(r, e.target.value)} className="size-8 cursor-pointer bg-transparent" />}
-          </Case>
-        ))}
+      <div className="mt-3 space-y-3">
+        <Ligne titre="Les tiennes">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {couleurs.map((c, n) => (
+              <span key={n} className="flex items-center rounded-full border border-outline-variant pl-3">
+                <label className="flex cursor-pointer items-center gap-2 py-1.5">
+                  <input type="color" value={c} onChange={(e) => colorer(couleurs.map((x, i) => (i === n ? e.target.value : x)))} className={NUANCIER} />
+                  {PLACES[n]}
+                </label>
+                <button type="button" aria-label={`Retirer la couleur ${PLACES[n]!.toLowerCase()}`} onClick={() => colorer(couleurs.filter((_, i) => i !== n))} className="px-3 py-1.5 text-on-surface-variant">×</button>
+              </span>
+            ))}
+            {couleurs.length < 3 && <Pastille type="button" etat="proposee" onClick={() => colorer([...couleurs, NOUVELLE])}>+ Ajouter</Pastille>}
+            <Pastille en="label" etat="proposee" className="cursor-pointer">Prendre celles d'une photo<input type="file" accept="image/*" onChange={depuisPhoto} className="sr-only" /></Pastille>
+          </div>
+        </Ligne>
+
+        <LigneReglage
+          nom="mode" marque={m} possibles={possibles} modifier={modifier}
+          autre={{
+            retenu: fondFixe,
+            choix: (
+              <Pastille en="label" etat={fondFixe ? "cochee" : "libre"} className="flex cursor-pointer items-center gap-2">
+                <input type="color" aria-label={fondFixe ? "Fond : ta couleur, retenue" : "Fond : ta couleur"} value={roles.fond} onChange={(e) => fixerFond(e.target.value)} className={NUANCIER} />
+                Ta couleur
+              </Pastille>
+            ),
+          }}
+        />
+
+        <LigneReglage nom="variante" marque={m} possibles={possibles} modifier={modifier} />
+
+        <Ligne titre="Résultat">
+          <div role="img" aria-label="Les couleurs de tes récaps" className="flex h-8 overflow-hidden rounded-lg border border-outline-variant">
+            {[roles.fond, roles.accent_doux, roles.accent, roles.accent2, roles.texte].map((c, n) => <span key={n} className="flex-1" style={{ background: c }} />)}
+          </div>
+        </Ligne>
       </div>
     </Carte>
   );

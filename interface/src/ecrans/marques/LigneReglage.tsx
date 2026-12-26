@@ -1,0 +1,40 @@
+import type { ReactNode } from "react";
+import { REGLAGES, type Marque } from "@/api/visuels";
+import { Pastille } from "@/bibliotheque/Pastille";
+import { choisir } from "./choix";
+
+/** Un nom à gauche, ses choix à droite. */
+export const Ligne = ({ titre, children }: { titre: string; children: ReactNode }) => (
+  <div role="group" aria-label={titre} className="text-sm sm:grid sm:grid-cols-[6rem_1fr] sm:gap-x-4">
+    <p aria-hidden="true" className="py-1.5 font-medium">{titre}</p>
+    <div>{children}</div>
+  </div>
+);
+
+type Props = {
+  nom: string;
+  marque: Marque;
+  possibles: Record<string, string[]>;
+  modifier: (x: Partial<Marque>) => void;
+  /** Un choix de plus, après ceux de la liste. S'il est retenu, aucun autre ne l'est. */
+  autre?: { choix: ReactNode; retenu: boolean };
+};
+
+/** Un réglage, avec tous ses choix visibles, et le passage du texte d'où l'IA l'a tiré. */
+export function LigneReglage({ nom, marque: m, possibles, modifier, autre }: Props) {
+  const [titre, valeurs] = REGLAGES[nom]!;
+  const ordre = Object.keys(valeurs);
+  const o = m.verrouilles.includes(nom) || autre?.retenu ? undefined : m.origines[nom];
+  return (
+    <Ligne titre={titre}>
+      <div className="flex flex-wrap gap-1.5">
+        {[...possibles[nom]!].sort((a, b) => ordre.indexOf(a) - ordre.indexOf(b)).map((v) => {
+          const retenu = !autre?.retenu && m.reglages[nom] === v;
+          return <Pastille key={v} type="button" aria-pressed={retenu} etat={retenu ? "cochee" : "libre"} onClick={() => modifier(choisir(m, nom, v))}>{valeurs[v] ?? v}</Pastille>;
+        })}
+        {autre?.choix}
+      </div>
+      {o?.d_apres ? <p className="mt-1 text-on-surface-variant">D'après « {o.d_apres} »</p> : o?.origine === "deduit" && <p className="mt-1 text-on-surface-variant">Interprété par l'IA</p>}
+    </Ligne>
+  );
+}

@@ -35,7 +35,7 @@ De là viennent les **rôles** : fond, texte, accent, accent doux, et la couleur
 
 **À savoir** : la couleur choisie est ajustée pour rester lisible. En `fidele`, elle se retrouve telle quelle ou presque dans l'accent, mais pas partout. L'écran le montre tout de suite.
 
-Le créateur peut **imposer** un rôle, par exemple un fond crème. L'app vérifie alors le contraste (4,5 au moins) et propose la nuance lisible la plus proche s'il est insuffisant.
+Le créateur peut **imposer** le fond, par exemple crème : l'app en déduit s'il est clair ou sombre. Un modèle livré peut imposer d'autres rôles. L'app vérifie alors le contraste (4,5 au moins) et propose la nuance lisible la plus proche s'il est insuffisant.
 
 ## 2. Les réglages déduits du texte
 
@@ -111,7 +111,7 @@ Tout se voit en direct sur trois scènes d'exemple : un titre, une photo, un chi
 |---|---|
 | Partir d'un modèle | tout le style est remplacé, sauf le nom |
 | Changer un réglage | l'app note qu'il l'a choisi lui-même (`verrouilles`), sans rien lui demander : l'IA n'y touche plus |
-| Choisir un fond clair ou sombre | le fond fixé par un modèle est oublié |
+| Choisir un fond clair, sombre, ou une couleur à soi | un seul des trois à la fois |
 | « Demander à l'IA » | elle change le reste, puis l'écran dit ce qui a changé et ce qu'elle a gardé. On peut annuler, ou lui laisser revoir aussi ses choix |
 | Dupliquer | une variante, sans toucher à l'original |
 

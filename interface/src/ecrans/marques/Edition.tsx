@@ -9,9 +9,10 @@ import { Etiquette, Saisie } from "@/bibliotheque/Champs";
 import { Apercu } from "@/communs/Apercu";
 import { palette } from "@/communs/palette";
 import { Ambiance } from "./Ambiance";
+import { sansFondFixe, sceneOuVoir } from "./choix";
 import { Couleurs } from "./Couleurs";
 import { Modeles } from "./Modeles";
-import { ReglagesMarque, sansFondFixe } from "./ReglagesMarque";
+import { ReglagesMarque } from "./ReglagesMarque";
 import type { Remplacement } from "./Remplace";
 
 type Props = {
@@ -32,6 +33,7 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
   const [remplacement, setRemplacement] = useState<Remplacement>();
   const [questions, setQuestions] = useState<string[]>([]);
   const [html, setHtml] = useState("");
+  const [scene, setScene] = useState<{ rang: number }>();
   const { message, setMessage, enCours, agir } = useAction();
   const { message: refus, enCours: enDemande, agir: demanderUneFois } = useAction();
   const actuelle = useRef(m);
@@ -53,6 +55,7 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
   /** Une retouche. On ne peut plus annuler ce qui l'a précédée : ça l'effacerait. */
   const modifier = (x: Partial<Marque>) => {
     setM((avant) => ({ ...avant, ...x }));
+    if (x.reglages || x.roles_imposes) setScene(sceneOuVoir(m, x));
     setRemplacement(undefined);
   };
   const annuler = () => {
@@ -62,6 +65,7 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
 
   const partirDe = ({ id: _, nom: __, fourni: ___, ...contenu }: Marque) => {
     modifier(contenu);
+    setScene(undefined);
     setQuestions([]);
   };
 
@@ -83,6 +87,7 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
       ...(changes.includes("mode") && { roles_imposes: sansFondFixe(avant.roles_imposes) }),
     });
     setQuestions(r.questions);
+    setScene(undefined);
     setRemplacement({
       texte: quoi ? `L'IA a changé : ${quoi}.` : "L'IA n'a changé aucun réglage.",
       gardes: enumerer(Object.keys(gardes)),
@@ -151,7 +156,7 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
             ecrire={(texte) => setM((x) => ({ ...x, texte }))}
             moteurs={moteurs} demander={demander} enCours={enDemande} refus={refus} questions={questions} remplacement={remplacement} annuler={annuler}
           />
-          <Couleurs marque={m} roles={roles} modifier={modifier} dire={setMessage} />
+          <Couleurs marque={m} roles={roles} possibles={possibles} modifier={modifier} dire={setMessage} />
           <ReglagesMarque marque={m} possibles={possibles} modifier={modifier} />
           <Carte>
             <Etiquette>Nom de la signature<Saisie value={m.nom} maxLength={60} onChange={(e) => modifier({ nom: e.target.value })} /></Etiquette>
@@ -167,7 +172,7 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
         <div className="order-1 md:order-2">
           {/* Sous la barre du haut, et jamais plus haut que la fenêtre : on le voit en entier. */}
           <div className="mx-auto md:sticky md:top-24 md:max-w-[calc((100dvh-7rem)*9/16)]">
-            {html && <Apercu titre="Aperçu de la signature" html={html} />}
+            {html && <Apercu titre="Aperçu de la signature" html={html} scene={scene} />}
           </div>
         </div>
       </div>

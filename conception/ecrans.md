@@ -102,7 +102,7 @@ Dans les réglages : ce que le créateur veut faire chercher en plus de `liens.m
 - **Tester**, au bout de la ligne du titre, dès qu'une demande existe : on coche les demandes, on ajoute des photos ou un texte, et ce que l'IA trouve s'affiche sous chacun, demande par demande. Rien n'est gardé
 - **La règle** : quand le noter, quand ne pas le noter, et ce qu'il faut préciser (« dis lequel », « dis avec qui »). Elle part telle quelle vers le modèle, noms masqués
 - Où chercher (photos ou textes), au sujet d'une personne ou du tout. Ces choix sont figés dès que la demande a servi
-- Quelques mots pour le dire, lus après un prénom dans la relecture et les histoires
+- **Son nom**, en premier : quelques mots lus après un prénom dans la relecture et les histoires. L'exemple dessous montre la phrase pendant qu'on écrit. S'il est déjà pris, l'app dit si c'est par elle ou par une autre demande
 - À confirmer dans la relecture, sauf choix contraire
 
 ## Choisir une IA

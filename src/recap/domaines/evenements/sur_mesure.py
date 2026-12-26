@@ -99,8 +99,12 @@ def _lire(c: sqlite3.Connection, id_: str) -> dict:
 
 
 def _verifier(c: sqlite3.Connection, f: Fiche, sauf: str | None = None) -> None:
-    if any(t["libelle"].casefold() == f.libelle.casefold() for t in c.execute("SELECT libelle FROM type_lien WHERE actif = 1 AND id IS NOT ?", (sauf,))):
-        raise LienRefuse("Un lien porte déjà ce nom.")
+    pris = next((t for t in c.execute("SELECT libelle, cree_le FROM type_lien WHERE actif = 1 AND id IS NOT ?", (sauf,))
+                 if t["libelle"].casefold() == f.libelle.casefold()), None)
+    if pris and pris["cree_le"]:
+        raise LienRefuse(f"Tu as déjà une demande « {pris['libelle']} ». Donne un autre nom à celle-ci.")
+    if pris:
+        raise LienRefuse(f"L'app repère déjà « {pris['libelle']} » sans qu'on lui demande. Si tu veux autre chose, donne un autre nom à ta demande.")
 
 
 # ---- D'une conversation à une fiche : le contrat decrire_lien/1 ----

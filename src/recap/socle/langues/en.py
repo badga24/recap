@@ -34,7 +34,9 @@ TEXTES = {
     "Il manque la précision.": "The detail is missing.",
     "La précision est trop longue : {} caractères au plus.": "The detail is too long: {} characters at most.",
     "Une citation doit être dans l'anecdote, mot pour mot.": "A quote must appear in the anecdote, word for word.",
-    "Un lien porte déjà ce nom.": "A tag already has this name.",
+    "Tu as déjà une demande « {} ». Donne un autre nom à celle-ci.": "You already have a request called “{}”. Give this one another name.",
+    "L'app repère déjà « {} » sans qu'on lui demande. Si tu veux autre chose, donne un autre nom à ta demande.":
+        "The app already spots “{}” without being asked. If you want something else, give your request another name.",
     "Choisis un modèle que l'app peut appeler elle-même.": "Choose a model that the app can call itself.",
     "Ce lien a déjà servi : on ne peut plus changer où il se cherche, ni ce dont il parle. Crée-en un autre.":
         "This tag has already been used: you can't change where it's searched, or what it's about. Create another one.",

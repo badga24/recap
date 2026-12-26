@@ -6,8 +6,18 @@ type Props = { fiche: FicheSurMesure; changer: (x: Partial<FicheSurMesure>) => v
 
 /** La fiche à la main. « fige » : elle a déjà servi, où chercher et au sujet de quoi ne changent plus. */
 export function ChampsSurMesure({ fiche, changer, fige }: Props) {
+  // Le nom est lu à la suite d'un prénom, dans la relecture et les histoires : l'exemple le montre pendant qu'on l'écrit.
+  const [sujet, exemple] = fiche.concerne === "personne" ? ["Karim", t("porte un déguisement")]
+    : fiche.source === "image" ? [t("Cette image"), t("montre un gâteau")] : [t("Ce texte"), t("raconte une blague")];
   return (
     <div className="space-y-3">
+      <div>
+        <Etiquette>
+          {t("Nom de la demande")}
+          <Saisie required maxLength={60} autoComplete="off" value={fiche.libelle} onChange={(e) => changer({ libelle: e.target.value })} placeholder={exemple} aria-describedby="aide-nom" />
+        </Etiquette>
+        <p id="aide-nom" className="text-sm text-on-surface-variant wrap-anywhere">{t("Se lira : « {phrase} »", { phrase: `${sujet} ${fiche.libelle.trim() || exemple}` })}</p>
+      </div>
       <div>
         <Etiquette>
           {t("Ce que l'IA doit repérer")}
@@ -42,11 +52,6 @@ export function ChampsSurMesure({ fiche, changer, fige }: Props) {
         </Etiquette>
       </fieldset>
       {fige && <p className="text-sm text-on-surface-variant">{t("Où chercher et au sujet de quoi ne changent plus : cette demande a déjà servi.")}</p>}
-      <Etiquette>
-        {fiche.concerne === "personne" ? t("Le dire en quelques mots, après un prénom")
-          : fiche.source === "image" ? t("Le dire en quelques mots, après « l'image »") : t("Le dire en quelques mots, après « le texte »")}
-        <Saisie required maxLength={60} autoComplete="off" value={fiche.libelle} onChange={(e) => changer({ libelle: e.target.value })} placeholder={t("porte un déguisement")} />
-      </Etiquette>
     </div>
   );
 }

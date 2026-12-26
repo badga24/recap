@@ -41,6 +41,16 @@ def test_fiche_refusee(client, change):
     assert client.post("/api/liens-sur-mesure", json=FICHE | change).status_code == 422
 
 
+def test_un_nom_deja_pris_dit_par_qui(client):
+    id_ = ajouter(client)
+    refus = lambda nom: client.post("/api/liens-sur-mesure", json=FICHE | {"libelle": nom}).json()["detail"]
+    assert refus("Danse").startswith("L'app repère déjà « danse »")
+    assert refus("Porte un déguisement").startswith("Tu as déjà une demande « porte un déguisement »")
+    assert client.put(f"/api/liens-sur-mesure/{id_}", json=FICHE).status_code == 204  # le sien ne gêne pas
+    client.put("/api/langue", json={"langue": "en"})
+    assert refus("danse") == "The app already spots “dances” without being asked. If you want something else, give your request another name."
+
+
 def test_seul_le_nouveau_est_cherche_sur_des_photos_deja_vues(client, photos, modele):  # noqa: F811
     lancer(client, ["activites"])
     nommer(client)

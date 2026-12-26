@@ -10,7 +10,7 @@ export const SECTIONS = {
   tons: t("Tons"),
   reperer: t("Repérer autre chose"),
   modeles: t("Reconnaître les visages"),
-  wifi: t("Sur ton téléphone"),
+  wifi: t("Sur un autre appareil"),
   apparence: t("Apparence"),
   langue: t("Langue"),
 };

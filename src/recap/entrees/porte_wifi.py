@@ -84,7 +84,7 @@ def _page(langue: str) -> str:
     """Tout est dans la page : un appareil sans accès ne peut rien charger d'autre. Les couleurs sont celles de l'image de marque."""
     textes = {
         "TITRE": langues.dire("Ouvrir Recap sur cet appareil", langue),
-        "AIDE": langues.dire("Sur l'ordinateur, ouvre les réglages de Recap, puis « Sur ton téléphone ». Scanne le QR code, ou recopie le code ici.", langue),
+        "AIDE": langues.dire("Sur l'ordinateur où Recap est installé, ouvre les réglages, puis « Sur un autre appareil ». Scanne le QR code, ou recopie le code ici.", langue),
         "CODE": langues.dire("Code", langue),
         "ENTRER": langues.dire("Entrer", langue),
         "PANNE": langues.dire("L'ordinateur ne répond pas. Vérifie que Recap y est ouvert, et que les deux appareils sont sur le même wifi.", langue),

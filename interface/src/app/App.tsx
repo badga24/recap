@@ -21,7 +21,7 @@ import { CouperApp } from "./CouperApp";
 type Numeros = [number, number];
 
 /** Ce qui est ouvert est dans l'adresse (#/evenements/3/liens/12) : le bouton retour du navigateur marche. */
-const ECRANS: [RegExp, (n: Numeros) => ReactNode][] = [
+const ECRANS: [RegExp, (n: Numeros, mot?: string) => ReactNode][] = [
   [/^evenements\/(\d+)$/, ([e]) => <PageEvenement key={e} id={e} />],
   [/^evenements\/(\d+)\/liens\/(\d+)$/, ([e, x]) => <PageLiens key={e} evenement={e} extrait={x} />],
   [/^evenements\/(\d+)\/analyse$/, ([e]) => <PageAnalyse key={e} id={e} />],
@@ -31,19 +31,19 @@ const ECRANS: [RegExp, (n: Numeros) => ReactNode][] = [
   [/^recaps\/(\d+)\/visuel\/(\d+)$/, ([r, p]) => <PageVisuel key={`${r}-${p}`} recap={r} personne={p || null} />],
   [/^marques\/(\d+)$/, ([m]) => <PageMarque id={m} />],
   [/^histoires\/(\d+)$/, ([h]) => <PageHistoire key={h} id={h} />],
-  [/^reglages$/, () => <PageReglages />],
+  [/^reglages(?:\/([a-z-]+))?$/, (_, section) => <PageReglages section={section} />],
   [/^personnes\/(\d+)$/, ([p]) => <PagePersonne key={p} id={p} />],
 ];
 
 /** Les écrans en deux colonnes. Les autres se lisent de haut en bas, sur une colonne. */
-const LARGES = /^marques\//;
+const LARGES = /^(marques|reglages)(\/|$)/;
 
 const lireAdresse = () => location.hash.replace(/^#\/?/, "");
 
 const ecran = (adresse: string) => {
   for (const [forme, afficher] of ECRANS) {
     const trouve = forme.exec(adresse);
-    if (trouve) return afficher(trouve.slice(1).map(Number) as Numeros);
+    if (trouve) return afficher(trouve.slice(1).map(Number) as Numeros, trouve[1]);
   }
   return null;
 };

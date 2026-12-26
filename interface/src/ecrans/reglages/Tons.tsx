@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from "react";
 import { recits, type Ton } from "@/api/recaps";
 import { useAction } from "@/api/useAction";
-import { useDonnees } from "@/api/useDonnees";
+import type { useDonnees } from "@/api/useDonnees";
+import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Etiquette, Saisie, Zone } from "@/bibliotheque/Champs";
+import { Section } from "./Section";
 
 /** Les façons de raconter. Celles de l'app se copient, les tiennes se modifient. */
-export function Tons() {
-  const { donnees = [], recharger } = useDonnees(recits.tons);
+export function Tons({ suivi: { donnees = [], erreur, recharger } }: { suivi: ReturnType<typeof useDonnees<Ton[]>> }) {
   const [ouvert, setOuvert] = useState<{ id: number | null; nom: string; contenu: string }>();
   const { message, enCours, agir } = useAction();
 
@@ -27,8 +28,8 @@ export function Tons() {
   });
 
   return (
-    <section aria-labelledby="tons">
-      <h3 id="tons" className="text-lg titre">Tons</h3>
+    <Section id="tons" explication="La façon de raconter tes histoires. Copie un ton de l'app pour en faire le tien.">
+      <Alerte reessayer={recharger}>{erreur}</Alerte>
       <ul className="mt-3 space-y-2">
         {donnees.map((t) => (
           <Carte en="li" key={t.id} className="flex flex-wrap items-center justify-between gap-2">
@@ -51,6 +52,6 @@ export function Tons() {
         </Carte>
       )}
       <p role="status" className="text-sm text-error">{message}</p>
-    </section>
+    </Section>
   );
 }

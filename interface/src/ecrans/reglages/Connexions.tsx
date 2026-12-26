@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { commande, portes, type Acces, type Accueil, type Connexion } from "@/api/connexions";
 import { useAction } from "@/api/useAction";
-import { useDonnees } from "@/api/useDonnees";
+import type { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
@@ -9,17 +9,13 @@ import { Etiquette, Liste, Saisie } from "@/bibliotheque/Champs";
 import { Copier } from "@/bibliotheque/Copier";
 import { AdresseEnLigne } from "@/communs/AdresseEnLigne";
 import { moment } from "@/communs/textes";
+import { Section } from "./Section";
 
 /** Les IA qui viennent chercher le travail elles-mêmes. */
-export function Connexions() {
-  const { donnees, erreur, recharger } = useDonnees(portes.lister);
+export function Connexions({ suivi: { donnees, erreur, recharger } }: { suivi: ReturnType<typeof useDonnees<Accueil>> }) {
   const [acces, setAcces] = useState<{ nom: string; enLigne: boolean } & Acces>();
   return (
-    <section aria-labelledby="connexions">
-      <h3 id="connexions" className="text-lg titre">Relier ton IA</h3>
-      <p className="mt-1 text-sm text-on-surface-variant">
-        Une app comme Claude Code ou ChatGPT vient chercher le travail et le rend, dans ta propre conversation. Elle ne voit que les sessions que tu lui confies, sans aucun prénom.
-      </p>
+    <Section id="ia" explication="Une app comme Claude Code ou ChatGPT vient chercher le travail et le rend, dans ta propre conversation. Elle ne voit que les sessions que tu lui confies, sans aucun prénom.">
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {donnees && (
         <div className="mt-3 space-y-3">
@@ -35,7 +31,7 @@ export function Connexions() {
           <AdresseEnLigne exterieur={donnees.exterieur} apres={recharger} />
         </div>
       )}
-    </section>
+    </Section>
   );
 }
 

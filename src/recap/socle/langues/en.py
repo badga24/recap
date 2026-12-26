@@ -273,8 +273,8 @@ TEXTES = {
     "L'accès par le wifi n'a pas pu s'ouvrir. Réessaie dans un instant.": "Wi-Fi access couldn't be opened. Try again in a moment.",
     "Un appareil": "A device",
     "Ouvrir Recap sur cet appareil": "Open Recap on this device",
-    "Sur l'ordinateur, ouvre les réglages de Recap, puis « Sur ton téléphone ». Scanne le QR code, ou recopie le code ici.":
-        "On the computer, open the Recap settings, then “On your phone”. Scan the QR code, or type the code here.",
+    "Sur l'ordinateur où Recap est installé, ouvre les réglages, puis « Sur un autre appareil ». Scanne le QR code, ou recopie le code ici.":
+        "On the computer where Recap is installed, open the settings, then “On another device”. Scan the QR code, or type the code here.",
     "Code": "Code",
     "Entrer": "Enter",
     "L'ordinateur ne répond pas. Vérifie que Recap y est ouvert, et que les deux appareils sont sur le même wifi.":

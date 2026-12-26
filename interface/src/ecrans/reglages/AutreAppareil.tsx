@@ -10,7 +10,7 @@ import { t } from "@/langues";
 import { Section } from "./Section";
 
 /** L'app sur un autre appareil du même wifi : fermée par défaut, et refermée quand on coupe l'app. */
-export function SurTelephone({ suivi: { donnees: acces, erreur, recharger } }: { suivi: ReturnType<typeof useDonnees<AccesWifi>> }) {
+export function AutreAppareil({ suivi: { donnees: acces, erreur, recharger } }: { suivi: ReturnType<typeof useDonnees<AccesWifi>> }) {
   const { message, enCours, agir } = useAction();
   const faire = (action: () => Promise<unknown>) => agir(async () => {
     await action();
@@ -20,7 +20,7 @@ export function SurTelephone({ suivi: { donnees: acces, erreur, recharger } }: {
   return (
     <Section
       id="wifi"
-      explication={t("Pour ouvrir Recap depuis un autre appareil relié au même wifi.")}
+      explication={t("Un téléphone, une tablette ou un autre ordinateur, relié au même wifi.")}
       aide={t("Tu y retrouves tout ce qui est ici, et tu peux y déposer des photos. Relier une IA, ouvrir l'adresse en ligne et couper l'app se font seulement sur cet ordinateur.")}
     >
       <Alerte reessayer={recharger}>{erreur}</Alerte>
@@ -38,8 +38,8 @@ export function SurTelephone({ suivi: { donnees: acces, erreur, recharger } }: {
               <div className="mt-4 grid gap-5 sm:grid-cols-[12rem_1fr]">
                 <img src={`data:image/svg+xml,${encodeURIComponent(acces.qr!)}`} alt={t("QR code pour ouvrir Recap")} className="size-48 rounded-lg" />
                 <div className="min-w-0">
-                  <p className="text-sm">{t("Scanne ce code avec l'appareil photo du téléphone. Il change dès qu'il a servi.")}</p>
-                  <Copier nom={t("Ou ouvre cette adresse")} texte={acces.adresse!} />
+                  <p className="text-sm">{t("Avec un téléphone ou une tablette, scanne ce code. Il change dès qu'il a servi.")}</p>
+                  <Copier nom={t("Sur un ordinateur, ouvre cette adresse")} texte={acces.adresse!} />
                   <p className="mt-3 text-sm">{t("et donne ce code")}</p>
                   <p className="font-mono text-xl tracking-widest select-all">{acces.code}</p>
                 </div>

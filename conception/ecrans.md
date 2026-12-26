@@ -9,7 +9,7 @@ Accueil ─► Événement ─► Analyse ─► Personnes ─► Relecture ─�
    │           │                                               │
    │           └── fichiers, anecdotes                         └── histoire, visuel
    └── Signature
-Réglages : IA reliées, signature, tons, repérer autre chose, reconnaissance des visages, sur ton téléphone, apparence, langue ─► Tes données et les IA
+Réglages : IA reliées, signature, tons, repérer autre chose, reconnaissance des visages, sur un autre appareil, apparence, langue ─► Tes données et les IA
 ```
 
 ## 1. Accueil
@@ -86,7 +86,7 @@ L'app rappelle que la personne qui reçoit peut le transmettre.
 
 Avertissement affiché pendant une session : « Garde l'ordinateur allumé et sorti de veille. Si ça coupe, rien n'est perdu : la session reprendra. »
 
-**Sur ton téléphone** : un bouton pour ouvrir l'accès par le wifi, puis un QR code, et l'adresse avec son code pour qui ne peut pas scanner. Dessous, les appareils connectés, chacun avec **Couper**. Sur le téléphone, ce qui se fait seulement sur l'ordinateur n'est pas proposé.
+**Sur un autre appareil** : un bouton pour ouvrir l'accès par le wifi, puis un QR code, et l'adresse avec son code pour qui ne peut pas scanner. Dessous, les appareils connectés, chacun avec **Couper**. Sur l'autre appareil, ce qui se fait seulement sur l'ordinateur n'est pas proposé.
 
 ## 11. Signature
 La façon qu'a le créateur de laisser sa signature personnelle sur ses récaps : on y accède depuis l'accueil. Dans le code et les autres documents, c'est une **marque**. Les nouveaux visuels portent la sienne d'office.

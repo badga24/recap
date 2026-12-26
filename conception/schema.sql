@@ -177,7 +177,7 @@ CREATE TABLE guide (
   type    TEXT NOT NULL,          -- [code] 'ton', 'marque'
   nom     TEXT NOT NULL,
   contenu TEXT NOT NULL,          -- texte libre
-  reglages TEXT NOT NULL DEFAULT '{}', -- JSON : couleurs, formes, mouvement... et ce qui est verrouillé
+  reglages TEXT NOT NULL DEFAULT '{}', -- JSON : couleurs, formes, mouvement... et ce qu'il a choisi lui-même
   fourni  INTEGER NOT NULL DEFAULT 0, -- 1 = livré avec l'app
   UNIQUE (type, nom)
 );

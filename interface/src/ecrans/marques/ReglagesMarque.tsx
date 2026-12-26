@@ -1,34 +1,25 @@
 import { REGLAGES, type Marque } from "@/api/visuels";
 import { Carte } from "@/bibliotheque/Carte";
-import { Case, Etiquette, Liste, Saisie, Zone } from "@/bibliotheque/Champs";
+import { Etiquette, Saisie, Zone } from "@/bibliotheque/Champs";
+import { LigneReglage } from "./LigneReglage";
 
 type Props = { marque: Marque; possibles: Record<string, string[]>; modifier: (x: Partial<Marque>) => void };
 
-/** Les douze réglages. Changer l'un d'eux le verrouille : une déduction n'y touche plus. */
+/** Ceux qui changent le plus l'allure. Les autres s'ouvrent à la demande ; le fond et la palette sont avec les couleurs. */
+const PREMIERS = ["formes", "photos", "titres", "mouvement"];
+const AUTRES = Object.keys(REGLAGES).filter((n) => !["mode", "variante", ...PREMIERS].includes(n));
+
 export function ReglagesMarque({ marque: m, possibles, modifier }: Props) {
-  const verrouiller = (nom: string, oui: boolean) => (oui ? [...new Set([...m.verrouilles, nom])] : m.verrouilles.filter((n) => n !== nom));
+  const ligne = (nom: string) => <LigneReglage key={nom} nom={nom} marque={m} possibles={possibles} modifier={modifier} />;
   return (
     <>
-      <Carte en="fieldset">
-        <legend className="sr-only">Réglages</legend>
-        <p className="titre">Réglages</p>
-        <div className="mt-2 grid gap-x-4 gap-y-3 sm:grid-cols-2">
-          {Object.entries(REGLAGES).map(([nom, [titre, valeurs]]) => {
-            const o = m.origines[nom];
-            const fixe = m.verrouilles.includes(nom);
-            return (
-              <div key={nom} className="text-sm">
-                <label>
-                  {titre}
-                  <Liste value={m.reglages[nom]} onChange={(e) => modifier({ reglages: { ...m.reglages, [nom]: e.target.value }, verrouilles: verrouiller(nom, true) })}>
-                    {possibles[nom]!.map((v) => <option key={v} value={v}>{valeurs[v] ?? v}</option>)}
-                  </Liste>
-                </label>
-                <Case className="mt-1 text-on-surface-variant" checked={fixe} onChange={(e) => modifier({ verrouilles: verrouiller(nom, e.target.checked) })}>{fixe ? "Verrouillé" : o?.d_apres ? `D'après « ${o.d_apres} »` : o?.origine === "deduit" ? "Interprété" : "Verrouiller"}</Case>
-              </div>
-            );
-          })}
-        </div>
+      <Carte>
+        <h3 className="titre">Style</h3>
+        <div className="mt-3 space-y-3">{PREMIERS.map(ligne)}</div>
+        <details className="mt-4">
+          <summary className="cursor-pointer text-sm">Les {AUTRES.length} autres réglages</summary>
+          <div className="mt-3 space-y-3">{AUTRES.map(ligne)}</div>
+        </details>
       </Carte>
       <Carte en="details">
         <summary className="cursor-pointer titre">Pour la mise en scène et les dessins</summary>

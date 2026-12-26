@@ -6,6 +6,7 @@ import { useDonnees } from "@/api/useDonnees";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Case, Etiquette, Liste, Saisie } from "@/bibliotheque/Champs";
+import { nomDuMoteur } from "@/communs/textes";
 
 type Props = {
   recap: Pick<RecapOuvert, "id" | "histoires">;
@@ -60,7 +61,7 @@ export function FormulaireRaconter({ recap, apres, depuis }: Props) {
           Modèle
           <Liste value={moteur} onChange={(e) => setMoteur(Number(e.target.value))}>
             <option value={0}>À choisir</option>
-            {donnees.moteurs.map((m) => <option key={m.id} value={m.id} disabled={!m.pret}>{m.nom}{m.en_ligne ? " (en ligne)" : ""}{m.pret ? "" : ` : ${m.detail.toLowerCase()}`}</option>)}
+            {donnees.moteurs.map((m) => <option key={m.id} value={m.id} disabled={!m.pret}>{nomDuMoteur(m)}</option>)}
           </Liste>
         </Etiquette>
       </div>

@@ -11,7 +11,7 @@ import { Etiquette, Liste } from "@/bibliotheque/Champs";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { CarteSession } from "@/communs/CarteSession";
 import { Etapes } from "@/communs/Etapes";
-import { environ } from "@/communs/textes";
+import { environ, nomDuMoteur } from "@/communs/textes";
 import { AvantEnvoi } from "./AvantEnvoi";
 
 /** Une ligne par famille de liens : où on en est, avec quel modèle, et le bouton pour lancer. */
@@ -88,7 +88,7 @@ export function PageAnalyse({ id }: { id: number }) {
                       <option value={0}>Pas maintenant</option>
                       {capables.map((x) => (
                         <option key={x.id} value={x.id} disabled={!x.pret}>
-                          {x.nom}{x.en_ligne ? " (en ligne)" : ""}{x.pret ? "" : ` : ${x.detail.toLowerCase()}`}
+                          {nomDuMoteur(x)}
                         </option>
                       ))}
                     </Liste>

@@ -88,9 +88,9 @@ La façon qu'a le créateur de laisser sa signature personnelle sur ses récaps 
 
 Une seule page, dans l'ordre où on s'en sert : d'où on part, puis ce qu'on retouche. En haut à droite, **Enregistrer** reste à l'écran quand on descend.
 
-- **Modèles** : un clic donne tout un style
+- **Ambiance** : un texte libre, et « Demander à l'IA » juste dessous. L'écran dit ce qu'elle a changé, et ce qu'elle a gardé parce que le créateur l'avait choisi lui-même. À côté, **Partir d'un modèle** ouvre une fenêtre : un modèle remplit toute la page, et on peut annuler
+- **Mise en scène et dessins** : l'univers, ce qu'on dessine autour, ce qu'il faut éviter. Toujours visible, car le résultat en dépend. L'écran le dit quand les dessins sont coupés, et propose de les activer
 - **Couleurs** : en choisir une à trois, ou prendre celles d'une photo. Au même endroit : le **fond** (clair, sombre, ou une couleur à soi), la palette, et le résultat
-- **Ambiance** : un texte libre, et « Demander à l'IA » juste dessous. L'écran dit ce qu'elle a changé, et ce qu'elle a gardé parce que le créateur l'avait choisi lui-même
 - **Style** : d'abord ce qui se voit partout (texte, espace, matière). Puis quatre **aperçus** côte à côte, avec leurs choix juste dessous : titres, photos, formes et décors, mouvement. Celui du mouvement se joue quand on y touche. Chaque réglage montre tous ses choix, et le passage du texte qui l'explique
 - Nom, dupliquer et supprimer en bas, loin d'Enregistrer
 

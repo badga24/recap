@@ -1,3 +1,5 @@
+import type { Moteur } from "@/api/analyse";
+
 const enDate = (d: string) =>
   new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
@@ -22,6 +24,10 @@ export const duree = (ms: number) => {
 };
 
 export const nomComplet = ({ prenom, nom }: { prenom: string; nom: string | null }) => (nom ? `${prenom} ${nom}` : prenom);
+
+/** Une IA dans une liste de choix. Claude Code ou Codex sont installés ici : « en ligne » ferait croire le contraire. Ce qu'ils reçoivent est écrit dans « Tes données ». */
+export const nomDuMoteur = (m: Moteur) =>
+  `${m.nom}${m.en_ligne && m.genre !== "commande" ? " (en ligne)" : ""}${m.pret ? "" : ` : ${m.detail.toLowerCase()}`}`;
 
 export const enListe = (mots: string[]) => new Intl.ListFormat("fr-FR").format(mots);
 

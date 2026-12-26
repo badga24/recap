@@ -27,6 +27,7 @@ export type Moteur = {
   nom: string;
   genre: "local" | "commande" | "api" | "mcp";
   travaux: Record<string, number | null>; // travail -> millisecondes par extrait, si on l'a mesuré
+  defaut_pour: string[]; // les travaux où il est proposé d'avance : le dernier utilisé
   pret: boolean;
   detail: string;
   en_ligne: boolean;

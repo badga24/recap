@@ -1,7 +1,7 @@
 import type { Moteur, Session } from "@/api/analyse";
 
 const local: Moteur = {
-  id: 1, nom: "MediaPipe", genre: "local", travaux: { expressions: 40 }, pret: true, detail: "Prêt", en_ligne: false,
+  id: 1, nom: "MediaPipe", genre: "local", travaux: { expressions: 40 }, defaut_pour: [], pret: true, detail: "Prêt", en_ligne: false,
   modele: null, protocole: null, adresse: null, installation: null,
 };
 

@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, StringConstraints, model_validator
 
 from recap.communs.extraits import chemin_image
-from recap.domaines.evenements import groupe, liens, matiere
+from recap.domaines.evenements import groupe, liens, matiere, sur_mesure
 from recap.domaines.visuels import films
 from recap.entrees.routes.commun import Base, Donnees, Langue
 from recap.socle import images
@@ -188,6 +188,28 @@ def supprimer_anecdote(id_: int, c: Base):
 def familles(c: Base, langue: Langue):
     return [{**f, "nom": traduire(f["nom"], langue), "types": [{**t, "libelle": traduire(t["libelle"], langue)} for t in f["types"]]}
             for f in liens.catalogue(c)]
+
+
+# ---- Liens ajoutés par le créateur ----
+
+@routes.get("/liens-sur-mesure")
+def liens_sur_mesure(c: Base):
+    return sur_mesure.lister(c)
+
+
+@routes.post("/liens-sur-mesure", status_code=201)
+def ajouter_lien_sur_mesure(f: sur_mesure.Fiche, c: Base):
+    return {"id": sur_mesure.ajouter(c, f)}
+
+
+@routes.put("/liens-sur-mesure/{id_}", status_code=204)
+def modifier_lien_sur_mesure(id_: str, f: sur_mesure.Fiche, c: Base):
+    sur_mesure.modifier(c, id_, f)
+
+
+@routes.delete("/liens-sur-mesure/{id_}", status_code=204)
+def supprimer_lien_sur_mesure(id_: str, c: Base):
+    sur_mesure.supprimer(c, id_)
 
 
 @routes.get("/evenements/{id_}/extraits")

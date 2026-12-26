@@ -30,7 +30,7 @@ def restantes(c: sqlite3.Connection, evenement_id: int, famille: str) -> list[in
 
 def lancer(c: sqlite3.Connection, donnees: Path, evenement_id: int, familles: list[str], moteur_id: int, modele: str | None) -> list[int]:
     """Ouvre une session, précédée d'une recherche des visages s'il en manque. Rend les sessions à démarrer."""
-    connues = {f["id"]: f for f in c.execute("SELECT id, nom, prerequis_id FROM famille")}
+    connues = {f["id"]: f for f in c.execute("SELECT id, nom, prerequis_id FROM famille WHERE actif = 1")}
     for f in familles:
         if f not in connues:
             raise SessionRefusee("Cette famille n'existe pas.")

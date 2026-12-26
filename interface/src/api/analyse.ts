@@ -1,6 +1,6 @@
 import { appeler, envoyer } from "./client";
 
-export type FamilleSuivie = { id: string; nom: string; type_extrait: "image" | "texte"; prerequis_id: string | null; total: number; faits: number };
+export type FamilleSuivie = { id: string; nom: string; type_extrait: "image" | "texte"; prerequis_id: string | null; perso: boolean; total: number; faits: number };
 
 export type Session = {
   id: number;

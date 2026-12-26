@@ -42,14 +42,14 @@ def analyse(id_: int, c: Base, langue: Langue):
     """Une ligne par famille : où on en est, et combien de liens attendent une relecture."""
     evenement_ou_404(c, id_)
     lignes = c.execute(
-        """SELECT fa.id, fa.nom, fa.type_extrait, fa.prerequis_id, COUNT(e.id) AS total,
+        """SELECT fa.id, fa.nom, fa.type_extrait, fa.prerequis_id, fa.perso, COUNT(e.id) AS total,
                   SUM(EXISTS (SELECT 1 FROM tache t JOIN session s ON s.id = t.session_id
                               WHERE t.extrait_id = e.id AND t.famille_id = fa.id AND t.etat = 'terminee' AND s.ecartee = 0)) AS faits
            FROM famille fa LEFT JOIN (
              SELECT e.id, e.type FROM extrait e LEFT JOIN fichier f ON f.id = e.fichier_id LEFT JOIN anecdote a ON a.id = e.anecdote_id
              WHERE :e IN (f.evenement_id, a.evenement_id)) e ON e.type = fa.type_extrait
-           GROUP BY fa.id ORDER BY fa.rowid""", {"e": id_})
-    return {"familles": [{**dict(f), "nom": traduire(f["nom"], langue), "faits": f["faits"] or 0} for f in lignes],
+           WHERE fa.actif = 1 GROUP BY fa.id ORDER BY fa.rowid""", {"e": id_})
+    return {"familles": [{**dict(f), "nom": f["nom"] if f["perso"] else traduire(f["nom"], langue), "perso": bool(f["perso"]), "faits": f["faits"] or 0} for f in lignes],
             "sessions": _sessions(c, langue, id_),
             "a_relire": len(liens.a_relire(c, id_)),
             "visages_sans_nom": sum(1 for g in visages.grappes(c, id_) if g["personne_id"] is None and not g["ignoree"])}
@@ -212,6 +212,10 @@ def lister_moteurs(c: Base, donnees: Donnees, langue: Langue):
     capacites: dict[int, dict] = {}
     for x in c.execute("SELECT moteur_id, travail, ms_par_unite FROM capacite ORDER BY rowid"):
         capacites.setdefault(x["moteur_id"], {})[x["travail"]] = x["ms_par_unite"]
+    # Un lien du créateur va à tout modèle qui sait regarder, ou lire.
+    siennes = [(f["id"], sessions.savoir_faire(f)) for f in c.execute("SELECT id, type_extrait, perso FROM famille WHERE perso = 1 AND actif = 1")]
+    for travaux in capacites.values():
+        travaux |= {f: travaux[besoin] for f, besoin in siennes if besoin in travaux}
     rendus = []
     for m in c.execute("SELECT * FROM moteur WHERE actif = 1 ORDER BY id"):
         reglages = json.loads(m["reglages"])

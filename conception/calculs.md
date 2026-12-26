@@ -25,7 +25,7 @@ Un total ne contient que les moments où on pouvait savoir.
 | D'une série | ceux où la personne a un lien de cette série, sauf « a le visage caché » |
 | Cumulable | ceux où la personne est visible et où cette famille a été analysée |
 
-**« Analysée »** veut dire qu'une tâche de cette famille est terminée sur l'image. Une image relevée à la main compte comme regardée pour toutes les familles : le créateur a noté ce qu'il y voyait.
+**« Analysée »** veut dire qu'une tâche de cette famille est terminée sur l'image. Une image relevée à la main compte comme regardée pour toutes les familles : le créateur a noté ce qu'il y voyait. Pour un lien qu'il a ajouté lui-même, seulement si l'image a été relevée depuis : avant, personne ne pouvait l'y chercher.
 
 Un moment où un lien incertain attend encore ta relecture est écarté pour ce lien.
 

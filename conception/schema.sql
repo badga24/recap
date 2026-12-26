@@ -205,14 +205,17 @@ CREATE TRIGGER session_moteur_fixe BEFORE UPDATE OF moteur_id ON session
 WHEN NEW.moteur_id <> OLD.moteur_id
 BEGIN SELECT RAISE(ABORT, 'changer de modèle = ouvrir une autre session'); END;
 
--- ============ 4. Les types de lien (chargés depuis liens.md) ============
+-- ============ 4. Les types de lien (chargés depuis liens.md, ou ajoutés par le créateur) ============
 
 CREATE TABLE famille (
   id                TEXT PRIMARY KEY, -- 'visages', 'expressions', 'roles'
   nom               TEXT NOT NULL,
   type_extrait      TEXT NOT NULL CHECK (type_extrait IN ('image', 'texte')),
   prerequis_id      TEXT REFERENCES famille(id), -- 'expressions' attend 'visages'
-  moteur_prefere_id INTEGER REFERENCES moteur(id) ON DELETE SET NULL
+  moteur_prefere_id INTEGER REFERENCES moteur(id) ON DELETE SET NULL,
+  -- Un lien ajouté par le créateur a sa propre famille : on sait ainsi où il a déjà été cherché.
+  perso             INTEGER NOT NULL DEFAULT 0,
+  actif             INTEGER NOT NULL DEFAULT 1
 );
 
 CREATE TABLE type_lien (
@@ -224,7 +227,9 @@ CREATE TABLE type_lien (
   fiabilite  TEXT NOT NULL DEFAULT 'C' CHECK (fiabilite IN ('A', 'B', 'C')),
   concerne   TEXT NOT NULL DEFAULT 'personne' CHECK (concerne IN ('personne', 'extrait')),
   reciproque INTEGER NOT NULL DEFAULT 0, -- 1 = vaut dans les deux sens ('a_cote_de') : le code crée aussi l'inverse
-  actif      INTEGER NOT NULL DEFAULT 1
+  actif      INTEGER NOT NULL DEFAULT 1,
+  regle      TEXT,                -- ce que le créateur demande de repérer, avec ses mots
+  cree_le    TEXT                 -- ajouté par le créateur ; vide = livré avec l'app
 );
 
 -- ============ 5. Le travail en attente ============

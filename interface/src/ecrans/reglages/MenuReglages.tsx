@@ -7,6 +7,7 @@ export const SECTIONS = {
   ia: t("Relier ton IA"),
   signature: t("Ta signature"),
   tons: t("Tons"),
+  reperer: t("Repérer autre chose"),
   modeles: t("Reconnaître les visages"),
   langue: t("Langue"),
 };

@@ -8,9 +8,9 @@ import { phrase, t } from "@/langues";
 
 /** Ce que chaque travail envoie. À tenir à jour avec les demandes bâties par src/recap/domaines/ : cette page est une promesse. */
 const ENVOIS = [
-  [t("Analyser tes photos"), t("Une copie réduite de chaque photo, sans le lieu ni la date enregistrés par l'appareil. Les visages y sont visibles, avec un numéro. D'une vidéo, seulement quelques images, jamais le son.")],
-  [t("Lire tes textes"), t("Tes anecdotes et le texte de tes documents.")],
-  [t("Écrire une histoire"), t("Les faits relevés, tes textes, tes consignes, le ton choisi, le nom et la date des événements, et s'il faut écrire « il » ou « elle ». Aucune photo.")],
+  [t("Analyser tes photos"), t("Une copie réduite de chaque photo, sans le lieu ni la date enregistrés par l'appareil. Les visages y sont visibles, avec un numéro. D'une vidéo, seulement quelques images, jamais le son. Et ce que tu fais repérer en plus, avec tes mots.")],
+  [t("Lire tes textes"), t("Tes anecdotes et le texte de tes documents. Et ce que tu fais repérer en plus, avec tes mots.")],
+  [t("Écrire une histoire"), t("Les faits relevés, tes textes, tes consignes, ce que tu fais repérer en plus, le ton choisi, le nom et la date des événements, et s'il faut écrire « il » ou « elle ». Aucune photo.")],
   [t("Mettre en images"), t("L'histoire, le format des photos et ce qu'on y voit. Aucune photo.")],
   [t("Régler ta signature"), t("Le texte où tu la décris, et tes couleurs.")],
 ] as const;

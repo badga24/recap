@@ -170,6 +170,23 @@ def test_ecarter_une_session(client, photos, modele):
     assert analyse(client)[0]["scene"] == (4, 4)
 
 
+def test_un_evenement_analyse_ou_pas(client, photos, modele):
+    analyses = lambda: [e["analyse"] for e in client.get("/api/evenements").json()]
+    client.post("/api/evenements", json={"nom": "Fête"})
+    assert analyses() == [False, False]
+    lancer(client, ["visages"], VISAGES)
+    assert analyses() == [False, False]  # des visages, mais rien à raconter
+    modele._repondre = danse_scene
+    [s] = lancer(client, ["scene"])
+    assert analyses() == [False, True]
+    client.post(f"/api/sessions/{s}/ecarter")
+    assert analyses() == [False, False]
+    lien = client.post("/api/extraits/1/liens", json={"type": "se_passe_en_interieur"})
+    assert lien.status_code == 201 and analyses() == [False, True]  # relevé à la main
+    client.delete(f"/api/liens/{lien.json()['id']}")
+    assert analyses() == [False, False]
+
+
 def test_un_arret_remet_le_travail_en_attente(client, photos, bdd, tmp_path):
     bdd.execute("INSERT INTO session(id, type, moteur_id) VALUES (9, 'lier', 5)")
     bdd.execute("INSERT INTO tache(session_id, extrait_id, famille_id, etat) VALUES (9, 1, 'scene', 'en_cours')")

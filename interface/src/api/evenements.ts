@@ -7,6 +7,7 @@ export type Evenement = {
   fin: string | null;
   nb_fichiers: number;
   couverture: { id: number; marque: string } | null; // sa première image
+  analyse: boolean; // des liens y ont été relevés, par un modèle ou à la main
 };
 
 export type Fichier = {
@@ -41,7 +42,7 @@ export type Anecdote = { id: number; texte: string; auteur: Nomme | null; person
 
 export type Consigne = { id: number; type: "eviter" | "habitude" | "info"; texte: string; personne_id: number | null };
 
-export type EvenementOuvert = Omit<Evenement, "nb_fichiers" | "couverture"> & {
+export type EvenementOuvert = Omit<Evenement, "nb_fichiers" | "couverture" | "analyse"> & {
   fichiers: Fichier[];
   participants: Participant[];
   anecdotes: Anecdote[];

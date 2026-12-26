@@ -17,6 +17,16 @@ def chemin_image(c: sqlite3.Connection, donnees: Path, extrait_id: int) -> Path:
     return donnees / e["chemin"]
 
 
+def couvertures(c: sqlite3.Connection) -> dict[int, dict]:
+    """La première image de chaque événement qui en a une."""
+    return {f["evenement_id"]: {"id": f["id"], "marque": f["marque"]} for f in c.execute(
+        """SELECT * FROM (
+             SELECT f.evenement_id, f.id, substr(f.empreinte, 1, 12) AS marque,
+                    ROW_NUMBER() OVER (PARTITION BY f.evenement_id ORDER BY f.pris_le IS NULL, f.pris_le, f.id) AS rang
+             FROM fichier f WHERE EXISTS (SELECT 1 FROM extrait x WHERE x.fichier_id = f.id AND x.type = 'image'))
+           WHERE rang = 1""")}
+
+
 def verifier_personnes(c: sqlite3.Connection, ids: set[int]) -> None:
     if any(not c.execute("SELECT 1 FROM personne WHERE id = ?", (i,)).fetchone() for i in ids):
         raise Introuvable("Une de ces personnes n'existe plus. Recharge la page.")

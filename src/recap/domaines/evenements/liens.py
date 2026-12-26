@@ -46,6 +46,17 @@ def compter(c: sqlite3.Connection, evenement_id: int) -> dict[int, int]:
            GROUP BY extrait_id""", {"e": evenement_id})}
 
 
+def evenements_analyses(c: sqlite3.Connection) -> set[int]:
+    """Ceux où des liens ont été cherchés par un modèle, ou relevés à la main. Trouver les visages ne suffit pas : cela ne dit rien à raconter."""
+    return {e["evenement_id"] for e in c.execute(
+        """SELECT DISTINCT COALESCE(f.evenement_id, a.evenement_id) AS evenement_id
+           FROM extrait e LEFT JOIN fichier f ON f.id = e.fichier_id LEFT JOIN anecdote a ON a.id = e.anecdote_id
+           WHERE e.id IN (
+             SELECT t.extrait_id FROM tache t JOIN session s ON s.id = t.session_id
+             WHERE t.etat = 'terminee' AND s.ecartee = 0 AND t.famille_id IN (SELECT famille_id FROM type_lien)
+             UNION SELECT extrait_id FROM lien WHERE session_id IS NULL AND retire = 0)""")}
+
+
 def extraits(c: sqlite3.Connection, evenement_id: int) -> list[dict]:
     """Les photos, les images de vidéo et les passages de document, puis les anecdotes."""
     return [dict(e) for e in c.execute(

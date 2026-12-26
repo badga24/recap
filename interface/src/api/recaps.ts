@@ -1,6 +1,15 @@
 import { appeler, envoyer } from "./client";
+import type { Evenement } from "./evenements";
 
-export type ResumeRecap = { id: number; titre: string; evenements: string | null };
+export type ResumeRecap = {
+  id: number;
+  titre: string;
+  evenements: string; // leurs noms
+  nb_evenements: number;
+  couverture: Evenement["couverture"]; // celle de son premier événement qui en a une
+  histoires: number; // le groupe et chacun
+  histoires_faites: number;
+};
 
 export type Version = {
   id: number;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { aDistance } from "@/api/programme";
 import { classes } from "@/bibliotheque/en";
 import { t } from "@/langues";
 
@@ -9,6 +10,7 @@ export const SECTIONS = {
   tons: t("Tons"),
   reperer: t("Repérer autre chose"),
   modeles: t("Reconnaître les visages"),
+  wifi: t("Sur ton téléphone"),
   apparence: t("Apparence"),
   langue: t("Langue"),
 };
@@ -38,7 +40,7 @@ export function MenuReglages() {
   return (
     <nav aria-label={t("Réglages")} className="self-start md:sticky md:top-6">
       <ul className="flex flex-wrap gap-1 md:flex-col">
-        {Object.entries(SECTIONS).map(([section, titre]) => (
+        {Object.entries(SECTIONS).filter(([section]) => section !== "wifi" || !aDistance()).map(([section, titre]) => (
           <li key={section}>
             {/* L'adresse ne change pas quand on reclique sur la même section : le clic y ramène aussi. */}
             <a

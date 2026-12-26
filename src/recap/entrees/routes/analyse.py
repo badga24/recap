@@ -19,7 +19,7 @@ from recap.communs.sessions import SessionRefusee
 from recap.domaines.analyse import essai, lier, releve, visages
 from recap.domaines.connexions import connexions
 from recap.domaines.evenements import liens, matiere
-from recap.entrees.routes.commun import Base, Donnees, Langue
+from recap.entrees.routes.commun import ICI, Base, Donnees, Langue
 from recap.entrees.routes.evenements import GARDER, evenement_ou_404
 from recap.moteurs import Appel, ErreurMoteur, api, local
 from recap.socle import images, systeme
@@ -293,7 +293,7 @@ def retirer(nom: str, donnees: Donnees):
     local.retirer(donnees, nom)
 
 
-@routes.post("/moteurs", status_code=201)
+@routes.post("/moteurs", status_code=201, dependencies=[ICI])
 def ajouter_service(s: Service, c: Base):
     reglages = s.reglages()
     if c.execute("SELECT 1 FROM moteur WHERE nom = ? AND version = '' AND actif = 1", (s.nom,)).fetchone():
@@ -307,7 +307,7 @@ def ajouter_service(s: Service, c: Base):
     return {"id": id_}
 
 
-@routes.delete("/moteurs/{id_}", status_code=204)
+@routes.delete("/moteurs/{id_}", status_code=204, dependencies=[ICI])
 def retirer_service(id_: int, c: Base):
     """Les sessions passées gardent son nom ; sa clé est effacée."""
     if not c.execute("UPDATE moteur SET actif = 0 WHERE id = ? AND genre = 'api'", (id_,)).rowcount:
@@ -315,7 +315,7 @@ def retirer_service(id_: int, c: Base):
     api.oublier_cle(id_)
 
 
-@routes.get("/modeles-proposes")
+@routes.get("/modeles-proposes", dependencies=[ICI])
 def modeles_proposes(adresse: str):
     """Seulement pour un service de cet ordinateur : l'app n'appelle pas une adresse inconnue."""
     return api.modeles_proposes(adresse) if api.adresse_locale(adresse) else []

@@ -4,7 +4,7 @@ Python, FastAPI et SQLite. Le code est rangé en couches, comme l'interface : **
 
 ```
 lancement      démarre le serveur et ouvre le navigateur
- └─ entrees    par où on parle à l'app : routes, serveur MCP, adresse en ligne
+ └─ entrees    par où on parle à l'app : routes, serveur MCP, adresse en ligne, wifi
      └─ domaines       un dossier par domaine ; un domaine n'utilise jamais un autre domaine
          └─ communs        ce qui sert à plusieurs domaines
              └─ moteurs        un adaptateur par modèle d'IA

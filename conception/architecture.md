@@ -27,6 +27,7 @@ Navigateur ──► SERVEUR LOCAL (Python, FastAPI) ──► SQLite + dossier 
 | `connexions` | les accès : IA reliées et liens de partage |
 | `mcp`, `pont` | les outils donnés à une IA reliée, et le petit programme pour celles qui ne savent parler qu'à un programme |
 | `exterieur` | l'adresse en ligne : un second serveur et son tunnel |
+| `wifi`, `porte_wifi` | l'app sur un autre appareil du même wifi : un serveur de plus, et la porte qui vérifie qui entre |
 
 Où se trouve chaque module, et qui peut dépendre de qui : [les couches du serveur](../src/recap/README.md).
 
@@ -56,18 +57,28 @@ Aucun outil ne donne accès aux fichiers, aux prénoms, aux réglages ou aux aut
 
 Rien n'est gardé en mémoire entre deux appels. Si la conversation est coupée, l'IA suivante reçoit de nouveau ce qui n'a pas été rendu. Au troisième refus d'une même réponse, le travail est marqué en échec et la session continue.
 
-## 4. Local et en ligne
+## 4. Local, wifi et en ligne
 - **Local** : l'IA parle au serveur local, par HTTP ou avec `recap --mcp <adresse>`. Rien n'est ouvert sur Internet.
+- **Sur le wifi** : un autre appareil ouvre la même app, sur le port 8758. Rien ne passe par Internet
 - **En ligne** : `cloudflared` donne une adresse HTTPS sans compte, différente à chaque ouverture. Qui a déjà une adresse à soi l'indique dans les réglages, et la fait mener au port 8757.
 
 **Sécurité de l'adresse en ligne**
-- L'interface n'est accessible que depuis l'ordinateur. Le tunnel mène à un second serveur, qui ne connaît que le MCP et les partages
+- L'interface n'est jamais accessible par là. Le tunnel mène à un second serveur, qui ne connaît que le MCP et les partages
 - Un accès créé pour cet ordinateur ne marche pas en ligne, et l'inverse
 - Accès protégé, révocable, avec une date de fin ; seule son empreinte est gardée dans la base
 - Images désactivées par défaut
 - Fermé par défaut, ouvert par le créateur, et refermé quand il quitte l'app
 - Le code d'accès est dans l'adresse : elle se garde pour soi, et n'apparaît dans aucun journal de l'app
 - Les liens de partage sont séparés : ils ne donnent accès qu'à une création
+
+**Sécurité de l'accès par le wifi**
+- Fermé par défaut, ouvert par le créateur. Il se ferme quand il quitte l'app, ou quand l'ordinateur change de réseau
+- L'app écoute sur la seule adresse du réseau local, et pas sur celles d'un VPN ou de Docker. Le serveur de l'ordinateur, lui, reste sur `127.0.0.1`
+- Sans accès, un appareil ne voit que la page où l'on donne le code
+- Un code sert une fois, pendant 10 minutes, et change après 10 erreurs. Dans le QR code, il est après le `#` : le navigateur ne l'envoie pas en ouvrant la page
+- L'appareil reçoit alors un cookie que ni un script ni un autre site ne peuvent utiliser. Les accès sont en mémoire : rien n'en reste d'une fois sur l'autre
+- Les clés, les accès donnés à d'autres et l'arrêt de l'app restent sur l'ordinateur : ces routes portent `ICI` (`routes/commun.py`), et `tests/test_wifi.py` en tient la liste. **Une nouvelle route sensible doit le porter aussi**
+- Pas de HTTPS : un certificat fait maison afficherait une alerte sur chaque téléphone. L'app prévient donc de ne pas l'ouvrir sur un wifi public
 
 ## 5. Reprise après un arrêt
 - Une tâche est enregistrée en une fois ou pas du tout

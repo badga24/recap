@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Moteur } from "@/api/analyse";
 import type { Accueil } from "@/api/connexions";
 import type { Evenement } from "@/api/evenements";
+import { aDistance } from "@/api/programme";
 import type { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
@@ -45,7 +46,8 @@ export function RelierIA({ connexions, machine }: Props) {
           })}
         </ul>
       )}
-      {accueil && (
+      {aDistance() && <p className="mt-3 text-sm">{t("Pour en relier une ou en retirer une, va sur l'ordinateur où Recap est installé.")}</p>}
+      {accueil && !aDistance() && (
         <>
           <h4 className="mt-6 font-medium">{reliees > 0 ? t("En relier une autre") : t("Comment la relier ?")}</h4>
           <ul className="mt-3 grid gap-3 sm:grid-cols-3">

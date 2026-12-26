@@ -21,8 +21,14 @@ Pensé d'abord pour un ordinateur portable : des rangées sur toute la largeur, 
 
 Au premier lancement, l'app teste l'appareil (écran 9), puis propose de créer un événement.
 
+**Un événement est la matière, un récap est un résultat.** Un événement vit : on y ajoute des fichiers et des anecdotes quand on veut. Un récap se fait à partir d'un ou plusieurs événements, et un événement peut servir à plusieurs récaps.
+
 ## 2. Événement
-- Nom, dates, participants
+D'abord ce qu'on veut savoir de lui, puis sa matière :
+
+- Nom, dates
+- **Qui était là** : une seule liste, avec le visage de chacun et son nombre d'images ici. Les personnes reconnues sur les photos et celles ajoutées à la main y sont ensemble. S'il reste des visages sans nom, un lien y mène
+- **Dans ces récaps** : ceux qui racontent cet événement, et **Faire un récap**, où il est déjà coché
 - Zone de dépôt : photos, vidéos, documents. Les doublons sont signalés
 - Anecdotes : un texte, les personnes concernées, qui la raconte
 - Sujets à éviter, habitudes et choses à savoir : ils passent avant le ton

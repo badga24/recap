@@ -32,6 +32,9 @@ export type FichePersonne = {
 
 export type Personne = FichePersonne & { id: number };
 
+/** Quelqu'un qui était là. « nb_images » : 0 s'il n'est reconnu sur aucune photo de l'événement. « visage » : une apparition à montrer. */
+export type Participant = Personne & { nb_images: number; visage: number | null };
+
 export type FicheAnecdote = { texte: string; auteur_id: number | null; personnes: number[] };
 
 export type Anecdote = { id: number; texte: string; auteur: Nomme | null; personnes: Nomme[]; extrait_id: number; nb_liens: number };
@@ -40,7 +43,7 @@ export type Consigne = { id: number; type: "eviter" | "habitude" | "info"; texte
 
 export type EvenementOuvert = Omit<Evenement, "nb_fichiers" | "couverture"> & {
   fichiers: Fichier[];
-  participants: Personne[];
+  participants: Participant[];
   anecdotes: Anecdote[];
   consignes: Consigne[];
 };

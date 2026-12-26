@@ -76,7 +76,7 @@ def evenement(id_: int, c: Base):
     lus = [{**dict(f), "extraits": sorted(map(int, f["extraits"].split(","))) if f["extraits"] else []} for f in fichiers]
     return {**evenement_ou_404(c, id_),
             "fichiers": [{**f, "nb_liens": sum(nb.get(e, 0) for e in f["extraits"])} for f in lus],
-            "participants": groupe.personnes(c, id_),
+            "participants": groupe.participants(c, id_),
             "consignes": groupe.consignes(c, id_),
             "anecdotes": [{**a, "nb_liens": nb.get(a["extrait_id"], 0)} for a in groupe.anecdotes(c, id_)]}
 

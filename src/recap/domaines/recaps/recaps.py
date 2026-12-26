@@ -23,11 +23,13 @@ def _recap(c: sqlite3.Connection, id_: int) -> sqlite3.Row:
     return r
 
 
-def lister(c: sqlite3.Connection) -> list[dict]:
+def lister(c: sqlite3.Connection, evenement_id: int | None = None) -> list[dict]:
+    """Tous les récaps, ou ceux qui racontent cet événement."""
     return [dict(r) for r in c.execute(
         """SELECT r.id, r.titre, (SELECT group_concat(e.nom, ', ') FROM recap_evenement x JOIN evenement e ON e.id = x.evenement_id
                                   WHERE x.recap_id = r.id) AS evenements
-           FROM recap r ORDER BY r.id DESC""")]
+           FROM recap r WHERE :e IS NULL OR r.id IN (SELECT recap_id FROM recap_evenement WHERE evenement_id = :e)
+           ORDER BY r.id DESC""", {"e": evenement_id})]
 
 
 def ecrire(c: sqlite3.Connection, id_: int | None, titre: str, evenements: list[int]) -> int:

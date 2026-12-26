@@ -131,6 +131,18 @@ def test_les_recaps_d_un_evenement(client, recap):
     assert client.get("/api/recaps?evenement=2").json()[0]["evenements"] == "Sortie, Fête"
 
 
+def test_les_recaps_d_une_personne(client, recap, conteur):
+    client.post("/api/evenements", json={"nom": "Fête"})
+    fete = client.post("/api/recaps", json={"titre": "La fête", "evenements": [2]}).json()["id"]
+    siens = lambda p: [r["id"] for r in client.get(f"/api/recaps?personne={p}").json()]
+    assert siens(KARIM) == [recap] and siens(9) == []
+    client.put(f"/api/evenements/2/participants/{KARIM}")
+    assert siens(KARIM) == [fete, recap]
+    raconter(client, recap)
+    client.delete(f"/api/evenements/1/participants/{KARIM}")
+    assert siens(KARIM) == [fete, recap]  # retiré de l'événement, il garde l'histoire déjà écrite
+
+
 def test_un_recap_dit_ou_il_en_est(client, recap, conteur):
     lu = lambda: client.get("/api/recaps").json()[0]
     ouvert = lambda: client.get(f"/api/recaps/{recap}").json()["histoires"]

@@ -16,12 +16,13 @@ import { Suite } from "@/bibliotheque/Suite";
 import { Tuile } from "@/bibliotheque/Tuile";
 import { AdresseEnLigne } from "@/communs/AdresseEnLigne";
 import { Apercu } from "@/communs/Apercu";
+import { CartePersonne, CartesPersonnes, Portrait } from "@/communs/CartePersonne";
 import { CarteSession } from "@/communs/CarteSession";
 import { ChoixModele } from "@/communs/ChoixModele";
 import { Etapes } from "@/communs/Etapes";
 import { FormulaireRecap } from "@/communs/FormulaireRecap";
 import { Couleurs } from "./Couleurs";
-import { ANALYSE, EVENEMENTS, MOTEURS, SESSION } from "./donneesFictives";
+import { ANALYSE, EVENEMENTS, MOTEURS, PERSONNES, SESSION } from "./donneesFictives";
 import { ancre, Fiche } from "./Fiche";
 
 const rien = () => undefined;
@@ -130,6 +131,11 @@ const COMMUNS = [
     ['etat: "terminee"', <ul><CarteSession session={{ ...SESSION, etat: "terminee", faites: 118, echouees: 2 }} apres={attendre} /></ul>],
     ["ecartee", <ul><CarteSession session={{ ...SESSION, etat: "terminee", faites: 120, ecartee: true }} apres={attendre} /></ul>],
   ]}>Un travail confié à un modèle, où il en est et ce qu'on peut en faire.</Fiche>,
+  <Fiche fichier="communs/CartePersonne" exemples={[
+    ["CartePersonne", <div className="max-w-36"><CartePersonne personne={PERSONNES[0]!} /></div>],
+    ["CartesPersonnes", <CartesPersonnes personnes={PERSONNES} />],
+    ["Portrait", <Portrait personne={PERSONNES[0]!} className="size-20" />],
+  ]}>Quelqu'un, tous événements confondus. La carte mène à sa fiche.</Fiche>,
   <Fiche fichier="communs/FormulaireRecap" exemples={[
     ["evenements", <div inert><FormulaireRecap evenements={EVENEMENTS} valider={attendre} annuler={rien} /></div>],
   ]}>Créer un récap ou le modifier.</Fiche>,

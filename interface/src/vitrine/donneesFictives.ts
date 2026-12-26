@@ -1,5 +1,5 @@
 import type { Analyse, Moteur, Session } from "@/api/analyse";
-import type { Evenement } from "@/api/evenements";
+import type { Evenement, PersonneConnue } from "@/api/evenements";
 
 const local: Moteur = {
   id: 1, nom: "MediaPipe", genre: "local", travaux: { expressions: 40 }, defaut_pour: [], pret: true, detail: "Prêt", en_ligne: false,
@@ -19,6 +19,9 @@ export const SESSION: Session = {
 
 const sortie: Evenement = { id: 1, nom: "Sortie de juin", debut: "2026-06-14", fin: null, nb_fichiers: 42, couverture: null, analyse: true };
 export const EVENEMENTS: Evenement[] = [sortie, { ...sortie, id: 2, nom: "Repas de fin d'année", debut: "2026-12-18", analyse: false }];
+
+const lea: PersonneConnue = { id: 1, prenom: "Léa", nom: null, accord: "feminin", surnoms: [], nb_evenements: 3, nb_images: 42, visage: null };
+export const PERSONNES: PersonneConnue[] = [lea, { ...lea, id: 2, prenom: "Karim", nom: "B.", nb_evenements: 1, nb_images: 0 }];
 
 const visages = { id: "visages", nom: "Visages", type_extrait: "image", prerequis_id: null, perso: false, total: 120, faits: 120 } as const;
 /** Les visages sont trouvés, il en reste deux à nommer. */

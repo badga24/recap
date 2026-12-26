@@ -186,7 +186,7 @@ CREATE TABLE guide (
 -- et lui confier ce qui reste.
 CREATE TABLE session (
   id          INTEGER PRIMARY KEY,
-  type        TEXT NOT NULL,      -- [code] 'preparer', 'lier', 'raconter', 'deduire_marque', 'mettre_en_scene', 'decorer'
+  type        TEXT NOT NULL,      -- [code] 'preparer', 'lier', 'raconter', 'deduire_marque', 'mettre_en_scene', 'decorer', 'decrire_lien'
   moteur_id   INTEGER NOT NULL REFERENCES moteur(id),
   modele      TEXT,               -- modèle exact annoncé par l'app, si elle le donne
   guide_id    INTEGER REFERENCES guide(id) ON DELETE SET NULL,

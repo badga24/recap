@@ -39,11 +39,13 @@ def nettoyer(valeur):
 
 
 def insister(moteur, appel, recevoir):
-    """Demande, vérifie, et redemande une fois avec les raisons. Pour un travail que le créateur attend, sans session."""
+    """Demande, vérifie, et redemande une fois avec les raisons. Rend ce qui est reçu, et le modèle exact. Pour un travail que le créateur attend."""
+    reponse, exact = moteur.repondre(appel)
     try:
-        return recevoir(moteur.repondre(appel)[0])
+        return recevoir(reponse), exact
     except ReponseRefusee as e:
-        return recevoir(moteur.repondre(appel.corriger(e.raisons))[0])
+        reponse, exact = moteur.repondre(appel.corriger(e.raisons))
+        return recevoir(reponse), exact
 
 
 def verifier_entete(reponse: object, contrat: str, champ: str | None = None, numero: int | None = None) -> dict:

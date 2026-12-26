@@ -27,7 +27,7 @@ def essayer(c: sqlite3.Connection, donnees: Path, type_: Mapping, possibles: lis
     def demander(d: lier.Demande) -> list[dict] | None:
         appel = Appel(consignes, d.json, d.schema, (d.image_annotee(),) if d.image else (), contexte=d)
         try:
-            return insister(moteurs.ouvrir(m, modele, donnees), appel, lambda r: lier.verifier(d, r)[0])
+            return insister(moteurs.ouvrir(m, modele, donnees), appel, lambda r: lier.verifier(d, r)[0])[0]
         except ReponseRefusee:
             return None  # les autres extraits disent quand même quelque chose
 

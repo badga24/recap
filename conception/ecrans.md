@@ -98,8 +98,8 @@ Une seule page, dans l'ordre où on s'en sert : d'où on part, puis ce qu'on ret
 ## 12. Repérer autre chose
 Dans les réglages : ce que le créateur veut faire chercher en plus de `liens.md`, avec ses mots. Une demande sert à tous ses événements, et se lance ou non à chaque analyse.
 
-- **Une phrase d'abord** : l'IA en fait une fiche, que le créateur relit. Sans IA, ou s'il préfère, il la remplit lui-même
-- **Essayer** sur trois photos ou trois textes avant d'enregistrer : ce que l'IA trouve s'affiche sous chacun. On change la règle, on essaie de nouveau sur les mêmes
+- **Une conversation courte** : le créateur écrit ce qu'il veut, l'IA répond avec une fiche, et il précise en lui répondant. Le choix de l'IA est sous le champ, avec la dernière utilisée. Sans IA, ou s'il préfère, il remplit la fiche à la main
+- **Essayer** sur trois photos ou trois textes avant d'enregistrer, avec la même IA : ce qu'elle trouve s'affiche sous chacun. On change la règle, on essaie de nouveau sur les mêmes
 - **La règle** : quand le noter, et quand ne pas le noter. Elle part telle quelle vers le modèle, noms masqués
 - Où chercher (photos ou textes), au sujet de qui, ce qu'il faut préciser. Ces choix sont figés dès que la demande a servi
 - Quelques mots pour le dire, lus après un prénom dans la relecture et les histoires

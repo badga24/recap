@@ -5,7 +5,7 @@ export type FamilleSuivie = { id: string; nom: string; type_extrait: "image" | "
 
 export type Session = {
   id: number;
-  type: "lier" | "raconter" | "mettre_en_scene" | "deduire_marque" | "decorer";
+  type: "lier" | "raconter" | "mettre_en_scene" | "deduire_marque" | "decorer" | "decrire_lien";
   etat: "en_cours" | "pause" | "arretee" | "terminee";
   erreur: string | null;
   ecartee: boolean;

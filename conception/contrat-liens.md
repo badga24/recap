@@ -154,15 +154,19 @@ L'écran montre d'abord les liens que plusieurs modèles ont trouvés. Ne pas to
 
 Un lien du créateur est de fiabilité C, ou B s'il choisit de l'utiliser sans relecture. S'il change sa règle, le lien est à chercher de nouveau partout ; ce qu'il a confirmé ou refusé reste.
 
-### D'une phrase à une fiche : `decrire_lien/1`
-Le créateur peut écrire une phrase, « Qui porte un déguisement, et lequel ? ». Un modèle en fait une fiche, qu'il relit avant de l'enregistrer.
+### D'une conversation à une fiche : `decrire_lien/1`
+Le créateur écrit ce qu'il veut repérer : « Qui porte un déguisement, et lequel ? ». Un modèle répond avec une fiche et une phrase. Le créateur précise en lui répondant, ou retouche la fiche à la main, puis l'enregistre.
 
 | L'app envoie | Le modèle rend |
 |---|---|
-| `phrase`, noms masqués | `regle`, `source` (image, texte), `concerne` (personne, extrait), `precise` (rien, personne, texte), `libelle` |
-| | `reste` : les autres choses demandées dans la même phrase, à ajouter à part |
+| `echange` : la conversation, noms masqués | `regle`, `source` (image, texte), `concerne` (personne, extrait), `precise` (rien, personne, texte), `libelle` |
+| `fiche` : celle du moment, retouches comprises | `reponse` : une ou deux phrases pour le créateur |
+| `verrouilles` : ce qui ne change plus, si elle a déjà servi | |
 
-La consigne demande de rester fidèle à la phrase, sans la juger. Sur une photo, un modèle ne sait pas qui est `{p1}` : « Qui trinque avec Karim ? » devient « trinque avec », avec une personne en précision, et l'app retrouve Karim. Une fiche mal remplie est redemandée une fois.
+- La consigne demande de rester fidèle à sa demande, sans la juger ni la refuser. S'il l'élargit, la règle s'élargit
+- Sur une photo, un modèle ne sait pas qui est `{p1}` : « Qui trinque avec Karim ? » devient « trinque avec », avec une personne en précision, et l'app retrouve Karim
+- Une fiche mal remplie est redemandée une fois. Ce qui est verrouillé est remis par l'app, quoi que rende le modèle
+- La conversation n'est pas gardée. Une session `decrire_lien` note seulement quelle IA a répondu, pour la proposer la fois suivante
 
 ### Essayer avant d'enregistrer
 Trois extraits au hasard, envoyés au format de la partie 3 sous l'identifiant `perso_0`. Rien n'est écrit dans la base. Ceux où il n'y a rien à demander sont laissés de côté, par exemple une photo sans visage trouvé quand la fiche concerne une personne. Un nouvel essai reprend les mêmes, pour comparer deux règles.

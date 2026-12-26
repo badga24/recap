@@ -78,6 +78,8 @@ export type FicheSurMesure = Pick<TypeLien, "libelle" | "concerne" | "precise"> 
   confiance: boolean; // utilisé sans attendre la relecture
 };
 
+export type MessageSurMesure = { de: "createur" | "ia"; texte: string };
+
 export type LienSurMesure = FicheSurMesure & { id: string; servi: boolean };
 
 export type FicheLien = { type: string; personne: number | null; autre?: number; texte?: string };
@@ -126,8 +128,9 @@ export const api = {
   familles: () => appeler<Famille[]>("familles"),
   liensSurMesure: () => appeler<LienSurMesure[]>("liens-sur-mesure"),
   ajouterSurMesure: (l: FicheSurMesure) => envoyer<{ id: string }>("liens-sur-mesure", l),
-  proposerSurMesure: (phrase: string, moteur_id: number) =>
-    envoyer<FicheSurMesure & { reste: string }>("liens-sur-mesure/proposition", { phrase, moteur_id }),
+  /** « fiche » : celle du moment, retouches comprises. « fige » : où chercher et quoi préciser ne changent plus. */
+  proposerSurMesure: (d: { echange: MessageSurMesure[]; fiche?: FicheSurMesure; fige: boolean; moteur_id: number }) =>
+    envoyer<Omit<FicheSurMesure, "confiance"> & { reponse: string }>("liens-sur-mesure/proposition", d),
   modifierSurMesure: (id: string, l: FicheSurMesure) => envoyer<void>(`liens-sur-mesure/${id}`, l, "PUT"),
   supprimerSurMesure: (id: string) => appeler<void>(`liens-sur-mesure/${id}`, { method: "DELETE" }),
   extrait: (id: number) => appeler<Extrait>(`extraits/${id}`),

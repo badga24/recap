@@ -109,11 +109,12 @@ def _verifier(c: sqlite3.Connection, f: Fiche, sauf: str | None = None) -> None:
         raise LienRefuse("Un lien porte déjà ce nom.")
 
 
-# ---- D'une phrase à une fiche : le contrat decrire_lien/1 ----
+# ---- D'une conversation à une fiche : le contrat decrire_lien/1 ----
 
 CONTRAT = "decrire_lien/1"
-CONSIGNES = """Le créateur d'un récap de groupe dit avec ses mots ce qu'il veut faire repérer dans ses photos ou ses textes. \
-Transforme sa phrase en une fiche, qu'un autre modèle suivra photo par photo, ou texte par texte.
+CONSIGNES = """Le créateur d'un récap de groupe te dit avec ses mots ce qu'il veut faire repérer dans ses photos ou ses textes. \
+Fais-en une fiche, qu'un autre modèle suivra photo par photo, ou texte par texte. « echange » est votre conversation, « fiche » la fiche \
+du moment, qu'il a pu retoucher : pars d'elle, et change seulement ce qu'il demande dans son dernier message.
 1. regle : quand le noter, et quand ne pas le noter. Deux phrases courtes, 250 caractères en tout : ce qui se voit ou se lit, puis le cas limite le plus probable.
 2. Reste fidèle à sa demande : ne la juge pas, ne l'adoucis pas, ne la remplace pas par une autre. Si elle parle de ce qui ne se voit pas \
 directement, une humeur par exemple, la règle dit à quels signes la reconnaître.
@@ -123,39 +124,59 @@ directement, une humeur par exemple, la règle dit à quels signes la reconnaît
 6. libelle : quelques mots, 60 caractères au plus, à la troisième personne. Il se lit après un prénom (« porte un déguisement ») ou, \
 pour « extrait », après « l'image » ou « le texte » (« montre un gâteau »). Sans prénom, sans point, \
 et sans mot qui s'accorde au féminin ou au masculin : « porte un déguisement », pas « est déguisé ».
-7. Une fiche repère une seule chose. S'il en demande plusieurs, garde la première, et cite les autres dans « reste ». Sinon, « reste » est vide.
-8. Les personnes sont des variables, {p1}. Dans un texte, garde-les telles quelles. Sur une photo, le modèle ne sait pas qui est {p1} : \
-n'en écris aucune. « Qui trinque avec {p1} ? » devient « trinque avec », avec « precise » à « personne » : l'app retrouvera {p1}."""
+7. Les personnes sont des variables, {p1}. Dans un texte, garde-les telles quelles. Sur une photo, le modèle ne sait pas qui est {p1} : \
+n'en écris aucune. « Qui trinque avec {p1} ? » devient « trinque avec », avec « precise » à « personne » : l'app retrouvera {p1}.
+8. Ne change pas les champs cités dans « verrouilles ».
+9. reponse : ce que tu lui réponds, en le tutoyant. Une ou deux phrases courtes et simples : le choix que tu as fait et qu'il pourrait vouloir changer, \
+en question si elle est utile. Ne recopie pas la fiche, il la voit.
+10. S'il élargit sa demande (« compte aussi les chapeaux »), élargis la règle et le libellé : c'est lui qui décide. S'il demande d'emblée des choses \
+sans rapport (« qui danse, et qui a un chien »), mets dans la fiche celle qu'il cite d'abord, et propose-lui d'ajouter l'autre à part, pour les \
+distinguer dans le récap. S'il préfère tout garder ensemble, fais-le."""
 SCHEMA = objet(contrat=choix(CONTRAT), regle=TEXTE, source=choix("image", "texte"), concerne=choix("personne", "extrait"),
-               precise=choix("rien", "personne", "texte"), libelle=TEXTE, reste=ou_vide(TEXTE))
+               precise=choix("rien", "personne", "texte"), libelle=TEXTE, reponse=TEXTE)
+FIGES = ("source", "concerne", "precise")
+
+
+class Message(BaseModel):
+    de: Literal["createur", "ia"]
+    texte: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
 
 
 def consignes(langue: str) -> str:
     return f"{CONSIGNES}\n\nRéponds en {NOMS[langue]}, uniquement avec le JSON demandé."
 
 
-def proposer(c: sqlite3.Connection, donnees: Path, phrase: str, moteur_id: int, modele: str | None) -> dict:
-    """La fiche que le créateur relira. Rien n'est enregistré."""
+def proposer(c: sqlite3.Connection, donnees: Path, echange: list[Message], fiche: Fiche | None, fige: bool, moteur_id: int, modele: str | None) -> dict:
+    """La fiche après le dernier message, et ce que l'IA en dit. Rien n'est enregistré : l'interface garde la conversation."""
     m = sessions.moteur_ou_erreur(c, donnees, moteur_id, "textes")
     if m["genre"] == "mcp":
         raise SessionRefusee("Choisis un modèle que l'app peut appeler elle-même.")
-    demande = {"contrat": CONTRAT, "phrase": masque.Masque(c).cacher(phrase)}
-    appel = Appel(consignes(langues.lire(donnees)), demande, SCHEMA)
+    cacher = masque.Masque(c).cacher
+    demande = {"contrat": CONTRAT, "echange": [{"de": x.de, "texte": cacher(x.texte)} for x in echange]}
+    if fiche:
+        demande["fiche"] = {"libelle": cacher(fiche.libelle), "regle": cacher(fiche.regle), **{k: getattr(fiche, k) for k in FIGES}}
+        if fige:
+            demande["verrouilles"] = list(FIGES)
+    gardes = {k: getattr(fiche, k) for k in FIGES} if fiche and fige else {}
+    noms = masque.prenoms(c)
     try:
-        fiche, reste = insister(moteurs.ouvrir(m, modele, donnees), appel, _lire_reponse)
+        (rendue, reponse), exact = insister(moteurs.ouvrir(m, modele, donnees), Appel(consignes(langues.lire(donnees)), demande, SCHEMA),
+                                          lambda r: _lire_reponse(r, gardes, noms))
     except ReponseRefusee as e:
         raise SessionRefusee("Le modèle n'a pas respecté le format. Réessaie, ou choisis-en un autre.") from e
-    noms = masque.prenoms(c)
-    return {**fiche.model_dump(), "libelle": masque.montrer(fiche.libelle, noms)[:60], "regle": masque.montrer(fiche.regle, noms)[:1000],
-            "reste": masque.montrer(reste, noms)}
+    # Une trace, pour proposer la même IA la prochaine fois.
+    s = sessions.ouvrir(c, "decrire_lien", moteur_id, modele or exact, etat="terminee")
+    c.execute("UPDATE session SET fin = CURRENT_TIMESTAMP WHERE id = ?", (s,))
+    return {**rendue.model_dump(exclude={"confiance"}), "reponse": reponse}
 
 
-def _lire_reponse(reponse: object) -> tuple[Fiche, str]:
+def _lire_reponse(reponse: object, gardes: dict, noms: dict[int, str]) -> tuple[Fiche, str]:
     r = verifier_entete(reponse, CONTRAT)
+    champ = lambda k: masque.montrer(str(r.get(k) or ""), noms)
     try:
-        fiche = Fiche(**{k: r.get(k) for k in ("libelle", "regle", "source", "concerne", "precise")})
+        fiche = Fiche(**{k: r.get(k) for k in FIGES} | gardes, libelle=champ("libelle"), regle=champ("regle"))
     except ValidationError as e:
         raise ReponseRefusee(*(f"« {x['loc'][0]} » : {x['msg']}" for x in e.errors())) from e
     if fiche.concerne == "extrait" and fiche.precise == "personne":
         raise ReponseRefusee("« precise » ne peut pas valoir « personne » si la fiche concerne l'extrait.")
-    return fiche, str(r.get("reste") or "")[:300]
+    return fiche, champ("reponse")[:600]

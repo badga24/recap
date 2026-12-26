@@ -31,7 +31,7 @@ class SessionRefusee(Exception):
 
 # ---- Lancer ----
 
-EN_DIRECT = {"deduire_marque"}  # le créateur attend la réponse : une IA reliée par MCP, que l'app ne peut pas appeler, ne convient pas
+EN_DIRECT = {"deduire_marque", "decrire_lien"}  # le créateur attend la réponse : une IA reliée par MCP, que l'app ne peut pas appeler, ne convient pas
 
 
 def savoir_faire(famille: sqlite3.Row) -> str:

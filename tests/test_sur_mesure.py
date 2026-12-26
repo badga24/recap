@@ -140,33 +140,54 @@ def test_sans_lien_sur_mesure_rien_ne_change(client, conteur, recap):
     assert "liens_sur_mesure" not in conteur.appels[-1].demande
 
 
-# ---- D'une phrase à une fiche ----
+# ---- D'une conversation à une fiche ----
 
 PROPOSEE = {"contrat": "decrire_lien/1", "regle": "Un costume complet, comme celui de {p1}.", "source": "image", "concerne": "personne",
-            "precise": "texte", "libelle": "porte un déguisement", "reste": None}
+            "precise": "texte", "libelle": "porte un déguisement", "reponse": "Les casquettes ne comptent pas, comme pour {p1}. Ça te va ?"}
+PHRASE = "Qui porte un déguisement, et lequel ? Comme Karim."
 
 
-def proposer(client, phrase="Qui porte un déguisement, et lequel ? Comme Karim.", moteur=CLAUDE):
-    return client.post("/api/liens-sur-mesure/proposition", json={"phrase": phrase, "moteur_id": moteur})
+def proposer(client, *messages, moteur=CLAUDE, **reste):
+    echange = [{"de": "ia" if n % 2 else "createur", "texte": m} for n, m in enumerate(messages or [PHRASE])]
+    return client.post("/api/liens-sur-mesure/proposition", json={"echange": echange, "moteur_id": moteur, **reste})
 
 
 def test_une_phrase_devient_une_fiche(client, modele):  # noqa: F811
     client.post("/api/evenements/1/participants", json={"prenom": "Karim"})
     modele._repondre = lambda appel: PROPOSEE
     fiche = proposer(client).json()
+    assert fiche.pop("reponse") == "Les casquettes ne comptent pas, comme pour Karim. Ça te va ?"
     assert fiche == {"libelle": "porte un déguisement", "regle": "Un costume complet, comme celui de Karim.", "source": "image",
-                     "concerne": "personne", "precise": "texte", "confiance": False, "reste": ""}
-    assert modele.appels[0].demande["phrase"] == "Qui porte un déguisement, et lequel ? Comme {p1}."
+                     "concerne": "personne", "precise": "texte"}
+    assert modele.appels[0].demande == {"contrat": "decrire_lien/1", "echange": [{"de": "createur", "texte": "Qui porte un déguisement, et lequel ? Comme {p1}."}]}
     assert client.get("/api/liens-sur-mesure").json() == []  # rien n'est enregistré avant sa relecture
     assert client.post("/api/liens-sur-mesure", json=fiche).status_code == 201
 
 
+def test_la_conversation_continue_a_partir_de_sa_fiche(client, modele):  # noqa: F811
+    client.post("/api/evenements/1/participants", json={"prenom": "Karim"})
+    modele._repondre = lambda appel: PROPOSEE | {"source": "texte", "precise": "rien"}
+    rendue = proposer(client, PHRASE, "Ça te va ?", "Compte aussi le chapeau de Karim", fiche=FICHE, fige=True).json()
+    d = modele.appels[0].demande
+    assert [m["de"] for m in d["echange"]] == ["createur", "ia", "createur"] and d["echange"][2]["texte"].endswith("de {p1}")
+    assert "{p1}" in d["fiche"]["regle"] and d["verrouilles"] == ["source", "concerne", "precise"] and "Karim" not in modele.appels[0].texte
+    assert (rendue["source"], rendue["precise"]) == ("image", "texte")  # elle a déjà servi : l'IA ne peut pas les changer
+
+
 def test_une_fiche_mal_remplie_est_redemandee(client, modele):  # noqa: F811
-    mauvaises = [PROPOSEE | {"libelle": "x" * 61}, PROPOSEE | {"concerne": "extrait", "precise": "personne"}, PROPOSEE | {"reste": "qui danse"}]
+    mauvaises = [PROPOSEE | {"libelle": "x" * 61}, PROPOSEE | {"concerne": "extrait", "precise": "personne"}, PROPOSEE]
     modele._repondre = lambda appel: mauvaises.pop(0)
     assert proposer(client).status_code == 409 and "Ta réponse précédente a été refusée" in modele.appels[1].texte
-    assert proposer(client).json()["reste"] == "qui danse"
-    assert proposer(client, moteur=VISAGES).status_code == 409 and proposer(client, phrase="?").status_code == 422
+    assert proposer(client).status_code == 200
+    assert proposer(client, moteur=VISAGES).status_code == 409 and proposer(client, " ").status_code == 422
+
+
+def test_la_meme_ia_est_proposee_la_fois_suivante(client, modele):  # noqa: F811
+    pour = lambda: [m["id"] for m in client.get("/api/moteurs").json() if "decrire_lien" in m["defaut_pour"]]
+    modele._repondre = lambda appel: PROPOSEE
+    assert pour() == []
+    proposer(client)
+    assert pour() == [CLAUDE]
 
 
 # ---- L'essai ----

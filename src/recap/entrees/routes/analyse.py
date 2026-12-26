@@ -231,6 +231,8 @@ def lister_moteurs(c: Base, donnees: Donnees, langue: Langue):
     siennes = [(f["id"], sessions.savoir_faire(f)) for f in c.execute("SELECT id, type_extrait, perso FROM famille WHERE perso = 1 AND actif = 1")]
     for travaux in capacites.values():
         travaux |= {f: travaux[besoin] for f, besoin in siennes if besoin in travaux}
+        if "textes" in travaux:
+            travaux["decrire_lien"] = None
     rendus = []
     for m in c.execute("SELECT * FROM moteur WHERE actif = 1 ORDER BY id"):
         reglages = json.loads(m["reglages"])

@@ -1,140 +1,123 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Moteur } from "@/api/analyse";
 import { api, type Evenement, type FicheSurMesure, type LienSurMesure } from "@/api/evenements";
 import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
-import { Case, Etiquette, Liste, Saisie, Zone } from "@/bibliotheque/Champs";
+import { Case } from "@/bibliotheque/Champs";
 import { Fenetre } from "@/bibliotheque/Fenetre";
-import { t } from "@/langues";
-import { DemandeEnUnePhrase } from "./DemandeEnUnePhrase";
+import { LienTexte } from "@/bibliotheque/LienTexte";
+import { phrase, t } from "@/langues";
+import { ChampsSurMesure } from "./ChampsSurMesure";
 import { EssaiSurMesure } from "./EssaiSurMesure";
-
-const VIDE: FicheSurMesure = { libelle: "", regle: "", source: "image", concerne: "personne", precise: "rien", confiance: false };
+import { MessageIA } from "./MessageIA";
+import { useSurMesure } from "./useSurMesure";
 
 type Props = { lien?: LienSurMesure; moteurs: Moteur[]; evenements: Evenement[]; fermer: () => void; recharger: () => Promise<void> };
 
-/**
- * Ajouter ou modifier ce que l'IA doit chercher en plus : une phrase, que l'IA traduit en fiche, puis la fiche à relire et à essayer.
- * Où chercher et quoi préciser ne changent plus une fois que ça a servi.
- */
+/** Ce que l'IA doit chercher en plus : on le lui dit, elle répond avec une fiche, et on précise en lui répondant. Sans IA, la fiche se remplit à la main. */
 export function FenetreSurMesure({ lien, moteurs, evenements, fermer, recharger }: Props) {
-  const appelables = moteurs.filter((m) => m.genre !== "mcp"); // une IA reliée par MCP ne vient que d'elle-même
-  const redacteurs = appelables.filter((m) => "textes" in m.travaux);
-  const parPhrase = !lien && redacteurs.some((m) => m.pret);
-  const [phrase, setPhrase] = useState("");
-  const [enPhrase, setEnPhrase] = useState(parPhrase);
-  const [reste, setReste] = useState("");
-  const [depart] = useState<FicheSurMesure>(() => {
-    if (!lien) return VIDE;
-    const { id: _id, servi: _servi, ...fiche } = lien;
-    return fiche;
-  });
-  const [fiche, setFiche] = useState(depart);
+  const redacteurs = moteurs.filter((m) => m.genre !== "mcp" && "decrire_lien" in m.travaux); // une IA reliée par MCP ne vient que d'elle-même
+  const avecIA = redacteurs.some((m) => m.pret);
+  const x = useSurMesure(lien, redacteurs);
+  const [aLaMain, setALaMain] = useState(lien !== undefined || !avecIA);
   const { message, enCours, agir } = useAction();
-  const changer = (x: Partial<FicheSurMesure>) => setFiche({ ...fiche, ...x });
-  const fige = lien?.servi ?? false;
+  const dernier = useRef<HTMLLIElement>(null);
+  const occupe = x.enCours || enCours;
 
-  const enregistrer = async (evt: FormEvent) => {
-    evt.preventDefault();
+  // Les accolades comptent : un navigateur récent rend une promesse ici, et React la prendrait pour un nettoyage.
+  useEffect(() => {
+    dernier.current?.scrollIntoView({ block: "start" });
+  }, [x.echange.length]);
+
+  const enregistrer = async () => {
     if (await agir(async () => {
-      await (lien ? api.modifierSurMesure(lien.id, fiche) : api.ajouterSurMesure(fiche));
+      await (lien ? api.modifierSurMesure(lien.id, x.fiche) : api.ajouterSurMesure(x.fiche));
       await recharger();
     })) fermer();
   };
-  const quitter = () => (JSON.stringify(fiche) === JSON.stringify(depart) && !phrase.trim()) || confirm(t("Fermer sans enregistrer tes changements ?"));
-
-  if (enPhrase) {
-    return (
-      <Fenetre large titre={t("Nouvelle demande")} fermer={fermer} quitter={quitter}>
-        <DemandeEnUnePhrase
-          phrase={phrase}
-          ecrire={setPhrase}
-          moteurs={redacteurs}
-          recevoir={({ reste: autre, ...proposee }) => {
-            setFiche(proposee);
-            setReste(autre);
-            setEnPhrase(false);
-          }}
-          passer={() => setEnPhrase(false)}
-        />
-      </Fenetre>
-    );
-  }
 
   return (
     <Fenetre
       large
-      titre={lien ? t("Modifier « {nom} »", { nom: lien.libelle }) : t("Ta demande")}
+      titre={lien ? t("Modifier « {nom} »", { nom: lien.libelle }) : t("Nouvelle demande")}
       fermer={fermer}
-      quitter={quitter}
-      retour={parPhrase ? () => setEnPhrase(true) : undefined}
+      quitter={() => !x.touchee || confirm(t("Fermer sans enregistrer tes changements ?"))}
     >
-      <form onSubmit={enregistrer} className="mt-3 space-y-3">
-        {reste && <p className="rounded-lg bg-surface-container p-3 text-sm wrap-anywhere">{t("Une demande repère une seule chose. À ajouter ensuite, à part : {reste}", { reste })}</p>}
-        <div>
-          <Etiquette>
-            {t("Ce que l'IA doit repérer")}
-            <Zone
-              required
-              maxLength={1000}
-              rows={5}
-              value={fiche.regle}
-              onChange={(e) => changer({ regle: e.target.value })}
-              placeholder={t("Un costume complet ou un accessoire évident. Une simple casquette ne compte pas.")}
-              aria-describedby="aide-regle"
-            />
-          </Etiquette>
-          <p id="aide-regle" className="text-sm text-on-surface-variant">
-            {fige ? t("Si tu changes ce texte, tout sera à chercher de nouveau. Ce que tu as confirmé ou refusé reste.") : t("Dis quand le noter, et quand ne pas le noter. Les prénoms sont cachés à l'IA.")}
-          </p>
-        </div>
-        <fieldset disabled={fige} className="grid gap-3 disabled:opacity-60 sm:grid-cols-3">
-          <Etiquette>
-            {t("Où chercher")}
-            <Liste value={fiche.source} onChange={(e) => changer({ source: e.target.value as FicheSurMesure["source"] })}>
-              <option value="image">{t("Sur les photos")}</option>
-              <option value="texte">{t("Dans les textes")}</option>
-            </Liste>
-          </Etiquette>
-          <Etiquette>
-            {t("Au sujet de")}
-            <Liste
-              value={fiche.concerne}
-              onChange={(e) => {
-                const concerne = e.target.value as FicheSurMesure["concerne"];
-                changer({ concerne, precise: concerne === "extrait" && fiche.precise === "personne" ? "rien" : fiche.precise });
-              }}
-            >
-              <option value="personne">{t("Une personne")}</option>
-              <option value="extrait">{fiche.source === "image" ? t("La photo entière") : t("Le texte entier")}</option>
-            </Liste>
-          </Etiquette>
-          <Etiquette>
-            {t("Ce qu'il faut préciser")}
-            <Liste value={fiche.precise} onChange={(e) => changer({ precise: e.target.value as FicheSurMesure["precise"] })}>
-              <option value="rien">{t("Rien de plus")}</option>
-              <option value="texte">{t("Quoi exactement")}</option>
-              {fiche.concerne === "personne" && <option value="personne">{t("Avec qui")}</option>}
-            </Liste>
-          </Etiquette>
-        </fieldset>
-        {fige && <p className="text-sm text-on-surface-variant">{t("Où chercher et quoi préciser ne changent plus : cette demande a déjà servi.")}</p>}
-        <Etiquette>
-          {fiche.concerne === "personne" ? t("Le dire en quelques mots, après un prénom")
-            : fiche.source === "image" ? t("Le dire en quelques mots, après « l'image »") : t("Le dire en quelques mots, après « le texte »")}
-          <Saisie required maxLength={60} autoComplete="off" value={fiche.libelle} onChange={(e) => changer({ libelle: e.target.value })} placeholder={t("porte un déguisement")} />
-        </Etiquette>
-        <div>
-          <Case checked={fiche.confiance} onChange={(e) => changer({ confiance: e.target.checked })} aria-describedby="aide-confiance" className="text-sm">{t("Utiliser sans me demander")}</Case>
-          <p id="aide-confiance" className="text-sm text-on-surface-variant">{t("Sinon, tu confirmes chaque trouvaille dans la relecture.")}</p>
-        </div>
-        <EssaiSurMesure key={`${fiche.source}-${fiche.concerne}-${fiche.precise}`} fiche={fiche} moteurs={appelables} evenements={evenements} />
-        <p role="status" className="text-sm text-error">{message}</p>
+      <div className="mt-3 space-y-4">
+        {avecIA && !lien && x.echange.length === 0 && !x.enCours && (
+          <p className="text-sm text-on-surface-variant">{t("Dis ce que tu veux repérer. L'IA en fait une fiche, que tu précises en lui répondant. Elle ne voit pas les prénoms.")}</p>
+        )}
+        {(x.echange.length > 0 || x.enCours) && (
+          <ul aria-live="polite" className="space-y-2 text-sm">
+            {x.echange.map((m, n) => <Bulle key={n} de={m.de} repere={n === x.echange.length - 1 ? dernier : undefined}>{m.texte}</Bulle>)}
+            {x.enCours && <Bulle de="createur">{x.message}</Bulle>}
+            {x.enCours && <Bulle de="ia">{t("Un instant…")}</Bulle>}
+          </ul>
+        )}
+        {(aLaMain || x.remplie) && (
+          <fieldset disabled={occupe} className="space-y-4 disabled:opacity-60">
+            {aLaMain ? <ChampsSurMesure fiche={x.fiche} changer={x.changer} fige={lien?.servi ?? false} /> : <Resume fiche={x.fiche} modifier={() => setALaMain(true)} />}
+            <div>
+              <Case checked={x.fiche.confiance} onChange={(e) => x.changer({ confiance: e.target.checked })} aria-describedby="aide-confiance" className="text-sm">{t("Utiliser sans me demander")}</Case>
+              <p id="aide-confiance" className="text-sm text-on-surface-variant">{t("Sinon, tu confirmes chaque trouvaille dans la relecture.")}</p>
+            </div>
+            {avecIA && <EssaiSurMesure key={`${x.fiche.source}-${x.fiche.concerne}-${x.fiche.precise}`} fiche={x.fiche} moteur={x.moteur} evenements={evenements} />}
+          </fieldset>
+        )}
+        {avecIA ? (
+          <MessageIA
+            nom={t("Ton message")}
+            exemple={x.remplie ? t("Dis ce qu'il faut changer") : t("Qui porte un déguisement, et lequel ?")}
+            texte={x.message}
+            ecrire={x.ecrire}
+            moteurs={redacteurs}
+            moteur={x.moteur?.id ?? 0}
+            choisir={x.choisir}
+            envoyer={x.envoyer}
+            enCours={x.enCours}
+          />
+        ) : (
+          <p className="text-sm text-on-surface-variant">{phrase("<a>Relie une IA</a> pour lui dire ta demande en une phrase, et l'essayer.", { a: (y) => <LienTexte href="#/reglages/ia" onClick={fermer}>{y}</LienTexte> })}</p>
+        )}
+        <p role="alert" className="text-sm text-error wrap-anywhere">{x.refus || message}</p>
         <div className="flex items-center justify-end gap-2">
-          <Bouton type="button" onClick={fermer} genre="discret">{t("Annuler")}</Bouton>
-          <Bouton disabled={enCours}>{lien ? t("Enregistrer") : t("Ajouter")}</Bouton>
+          {!aLaMain && !x.remplie && <Bouton type="button" disabled={occupe} onClick={() => setALaMain(true)} genre="discret">{t("Remplir moi-même")}</Bouton>}
+          {(aLaMain || x.remplie) && (
+            <>
+              <Bouton type="button" onClick={fermer} genre="discret">{t("Annuler")}</Bouton>
+              <Bouton type="button" disabled={occupe || !x.remplie} onClick={enregistrer}>{lien ? t("Enregistrer") : t("Ajouter")}</Bouton>
+            </>
+          )}
         </div>
-      </form>
+      </div>
     </Fenetre>
+  );
+}
+
+function Bulle({ de, repere, children }: { de: "createur" | "ia"; repere?: React.Ref<HTMLLIElement>; children: string }) {
+  const moi = de === "createur";
+  return (
+    <li ref={repere} className={`scroll-mt-6 w-fit max-w-[85%] rounded-lg px-4 py-2 whitespace-pre-wrap wrap-anywhere ${moi ? "ml-auto bg-primary-container text-on-primary-container" : "bg-surface-container"}`}>
+      <span className="sr-only">{moi ? t("Toi :") : t("L'IA :")} </span>{children}
+    </li>
+  );
+}
+
+/** La fiche telle que l'IA l'a comprise, en quelques lignes. */
+function Resume({ fiche: f, modifier }: { fiche: FicheSurMesure; modifier: () => void }) {
+  const details = [
+    f.source === "image" ? t("Sur les photos") : t("Dans les textes"),
+    f.concerne === "personne" ? t("Une personne") : f.source === "image" ? t("La photo entière") : t("Le texte entier"),
+    f.precise === "texte" ? t("Quoi exactement") : f.precise === "personne" && t("Avec qui"),
+  ];
+  return (
+    <div className="rounded-xl border border-outline-variant p-4">
+      <div className="flex items-start justify-between gap-2">
+        <p className="font-medium wrap-anywhere first-letter:uppercase">{f.libelle}</p>
+        <Bouton type="button" onClick={modifier} genre="discret" className="-my-2 -mr-2 shrink-0">{t("Modifier à la main")}</Bouton>
+      </div>
+      <p className="mt-1 text-sm wrap-anywhere">{f.regle}</p>
+      <p className="mt-1 text-sm text-on-surface-variant">{details.filter(Boolean).join(" · ")}</p>
+    </div>
   );
 }

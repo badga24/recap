@@ -105,7 +105,7 @@ Les listes sont fermées : l'app sait donc afficher toute combinaison. Ajouter u
 Sans aucun modèle, tout fonctionne : le créateur choisit les réglages lui-même.
 
 ## 4. Ajuster
-Tout se voit en direct sur trois scènes d'exemple : un titre, une photo, un chiffre.
+Tout se voit en direct sur quatre exemples, un par style : les titres, les photos, les formes, le mouvement.
 
 | Geste | Effet |
 |---|---|

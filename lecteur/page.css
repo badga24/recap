@@ -68,7 +68,7 @@ body { display: grid; place-items: center; font-family: var(--police-texte), sys
 
 #commandes { --blanc: #fff; z-index: 2; pointer-events: none; }
 #commandes > * { pointer-events: auto; }
-.export #commandes { display: none; }
+.export #commandes, .fige #commandes { display: none; }
 #barres { position: absolute; z-index: 2; top: max(10px, env(safe-area-inset-top)); inset-inline: 12px; display: flex; gap: 4px; pointer-events: none; }
 #barres i { flex: 1; height: 3px; border-radius: 3px; background: rgb(255 255 255 / .45); box-shadow: 0 0 3px rgb(0 0 0 / .45); overflow: hidden; }
 #barres b { display: block; height: 100%; background: #fff; transform-origin: left; transform: scaleX(0); }

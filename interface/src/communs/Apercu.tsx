@@ -17,8 +17,8 @@ export function Apercu({ titre, adresse, html, scene }: Props) {
   const montrer = () => scene && cadres.current.get(derniere.id)?.contentWindow?.postMessage({ scene: scene.rang }, "*");
 
   useEffect(() => {
-    if (!aJour) setPages((p) => [...p, { id: derniere.id + 1, adresse, html }]);
-  }, [adresse, html]);
+    if (!aJour && pages.length === 1) setPages((p) => [...p, { id: derniere.id + 1, adresse, html }]);
+  }, [adresse, html, pages.length]); // une seule à la fois : si ça change très vite, on saute à la dernière version
 
   // Quand la page change aussi, la scène attend la nouvelle : l'ancienne ne bouge plus.
   useEffect(() => { if (aJour) montrer(); }, [scene]);

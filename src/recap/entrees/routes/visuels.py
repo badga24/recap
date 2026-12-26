@@ -1,5 +1,5 @@
 """Marques, musiques, visuels et vidéos."""
-from typing import Annotated
+from typing import Annotated, Literal
 from urllib.parse import quote
 
 from fastapi import APIRouter, Request
@@ -37,6 +37,8 @@ class Marque(BaseModel):
 
 
 class Exemple(BaseModel):
+    style: Literal[page.STYLES]
+    lance: bool = False
     reglages: dict[str, str]
     roles: Roles
 
@@ -78,7 +80,7 @@ def signer(id_: int, c: Base):
 
 @routes.post("/marques/exemple")
 def exemple(e: Exemple):
-    return HTMLResponse(page.exemple({"reglages": marques.completer({"reglages": e.reglages})["reglages"], "roles": e.roles}))
+    return HTMLResponse(page.exemple({"reglages": marques.completer({"reglages": e.reglages})["reglages"], "roles": e.roles}, e.style, e.lance))
 
 
 @routes.post("/marques/deduction")

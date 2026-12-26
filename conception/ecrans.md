@@ -86,12 +86,12 @@ Avertissement affiché pendant une session : « Garde l'ordinateur allumé et so
 ## 11. Signature
 La façon qu'a le créateur de laisser sa signature personnelle sur ses récaps : on y accède depuis l'accueil. Dans le code et les autres documents, c'est une **marque**. Les nouveaux visuels portent la sienne d'office.
 
-Une seule page, dans l'ordre où on s'en sert : d'où on part, puis ce qu'on retouche. En haut à droite, **Enregistrer** ; dessous, l'**aperçu**. Les deux restent à l'écran quand on descend.
+Une seule page, dans l'ordre où on s'en sert : d'où on part, puis ce qu'on retouche. En haut à droite, **Enregistrer** reste à l'écran quand on descend.
 
 - **Modèles** : un clic donne tout un style
-- **Couleurs** : en choisir une à trois, ou prendre celles d'une photo. Au même endroit : le **fond** (clair, sombre, ou une couleur à soi), la palette, et le résultat. L'aperçu passe à la scène où la retouche se voit
+- **Couleurs** : en choisir une à trois, ou prendre celles d'une photo. Au même endroit : le **fond** (clair, sombre, ou une couleur à soi), la palette, et le résultat
 - **Ambiance** : un texte libre, et « Demander à l'IA » juste dessous. L'écran dit ce qu'elle a changé, et ce qu'elle a gardé parce que le créateur l'avait choisi lui-même
-- **Style** : les quatre réglages qui changent le plus l'allure, les six autres à la demande. Chacun montre tous ses choix, et le passage du texte qui l'explique
+- **Style** : d'abord ce qui se voit partout (texte, espace, matière). Puis quatre **aperçus** côte à côte, avec leurs choix juste dessous : titres, photos, formes et décors, mouvement. Celui du mouvement se joue quand on y touche. Chaque réglage montre tous ses choix, et le passage du texte qui l'explique
 - Nom, dupliquer et supprimer en bas, loin d'Enregistrer
 
 ## États à prévoir partout

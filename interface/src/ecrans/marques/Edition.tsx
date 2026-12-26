@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { Moteur } from "@/api/analyse";
 import { recits } from "@/api/recaps";
 import { useAction } from "@/api/useAction";
@@ -6,10 +6,9 @@ import { REGLAGES, studio, type Marque } from "@/api/visuels";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Etiquette, Saisie } from "@/bibliotheque/Champs";
-import { Apercu } from "@/communs/Apercu";
 import { palette } from "@/communs/palette";
 import { Ambiance } from "./Ambiance";
-import { sansFondFixe, sceneOuVoir } from "./choix";
+import { sansFondFixe } from "./choix";
 import { Couleurs } from "./Couleurs";
 import { Modeles } from "./Modeles";
 import { ReglagesMarque } from "./ReglagesMarque";
@@ -27,13 +26,11 @@ type Props = {
 
 const enumerer = (noms: string[]) => noms.map((n) => REGLAGES[n]![0].toLowerCase()).join(", ");
 
-/** Une seule page : d'où on part, puis ce qu'on retouche. Enregistrer et l'aperçu restent à l'écran quand on descend. */
+/** Une seule page : d'où on part, puis ce qu'on retouche. Enregistrer reste à l'écran quand on descend. */
 export function Edition({ depart, nomPropose, signature, modeles, moteurs, possibles, recharger }: Props) {
   const [m, setM] = useState(() => (depart.fourni ? { ...depart, nom: nomPropose } : depart));
   const [remplacement, setRemplacement] = useState<Remplacement>();
   const [questions, setQuestions] = useState<string[]>([]);
-  const [scene, setScene] = useState<{ rang: number }>();
-  const [apercu, setApercu] = useState<{ html: string; scene?: { rang: number } }>();
   const { message, setMessage, enCours, agir } = useAction();
   const { message: refus, enCours: enDemande, agir: demanderUneFois } = useAction();
   const actuelle = useRef(m);
@@ -43,19 +40,9 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
   const roles = useMemo(() => palette({ couleurs, reglages, roles_imposes }), [couleurs, reglages, roles_imposes]);
   const changee = depart.fourni || JSON.stringify(m) !== JSON.stringify(depart);
 
-  useEffect(() => {
-    let suivie = true;
-    const minuteur = setTimeout(async () => {
-      const html = await studio.exemple(reglages, roles).catch(() => "");
-      if (suivie && html) setApercu({ html, scene }); // ensemble : la scène demandée est celle de la nouvelle page
-    }, 60); // juste de quoi regrouper les couleurs qui défilent dans le nuancier
-    return () => { suivie = false; clearTimeout(minuteur); };
-  }, [reglages, roles, scene]);
-
   /** Une retouche. On ne peut plus annuler ce qui l'a précédée : ça l'effacerait. */
   const modifier = (x: Partial<Marque>) => {
     setM((avant) => ({ ...avant, ...x }));
-    if (x.reglages || x.roles_imposes) setScene(sceneOuVoir(m, x));
     setRemplacement(undefined);
   };
   const annuler = () => {
@@ -65,7 +52,6 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
 
   const partirDe = ({ id: _, nom: __, fourni: ___, ...contenu }: Marque) => {
     modifier(contenu);
-    setScene(undefined);
     setQuestions([]);
   };
 
@@ -87,7 +73,6 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
       ...(changes.includes("mode") && { roles_imposes: sansFondFixe(avant.roles_imposes) }),
     });
     setQuestions(r.questions);
-    setScene(undefined);
     setRemplacement({
       texte: quoi ? `L'IA a changé : ${quoi}.` : "L'IA n'a changé aucun réglage.",
       gardes: enumerer(Object.keys(gardes)),
@@ -147,34 +132,25 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
         {message && <p role="alert" className="w-full text-sm text-error wrap-anywhere">{message}</p>}
       </div>
 
-      <div className="mt-2 grid gap-6 md:grid-cols-[1fr_18rem] lg:gap-10">
-        <div className="order-2 min-w-0 space-y-4 md:order-1">
-          <Modeles marque={m} modeles={modeles} choisir={partirDe} />
-          <Ambiance
-            texte={m.texte}
-            // Le texte n'est pas ce que l'IA a changé : le corriger laisse la possibilité d'annuler.
-            ecrire={(texte) => setM((x) => ({ ...x, texte }))}
-            moteurs={moteurs} demander={demander} enCours={enDemande} refus={refus} questions={questions} remplacement={remplacement} annuler={annuler}
-          />
-          <Couleurs marque={m} roles={roles} possibles={possibles} modifier={modifier} dire={setMessage} />
-          <ReglagesMarque marque={m} possibles={possibles} modifier={modifier} />
-          <Carte>
-            <Etiquette>Nom de la signature<Saisie value={m.nom} maxLength={60} onChange={(e) => modifier({ nom: e.target.value })} /></Etiquette>
-            {!depart.fourni && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Bouton disabled={enCours} onClick={() => agir(() => ajouter(`${(m.nom.trim() || depart.nom).slice(0, 52)} (copie)`))} genre="cadre">Dupliquer</Bouton>
-                <Bouton disabled={enCours} onClick={supprimer} genre="discret">Supprimer</Bouton>
-              </div>
-            )}
-          </Carte>
-        </div>
-
-        <div className="order-1 md:order-2">
-          {/* Sous la barre du haut, et jamais plus haut que la fenêtre : on le voit en entier. */}
-          <div className="mx-auto md:sticky md:top-24 md:max-w-[calc((100dvh-7rem)*9/16)]">
-            {apercu && <Apercu titre="Aperçu de la signature" {...apercu} />}
-          </div>
-        </div>
+      <div className="mt-2 space-y-4">
+        <Modeles marque={m} modeles={modeles} choisir={partirDe} />
+        <Ambiance
+          texte={m.texte}
+          // Le texte n'est pas ce que l'IA a changé : le corriger laisse la possibilité d'annuler.
+          ecrire={(texte) => setM((x) => ({ ...x, texte }))}
+          moteurs={moteurs} demander={demander} enCours={enDemande} refus={refus} questions={questions} remplacement={remplacement} annuler={annuler}
+        />
+        <Couleurs marque={m} roles={roles} possibles={possibles} modifier={modifier} dire={setMessage} />
+        <ReglagesMarque marque={m} roles={roles} possibles={possibles} modifier={modifier} />
+        <Carte>
+          <Etiquette>Nom de la signature<Saisie value={m.nom} maxLength={60} onChange={(e) => modifier({ nom: e.target.value })} /></Etiquette>
+          {!depart.fourni && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Bouton disabled={enCours} onClick={() => agir(() => ajouter(`${(m.nom.trim() || depart.nom).slice(0, 52)} (copie)`))} genre="cadre">Dupliquer</Bouton>
+              <Bouton disabled={enCours} onClick={supprimer} genre="discret">Supprimer</Bouton>
+            </div>
+          )}
+        </Carte>
       </div>
     </>
   );

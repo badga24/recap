@@ -69,8 +69,8 @@ export const studio = {
   ajouterMarque: (m: Omit<Marque, "id" | "fourni">) => envoyer<{ id: number }>("marques", m),
   modifierMarque: (id: number, m: Omit<Marque, "id" | "fourni">) => envoyer<void>(`marques/${id}`, m, "PUT"),
   deduire: (d: { texte: string; couleurs: string[]; verrouilles: Record<string, string>; moteur_id: number }) => envoyer<Deduction>("marques/deduction", d),
-  exemple: async (reglages: Record<string, string>, roles: Roles) => {
-    const r = await fetch("/api/marques/exemple", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reglages, roles }) });
+  exemple: async (e: { style: string; reglages: Record<string, string>; roles: Roles; lance: boolean }) => {
+    const r = await fetch("/api/marques/exemple", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(e) });
     return r.ok ? r.text() : "";
   },
 

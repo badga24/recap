@@ -86,11 +86,13 @@ Avertissement affiché pendant une session : « Garde l'ordinateur allumé et so
 ## 11. Signature
 La façon qu'a le créateur de laisser sa signature personnelle sur ses récaps : on y accède depuis l'accueil. Dans le code et les autres documents, c'est une **marque**. Les nouveaux visuels portent la sienne d'office.
 
-- **Couleurs** : en choisir une à trois, ou prendre celles proposées d'après les photos. La palette complète s'affiche aussitôt
-- **Ambiance** : un grand champ de texte libre, et quelques questions pour aider
-- **Déduire** : les réglages apparaissent, avec le passage du texte qui les explique. Ceux que le modèle a interprétés sont signalés
-- Changer un réglage le verrouille
-- Aperçu en direct sur trois scènes, sur téléphone et ordinateur
+Une seule page, dans l'ordre où on s'en sert : d'où on part, puis ce qu'on retouche. En haut à droite, **Enregistrer** ; dessous, l'**aperçu**. Les deux restent à l'écran quand on descend.
+
+- **Modèles** : un clic donne tout un style, et on peut annuler
+- **Couleurs** : en choisir une à trois, ou prendre celles d'une photo. La palette complète s'affiche aussitôt
+- **Ambiance** : un texte libre, et « Demander à l'IA » juste dessous. L'écran dit ce qu'elle a changé, et ce qu'elle a gardé parce que le créateur l'avait choisi lui-même
+- **Style** : les cinq réglages qui changent le plus l'allure, les sept autres à la demande. Chacun montre tous ses choix, et le passage du texte qui l'explique
+- Nom, dupliquer et supprimer en bas, loin d'Enregistrer
 
 ## États à prévoir partout
 Vide, en cours, terminé, en erreur avec quoi faire, et « à revoir ».

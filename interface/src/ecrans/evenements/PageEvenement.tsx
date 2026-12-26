@@ -75,7 +75,7 @@ export function PageEvenement({ id }: { id: number }) {
 function Fichiers({ evenement, fichiers, supprimer }: { evenement: number; fichiers: Fichier[]; supprimer: (f: Fichier) => void }) {
   const naissance = useNaissances(fichiers.map((f) => f.id));
   return (
-    <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
       {fichiers.map((f) => <CarteFichier key={f.id} evenement={evenement} fichier={f} supprimer={() => supprimer(f)} naissance={naissance(f.id)} />)}
     </ul>
   );

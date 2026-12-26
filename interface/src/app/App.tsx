@@ -44,9 +44,6 @@ const ECRANS: [RegExp, number, (n: Numeros, mot?: string) => ReactElement][] = [
   [/^personnes\/(\d+)$/, 5, ([p]) => <PagePersonne key={p} id={p} />],
 ];
 
-/** Les écrans en deux colonnes. Les autres se lisent de haut en bas, sur une colonne. */
-const LARGES = /^(marques|reglages)(\/|$)/;
-
 const lireAdresse = () => location.hash.replace(/^#\/?/, "");
 
 const ecran = (adresse: string) => {
@@ -131,7 +128,7 @@ export function App() {
       </header>
       {demande && <CouperApp annuler={() => setDemande(false)} apres={() => setCoupee(true)} />}
 
-      {ouvert ? <div className={`mx-auto ${LARGES.test(adresse) ? "max-w-5xl" : "max-w-2xl"}`}>{ouvert}</div> : <Accueil />}
+      {ouvert ?? <Accueil />}
 
       {etat && (
         <footer className="mt-16 text-xs text-on-surface-variant wrap-anywhere">

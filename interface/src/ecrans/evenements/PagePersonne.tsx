@@ -39,7 +39,7 @@ export function PagePersonne({ id }: { id: number }) {
           <section aria-labelledby="album" className="mt-8">
             <h3 id="album" className="text-lg titre">{t("Album")}</h3>
             {personne.album.length === 0 && <p className="mt-2 text-sm text-on-surface-variant">{t("Rien pour l'instant. Nomme les visages, ou relève une photo.")}</p>}
-            <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
+            <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
               {personne.album.map((f) => (
                 <li key={f.id}>
                   <a href={`#/evenements/${f.evenement_id}`} aria-label={f.nom}>

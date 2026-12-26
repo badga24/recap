@@ -154,6 +154,19 @@ L'écran montre d'abord les liens que plusieurs modèles ont trouvés. Ne pas to
 
 Un lien du créateur est de fiabilité C, ou B s'il choisit de l'utiliser sans relecture. S'il change sa règle, le lien est à chercher de nouveau partout ; ce qu'il a confirmé ou refusé reste.
 
+### D'une phrase à une fiche : `decrire_lien/1`
+Le créateur peut écrire une phrase, « Qui porte un déguisement, et lequel ? ». Un modèle en fait une fiche, qu'il relit avant de l'enregistrer.
+
+| L'app envoie | Le modèle rend |
+|---|---|
+| `phrase`, noms masqués | `regle`, `source` (image, texte), `concerne` (personne, extrait), `precise` (rien, personne, texte), `libelle` |
+| | `reste` : les autres choses demandées dans la même phrase, à ajouter à part |
+
+La consigne demande de rester fidèle à la phrase, sans la juger. Sur une photo, un modèle ne sait pas qui est `{p1}` : « Qui trinque avec Karim ? » devient « trinque avec », avec une personne en précision, et l'app retrouve Karim. Une fiche mal remplie est redemandée une fois.
+
+### Essayer avant d'enregistrer
+Trois extraits au hasard, envoyés au format de la partie 3 sous l'identifiant `perso_0`. Rien n'est écrit dans la base. Ceux où il n'y a rien à demander sont laissés de côté, par exemple une photo sans visage trouvé quand la fiche concerne une personne. Un nouvel essai reprend les mêmes, pour comparer deux règles.
+
 ## 9. Par MCP
 Une session est ouverte dans l'app, puis deux outils suffisent :
 

@@ -1,15 +1,29 @@
 import { useState, type FormEvent } from "react";
-import { api, type FicheSurMesure, type LienSurMesure } from "@/api/evenements";
+import type { Moteur } from "@/api/analyse";
+import { api, type Evenement, type FicheSurMesure, type LienSurMesure } from "@/api/evenements";
 import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Case, Etiquette, Liste, Saisie, Zone } from "@/bibliotheque/Champs";
 import { Fenetre } from "@/bibliotheque/Fenetre";
 import { t } from "@/langues";
+import { DemandeEnUnePhrase } from "./DemandeEnUnePhrase";
+import { EssaiSurMesure } from "./EssaiSurMesure";
 
 const VIDE: FicheSurMesure = { libelle: "", regle: "", source: "image", concerne: "personne", precise: "rien", confiance: false };
 
-/** Ajouter ou modifier ce que l'IA doit chercher en plus. Où chercher et quoi préciser ne changent plus une fois que ça a servi. */
-export function FenetreSurMesure({ lien, fermer, recharger }: { lien?: LienSurMesure; fermer: () => void; recharger: () => Promise<void> }) {
+type Props = { lien?: LienSurMesure; moteurs: Moteur[]; evenements: Evenement[]; fermer: () => void; recharger: () => Promise<void> };
+
+/**
+ * Ajouter ou modifier ce que l'IA doit chercher en plus : une phrase, que l'IA traduit en fiche, puis la fiche à relire et à essayer.
+ * Où chercher et quoi préciser ne changent plus une fois que ça a servi.
+ */
+export function FenetreSurMesure({ lien, moteurs, evenements, fermer, recharger }: Props) {
+  const appelables = moteurs.filter((m) => m.genre !== "mcp"); // une IA reliée par MCP ne vient que d'elle-même
+  const redacteurs = appelables.filter((m) => "textes" in m.travaux);
+  const parPhrase = !lien && redacteurs.some((m) => m.pret);
+  const [phrase, setPhrase] = useState("");
+  const [enPhrase, setEnPhrase] = useState(parPhrase);
+  const [reste, setReste] = useState("");
   const [depart] = useState<FicheSurMesure>(() => {
     if (!lien) return VIDE;
     const { id: _id, servi: _servi, ...fiche } = lien;
@@ -27,18 +41,43 @@ export function FenetreSurMesure({ lien, fermer, recharger }: { lien?: LienSurMe
       await recharger();
     })) fermer();
   };
-  const quitter = () => JSON.stringify(fiche) === JSON.stringify(depart) || confirm(t("Fermer sans enregistrer tes changements ?"));
+  const quitter = () => (JSON.stringify(fiche) === JSON.stringify(depart) && !phrase.trim()) || confirm(t("Fermer sans enregistrer tes changements ?"));
+
+  if (enPhrase) {
+    return (
+      <Fenetre large titre={t("Nouvelle demande")} fermer={fermer} quitter={quitter}>
+        <DemandeEnUnePhrase
+          phrase={phrase}
+          ecrire={setPhrase}
+          moteurs={redacteurs}
+          recevoir={({ reste: autre, ...proposee }) => {
+            setFiche(proposee);
+            setReste(autre);
+            setEnPhrase(false);
+          }}
+          passer={() => setEnPhrase(false)}
+        />
+      </Fenetre>
+    );
+  }
 
   return (
-    <Fenetre large titre={lien ? t("Modifier « {nom} »", { nom: lien.libelle }) : t("Nouvelle demande")} fermer={fermer} quitter={quitter}>
+    <Fenetre
+      large
+      titre={lien ? t("Modifier « {nom} »", { nom: lien.libelle }) : t("Ta demande")}
+      fermer={fermer}
+      quitter={quitter}
+      retour={parPhrase ? () => setEnPhrase(true) : undefined}
+    >
       <form onSubmit={enregistrer} className="mt-3 space-y-3">
+        {reste && <p className="rounded-lg bg-surface-container p-3 text-sm wrap-anywhere">{t("Une demande repère une seule chose. À ajouter ensuite, à part : {reste}", { reste })}</p>}
         <div>
           <Etiquette>
             {t("Ce que l'IA doit repérer")}
             <Zone
               required
               maxLength={1000}
-              rows={4}
+              rows={5}
               value={fiche.regle}
               onChange={(e) => changer({ regle: e.target.value })}
               placeholder={t("Un costume complet ou un accessoire évident. Une simple casquette ne compte pas.")}
@@ -89,6 +128,7 @@ export function FenetreSurMesure({ lien, fermer, recharger }: { lien?: LienSurMe
           <Case checked={fiche.confiance} onChange={(e) => changer({ confiance: e.target.checked })} aria-describedby="aide-confiance" className="text-sm">{t("Utiliser sans me demander")}</Case>
           <p id="aide-confiance" className="text-sm text-on-surface-variant">{t("Sinon, tu confirmes chaque trouvaille dans la relecture.")}</p>
         </div>
+        <EssaiSurMesure key={`${fiche.source}-${fiche.concerne}-${fiche.precise}`} fiche={fiche} moteurs={appelables} evenements={evenements} />
         <p role="status" className="text-sm text-error">{message}</p>
         <div className="flex items-center justify-end gap-2">
           <Bouton type="button" onClick={fermer} genre="discret">{t("Annuler")}</Bouton>

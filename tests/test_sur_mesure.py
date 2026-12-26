@@ -138,3 +138,76 @@ def test_une_photo_relevee_avant_lui_ne_compte_pas(client, conteur, recap, bdd):
 def test_sans_lien_sur_mesure_rien_ne_change(client, conteur, recap):
     raconter(client, recap)
     assert "liens_sur_mesure" not in conteur.appels[-1].demande
+
+
+# ---- D'une phrase à une fiche ----
+
+PROPOSEE = {"contrat": "decrire_lien/1", "regle": "Un costume complet, comme celui de {p1}.", "source": "image", "concerne": "personne",
+            "precise": "texte", "libelle": "porte un déguisement", "reste": None}
+
+
+def proposer(client, phrase="Qui porte un déguisement, et lequel ? Comme Karim.", moteur=CLAUDE):
+    return client.post("/api/liens-sur-mesure/proposition", json={"phrase": phrase, "moteur_id": moteur})
+
+
+def test_une_phrase_devient_une_fiche(client, modele):  # noqa: F811
+    client.post("/api/evenements/1/participants", json={"prenom": "Karim"})
+    modele._repondre = lambda appel: PROPOSEE
+    fiche = proposer(client).json()
+    assert fiche == {"libelle": "porte un déguisement", "regle": "Un costume complet, comme celui de Karim.", "source": "image",
+                     "concerne": "personne", "precise": "texte", "confiance": False, "reste": ""}
+    assert modele.appels[0].demande["phrase"] == "Qui porte un déguisement, et lequel ? Comme {p1}."
+    assert client.get("/api/liens-sur-mesure").json() == []  # rien n'est enregistré avant sa relecture
+    assert client.post("/api/liens-sur-mesure", json=fiche).status_code == 201
+
+
+def test_une_fiche_mal_remplie_est_redemandee(client, modele):  # noqa: F811
+    mauvaises = [PROPOSEE | {"libelle": "x" * 61}, PROPOSEE | {"concerne": "extrait", "precise": "personne"}, PROPOSEE | {"reste": "qui danse"}]
+    modele._repondre = lambda appel: mauvaises.pop(0)
+    assert proposer(client).status_code == 409 and "Ta réponse précédente a été refusée" in modele.appels[1].texte
+    assert proposer(client).json()["reste"] == "qui danse"
+    assert proposer(client, moteur=VISAGES).status_code == 409 and proposer(client, phrase="?").status_code == 422
+
+
+# ---- L'essai ----
+
+def essayer(client, extraits=(), moteur=CLAUDE, **fiche):
+    return client.post("/api/evenements/1/essai-sur-mesure", json={"fiche": FICHE | fiche, "moteur_id": moteur, "extraits": list(extraits)})
+
+
+def test_essayer_sans_rien_enregistrer(client, photos, modele, bdd):  # noqa: F811
+    assert "visages" in essayer(client).json()["detail"]
+    lancer(client, ["visages"], VISAGES)
+    nommer(client)
+    modele._repondre = deguise
+    etat = lambda: [bdd.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("lien", "tache", "session", "type_lien", "famille", "apparition")]
+    avant = etat()
+    vus = essayer(client).json()
+    assert len({v["extrait_id"] for v in vus}) == len(modele.appels) == 3 and etat() == avant
+    assert modele.appels[0].images and "Karim" not in modele.appels[0].texte
+    assert vus[0]["trouves"] == [{"personne": {"repere": "v1", "nom": "Karim"}, "autre": None, "texte": "un pirate"},
+                                 {"personne": {"repere": "v2", "nom": None}, "autre": None, "texte": "un pirate"}]
+    memes = [v["extrait_id"] for v in vus]
+    assert [v["extrait_id"] for v in essayer(client, memes).json()] == memes
+
+
+def test_essayer_dans_les_textes(client, modele, bdd):  # noqa: F811
+    client.post("/api/evenements/1/participants", json={"prenom": "Karim"})
+    assert essayer(client, source="texte").status_code == 409
+    client.post("/api/evenements/1/anecdotes", json={"texte": "Il a plu.", "personnes": []})
+    assert "personnes" in essayer(client, source="texte").json()["detail"]
+    client.post("/api/evenements/1/anecdotes", json={"texte": "Karim est venu en pirate.", "personnes": []})
+    modele._repondre = deguise
+    [vu] = essayer(client, source="texte").json()  # celui qui ne parle de personne est laissé de côté
+    assert vu["texte"] == "Karim est venu en pirate." and vu["trouves"][0]["personne"] == {"repere": None, "nom": "Karim"}
+
+
+def test_essai_rate(client, photos, modele):  # noqa: F811
+    casse = {"contrat": "autre"}
+    modele._repondre = lambda appel: casse
+    assert essayer(client, [1, 2, 3], concerne="extrait").status_code == 409
+    ratee = modele.appels[0].images
+    modele._repondre = lambda appel: casse if appel.images == ratee else {"contrat": "lier/1", "tache": 1, "liens": []}
+    vus = [v["trouves"] for v in essayer(client, [1, 2, 3], concerne="extrait").json()]
+    assert vus.count(None) == 1 and vus.count([]) == 2  # une réponse illisible n'empêche pas de voir les autres
+    assert essayer(client, moteur=VISAGES).status_code == 409

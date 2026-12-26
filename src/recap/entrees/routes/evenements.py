@@ -202,6 +202,17 @@ def ajouter_lien_sur_mesure(f: sur_mesure.Fiche, c: Base):
     return {"id": sur_mesure.ajouter(c, f)}
 
 
+class Demande(BaseModel):
+    phrase: Annotated[str, StringConstraints(strip_whitespace=True, min_length=5, max_length=1000)]
+    moteur_id: int
+    modele: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)] | None = None
+
+
+@routes.post("/liens-sur-mesure/proposition")
+def proposer_lien_sur_mesure(d: Demande, c: Base, donnees: Donnees):
+    return sur_mesure.proposer(c, donnees, d.phrase, d.moteur_id, d.modele)
+
+
 @routes.put("/liens-sur-mesure/{id_}", status_code=204)
 def modifier_lien_sur_mesure(id_: str, f: sur_mesure.Fiche, c: Base):
     sur_mesure.modifier(c, id_, f)

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { api, type LienSurMesure } from "@/api/evenements";
+import type { Moteur } from "@/api/analyse";
+import { api, type Evenement, type LienSurMesure } from "@/api/evenements";
 import { useAction } from "@/api/useAction";
 import type { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
@@ -9,8 +10,10 @@ import { t } from "@/langues";
 import { FenetreSurMesure } from "./FenetreSurMesure";
 import { Section } from "./Section";
 
+type Props = { suivi: ReturnType<typeof useDonnees<LienSurMesure[]>>; moteurs: Moteur[]; evenements: Evenement[] };
+
 /** Ce que le créateur fait chercher en plus, avec ses mots. Se lance ensuite depuis l'analyse d'un événement. */
-export function SurMesure({ suivi: { donnees = [], erreur, recharger } }: { suivi: ReturnType<typeof useDonnees<LienSurMesure[]>> }) {
+export function SurMesure({ suivi: { donnees = [], erreur, recharger }, moteurs, evenements }: Props) {
   const [ouvert, setOuvert] = useState<LienSurMesure | "nouveau">();
   const { message, enCours, agir } = useAction();
 
@@ -48,7 +51,7 @@ export function SurMesure({ suivi: { donnees = [], erreur, recharger } }: { suiv
       )}
       <Bouton onClick={() => setOuvert("nouveau")} genre="cadre" className="mt-3">{t("Ajouter")}</Bouton>
       <p role="status" className="text-sm text-error">{message}</p>
-      {ouvert && <FenetreSurMesure lien={ouvert === "nouveau" ? undefined : ouvert} fermer={() => setOuvert(undefined)} recharger={recharger} />}
+      {ouvert && <FenetreSurMesure lien={ouvert === "nouveau" ? undefined : ouvert} moteurs={moteurs} evenements={evenements} fermer={() => setOuvert(undefined)} recharger={recharger} />}
     </Section>
   );
 }

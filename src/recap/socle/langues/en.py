@@ -35,6 +35,11 @@ TEXTES = {
     "La précision est trop longue : {} caractères au plus.": "The detail is too long: {} characters at most.",
     "Une citation doit être dans l'anecdote, mot pour mot.": "A quote must appear in the anecdote, word for word.",
     "Un lien porte déjà ce nom.": "A tag already has this name.",
+    "Choisis un modèle que l'app peut appeler elle-même.": "Choose a model that the app can call itself.",
+    "Ajoute d'abord une anecdote ou un document : l'essai se fait sur les tiens.": "Add an anecdote or a document first: the test uses yours.",
+    "Aucun texte de cet événement ne parle d'assez de personnes que tu as ajoutées.": "No text in this event mentions enough of the people you added.",
+    "Aucune photo de cet événement n'a assez de visages trouvés. Lance d'abord la recherche des visages.":
+        "No photo in this event has enough faces found. Run the face search first.",
     "Sans personne, ce lien ne peut pas dire avec qui.": "Without a person, this tag can't say who with.",
     "Ce lien a déjà servi : on ne peut plus changer où il se cherche, ni ce qu'il précise. Crée-en un autre.":
         "This tag has already been used: where it's looked for and what it specifies can no longer change. Create another one.",

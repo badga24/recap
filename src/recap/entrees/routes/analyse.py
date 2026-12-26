@@ -15,9 +15,9 @@ from recap.communs import sessions
 from recap.communs.erreurs import Introuvable
 from recap.communs.extraits import chemin_image
 from recap.communs.sessions import SessionRefusee
-from recap.domaines.analyse import lier, releve, visages
+from recap.domaines.analyse import essai, lier, releve, visages
 from recap.domaines.connexions import connexions
-from recap.domaines.evenements import liens
+from recap.domaines.evenements import liens, sur_mesure
 from recap.entrees.routes.commun import Base, Donnees, Langue
 from recap.entrees.routes.evenements import GARDER, evenement_ou_404
 from recap.moteurs import Appel, ErreurMoteur, api, local
@@ -79,6 +79,21 @@ def apercu(id_: int, c: Base, donnees: Donnees, langue: Langue, familles: Annota
         raise Introuvable("Il n'y a rien à envoyer pour cette famille.")
     demande = lier.preparer(c, donnees, extrait["id"], familles, 1, None)
     return {"extrait_id": extrait["id"], "demande": demande.json, "consignes": lier.consignes(langue)}
+
+
+class Essai(BaseModel):
+    fiche: sur_mesure.Fiche
+    moteur_id: int
+    modele: Modele = None
+    extraits: Annotated[list[int], Field(max_length=essai.COMBIEN)] = []  # les mêmes que la dernière fois ; vide = au hasard
+
+
+@routes.post("/evenements/{id_}/essai-sur-mesure")
+def essayer_sur_mesure(id_: int, e: Essai, c: Base, donnees: Donnees):
+    """Ce que le modèle trouverait sur trois extraits, avant même d'enregistrer le lien."""
+    evenement_ou_404(c, id_)
+    possibles = [x["id"] for x in liens.extraits(c, id_) if x["type"] == e.fiche.source]
+    return essai.essayer(c, donnees, e.fiche.en_type(), possibles, e.extraits, e.moteur_id, e.modele)
 
 
 @routes.get("/extraits/{id_}/annotee")

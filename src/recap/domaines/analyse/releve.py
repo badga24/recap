@@ -128,7 +128,7 @@ def _pas_lier(x: Contexte) -> str:
                 return SUITE
             image = demande.image_annotee() if x.genre != "local" else None
             appel = Appel(lier.consignes(langues.lire(x.donnees)), demande.json, demande.schema, (image,) if image else (), contexte=demande)
-            acceptes, refus = x.demander(appel, lambda r: lier.verifier(x.c, demande, r))
+            acceptes, refus = x.demander(appel, lambda r: lier.verifier(demande, r))
             lier.enregistrer(x.c, x.session["id"], lot.taches, demande, acceptes, refus)
     except ReponseRefusee as e:
         reposer(x.c, lot.taches, str(e)[:1000], echec=True)

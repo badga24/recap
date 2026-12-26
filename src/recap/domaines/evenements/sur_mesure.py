@@ -3,13 +3,21 @@
 L'app ne juge pas ce qu'il demande. Chaque lien a sa propre famille : on sait ainsi où il a déjà été cherché, et ses totaux sont justes.
 """
 import sqlite3
+from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, StringConstraints, ValidationError
 
+from recap import moteurs
+from recap.communs import masque, sessions
+from recap.communs.contrat import TEXTE, ReponseRefusee, choix, insister, objet, ou_vide, verifier_entete
 from recap.communs.erreurs import Introuvable
+from recap.communs.sessions import SessionRefusee
 from recap.domaines.evenements.liens import LienRefuse
+from recap.moteurs import Appel
+from recap.socle import langues
 from recap.socle.base import en_une_fois
+from recap.socle.langues import NOMS
 
 _PREFIXE = "perso_"  # l'identifiant part vers les modèles : le nom du lien n'y est pas, il peut contenir un prénom
 
@@ -33,6 +41,10 @@ class Fiche(BaseModel):
     @property
     def prerequis(self) -> str | None:
         return "visages" if self.source == "image" and self.concerne == "personne" else None
+
+    def en_type(self) -> dict:
+        """Comme dans la base, pour l'essayer avant de l'enregistrer."""
+        return {"id": f"{_PREFIXE}0", "serie": None, **{k: getattr(self, k) for k in ("libelle", "regle", "source", "concerne", "precise")}}
 
 
 def lister(c: sqlite3.Connection) -> list[dict]:
@@ -95,3 +107,55 @@ def _verifier(c: sqlite3.Connection, f: Fiche, sauf: str | None = None) -> None:
         raise LienRefuse("Sans personne, ce lien ne peut pas dire avec qui.")
     if any(t["libelle"].casefold() == f.libelle.casefold() for t in c.execute("SELECT libelle FROM type_lien WHERE actif = 1 AND id IS NOT ?", (sauf,))):
         raise LienRefuse("Un lien porte déjà ce nom.")
+
+
+# ---- D'une phrase à une fiche : le contrat decrire_lien/1 ----
+
+CONTRAT = "decrire_lien/1"
+CONSIGNES = """Le créateur d'un récap de groupe dit avec ses mots ce qu'il veut faire repérer dans ses photos ou ses textes. \
+Transforme sa phrase en une fiche, qu'un autre modèle suivra photo par photo, ou texte par texte.
+1. regle : quand le noter, et quand ne pas le noter. Deux phrases courtes, 250 caractères en tout : ce qui se voit ou se lit, puis le cas limite le plus probable.
+2. Reste fidèle à sa demande : ne la juge pas, ne l'adoucis pas, ne la remplace pas par une autre. Si elle parle de ce qui ne se voit pas \
+directement, une humeur par exemple, la règle dit à quels signes la reconnaître.
+3. source : « image » pour des photos, « texte » pour des anecdotes et des documents. Sans indication, « image ».
+4. concerne : « personne » si on veut savoir qui, « extrait » si cela concerne la photo ou le texte entier.
+5. precise : « texte » s'il veut savoir quoi ou lequel, « personne » s'il veut savoir avec qui, sinon « rien ».
+6. libelle : quelques mots, 60 caractères au plus, à la troisième personne. Il se lit après un prénom (« porte un déguisement ») ou, \
+pour « extrait », après « l'image » ou « le texte » (« montre un gâteau »). Sans prénom, sans point, \
+et sans mot qui s'accorde au féminin ou au masculin : « porte un déguisement », pas « est déguisé ».
+7. Une fiche repère une seule chose. S'il en demande plusieurs, garde la première, et cite les autres dans « reste ». Sinon, « reste » est vide.
+8. Les personnes sont des variables, {p1}. Dans un texte, garde-les telles quelles. Sur une photo, le modèle ne sait pas qui est {p1} : \
+n'en écris aucune. « Qui trinque avec {p1} ? » devient « trinque avec », avec « precise » à « personne » : l'app retrouvera {p1}."""
+SCHEMA = objet(contrat=choix(CONTRAT), regle=TEXTE, source=choix("image", "texte"), concerne=choix("personne", "extrait"),
+               precise=choix("rien", "personne", "texte"), libelle=TEXTE, reste=ou_vide(TEXTE))
+
+
+def consignes(langue: str) -> str:
+    return f"{CONSIGNES}\n\nRéponds en {NOMS[langue]}, uniquement avec le JSON demandé."
+
+
+def proposer(c: sqlite3.Connection, donnees: Path, phrase: str, moteur_id: int, modele: str | None) -> dict:
+    """La fiche que le créateur relira. Rien n'est enregistré."""
+    m = sessions.moteur_ou_erreur(c, donnees, moteur_id, "textes")
+    if m["genre"] == "mcp":
+        raise SessionRefusee("Choisis un modèle que l'app peut appeler elle-même.")
+    demande = {"contrat": CONTRAT, "phrase": masque.Masque(c).cacher(phrase)}
+    appel = Appel(consignes(langues.lire(donnees)), demande, SCHEMA)
+    try:
+        fiche, reste = insister(moteurs.ouvrir(m, modele, donnees), appel, _lire_reponse)
+    except ReponseRefusee as e:
+        raise SessionRefusee("Le modèle n'a pas respecté le format. Réessaie, ou choisis-en un autre.") from e
+    noms = masque.prenoms(c)
+    return {**fiche.model_dump(), "libelle": masque.montrer(fiche.libelle, noms)[:60], "regle": masque.montrer(fiche.regle, noms)[:1000],
+            "reste": masque.montrer(reste, noms)}
+
+
+def _lire_reponse(reponse: object) -> tuple[Fiche, str]:
+    r = verifier_entete(reponse, CONTRAT)
+    try:
+        fiche = Fiche(**{k: r.get(k) for k in ("libelle", "regle", "source", "concerne", "precise")})
+    except ValidationError as e:
+        raise ReponseRefusee(*(f"« {x['loc'][0]} » : {x['msg']}" for x in e.errors())) from e
+    if fiche.concerne == "extrait" and fiche.precise == "personne":
+        raise ReponseRefusee("« precise » ne peut pas valoir « personne » si la fiche concerne l'extrait.")
+    return fiche, str(r.get("reste") or "")[:300]

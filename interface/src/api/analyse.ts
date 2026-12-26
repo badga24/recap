@@ -1,4 +1,5 @@
 import { appeler, envoyer } from "./client";
+import type { FicheSurMesure } from "./evenements";
 
 export type FamilleSuivie = { id: string; nom: string; type_extrait: "image" | "texte"; prerequis_id: string | null; perso: boolean; total: number; faits: number };
 
@@ -62,6 +63,16 @@ export type LienARelire = {
   source: "image" | "texte";
 };
 
+type Repere = { repere: string | null; nom: string | null }; // repere : le numéro dessiné sur l'image
+
+/** Ce qu'un modèle trouverait sur un extrait, sans rien enregistrer. trouves vide (null) : sa réponse était illisible. */
+export type Trouvaille = {
+  extrait_id: number;
+  type: "image" | "texte";
+  texte: string;
+  trouves: { personne: Repere | null; autre: Repere | null; texte: string | null }[] | null;
+};
+
 export type Appareil = { systeme: string; coeurs: number; memoire_go: number; disque_libre_go: number; carte_graphique: string | null };
 
 export type Service = { nom: string; protocole: "anthropic" | "openai"; adresse: string | null; modele: string; images: boolean; cle: string | null };
@@ -95,8 +106,13 @@ export const travail = {
   ajouterService: (s: Service) => envoyer<{ id: number }>("moteurs", s),
   retirerService: (id: number) => geste(`moteurs/${id}`, "DELETE"),
   modelesProposes: (adresse: string) => appeler<string[]>(`modeles-proposes?adresse=${encodeURIComponent(adresse)}`),
+  /** « extraits » : ceux de l'essai d'avant, pour comparer. Vide : trois au hasard. */
+  essayerSurMesure: (evenement: number, fiche: FicheSurMesure, moteur_id: number, extraits: number[]) =>
+    envoyer<Trouvaille[]>(`evenements/${evenement}/essai-sur-mesure`, { fiche, moteur_id, extraits }),
   essayer: (moteur: number, famille: string, evenement: number) =>
     envoyer<{ ms_par_unite: number; trouves: number; essayes: number }>(`moteurs/${moteur}/essai?famille=${famille}&evenement=${evenement}`, {}),
 };
 
+/** L'image telle qu'un modèle la reçoit : réduite, avec un numéro sur chaque visage. */
+export const adresseAnnotee = (extrait: number) => `/api/extraits/${extrait}/annotee`;
 export const adresseVisage = (apparition: number) => `/api/apparitions/${apparition}/visage`;

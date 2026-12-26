@@ -126,6 +126,8 @@ export const api = {
   familles: () => appeler<Famille[]>("familles"),
   liensSurMesure: () => appeler<LienSurMesure[]>("liens-sur-mesure"),
   ajouterSurMesure: (l: FicheSurMesure) => envoyer<{ id: string }>("liens-sur-mesure", l),
+  proposerSurMesure: (phrase: string, moteur_id: number) =>
+    envoyer<FicheSurMesure & { reste: string }>("liens-sur-mesure/proposition", { phrase, moteur_id }),
   modifierSurMesure: (id: string, l: FicheSurMesure) => envoyer<void>(`liens-sur-mesure/${id}`, l, "PUT"),
   supprimerSurMesure: (id: string) => appeler<void>(`liens-sur-mesure/${id}`, { method: "DELETE" }),
   extrait: (id: number) => appeler<Extrait>(`extraits/${id}`),

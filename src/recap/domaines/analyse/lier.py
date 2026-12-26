@@ -1,6 +1,7 @@
 """Le contrat lier/1 : demander les liens d'un extrait à un modèle, vérifier sa réponse, l'enregistrer."""
 import json
 import sqlite3
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -40,6 +41,7 @@ class Demande:
     json: dict
     schema: dict
     qui: dict[str, int]  # identifiant donné au modèle -> apparition
+    types: dict[str, Mapping]  # les types de lien demandés
     image: Image.Image | None = None  # sans les cadres
     cadres: dict[str, tuple[float, float, float, float]] = field(default_factory=dict)
 
@@ -53,20 +55,20 @@ class Demande:
 
 
 def preparer(c: sqlite3.Connection, donnees: Path, extrait_id: int, familles: list[str], numero: int,
-             session_id: int | None) -> Demande:
-    """Sans session : un aperçu de ce qui partirait, qui n'écrit rien."""
+             session_id: int | None, essai: Mapping | None = None) -> Demande:
+    """Sans session : un aperçu de ce qui partirait, qui n'écrit rien. « essai » : un type pas encore enregistré, au lieu des familles."""
     e = c.execute("SELECT id, type, texte, anecdote_id, fichier_id FROM extrait WHERE id = ?", (extrait_id,)).fetchone()
     demande = {"contrat": CONTRAT, "tache": numero}
     if e["type"] == "texte":
         qui, texte = _citer(c, e, session_id)
         demande |= {"extrait": {"type": "texte", "texte": texte}, "personnes": [{"id": p} for p in qui]}
-        im, cadres = None, {}
+        cadres = {}
     else:
-        im, (qui, cadres) = images.lire(chemin_image(c, donnees, extrait_id), COTE_IMAGE), _visages(c, extrait_id)
+        qui, cadres = _visages(c, extrait_id)
         demande |= {"extrait": {"type": "image", "image": "<image jointe>"},
                     "personnes": [{"id": v, "cadre": dict(zip(("x", "y", "largeur", "hauteur"), (round(n, 3) for n in cadre)))}
                                   for v, cadre in cadres.items()]}
-    types = [t for t in _types(c, familles) if t["concerne"] == "extrait" or (qui and (t["precise"] != "personne" or len(qui) > 1))]
+    types = [t for t in ([essai] if essai else _types(c, familles)) if t["concerne"] == "extrait" or (qui and (t["precise"] != "personne" or len(qui) > 1))]
     noms = masque.Masque(c) if any(t["regle"] for t in types) else None  # le créateur a pu y écrire un prénom
     demande["liens_possibles"] = [
         {"id": t["id"], "libelle": noms.cacher(t["libelle"]) if t["regle"] else t["libelle"], "concerne": t["concerne"],
@@ -75,7 +77,9 @@ def preparer(c: sqlite3.Connection, donnees: Path, extrait_id: int, familles: li
     schema = objet(contrat=choix(CONTRAT), tache={"type": "integer"}, liens=liste(objet(
         lien=choix(*(t["id"] for t in types)), personne=ou_vide(choix(*qui)) if qui else {"type": "null"},
         autre=ou_vide(choix(*qui)) if qui else {"type": "null"}, texte=ou_vide(TEXTE), confiance=ou_vide(NOMBRE)))) if types else {}
-    return Demande(demande, schema, qui, im, cadres)
+    # Sans rien à demander, pas la peine de lire l'image.
+    im = images.lire(chemin_image(c, donnees, extrait_id), COTE_IMAGE) if types and e["type"] == "image" else None
+    return Demande(demande, schema, qui, {t["id"]: t for t in types}, im, cadres)
 
 
 def _types(c: sqlite3.Connection, familles: list[str]) -> list[sqlite3.Row]:
@@ -133,25 +137,23 @@ def _dessiner(im: Image.Image, cadres: dict[str, tuple]) -> Image.Image:
 
 # ---- La réponse ----
 
-def verifier(c: sqlite3.Connection, demande: Demande, reponse: object) -> tuple[list[dict], list[str]]:
+def verifier(demande: Demande, reponse: object) -> tuple[list[dict], list[str]]:
     """Les liens acceptés, et la raison de chaque refus. Un lien refusé n'empêche pas de garder les autres."""
     reponse = verifier_entete(reponse, CONTRAT, "tache", demande.json["tache"])
     liens = reponse.get("liens")
     if not isinstance(liens, list):
         raise ReponseRefusee("« liens » doit être une liste.")
-    types = {t["id"]: t for t in c.execute("SELECT * FROM type_lien")}
-    permis = {t["id"] for t in demande.json["liens_possibles"]}
     acceptes: list[dict] = []
     refus: list[str] = []
     for li in liens:
-        probleme = _probleme(li, types, permis, demande)
+        probleme = _probleme(li, demande)
         if probleme:
             refus.append(f"{li.get('lien') if isinstance(li, dict) else li} : {probleme}")
         elif li not in acceptes:  # un doublon exact est ignoré sans erreur
             acceptes.append(li)
     par_serie: dict[tuple, list[dict]] = {}
     for li in acceptes:
-        if serie := types[li["lien"]]["serie"]:
+        if serie := demande.types[li["lien"]]["serie"]:
             par_serie.setdefault((li.get("personne"), serie), []).append(li)
     for (personne, serie), ensemble in par_serie.items():
         if len({(li["lien"], li.get("autre")) for li in ensemble}) > 1:
@@ -162,12 +164,12 @@ def verifier(c: sqlite3.Connection, demande: Demande, reponse: object) -> tuple[
     return acceptes, refus
 
 
-def _probleme(li: object, types: dict, permis: set[str], demande: Demande) -> str | None:
+def _probleme(li: object, demande: Demande) -> str | None:
     if not isinstance(li, dict):
         return "ce n'est pas un objet"
-    if li.get("lien") not in permis:
+    if li.get("lien") not in demande.types:
         return "lien hors de la liste"
-    type_ = types[li["lien"]]
+    type_ = demande.types[li["lien"]]
     if en_trop := set(li) - {"lien", "personne", "autre", "texte", "confiance"}:
         return f"champ inconnu : {', '.join(sorted(en_trop))}"
     if ("personne" in li) != (type_["concerne"] == "personne"):

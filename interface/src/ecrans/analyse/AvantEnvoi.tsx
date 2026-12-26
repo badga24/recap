@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { travail, type FamilleSuivie, type Moteur } from "@/api/analyse";
+import { adresseAnnotee, travail, type FamilleSuivie, type Moteur } from "@/api/analyse";
 import { raison } from "@/api/client";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
@@ -34,7 +34,7 @@ export function AvantEnvoi({ evenement, moteur, familles }: { evenement: number;
       {erreur && <p className="text-error">{erreur}</p>}
       {apercus?.map((a) => (
         <div key={a.extrait_id} className="mt-3">
-          {a.demande.extrait.type === "image" && <img src={`/api/extraits/${a.extrait_id}/annotee`} alt={t("L'image telle qu'elle est envoyée")} className="max-h-72 rounded-lg" />}
+          {a.demande.extrait.type === "image" && <img src={adresseAnnotee(a.extrait_id)} alt={t("L'image telle qu'elle est envoyée")} className="max-h-72 rounded-lg" />}
           <pre className="mt-2 max-h-56 overflow-auto rounded-lg bg-surface-container p-3 text-xs">{JSON.stringify(a.demande, null, 1)}</pre>
         </div>
       ))}

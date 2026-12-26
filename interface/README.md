@@ -52,6 +52,13 @@ Pour ajouter un composant à `bibliotheque/` ou à `communs/` :
 2. Ses variantes sont une option nommée (`genre`, `etat`), pas des classes à recopier
 3. Une `Fiche` dans `src/vitrine/Vitrine.tsx`, avec chaque variante. Un test échoue si elle manque
 
+## Le mouvement
+Ce que chaque mouvement veut dire est dans [l'image de marque](../docs/image-de-marque.md#le-mouvement). Pour un nouvel écran :
+- Son adresse, dans `ECRANS` (`app/App.tsx`), porte un nombre : sa distance à l'accueil. C'est lui qui dit de quel côté l'écran arrive
+- `data-voyage="evenements/3"` sur son titre et sur la carte qui y mène : le titre passe de l'une à l'autre
+- `useNaissances` pour une liste où l'on ajoute, `animer` pour un formulaire qui s'ouvre sur place, `Coche` et `Suite` pour ce qui est fini et ce qui vient après
+- `faireRire()` (`communs/rire.ts`) quand une étape est franchie, rarement
+
 ## Les textes et les langues
 Tout ce qui s'affiche passe par `@/langues`. La clé est la phrase française elle-même :
 ```tsx

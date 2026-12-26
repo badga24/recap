@@ -3,6 +3,8 @@ import { api, type Consigne, type Personne } from "@/api/evenements";
 import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Liste, Saisie } from "@/bibliotheque/Champs";
+import { classes } from "@/bibliotheque/en";
+import { useNaissances } from "@/bibliotheque/mouvement";
 import { nomComplet } from "@/communs/textes";
 import { t } from "@/langues";
 
@@ -12,6 +14,7 @@ type Props = { evenement: number; consignes: Consigne[]; participants: Personne[
 
 /** Passe avant le ton choisi : ce que l'histoire ne doit pas dire, ou doit savoir. */
 export function Consignes({ evenement, consignes, participants, apres }: Props) {
+  const naissance = useNaissances(consignes.map((c) => c.id));
   const { message, enCours, agir } = useAction();
 
   const ajouter = async (evt: FormEvent<HTMLFormElement>) => {
@@ -34,8 +37,9 @@ export function Consignes({ evenement, consignes, participants, apres }: Props) 
       <ul className="mt-3 space-y-2">
         {consignes.map((c) => {
           const qui = participants.find((p) => p.id === c.personne_id);
+          const { className, style } = naissance(c.id);
           return (
-            <li key={c.id} className="flex items-start justify-between gap-2 rounded-xl border border-outline-variant bg-surface px-4 py-3 text-sm">
+            <li key={c.id} style={style} className={classes("flex items-start justify-between gap-2 rounded-xl border border-outline-variant bg-surface px-4 py-3 text-sm", className)}>
               <span className="wrap-anywhere"><span className="text-on-surface-variant">{t("{libelle} :", { libelle: GENRES[c.type] + (qui ? `, ${nomComplet(qui)}` : "") })} </span>{c.texte}</span>
               <button
                 disabled={enCours}

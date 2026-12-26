@@ -4,6 +4,7 @@ import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Etiquette, Saisie } from "@/bibliotheque/Champs";
+import { animer } from "@/bibliotheque/mouvement";
 import { periode } from "@/communs/textes";
 import { compter, t } from "@/langues";
 
@@ -21,7 +22,7 @@ export function EnTeteEvenement({ evenement: e, apres }: { evenement: EvenementO
     if (await agir(async () => {
       await api.modifierEvenement(e.id, { nom, debut, fin });
       await apres();
-    })) setOuvert(false);
+    })) animer(() => setOuvert(false));
   };
 
   const supprimer = () => agir(async () => {
@@ -36,10 +37,10 @@ export function EnTeteEvenement({ evenement: e, apres }: { evenement: EvenementO
     return (
       <div className="mt-4 mb-6 flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl titre wrap-anywhere">{e.nom}</h2>
+          <h2 data-voyage={`evenements/${e.id}`} className="w-fit text-xl titre wrap-anywhere">{e.nom}</h2>
           <p className="text-sm text-on-surface-variant">{periode(e)} · {compter(e.fichiers.length, "fichier")}</p>
         </div>
-        <Bouton onClick={() => setOuvert(true)} genre="discret">{t("Modifier")}</Bouton>
+        <Bouton onClick={() => animer(() => setOuvert(true))} genre="discret">{t("Modifier")}</Bouton>
       </div>
     );
   }
@@ -55,7 +56,7 @@ export function EnTeteEvenement({ evenement: e, apres }: { evenement: EvenementO
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <Bouton disabled={enCours}>{t("Enregistrer")}</Bouton>
-        <Bouton type="button" onClick={() => setOuvert(false)} genre="discret">{t("Annuler")}</Bouton>
+        <Bouton type="button" onClick={() => animer(() => setOuvert(false))} genre="discret">{t("Annuler")}</Bouton>
         <span className="grow" />
         <Bouton type="button" disabled={enCours} onClick={supprimer} genre="discret">{t("Supprimer l'événement")}</Bouton>
       </div>

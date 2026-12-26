@@ -1,10 +1,9 @@
-import { travail } from "@/api/analyse";
-import { useDonnees } from "@/api/useDonnees";
+import type { Session } from "@/api/analyse";
+import type { useDonnees } from "@/api/useDonnees";
 import { CarteSession } from "@/communs/CarteSession";
 import { t } from "@/langues";
 
-export function SessionsEnCours() {
-  const { donnees = [], recharger } = useDonnees(travail.actives, (s) => s.some((x) => x.etat === "en_cours"));
+export function SessionsEnCours({ suivi: { donnees = [], recharger } }: { suivi: ReturnType<typeof useDonnees<Session[]>> }) {
   if (donnees.length === 0) return null;
   return (
     <section aria-labelledby="actives">

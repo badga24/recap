@@ -6,9 +6,12 @@ import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
+import { Coche } from "@/bibliotheque/Coche";
 import { LienTexte } from "@/bibliotheque/LienTexte";
+import { animer } from "@/bibliotheque/mouvement";
 import { CarteSession } from "@/communs/CarteSession";
 import { FormulaireRecap } from "@/communs/FormulaireRecap";
+import { useRireSiMonte } from "@/communs/rire";
 import { compter, t } from "@/langues";
 import { FormulaireRaconter } from "./FormulaireRaconter";
 
@@ -21,6 +24,7 @@ export function PageRecap({ id }: { id: number }) {
     },
     (d) => d.sessions.some((s) => s.etat === "en_cours"), 2500);
   const recap = donnees?.recap;
+  useRireSiMonte(recap?.histoires.reduce((n, h) => n + h.versions.filter((v) => v.faite).length, 0));
   const ecriture = donnees?.sessions.find((s) => s.type === "raconter");
 
   return (
@@ -55,11 +59,11 @@ function EnTete({ recap, apres }: { recap: RecapOuvert; apres: () => Promise<voi
         <FormulaireRecap
           evenements={evenements}
           depart={{ titre: recap.titre, evenements: recap.evenements.map((e) => e.id) }}
-          annuler={() => setOuvert(false)}
+          annuler={() => animer(() => setOuvert(false))}
           valider={async (r) => {
             await recits.modifier(recap.id, r);
             await apres();
-            setOuvert(false);
+            animer(() => setOuvert(false));
           }}
         />
         <Bouton onClick={supprimer} genre="discret">{t("Supprimer ce récap")}</Bouton>
@@ -69,10 +73,10 @@ function EnTete({ recap, apres }: { recap: RecapOuvert; apres: () => Promise<voi
   return (
     <div className="mt-4 mb-6 flex items-start justify-between gap-3">
       <div>
-        <h2 className="text-xl titre wrap-anywhere">{recap.titre}</h2>
+        <h2 data-voyage={`recaps/${recap.id}`} className="w-fit text-xl titre wrap-anywhere">{recap.titre}</h2>
         <p className="text-sm text-on-surface-variant wrap-anywhere">{recap.evenements.map((e) => e.nom).join(", ")}</p>
       </div>
-      <Bouton onClick={() => setOuvert(true)} genre="discret">{t("Modifier")}</Bouton>
+      <Bouton onClick={() => animer(() => setOuvert(true))} genre="discret">{t("Modifier")}</Bouton>
     </div>
   );
 }
@@ -84,7 +88,7 @@ function LigneHistoire({ cible: h, recap, evenement, enCours }: { cible: Cible; 
   return (
     <Carte en="li">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-medium wrap-anywhere">{h.nom}</p>
+        <p className="font-medium wrap-anywhere">{h.nom} <Coche faite={choisie !== undefined} nom={t("Fait")} /></p>
         {choisie && <LienTexte href={`#/histoires/${nouvelle ? derniere.id : choisie.id}`}>{nouvelle ? t("Comparer la nouvelle version") : t("Lire l'histoire")}</LienTexte>}
         {choisie && <LienTexte href={`#/recaps/${recap}/visuel/${h.personne_id ?? 0}`}>{h.visuels.some((v) => v.faite) ? t("Voir en images") : t("Mettre en images")}</LienTexte>}
         {!choisie && !h.assez && (

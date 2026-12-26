@@ -1,4 +1,4 @@
-import type { Moteur, Session } from "@/api/analyse";
+import type { Analyse, Moteur, Session } from "@/api/analyse";
 
 const local: Moteur = {
   id: 1, nom: "MediaPipe", genre: "local", travaux: { expressions: 40 }, defaut_pour: [], pret: true, detail: "Prêt", en_ligne: false,
@@ -15,3 +15,7 @@ export const SESSION: Session = {
   id: 12, type: "lier", etat: "en_cours", erreur: null, ecartee: false, debut: "2026-07-04T10:00:00", moteur: "MediaPipe", modele: null, genre: "local",
   total: 120, faites: 84, echouees: 0, familles: ["expressions"], evenement_id: 1, recap_id: null,
 };
+
+const visages = { id: "visages", nom: "Visages", type_extrait: "image", prerequis_id: null, perso: false, total: 120, faits: 120 } as const;
+/** Les visages sont trouvés, il en reste deux à nommer. */
+export const ANALYSE: Analyse = { familles: [visages], sessions: [], a_relire: 0, visages_sans_nom: 2 };

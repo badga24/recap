@@ -13,6 +13,7 @@ import { Apercu } from "@/communs/Apercu";
 import { CarteSession } from "@/communs/CarteSession";
 import { ChoixModele, parDefaut } from "@/communs/ChoixModele";
 import { palette } from "@/communs/palette";
+import { useRireSiMonte } from "@/communs/rire";
 import { moment } from "@/communs/textes";
 import { compter, t } from "@/langues";
 import { ChoixHabillage } from "./ChoixHabillage";
@@ -35,6 +36,7 @@ export function PageVisuel({ recap: recapId, personne }: { recap: number; person
       sessions: sessions.filter((s) => s.recap_id === recapId && (s.type === "mettre_en_scene" || s.type === "decorer")),
     };
   }, (d) => d.sessions.some((s) => s.etat === "en_cours") || d.visuel?.film.etat === "en_cours");
+  useRireSiMonte(donnees?.versions.length);
   const [scene, setScene] = useState<{ rang: number }>();
   useEffect(() => void recharger(), [version, recharger]);
   if (!donnees) return <main className="mt-6"><Alerte reessayer={recharger}>{erreur}</Alerte></main>;
@@ -52,7 +54,7 @@ export function PageVisuel({ recap: recapId, personne }: { recap: number; person
 
   return (
     <main className="mt-6">
-      <LienTexte href={`#/recaps/${recap.id}`} genre="retour">← {recap.titre}</LienTexte>
+      <LienTexte href={`#/recaps/${recap.id}`} data-voyage={`recaps/${recap.id}`} genre="retour">← {recap.titre}</LienTexte>
       <h2 className="mt-4 text-xl titre wrap-anywhere">{t("{nom} en images", { nom: cible?.nom ?? t("Récap") })}</h2>
       <Alerte>{erreur}</Alerte>
       {!cible?.versions.some((x) => x.choisie) && <Alerte genre="attention">{t("Il faut d'abord écrire une histoire.")}{" "}<a href={`#/recaps/${recap.id}`} className="underline">{t("Y aller")}</a></Alerte>}

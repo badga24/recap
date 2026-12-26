@@ -7,7 +7,27 @@ export class Refus extends Error {
   }
 }
 
+let lectures = 0;
+
+/** Attend que l'écran ait reçu ce qu'il lit, sans dépasser « max » : l'app est sur cet ordinateur, quelques millisecondes suffisent. */
+export async function lecturesFinies(max = 100) {
+  const souffler = () => new Promise((r) => setTimeout(r, 4));
+  const limite = performance.now() + max;
+  do await souffler(); while (lectures > 0 && performance.now() < limite);
+  await souffler(); // le temps que l'écran s'affiche avec
+}
+
 export async function appeler<T>(chemin: string, options?: RequestInit): Promise<T> {
+  if (options) return demander(chemin, options);
+  lectures += 1;
+  try {
+    return await demander(chemin);
+  } finally {
+    lectures -= 1;
+  }
+}
+
+async function demander<T>(chemin: string, options?: RequestInit): Promise<T> {
   const reponse = await fetch(`/api/${chemin}`, options);
   if (!reponse.ok) {
     const corps = await reponse.json().catch(() => null);

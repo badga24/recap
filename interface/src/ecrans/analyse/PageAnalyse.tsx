@@ -8,10 +8,13 @@ import { Avancement } from "@/bibliotheque/Avancement";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Etiquette, Liste } from "@/bibliotheque/Champs";
+import { Coche } from "@/bibliotheque/Coche";
 import { LienTexte } from "@/bibliotheque/LienTexte";
+import { Suite } from "@/bibliotheque/Suite";
 import { parDefaut } from "@/communs/ChoixModele";
 import { CarteSession } from "@/communs/CarteSession";
 import { Etapes } from "@/communs/Etapes";
+import { useRireSiMonte } from "@/communs/rire";
 import { environ, nomDuMoteur } from "@/communs/textes";
 import { phrase, t } from "@/langues";
 import { AvantEnvoi } from "./AvantEnvoi";
@@ -19,11 +22,16 @@ import { AvantEnvoi } from "./AvantEnvoi";
 /** Une ligne par famille de liens : où on en est, avec quel modèle, et le bouton pour lancer. */
 export function PageAnalyse({ id }: { id: number }) {
   const { donnees, erreur, recharger } = useDonnees(
-    async () => ({ evenement: await api.evenement(id), ...(await travail.analyse(id)), moteurs: await travail.moteurs() }),
+    async () => {
+      const [evenement, analyse, moteurs] = await Promise.all([api.evenement(id), travail.analyse(id), travail.moteurs()]);
+      return { evenement, ...analyse, moteurs };
+    },
     (d) => d.sessions.some((s) => s.etat === "en_cours"));
   const [choix, setChoix] = useState<Record<string, number>>({});
   const [exact, setExact] = useState("");
   const { message, enCours, agir } = useAction();
+
+  useRireSiMonte(donnees && Number(donnees.familles.some((f) => f.total > 0) && donnees.familles.every((f) => f.faits >= f.total)));
 
   const { familles = [], sessions = [], moteurs = [] } = donnees ?? {};
   const noms = new Map(familles.map((f) => [f.id, f.nom]));
@@ -53,8 +61,8 @@ export function PageAnalyse({ id }: { id: number }) {
   return (
     <main className="mt-6">
       <LienTexte href="#/" genre="retour">{t("← Tes événements")}</LienTexte>
-      <h2 className="mt-4 text-xl titre wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
-      <Etapes evenement={id} ici="analyse" />
+      <h2 data-voyage={`evenements/${id}`} className="mt-4 w-fit text-xl titre wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
+      <Etapes evenement={id} ici="analyse" analyse={donnees} />
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {donnees && familles.every((f) => f.total === 0) && (
         <p className="text-on-surface-variant">{t("Rien à analyser pour l'instant.")}{" "}<LienTexte href={`#/evenements/${id}`}>{t("Dépose des photos ou raconte une anecdote.")}</LienTexte></p>
@@ -75,7 +83,7 @@ export function PageAnalyse({ id }: { id: number }) {
                   <div>
                     <p className="flex items-baseline justify-between gap-2">
                       <span className="font-medium wrap-anywhere">{f.nom}{f.perso && <span className="ml-2 text-sm font-normal text-on-surface-variant">{t("sur mesure")}</span>}</span>
-                      <span className="text-sm text-on-surface-variant">{fini ? t("Fini") : t("{n} sur {total}", { n: f.faits, total: f.total })}{!fini && vitesse && ` · ${environ(vitesse * (f.total - f.faits))}`}</span>
+                      <span className="text-sm text-on-surface-variant"><Coche faite={fini} /> {fini ? t("Fini") : t("{n} sur {total}", { n: f.faits, total: f.total })}{!fini && vitesse && ` · ${environ(vitesse * (f.total - f.faits))}`}</span>
                     </p>
                     <div className="mt-2"><Avancement part={f.faits / f.total} nom={f.nom} /></div>
                   </div>
@@ -129,8 +137,8 @@ export function PageAnalyse({ id }: { id: number }) {
           {sessions.some((s) => s.etat === "en_cours") && (
             <Carte en="p" className="mt-6 text-sm">{t("Garde l'ordinateur allumé et sorti de veille. Si ça coupe, rien n'est perdu : le travail reprendra où il en était.")}</Carte>
           )}
-          {donnees.visages_sans_nom > 0 && <Suite href={`#/evenements/${id}/visages`}>{t("Donner un nom aux visages ({n})", { n: donnees.visages_sans_nom })}</Suite>}
-          {donnees.a_relire > 0 && <Suite href={`#/evenements/${id}/relecture`}>{t("Relire les liens incertains ({n})", { n: donnees.a_relire })}</Suite>}
+          {donnees.visages_sans_nom > 0 && <Suite href={`#/evenements/${id}/visages`} className="mt-3">{t("Donner un nom aux visages ({n})", { n: donnees.visages_sans_nom })}</Suite>}
+          {donnees.a_relire > 0 && <Suite href={`#/evenements/${id}/relecture`} className="mt-3">{t("Relire les liens incertains ({n})", { n: donnees.a_relire })}</Suite>}
 
           {sessions.length > 0 && (
             <section aria-labelledby="sessions" className="mt-8">
@@ -144,8 +152,4 @@ export function PageAnalyse({ id }: { id: number }) {
       )}
     </main>
   );
-}
-
-function Suite({ href, children }: { href: string; children: React.ReactNode }) {
-  return <a href={href} className="mt-3 block rounded-xl border border-primary-container bg-primary-container p-5 font-medium text-on-primary-container hover:border-primary">{children} →</a>;
 }

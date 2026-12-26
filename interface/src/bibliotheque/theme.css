@@ -130,6 +130,88 @@
   font-weight: 600;
 }
 
+/* Le mouvement : ce que chaque geste veut dire est dans docs/image-de-marque.md. Rien ne bouge si le système demande de réduire les animations. */
+
+/* Ce qui vient d'être ajouté (mouvement.ts, useNaissances). --rang : plusieurs à la fois arrivent à la suite. */
+@utility nait {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: nait 0.35s cubic-bezier(0.3, 1.5, 0.6, 1) calc(var(--rang, 0) * 40ms) backwards;
+  }
+}
+/* Ce qui se présente : la suite, une question, une fenêtre. */
+@utility arrive {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: arrive 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+}
+@keyframes nait {
+  from { opacity: 0; transform: scale(0.7); }
+}
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+/* D'un écran à l'autre (mouvement.ts, animer). Les clics passent au travers, et mouvement.ts aide Chrome à le faire : on n'attend jamais la fin. */
+::view-transition {
+  background: var(--color-surface);
+  pointer-events: none;
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.26s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root[data-sens="avant"] { --pas: 32px; }
+:root[data-sens="arriere"] { --pas: -32px; }
+::view-transition-old(root) {
+  animation: sort 0.1s ease-in both;
+}
+::view-transition-new(root) {
+  animation: entre 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes sort {
+  to { opacity: 0; transform: translateX(calc(var(--pas, 0px) * -0.5)); }
+}
+@keyframes entre {
+  from { opacity: 0; transform: translateX(var(--pas, 0px)); }
+}
+/* Ce qui n'existe que sur l'écran quitté part avec lui. */
+::view-transition-old(*):only-child {
+  animation-duration: 0.1s;
+}
+/* L'en-tête reste en place. */
+::view-transition-group(entete),
+::view-transition-new(entete) {
+  animation: none;
+}
+::view-transition-old(entete) {
+  display: none;
+}
+/* Le titre et le formulaire changent de cadre, sans étirer leur texte. */
+::view-transition-group(titre),
+::view-transition-group(formulaire) {
+  overflow: clip;
+}
+::view-transition-group(formulaire) {
+  border-radius: var(--radius-xl);
+}
+::view-transition-old(titre),
+::view-transition-new(titre),
+::view-transition-old(formulaire),
+::view-transition-new(formulaire) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: left center;
+}
+::view-transition-old(formulaire) {
+  object-position: center;
+}
+::view-transition-new(formulaire) {
+  object-position: left top;
+}
+
 body {
   background: var(--color-surface);
   color: var(--color-on-surface);

@@ -47,7 +47,7 @@ export function Fenetre({ titre, fermer, quitter, retour, large = false, childre
       // À l'appui, et non au clic : sélectionner un texte en débordant de la fenêtre ne doit pas la fermer.
       onMouseDown={(e) => e.target === e.currentTarget && demander()}
       aria-labelledby={id}
-      className={classes("m-auto w-[calc(100%-2.5rem)] rounded-xl border border-outline-variant bg-surface text-on-surface backdrop:bg-inverse-surface/40", large ? "max-w-xl" : "max-w-md")}
+      className={classes("arrive m-auto w-[calc(100%-2.5rem)] rounded-xl border border-outline-variant bg-surface text-on-surface backdrop:bg-inverse-surface/40 backdrop:transition-opacity backdrop:duration-200 backdrop:starting:opacity-0", large ? "max-w-xl" : "max-w-md")}
     >
       <div className="p-6">
         <div className="flex items-start gap-2">

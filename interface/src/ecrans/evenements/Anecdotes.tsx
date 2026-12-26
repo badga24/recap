@@ -3,6 +3,7 @@ import { api, type Anecdote, type FicheAnecdote, type Personne } from "@/api/eve
 import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
+import { useNaissances } from "@/bibliotheque/mouvement";
 import { enListe, nomComplet, relever } from "@/communs/textes";
 import { t } from "@/langues";
 import { FormulaireAnecdote } from "./FormulaireAnecdote";
@@ -18,6 +19,7 @@ const contexte = (a: Anecdote) =>
 export function Anecdotes({ evenement, anecdotes, participants, apres }: Props) {
   const [ouverte, setOuverte] = useState<number | "nouvelle">();
   const { message, enCours, agir } = useAction();
+  const naissance = useNaissances(anecdotes.map((a) => a.id));
   const fermer = () => setOuverte(undefined);
 
   const enregistrer = async (fiche: FicheAnecdote, id?: number) => {
@@ -50,7 +52,7 @@ export function Anecdotes({ evenement, anecdotes, participants, apres }: Props) 
       <p role="status" className="text-sm text-error">{message}</p>
       <ul className="mt-3 space-y-2">
         {anecdotes.map((a) => (
-          <li key={a.id}>
+          <li key={a.id} {...naissance(a.id)}>
             {ouverte === a.id ? (
               <FormulaireAnecdote anecdote={a} participants={participants} enregistrer={(f) => enregistrer(f, a.id)} fermer={fermer} />
             ) : (

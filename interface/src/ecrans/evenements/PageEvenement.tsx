@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { raison, Refus } from "@/api/client";
+import { travail, type Analyse } from "@/api/analyse";
 import { api, type EvenementOuvert, type Fichier } from "@/api/evenements";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
+import { useNaissances } from "@/bibliotheque/mouvement";
+import { Suite } from "@/bibliotheque/Suite";
 import { Etapes } from "@/communs/Etapes";
 import { t } from "@/langues";
 import { Anecdotes } from "./Anecdotes";
@@ -14,11 +17,14 @@ import { Participants } from "./Participants";
 
 export function PageEvenement({ id }: { id: number }) {
   const [evenement, setEvenement] = useState<EvenementOuvert>();
+  const [analyse, setAnalyse] = useState<Analyse>();
   const [erreur, setErreur] = useState("");
 
   const charger = useCallback(async () => {
     try {
-      setEvenement(await api.evenement(id));
+      const [e, a] = await Promise.all([api.evenement(id), travail.analyse(id)]);
+      setEvenement(e);
+      setAnalyse(a);
       setErreur("");
     } catch (e) {
       setErreur(raison(e));
@@ -48,7 +54,7 @@ export function PageEvenement({ id }: { id: number }) {
       {evenement && (
         <>
           <EnTeteEvenement evenement={evenement} apres={charger} />
-          <Etapes evenement={id} ici="" />
+          <Etapes evenement={id} ici="" analyse={analyse} />
           <div className="space-y-10">
             <Participants evenement={id} participants={evenement.participants} apres={charger} />
             <Anecdotes evenement={id} anecdotes={evenement.anecdotes} participants={evenement.participants} apres={charger} />
@@ -56,15 +62,21 @@ export function PageEvenement({ id }: { id: number }) {
             <section aria-labelledby="fichiers">
               <h3 id="fichiers" className="mb-3 text-lg titre">{t("Photos, vidéos et documents")}</h3>
               <Depot evenement={id} apres={charger} />
-              <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {evenement.fichiers.map((f) => (
-                  <CarteFichier key={f.id} evenement={id} fichier={f} supprimer={() => supprimer(f)} />
-                ))}
-              </ul>
+              {analyse?.familles.some((f) => f.faits < f.total) && <Suite href={`#/evenements/${id}/analyse`} className="mt-4">{t("La matière est là : passer à l'analyse")}</Suite>}
+              <Fichiers evenement={id} fichiers={evenement.fichiers} supprimer={supprimer} />
             </section>
           </div>
         </>
       )}
     </main>
+  );
+}
+
+function Fichiers({ evenement, fichiers, supprimer }: { evenement: number; fichiers: Fichier[]; supprimer: (f: Fichier) => void }) {
+  const naissance = useNaissances(fichiers.map((f) => f.id));
+  return (
+    <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {fichiers.map((f) => <CarteFichier key={f.id} evenement={evenement} fichier={f} supprimer={() => supprimer(f)} naissance={naissance(f.id)} />)}
+    </ul>
   );
 }

@@ -6,7 +6,7 @@ import { useDonnees } from "@/api/useDonnees";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Case, Etiquette, Liste, Saisie } from "@/bibliotheque/Champs";
-import { nomDuMoteur } from "@/communs/textes";
+import { ChoixModele, parDefaut } from "@/communs/ChoixModele";
 import { t } from "@/langues";
 
 type Props = {
@@ -23,9 +23,10 @@ export function FormulaireRaconter({ recap, apres, depuis }: Props) {
   });
   const possibles = recap.histoires.filter((h) => h.assez);
   const [cibles, setCibles] = useState(depuis ? [depuis.personne] : possibles.filter((h) => !h.versions.some((v) => v.faite)).map((h) => h.personne_id));
-  const [moteur, setMoteur] = useState(0);
+  const [choix, setChoix] = useState<number>();
   const { message, setMessage, enCours, agir } = useAction();
   if (!donnees) return null;
+  const moteur = choix ?? parDefaut(donnees.moteurs, "raconter");
   const choisi = donnees.moteurs.find((m) => m.id === moteur);
 
   const lancer = (evt: FormEvent<HTMLFormElement>) => {
@@ -58,13 +59,7 @@ export function FormulaireRaconter({ recap, apres, depuis }: Props) {
       )}
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <Etiquette>{t("Ton")}<Liste name="ton">{donnees.tons.map((t) => <option key={t.id} value={t.id}>{t.nom}</option>)}</Liste></Etiquette>
-        <Etiquette>
-          {t("Modèle")}
-          <Liste value={moteur} onChange={(e) => setMoteur(Number(e.target.value))}>
-            <option value={0}>{t("À choisir")}</option>
-            {donnees.moteurs.map((m) => <option key={m.id} value={m.id} disabled={!m.pret}>{nomDuMoteur(m)}</option>)}
-          </Liste>
-        </Etiquette>
+        <ChoixModele moteurs={donnees.moteurs} valeur={moteur} changer={setChoix} />
       </div>
       <Etiquette className="mt-3">{t("Indications, si tu en as")}<Saisie name="indications" maxLength={1000} placeholder={t("Plus court, moins moqueur…")} /></Etiquette>
       {choisi?.en_ligne && (

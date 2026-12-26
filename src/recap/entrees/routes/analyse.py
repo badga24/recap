@@ -229,7 +229,8 @@ def lister_moteurs(c: Base, donnees: Donnees, langue: Langue):
             "protocole": reglages.get("protocole"), "adresse": reglages.get("adresse"),
             "installation": modele and {"modele": modele, "role": traduire(local.MODELES[modele][0], langue), "installe": pret,
                                         "taille": sum(p.taille for p in local.MODELES[modele][1]), "etat": traduire(installation, langue) if isinstance(installation, str) else installation}})
-    return rendus
+    choisis = sessions.par_defaut(c, rendus)
+    return [{**m, "defaut_pour": sorted(t for t, id_ in choisis.items() if id_ == m["id"])} for m in rendus]
 
 
 @routes.post("/modeles/{nom}", status_code=202)

@@ -4,7 +4,7 @@ import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Zone } from "@/bibliotheque/Champs";
 import { LienTexte } from "@/bibliotheque/LienTexte";
-import { ChoixModele } from "@/communs/ChoixModele";
+import { ChoixModele, parDefaut } from "@/communs/ChoixModele";
 import { phrase, t } from "@/langues";
 import { Remplace, type Remplacement } from "./Remplace";
 
@@ -21,9 +21,9 @@ type Props = {
   voirModeles: () => void;
 };
 
-/** D'où on part : un modèle, ou l'ambiance avec ses mots et l'IA qui en tire un style. Une IA en ligne n'est jamais choisie à sa place. */
+/** D'où on part : un modèle, ou l'ambiance avec ses mots et l'IA qui en tire un style. La dernière IA utilisée est proposée. */
 export function Ambiance({ texte, ecrire, moteurs, demander, enCours, refus, questions, remplacement, annuler, voirModeles }: Props) {
-  const [moteur, setMoteur] = useState(() => moteurs.find((m) => m.pret && !m.en_ligne)?.id ?? 0);
+  const [moteur, setMoteur] = useState(() => parDefaut(moteurs, "deduire_marque"));
   const champ = useId();
   const possible = !enCours && moteur > 0 && texte.trim().length >= 5;
   return (

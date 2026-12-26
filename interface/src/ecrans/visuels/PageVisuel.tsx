@@ -11,7 +11,7 @@ import { Etiquette, Liste, Saisie } from "@/bibliotheque/Champs";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Apercu } from "@/communs/Apercu";
 import { CarteSession } from "@/communs/CarteSession";
-import { ChoixModele } from "@/communs/ChoixModele";
+import { ChoixModele, parDefaut } from "@/communs/ChoixModele";
 import { palette } from "@/communs/palette";
 import { moment } from "@/communs/textes";
 import { compter, t } from "@/langues";
@@ -135,7 +135,7 @@ function Creer({ donnees: d, apres, recharger }: { donnees: Donnees; apres: (id?
 }
 
 function Decors({ visuel: v, moteurs, apres }: { visuel: Visuel; moteurs: Donnees["moteurs"]; apres: () => Promise<void> }) {
-  const [moteur, setMoteur] = useState(0);
+  const [moteur, setMoteur] = useState(() => parDefaut(moteurs, "decorer"));
   const { message, enCours, agir } = useAction();
   const dessiner = () => agir(async () => {
     await studio.decorer(v.id, moteur);

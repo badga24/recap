@@ -3,6 +3,9 @@ import { Etiquette, Liste } from "@/bibliotheque/Champs";
 import { t } from "@/langues";
 import { nomDuMoteur } from "./textes";
 
+/** Le modèle proposé d'avance pour un travail : le dernier utilisé. 0 : au créateur de choisir. */
+export const parDefaut = (moteurs: Moteur[], travail: string) => moteurs.find((m) => m.defaut_pour.includes(travail))?.id ?? 0;
+
 type Props = { moteurs: Moteur[]; valeur: number; changer: (id: number) => void; sans?: string; nom?: string };
 
 /** Le modèle qui fera le travail. « sans » : ce qu'on dit quand l'app s'en passe. */

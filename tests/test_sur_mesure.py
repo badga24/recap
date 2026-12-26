@@ -1,0 +1,140 @@
+"""Les liens ajoutés par le créateur, de sa règle jusqu'à l'histoire."""
+import pytest
+from conftest import KARIM, raconter
+from test_sessions import CLAUDE, VISAGES, analyse, lancer, modele, photos  # noqa: F401
+
+from recap.socle import base
+
+FICHE = {"libelle": "porte un déguisement", "regle": "Un costume complet, comme celui de Karim. Une casquette ne compte pas.", "precise": "texte"}
+
+
+def ajouter(client, **reste):
+    r = client.post("/api/liens-sur-mesure", json=FICHE | reste)
+    assert r.status_code == 201, r.json()
+    return r.json()["id"]
+
+
+def deguise(appel):
+    return {"contrat": "lier/1", "tache": appel.demande["tache"], "liens": [
+        {"lien": t["id"], "personne": p["id"], "texte": "un pirate"}
+        for t in appel.demande["liens_possibles"] if "regle" in t for p in appel.demande["personnes"]]}
+
+
+def nommer(client):
+    karim = client.post("/api/evenements/1/participants", json={"prenom": "Karim"}).json()["id"]
+    client.put(f"/api/visages/{client.get('/api/evenements/1/visages').json()[0]['id']}/nom", json={"personne_id": karim})
+
+
+def test_il_reste_apres_un_redemarrage(client, tmp_path):
+    id_ = ajouter(client)
+    base.preparer(tmp_path / "recap.db")
+    [lu] = client.get("/api/liens-sur-mesure").json()
+    assert lu == {"id": id_, **FICHE, "source": "image", "concerne": "personne", "confiance": False, "servi": False}
+    [groupe] = [f for f in client.get("/api/familles").json() if f["id"] == "sur_mesure_image"]
+    assert groupe["nom"] == "Sur mesure" and [t["id"] for t in groupe["types"]] == [id_]
+
+
+@pytest.mark.parametrize("change", [{"libelle": "Sourit"}, {"libelle": " "}, {"regle": ""}, {"concerne": "extrait", "precise": "personne"}])
+def test_fiche_refusee(client, change):
+    assert client.post("/api/liens-sur-mesure", json=FICHE | change).status_code == 422
+
+
+def test_seul_le_nouveau_est_cherche_sur_des_photos_deja_vues(client, photos, modele):  # noqa: F811
+    lancer(client, ["activites"])
+    nommer(client)
+    id_ = ajouter(client)
+    assert analyse(client)[0][id_] == (0, 4) and analyse(client)[0]["activites"] == (4, 4)
+    modele.appels.clear()
+    modele._repondre = deguise
+    lancer(client, [id_])
+    assert analyse(client)[0][id_] == (4, 4) and len(modele.appels) == 4
+    [possible] = modele.appels[0].demande["liens_possibles"]
+    assert possible["regle"].startswith("Un costume complet, comme celui de {p") and "Karim" not in modele.appels[0].texte
+    file = client.get("/api/evenements/1/relecture").json()
+    assert [(li["type"], li["libelle"], li["texte"]) for li in file if li["type"] != "danse"] == [(id_, "porte un déguisement", "un pirate")] * 4
+
+
+def test_avec_les_autres_en_une_seule_demande(client, photos, modele):  # noqa: F811
+    id_ = ajouter(client)
+    modele._repondre = deguise
+    lancer(client, ["activites", id_])
+    assert len(modele.appels) == 4
+
+
+def test_un_modele_specialise_ne_sait_pas_le_chercher(client, photos, modele):  # noqa: F811
+    id_, lu = ajouter(client), ajouter(client, libelle="se vante", source="texte")
+    travaux = {m["id"]: m["travaux"] for m in client.get("/api/moteurs").json()}
+    assert {id_, lu} <= set(travaux[CLAUDE]) and not {id_, lu} & set(travaux[VISAGES])
+    assert client.post("/api/evenements/1/analyses", json={"familles": [id_], "moteur_id": VISAGES}).status_code == 409
+
+
+def test_changer_la_regle_fait_chercher_de_nouveau(client, photos, modele):  # noqa: F811
+    id_ = ajouter(client)
+    modele._repondre = deguise
+    lancer(client, [id_])
+    nommer(client)
+    oui, non, *_ = client.get("/api/evenements/1/relecture").json()
+    client.put(f"/api/liens/{oui['id']}/confirme")
+    client.delete(f"/api/liens/{non['id']}")
+    adresse = f"/api/liens-sur-mesure/{id_}"
+    assert client.put(adresse, json=FICHE | {"precise": "rien"}).status_code == 422  # il a déjà servi
+    assert client.put(adresse, json=FICHE | {"libelle": "est déguisé"}).status_code == 204
+    assert analyse(client)[0][id_] == (4, 4)
+    assert client.put(adresse, json=FICHE | {"regle": "Un chapeau suffit."}).status_code == 204
+    assert analyse(client)[0][id_] == (0, 4) and client.get("/api/evenements/1/relecture").json() == []
+    lancer(client, [id_])
+    assert len(client.get("/api/evenements/1/relecture").json()) == 2  # ni le confirmé, ni le refusé
+
+
+def test_supprimer(client, photos, modele, bdd):  # noqa: F811
+    id_ = ajouter(client, confiance=True)
+    modele._repondre = deguise
+    lancer(client, [id_])
+    assert bdd.execute("SELECT COUNT(*) FROM lien_retenu WHERE type_lien_id = ?", (id_,)).fetchone()[0] == 8
+    assert client.delete(f"/api/liens-sur-mesure/{id_}").status_code == 204
+    assert bdd.execute("SELECT COUNT(*) FROM lien_retenu WHERE type_lien_id = ?", (id_,)).fetchone()[0] == 0
+    assert id_ not in analyse(client)[0] and client.get("/api/liens-sur-mesure").json() == []
+    assert client.post("/api/evenements/1/analyses", json={"familles": [id_], "moteur_id": CLAUDE}).status_code == 409
+    assert client.delete(f"/api/liens-sur-mesure/{id_}").status_code == 404
+    assert ajouter(client) != id_  # le nom est libre, le numéro ne resert pas
+
+
+def test_supprime_pendant_que_le_modele_repond(client, photos, modele, bdd):  # noqa: F811
+    id_ = ajouter(client, confiance=True)
+
+    def repondre(appel):
+        client.delete(f"/api/liens-sur-mesure/{id_}")
+        return deguise(appel)
+    modele._repondre = repondre
+    lancer(client, [id_])
+    assert bdd.execute("SELECT COUNT(*) FROM lien WHERE type_lien_id = ? AND retire = 0", (id_,)).fetchone()[0] == 0
+
+
+def test_l_histoire_recoit_son_sens(client, conteur, recap, bdd):
+    """Karim le porte sur les 6 premières photos, et on a regardé les 12 à la main depuis."""
+    id_ = ajouter(client, precise="rien")
+    bdd.execute("UPDATE type_lien SET cree_le = '2020-01-01 00:00:00' WHERE id = ?", (id_,))
+    for n in range(6):
+        assert client.post(f"/api/extraits/{n + 1}/liens", json={"type": id_, "personne": KARIM}).status_code == 201
+    assert raconter(client, recap).status_code == 201
+    d = conteur.appels[-1].demande
+    [sens] = d["liens_sur_mesure"]
+    assert sens["id"] == id_ and sens["sens"] == "porte un déguisement" and "Karim" not in conteur.appels[-1].texte
+    [k] = [k for k in d["constats"] if k["lien"] == id_ or k.get("contexte", {}).get("lien") == id_][:1]
+    assert (k["dans"]["total"], k["hors"]["total"]) == (6, 6)
+
+
+def test_une_photo_relevee_avant_lui_ne_compte_pas(client, conteur, recap, bdd):
+    id_ = ajouter(client, precise="rien")
+    bdd.execute("UPDATE lien SET cree_le = '2020-01-01 00:00:00'")
+    for n in range(6):
+        client.post(f"/api/extraits/{n + 1}/liens", json={"type": id_, "personne": KARIM})
+    raconter(client, recap)
+    constats = conteur.appels[-1].demande["constats"]
+    totaux = [k["dans"] for k in constats if k["lien"] == id_ and k["type"] == "habitude"]
+    assert totaux == [{"oui": 6, "total": 6}]  # et non 6 sur 12
+
+
+def test_sans_lien_sur_mesure_rien_ne_change(client, conteur, recap):
+    raconter(client, recap)
+    assert "liens_sur_mesure" not in conteur.appels[-1].demande

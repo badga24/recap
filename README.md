@@ -4,7 +4,12 @@ Le récap de fin d'année façon Spotify, mais pour un groupe : une sortie entre
 
 On dépose des photos, des vidéos et des anecdotes. Recap relève ce qui s'y passe, compte, puis une IA raconte l'histoire de chaque personne et celle du groupe, à partir de faits vérifiables.
 
-> **En construction.** Pour l'instant, l'app permet de créer des événements et d'y déposer photos, vidéos et documents. La suite est décrite dans [`conception/`](conception/architecture.md).
+## Ce que ça fait
+1. **Déposer** : photos, vidéos, documents et anecdotes d'un événement, avec les personnes présentes.
+2. **Relever** : un modèle trouve les visages, les expressions, les postures, les activités. Tu donnes les prénoms, une fois par visage, et tu relis ce qui est douteux.
+3. **Raconter** : l'app compte, puis une IA écrit une histoire par personne et une pour le groupe, dans le ton choisi. Chaque phrase garde ses sources.
+4. **Mettre en images** : une page animée et une vidéo verticale, avec une identité visuelle et de la musique.
+5. **Partager** : envoyer la vidéo ou la page, ou créer un lien valable quelques jours.
 
 ## Principes
 - L'app et la base sont **sur ton ordinateur**.
@@ -24,12 +29,42 @@ npm --prefix interface ci
 npm --prefix interface run build
 .venv/bin/recap
 ```
+Sous Windows, remplace `.venv/bin/` par `.venv\Scripts\`.
+
+L'app s'ouvre dans le navigateur, sur `http://127.0.0.1:8756`. Fermer l'onglet ne l'arrête pas : pour ça, il y a le bouton **Couper l'app**.
+
+## Choisir les modèles
+Tout se règle dans **Réglages** : les visages dans **Reconnaître les visages**, et toute IA dans **Relier ton IA**, par une app de ton ordinateur, une clé ou un lien en ligne. Il en faut un qui regarde les photos et un qui écrit ; le même peut faire les deux.
+
+| Modèle | Ce qu'il fait | Ce qu'il faut |
+|---|---|---|
+| Visages, MediaPipe | visages, expressions et postures, sans rien envoyer | un clic sur **Installer** (52 Mo en tout) |
+| Claude Code, Codex | tout | l'app installée et connectée à ton compte |
+| Ollama, LM Studio | selon le modèle | le logiciel ouvert sur ton ordinateur |
+| Claude, OpenAI, Mistral ou un service compatible | selon le modèle | ta clé, gardée dans le trousseau du système |
+| Ton IA reliée par MCP | tout, dans ta propre conversation | dans **Relier ton IA** : **Une autre app (MCP)** sur ton ordinateur, ou **Un lien en ligne** |
+
+Sans aucune IA, on peut relever les liens à la main, et la mise en images se fait par l'app. Seule l'écriture des histoires demande un modèle.
+
+## Pour aller plus loin
+- **Repérer autre chose** : dans les **Réglages**, décris avec tes mots ce que l'IA doit chercher en plus, par exemple qui porte un déguisement. Lance-le ensuite depuis l'analyse d'un événement.
+- **La langue**, français ou anglais, se choisit en bas des **Réglages**. Elle vaut pour l'app et pour les prochaines histoires ; celles déjà écrites ne changent pas.
+- **La vidéo** demande Chrome, Chromium, Edge ou Brave sur l'ordinateur. Compte quelques minutes pour une minute de film.
+- **L'adresse en ligne** sert aux liens de partage et aux IA en ligne. Elle demande [cloudflared](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/), ou une adresse à toi qui mène au port 8757. Elle est fermée tant que tu ne l'ouvres pas.
 
 ## Fabriquer le programme cliquable
 ```bash
-.venv/bin/python outils/construire.py
+.venv/bin/python scripts/construire.py
 ```
-Le programme arrive dans `dist/`. Sous Linux, `--raccourci` l'ajoute au menu des applications.
+Le programme `recap` arrive à la racine du projet, avec le logo : double-clique dessus. Il contient une copie de l'app : refabrique-le après un changement du code. Sous Linux, `--raccourci` l'ajoute au menu des applications.
+
+## Travailler sur le code
+```bash
+.venv/bin/python scripts/dev.py
+```
+Une seule commande lance le serveur et l'interface, et ouvre l'app sur http://127.0.0.1:5173. L'interface se met à jour toute seule, et le serveur redémarre quand son code change. Ctrl+C arrête tout. Coupe d'abord l'app si elle tourne déjà.
+
+L'app s'ouvre sur tes vraies données. Pour des essais, choisis [un autre dossier](#où-vont-tes-données).
 
 ## Tests
 ```bash
@@ -41,10 +76,13 @@ Le programme arrive dans `dist/`. Sous Linux, `--raccourci` l'ajoute au menu des
 | Dossier | Contenu |
 |---|---|
 | [`conception/`](conception/architecture.md) | l'architecture, les contrats, les calculs, la base et les écrans |
+| [`docs/`](docs/image-de-marque.md) | l'image de marque de l'app : caractère, voix, allure |
 | [`liens.md`](liens.md) | ce que l'app sait relever |
-| `guides/`, `marques/` | les tons et les identités visuelles |
+| `guides/`, `marques/` | les tons et les identités visuelles. Les tons traduits sont dans `guides/en/` |
+| `lecteur/` | la page animée, ses musiques, et les polices, dont celles de l'app |
 | `src/recap/` | le serveur (Python, FastAPI, SQLite) |
-| `interface/` | l'interface (React, Vite) |
+| [`interface/`](interface/README.md) | l'interface (React, Vite), ses couches, ses domaines et sa bibliothèque de composants |
+| `scripts/` | lancer l'app pour travailler dessus, fabriquer le programme, les musiques, vérifier la version |
 | `tests/` | les tests |
 
 ## Où vont tes données
@@ -55,7 +93,10 @@ RECAP_DONNEES=/chemin/vers/un/dossier .venv/bin/recap
 ```
 
 ## Contribuer
-Tout passe par une branche et une PR vers `master`. Les règles sont dans [`CLAUDE.md`](CLAUDE.md).
+Tout passe par une branche et une PR vers `dev`. `master` contient la dernière version publiée. Les règles sont dans [`CLAUDE.md`](CLAUDE.md).
 
 ## Licence
-[MIT](LICENSE)
+[MIT](LICENSE) pour le code et les musiques. Le reste garde sa licence :
+- les polices de `lecteur/polices/` : SIL Open Font License, jointe à chacune
+- `@material/material-color-utilities`, pour les palettes : Apache 2.0
+- les modèles installés à la demande : YuNet (MIT), SFace et MediaPipe (Apache 2.0)

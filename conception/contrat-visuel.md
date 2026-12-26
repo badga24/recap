@@ -85,22 +85,28 @@ Ajouter un modèle de scène ne change ni la base ni le contrat : il apparaît d
 - **le texte n'a pas changé** : il peut être réparti entre les champs, pas réécrit. `nombre` doit figurer dans le texte de la scène
 - la durée laisse le temps de lire : 1,5 seconde plus 0,3 seconde par mot, entre 3 et 10 secondes. Trop court : l'app allonge
 
+### Sans modèle
+L'app sait mettre en scène toute seule, tout de suite : elle choisit un modèle de scène d'après le rôle, le texte et le nombre de photos (`mise_en_scene.py`). Le résultat passe les mêmes vérifications.
+
 ## 2. Dessiner les décors : `decor/1`
+Un modèle de texte dessine en SVG. Aucun générateur d'images n'est utilisé : le dessin reste léger, net à toutes les tailles, et change de couleur avec la marque.
+
 ```json
 {
   "contrat": "decor/1",
   "creation": 74,
-  "description": "un trousseau de clés posé dans un frigo ouvert, dessin au crayon",
-  "couleurs": ["#F6EFE2", "#B93A0B"],
-  "format": "9:16"
+  "univers": "Un album papier posé sur une table",
+  "consigne": "Petits dessins au crayon",
+  "interdits": ["néons"],
+  "dessins": [{"scene": "s1", "description": "un trousseau de clés posé dans un frigo ouvert"}]
 }
 ```
-Le modèle rend une image. L'app vérifie son type, sa taille et son format.
+Le modèle rend un dessin par scène : `{"scene": "s1", "svg": "<svg ...>"}`. Les couleurs sont des rôles (`encre`, `accent`, `accent_doux`, `accent2`, `fond`), jamais des codes.
 
-- **Aucune personne réelle** : pas d'image réaliste d'un membre, ni de scène montrant un membre dans une situation qui n'a pas eu lieu. Objets, lieux et motifs seulement.
-- Aucune photo et aucun prénom ne sont envoyés.
-- Pas de texte dans l'image : l'app l'écrit elle-même, sans faute et modifiable.
-- Un décor raté n'empêche rien : l'app prend un fond de la marque.
+- **Le dessin est réécrit, jamais recopié.** L'app ne garde que des formes et des nombres : ni script, ni style, ni lien, ni image
+- **Aucune personne** : objets, lieux et motifs seulement
+- Aucune photo et aucun prénom ne sont envoyés
+- Un décor raté n'empêche rien : la scène s'en passe, et l'app dessine ses propres formes
 
 ## 3. Assembler, sans IA
 **La page**
@@ -110,13 +116,13 @@ Le modèle rend une image. L'app vérifie son type, sa taille et son format.
 - avance seule, avec pause, retour et passage à la scène suivante
 - s'adapte au téléphone et à l'ordinateur, et respecte le réglage « réduire les animations »
 - lance la musique seulement après un geste, car les navigateurs bloquent le son automatique
-- contient tout dans un dossier : aucune ressource chargée depuis Internet
+- tient dans un seul fichier HTML : polices, photos et musique comprises, rien n'est chargé depuis Internet
 
-**La vidéo** : la même page, jouée par un navigateur invisible et enregistrée en MP4 vertical, 1080 × 1920.
+**La vidéo** : la même page, jouée image par image par un navigateur invisible et enregistrée en MP4 vertical, 1080 × 1920, 30 images par seconde. Il faut Chrome, Edge, Brave ou Chromium sur l'ordinateur. Compter quelques minutes. Tout le mouvement dépend d'une seule horloge (`lecteur/page.js`), donc la vidéo montre exactement la page. Le son des extraits vidéo n'est pas repris.
 
 Les photos copiées dans le résultat sont réduites et sans métadonnées. Seules celles qui sont montrées y figurent.
 
-**Musique** : un morceau du créateur, ou un morceau libre de droits fourni avec l'app.
+**Musique** : un morceau du créateur, ou un de ceux fournis avec l'app. Ceux-là sont calculés par `scripts/composer.py`, sans échantillon : il n'y a aucun droit à demander.
 
 ## 4. Refaire
 

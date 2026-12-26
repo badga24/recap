@@ -9,10 +9,10 @@ from collections import Counter
 import pytest
 from fastapi.testclient import TestClient
 
-from recap import base, catalogue
-from recap.chemins import ressource
+from recap.entrees.serveur import creer_app
 from recap.lancement import recap_repond
-from recap.serveur import creer_app
+from recap.socle import base, catalogue
+from recap.socle.chemins import ressource
 
 
 @pytest.fixture
@@ -29,7 +29,7 @@ def client(tmp_path):
 
 def test_catalogue_fidele(types):
     lignes = Counter(t.famille_id for t in types.values())
-    assert set(lignes) == set(catalogue.FAMILLES)
+    assert set(lignes) == set(catalogue.FAMILLES) - {"visages"}
     assert types["sourit"].serie == "expression" and types["sourit"].fiabilite == "A"
     assert types["regarde_l_objectif"].famille_id == "expressions"
     assert types["est_a_cote_de"].precise == "personne" and types["est_a_cote_de"].reciproque
@@ -60,7 +60,8 @@ def test_relancer_ne_perd_rien(tmp_path):
     base.preparer(chemin)
     assert c.execute("SELECT COUNT(*) FROM type_lien WHERE actif = 1").fetchone()[0] == avant
     assert c.execute("SELECT nom FROM evenement").fetchone()[0] == "Sortie"
-    assert {n for (n,) in c.execute("SELECT nom FROM guide")} == {"Humour", "Album photo", "Le mien"}
+    assert {n for (n,) in c.execute("SELECT nom FROM guide")} == {
+        "Humour", "Chaleureux", "Documentaire animalier", "Album photo", "Affiche", "Soirée", "Le mien"}
     c.close()
 
 
@@ -119,3 +120,9 @@ def test_lancer_deux_fois_puis_quitter(tmp_path):
         if premier.poll() is None:
             premier.kill()
     assert (tmp_path / "recap.db").exists()
+
+
+def test_aucun_fichier_confondu_sous_windows_ou_macos():
+    """Recaps.tsx et recaps.ts dans un dossier y sont le même « ./recaps » : l'interface ne se construirait pas."""
+    noms = Counter((f.parent, f.stem.lower()) for f in ressource("interface/src").rglob("*.ts*"))
+    assert [n for n, combien in noms.items() if combien > 1] == []

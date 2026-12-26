@@ -4,13 +4,18 @@ Une seule personne utilise l'app : le créateur. On peut entrer et sortir de cha
 
 ```
 Accueil ─► Événement ─► Analyse ─► Personnes ─► Relecture ─► Récap ─► Partage
-               │                                               │
-               └── fichiers, anecdotes                         └── histoire, visuel
-Réglages : appareil, modèles, connexions, tons, marques
+   │           │                                               │
+   │           └── fichiers, anecdotes                         └── histoire, visuel
+   └── Signature
+Réglages : IA reliées, signature, tons, repérer autre chose, reconnaissance des visages, langue ─► Tes données et les IA
 ```
 
 ## 1. Accueil
-Les événements, les récaps et les sessions en cours. Deux actions : **nouvel événement**, **nouveau récap**.
+Pensé d'abord pour un ordinateur portable : des rangées sur toute la largeur, l'une sous l'autre.
+
+- **Les événements d'abord**, chacun avec sa première photo, puis une carte à plat pour en **ajouter** un. Les sessions en cours et les récaps viennent ensuite. Au-delà de sept événements, les autres s'affichent à la demande
+- **En dernier** : **ta signature** (écran 11), avec son aperçu à côté du texte. Elle ne sert qu'au moment de faire un récap. Tant qu'il n'y en a pas, on essaie les modèles livrés et on part de l'un d'eux
+- En haut : les réglages, en icône
 
 Au premier lancement, l'app teste l'appareil (écran 9), puis propose de créer un événement.
 
@@ -18,7 +23,8 @@ Au premier lancement, l'app teste l'appareil (écran 9), puis propose de créer 
 - Nom, dates, participants
 - Zone de dépôt : photos, vidéos, documents. Les doublons sont signalés
 - Anecdotes : un texte, les personnes concernées, qui la raconte
-- Sujets à éviter et habitudes
+- Sujets à éviter, habitudes et choses à savoir : ils passent avant le ton
+- Une vidéo donne des images, un document des passages : on les relève comme une photo ou une anecdote
 
 Une anecdote sans événement s'ajoute depuis la fiche d'une personne.
 
@@ -31,6 +37,7 @@ Le tableau de bord du travail. Une ligne par famille de liens :
 | Activités | 0 sur 120 | à choisir | Lancer |
 
 - Choisir le modèle par famille, et par type de matière : photos, vidéos, textes
+- Les liens ajoutés par le créateur viennent en dernier, marqués « sur mesure »
 - Mettre en pause, arrêter, **confier le reste à un autre modèle**
 - Écarter une session dont les résultats sont mauvais
 - Avant tout envoi en ligne : ce qui part, vers qui, et un aperçu masqué
@@ -77,12 +84,27 @@ L'app rappelle que la personne qui reçoit peut le transmettre.
 
 Avertissement affiché pendant une session : « Garde l'ordinateur allumé et sorti de veille. Si ça coupe, rien n'est perdu : la session reprendra. »
 
-## 11. Marque
-- **Couleurs** : en choisir une à trois, ou prendre celles proposées d'après les photos. La palette complète s'affiche aussitôt
-- **Ambiance** : un grand champ de texte libre, et quelques questions pour aider
-- **Déduire** : les réglages apparaissent, avec le passage du texte qui les explique. Ceux que le modèle a interprétés sont signalés
-- Changer un réglage le verrouille
-- Aperçu en direct sur trois scènes, sur téléphone et ordinateur
+## 11. Signature
+La façon qu'a le créateur de laisser sa signature personnelle sur ses récaps : on y accède depuis l'accueil. Dans le code et les autres documents, c'est une **marque**. Les nouveaux visuels portent la sienne d'office.
+
+Une seule page, dans l'ordre où on s'en sert : d'où on part, puis ce qu'on retouche. En haut à droite, **Enregistrer** reste à l'écran quand on descend.
+
+- **Ambiance** : un texte libre, et « Demander à l'IA » juste dessous. L'écran dit ce qu'elle a changé, et ce qu'elle a gardé parce que le créateur l'avait choisi lui-même. À côté, **Partir d'un modèle** ouvre une fenêtre : un modèle remplit toute la page, et on peut annuler
+- **Mise en scène et dessins** : l'univers, ce qu'on dessine autour, ce qu'il faut éviter. Toujours visible, car le résultat en dépend. L'écran le dit quand les dessins sont coupés, et propose de les activer
+- **Couleurs** : en choisir une à trois, ou prendre celles d'une photo. Au même endroit : le **fond** (clair, sombre, ou une couleur à soi), la palette, et le résultat
+- **Style** : d'abord ce qui se voit partout (texte, espace, matière). Puis quatre **aperçus** côte à côte, avec leurs choix juste dessous : titres, photos, formes et décors, mouvement. Celui du mouvement se joue quand on y touche. Chaque réglage montre tous ses choix, et le passage du texte qui l'explique
+- Nom, dupliquer et supprimer en bas, loin d'Enregistrer
+
+## 12. Repérer autre chose
+Dans les réglages : ce que le créateur veut faire chercher en plus de `liens.md`, avec ses mots. Une demande sert à tous ses événements, et se lance ou non à chaque analyse.
+
+- **La règle** : quand le noter, et quand ne pas le noter. Elle part telle quelle vers le modèle, noms masqués
+- Où chercher (photos ou textes), au sujet de qui, ce qu'il faut préciser. Ces choix sont figés dès que la demande a servi
+- Quelques mots pour le dire, lus après un prénom dans la relecture et les histoires
+- À confirmer dans la relecture, sauf choix contraire
 
 ## États à prévoir partout
 Vide, en cours, terminé, en erreur avec quoi faire, et « à revoir ».
+
+## Couper l'app
+En haut de chaque écran. L'app tourne en arrière-plan, même l'onglet fermé : un message dit ce qui s'arrête, et demande confirmation.

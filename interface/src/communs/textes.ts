@@ -1,0 +1,41 @@
+import type { Moteur } from "@/api/analyse";
+import { compter, locale, t } from "@/langues";
+
+const enDate = (d: string) =>
+  new Date(`${d}T12:00:00`).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" });
+
+export const periode = ({ debut, fin }: { debut: string | null; fin: string | null }) => {
+  if (debut && fin && fin !== debut) return t("Du {debut} au {fin}", { debut: enDate(debut), fin: enDate(fin) });
+  const jour = debut ?? fin;
+  return jour ? enDate(jour) : t("Sans date");
+};
+
+export const jourEtMois = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(locale(), { day: "numeric", month: "long" });
+
+export const relever = (nb: number) => (nb === 0 ? t("Relever") : compter(nb, "lien"));
+
+export const moment = (d: string) =>
+  new Date(d).toLocaleString(locale(), { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+export const duree = (ms: number) => {
+  const s = Math.round(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+
+export const nomComplet = ({ prenom, nom }: { prenom: string; nom: string | null }) => (nom ? `${prenom} ${nom}` : prenom);
+
+/** Une IA dans une liste de choix. Claude Code ou Codex sont installés ici : « en ligne » ferait croire le contraire. Ce qu'ils reçoivent est écrit dans « Tes données ». */
+export const nomDuMoteur = (m: Moteur) => {
+  const nom = m.en_ligne && m.genre !== "commande" ? t("{nom} (en ligne)", { nom: m.nom }) : m.nom;
+  return m.pret ? nom : t("{nom} : {etat}", { nom, etat: m.detail.toLowerCase() });
+};
+
+export const enListe = (mots: string[]) => new Intl.ListFormat(locale()).format(mots);
+
+/** Un temps d'attente, arrondi : une estimation à la seconde serait trompeuse. */
+export const environ = (ms: number) => {
+  const s = ms / 1000;
+  if (s < 60) return t("moins d'une minute");
+  if (s < 3600) return t("environ {n} min", { n: Math.round(s / 60) });
+  return t("environ {n} h", { n: Math.round(s / 3600) });
+};

@@ -5,8 +5,8 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from recap import base
-from recap.serveur import creer_app
+from recap.entrees.serveur import creer_app
+from recap.socle import base
 
 
 @pytest.fixture
@@ -113,7 +113,7 @@ def test_video_sans_horloge(client):
     (b"", "a.jpg", "vide"),
     (photo(taille=(400, 400))[:-200], "a.jpg", "abîmée"),
     (video()[:60], "a.mp4", "abîmée"),
-    (bloc(b"ftyp", b"heic" + bytes(4)), "a.heic", "JPEG"),
+    (bloc(b"ftyp", b"heic" + bytes(4)), "a.heic", "abîmée"),
     (b"<svg xmlns='http://www.w3.org/2000/svg'/>", "a.svg", "Format"),
     (b"MZ" + bytes(50), "a.exe", "Format"),
     ("été".encode("cp1252"), "a.txt", "UTF-8"),
@@ -128,6 +128,15 @@ def test_vignette_reduite_redressee_et_sans_metadonnees(client):
     id_ = deposer(client, photo(taille=(1600, 800), date="2026:06:14 09:05:00", orientation=6)).json()["id"]
     with Image.open(io.BytesIO(client.get(f"/api/fichiers/{id_}/vignette").content)) as im:
         assert im.size == (240, 480) and not im.getexif()
+
+
+def test_couverture_d_un_evenement(client):
+    couverture = lambda: client.get("/api/evenements").json()[0]["couverture"]
+    assert couverture() is None
+    client.post("/api/evenements/1/fichiers?nom=apres.jpg", content=photo("blue", date="2026:06:15 10:00:00"))
+    avant = client.post("/api/evenements/1/fichiers?nom=avant.jpg", content=photo("red", date="2026:06:14 10:00:00")).json()["id"]
+    assert couverture()["id"] == avant  # la première de l'événement, pas la première déposée
+    assert client.get(f"/api/fichiers/{avant}/vignette?v={couverture()['marque']}").status_code == 200
 
 
 def test_vignette_absente_pour_un_document(client):

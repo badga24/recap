@@ -1,0 +1,77 @@
+import { useEffect } from "react";
+import { travail } from "@/api/analyse";
+import { portes } from "@/api/connexions";
+import { api } from "@/api/evenements";
+import { recits } from "@/api/recaps";
+import { useDonnees } from "@/api/useDonnees";
+import { studio } from "@/api/visuels";
+import { Alerte } from "@/bibliotheque/Alerte";
+import { Carte } from "@/bibliotheque/Carte";
+import { LienTexte } from "@/bibliotheque/LienTexte";
+import { t } from "@/langues";
+import { ChoixLangue } from "./ChoixLangue";
+import { LigneMoteur } from "./LigneMoteur";
+import { allerA, MenuReglages } from "./MenuReglages";
+import { RelierIA } from "./RelierIA";
+import { Section } from "./Section";
+import { Signatures } from "./Signatures";
+import { SurMesure } from "./SurMesure";
+import { Tons } from "./Tons";
+
+/** « section » vient de l'adresse : la page s'ouvre dessus. */
+export function PageReglages({ section }: { section?: string }) {
+  const machine = useDonnees(
+    async () => {
+      const [appareil, moteurs, evenements] = await Promise.all([travail.appareil(), travail.moteurs(), api.evenements()]);
+      return { appareil, moteurs, evenements };
+    },
+    (d) => d.moteurs.some((m) => typeof m.installation?.etat === "number"), 700);
+  const connexions = useDonnees(portes.lister);
+  const marques = useDonnees(studio.marques);
+  const tons = useDonnees(recits.tons);
+  const surMesure = useDonnees(api.liensSurMesure);
+  // Tout s'affiche d'un coup : une section qui arriverait après décalerait celle où l'on va.
+  const pret = [machine, connexions, marques, tons, surMesure].every((x) => x.donnees || x.erreur);
+
+  useEffect(() => {
+    if (pret && section) allerA(section);
+  }, [pret, section]);
+
+  const a = machine.donnees?.appareil;
+
+  return (
+    <main className="mt-6">
+      <LienTexte href="#/" genre="retour">{t("← Accueil")}</LienTexte>
+      <h2 className="mt-4 text-2xl titre">{t("Réglages")}</h2>
+      {pret && (
+        <div className="mt-6 grid gap-8 md:grid-cols-[13rem_1fr] md:gap-12">
+          <MenuReglages />
+          <div className="min-w-0 space-y-10">
+            <RelierIA connexions={connexions} machine={machine} />
+            <Signatures suivi={marques} />
+            <Tons suivi={tons} />
+            <SurMesure suivi={surMesure} />
+            <Section
+              id="modeles"
+              explication={t("Pour savoir qui est sur chaque photo, sans rien envoyer.")}
+              aide={t("Chaque modèle se télécharge une fois, puis travaille sur ton ordinateur, même sans connexion. « Visages » trouve et reconnaît les personnes ; les deux MediaPipe notent les expressions et les postures. « Essayer » mesure le temps réel sur trois de tes photos.")}
+            >
+              <Alerte reessayer={machine.recharger}>{machine.erreur}</Alerte>
+              {a && (
+                <Carte en="p" className="mt-3 text-sm">
+                  {t("{systeme} · {coeurs} cœurs · {memoire} Go de mémoire · {libres} Go libres", { systeme: a.systeme, coeurs: a.coeurs, memoire: a.memoire_go, libres: a.disque_libre_go })}
+                  {a.carte_graphique && ` · ${a.carte_graphique}`}
+                </Carte>
+              )}
+              <ul className="mt-3 space-y-2">
+                {machine.donnees?.moteurs.filter((m) => m.genre === "local")
+                  .map((m) => <LigneMoteur key={m.id} moteur={m} evenements={machine.donnees!.evenements} apres={machine.recharger} />)}
+              </ul>
+            </Section>
+            <ChoixLangue />
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}

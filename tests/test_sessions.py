@@ -1,0 +1,168 @@
+import numpy as np
+import pytest
+from conftest import png
+
+from recap import moteurs
+from recap.communs import sessions
+from recap.domaines.analyse import visages
+from recap.moteurs import ErreurMoteur
+
+VISAGES, CLAUDE, CODEX = 2, 5, 6
+
+
+class FauxVisages:
+    """Deux personnes par photo, toujours les mêmes, à une légère variation près."""
+
+    def chercher(self, im):
+        hasard = np.random.default_rng(im.getpixel((0, 0))[0])
+        rendus = []
+        for n in range(2):
+            v = np.zeros(128, np.float32)
+            v[n] = 1
+            v += hasard.normal(0, 0.03, 128).astype(np.float32)
+            rendus.append(((0.2 + 0.4 * n, 0.2, 0.1, 0.2), (v / np.linalg.norm(v)).astype(np.float32).tobytes()))
+        return rendus
+
+
+class FauxModele:
+    def __init__(self, repondre):
+        self._repondre, self.appels = repondre, []
+
+    def repondre(self, appel):
+        self.appels.append(appel)
+        return self._repondre(appel), "essai-1"
+
+
+def danse(appel):
+    return {"contrat": "lier/1", "tache": appel.demande["tache"],
+            "liens": [{"lien": "danse", "personne": p["id"]} for p in appel.demande["personnes"]]}
+
+
+@pytest.fixture
+def modele(monkeypatch):
+    faux = FauxModele(danse)
+    monkeypatch.setattr(moteurs, "etat", lambda m, d: (True, "Prêt"))
+    monkeypatch.setattr(moteurs, "ouvrir", lambda m, modele, d: FauxVisages() if m["nom"] == "Visages" else faux)
+    return faux
+
+
+@pytest.fixture
+def photos(client):
+    for n in range(4):
+        client.post(f"/api/evenements/1/fichiers?nom={n}.png", content=png((n * 40, 0, 0), (200, 100)))
+
+
+def lancer(client, familles, moteur=CLAUDE):
+    r = client.post("/api/evenements/1/analyses", json={"familles": familles, "moteur_id": moteur})
+    assert r.status_code == 201, r.json()
+    for s in r.json()["sessions"]:
+        client.app.state.ouvriers.attendre(s, 20)
+    return r.json()["sessions"]
+
+
+def analyse(client):
+    a = client.get("/api/evenements/1/analyse").json()
+    return {f["id"]: (f["faits"], f["total"]) for f in a["familles"]}, a
+
+
+def test_les_visages_passent_d_abord_puis_les_liens(client, photos, modele, bdd):
+    ouvertes = lancer(client, ["activites", "scene"])
+    faits, a = analyse(client)
+    assert faits["visages"] == faits["activites"] == faits["scene"] == (4, 4)
+    assert [(s["id"], s["etat"], s["modele"]) for s in a["sessions"]] == [(ouvertes[1], "terminee", "essai-1"), (ouvertes[0], "terminee", None)]
+    assert len(modele.appels) == 4  # les deux familles d'une image sont demandées ensemble
+    groupes = client.get("/api/evenements/1/visages").json()
+    assert [len(g["visages"]) for g in groupes] == [4, 4]
+    assert client.post("/api/evenements/1/analyses", json={"familles": ["scene"], "moteur_id": CLAUDE}).status_code == 409
+
+
+def test_nommer_puis_relire(client, photos, modele):
+    lancer(client, ["activites"])
+    karim = client.post("/api/evenements/1/participants", json={"prenom": "Karim"}).json()["id"]
+    a, b = (g["id"] for g in client.get("/api/evenements/1/visages").json())
+    assert client.get("/api/evenements/1/relecture").json() == []  # un inconnu attend d'avoir un nom
+    assert client.put(f"/api/visages/{a}/nom", json={"personne_id": karim}).status_code == 204
+    file = client.get("/api/evenements/1/relecture").json()
+    assert [li["type"] for li in file] == ["danse"] * 4 and file[0]["personne"] == karim
+    assert client.put(f"/api/liens/{file[0]['id']}/confirme").status_code == 204
+    assert client.delete(f"/api/liens/{file[1]['id']}").status_code == 204
+    assert len(client.get("/api/evenements/1/relecture").json()) == 2
+    assert [li["type"] for li in client.get(f"/api/extraits/{file[0]['extrait_id']}").json()["liens"]] == ["danse"]
+    assert len(client.get(f"/api/personnes/{karim}").json()["album"]) == 4
+    client.put(f"/api/visages/{b}/ignore")
+    assert client.get("/api/evenements/1/visages").json()[-1]["ignoree"]
+
+
+def test_separer_et_fusionner(client, photos, modele):
+    lancer(client, ["visages"], VISAGES)
+    g = client.get("/api/evenements/1/visages").json()[0]
+    assert client.get(f"/api/apparitions/{g['visages'][0]['id']}/visage").headers["content-type"] == "image/jpeg"
+    nouveau = client.post("/api/visages/separes", json={"apparitions": [v["id"] for v in g["visages"][:2]]}).json()["id"]
+    assert sorted(len(x["visages"]) for x in client.get("/api/evenements/1/visages").json()) == [2, 2, 4]
+    assert client.put(f"/api/visages/{g['id']}/avec/{nouveau}").status_code == 204
+    assert sorted(len(x["visages"]) for x in client.get("/api/evenements/1/visages").json()) == [4, 4]
+    assert client.put("/api/visages/99/nom", json={"personne_id": None}).status_code == 404
+
+
+def test_deux_visages_d_une_image_sont_deux_personnes():
+    v = np.eye(1, 128, dtype=np.float32)[0].tobytes()
+    groupes = {f"n{i}": [{"extrait_id": x, "vecteur": v}] for i, x in enumerate([1, 1, 2])}
+    assert sorted(map(len, visages._agglomerer(list(groupes), groupes))) == [1, 2]
+
+
+def test_reponse_refusee_redemandee_puis_abandonnee(client, photos, modele, bdd):
+    modele._repondre = lambda appel: {"contrat": "autre"}
+    lancer(client, ["scene"])
+    assert len(modele.appels) == 4 * sessions.ESSAIS and "Le contrat attendu" in modele.appels[-1].texte
+    [s] = [s for s in analyse(client)[1]["sessions"] if s["familles"] == ["scene"]]
+    assert (s["etat"], s["echouees"]) == ("terminee", 4)
+    modele._repondre = danse_scene
+    lancer(client, ["scene"])  # ce qui a échoué se relance
+    assert analyse(client)[0]["scene"] == (4, 4)
+
+
+def danse_scene(appel):
+    return {"contrat": "lier/1", "tache": appel.demande["tache"], "liens": [{"lien": "se_passe_en_interieur"}]}
+
+
+def en_panne(appel):
+    raise ErreurMoteur("Limite d'utilisation atteinte.")
+
+
+def test_panne_pause_reprise_et_autre_modele(client, photos, modele, monkeypatch, bdd):
+    monkeypatch.setattr(sessions.threading.Event, "wait", lambda self, delai=None: self.is_set())
+    modele._repondre = en_panne
+    [s] = lancer(client, ["scene"])
+    [resume] = client.get("/api/sessions?actives=true").json()
+    assert (resume["etat"], resume["erreur"], resume["faites"], resume["total"]) == ("pause", "Limite d'utilisation atteinte.", 0, 4)
+    assert {t[0] for t in bdd.execute("SELECT etat FROM tache")} == {"attente"}  # rien de perdu
+    modele._repondre = danse_scene
+    r = client.put(f"/api/sessions/{s}/moteur", json={"moteur_id": CODEX})
+    client.app.state.ouvriers.attendre(r.json()["id"], 20)
+    assert analyse(client)[0]["scene"] == (4, 4)
+    assert client.post(f"/api/sessions/{s}/reprendre").status_code == 409
+
+
+def test_ecarter_une_session(client, photos, modele):
+    modele._repondre = danse_scene
+    [s] = lancer(client, ["scene"])
+    assert client.get("/api/extraits/1").json()["liens"]
+    assert client.post(f"/api/sessions/{s}/ecarter").status_code == 204
+    assert client.get("/api/extraits/1").json()["liens"] == [] and analyse(client)[0]["scene"] == (0, 4)
+    client.post(f"/api/sessions/{s}/reintegrer")
+    assert analyse(client)[0]["scene"] == (4, 4)
+
+
+def test_un_arret_remet_le_travail_en_attente(client, photos, bdd, tmp_path):
+    bdd.execute("INSERT INTO session(id, type, moteur_id) VALUES (9, 'lier', 5)")
+    bdd.execute("INSERT INTO tache(session_id, extrait_id, famille_id, etat) VALUES (9, 1, 'scene', 'en_cours')")
+    sessions.Ouvriers(tmp_path / "recap.db", tmp_path)
+    assert tuple(bdd.execute("SELECT s.etat, t.etat FROM session s JOIN tache t ON t.session_id = s.id").fetchone()) == ("pause", "attente")
+
+
+def test_sans_modele_de_visage(client, photos, monkeypatch):
+    monkeypatch.setattr(moteurs, "etat", lambda m, d: (m["nom"] != "Visages", "À installer"))
+    r = client.post("/api/evenements/1/analyses", json={"familles": ["activites"], "moteur_id": CLAUDE})
+    assert r.status_code == 409 and "visages" in r.json()["detail"]
+    r = client.post("/api/evenements/1/analyses", json={"familles": ["textes"], "moteur_id": VISAGES})
+    assert r.status_code == 409 and "ne sait pas" in r.json()["detail"]

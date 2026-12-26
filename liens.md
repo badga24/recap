@@ -122,3 +122,5 @@ C'est ainsi que l'app s'améliore. Ajouter une ligne en vérifiant :
 4. La personne accepterait-elle de le lire devant son groupe ?
 
 Seul le nouveau type est ensuite cherché dans les sources déjà traitées.
+
+Ce catalogue vaut pour tout le monde. Pour son propre groupe, le créateur ajoute ses liens dans l'app, dans **Réglages**, **Repérer autre chose** : ils restent dans sa base.

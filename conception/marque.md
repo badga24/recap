@@ -6,10 +6,10 @@ L'identité graphique d'un récap. Le créateur choisit une à trois couleurs et
 Couleurs choisies ──► calcul (Material 3, sans IA) ──► palette complète ──┐
                                                                           ├──► MARQUE
 Texte libre ────────► modèle (deduire_marque/1) ─────► réglages ──────────┘
-                          le créateur ajuste et verrouille
+                          le créateur retouche, l'IA garde ses choix
 ```
 
-Une marque sert à plusieurs récaps. L'une est la marque par défaut, et chaque récap peut en utiliser une autre. Le **ton** (`guides/`) reste séparé.
+Une marque sert à plusieurs récaps. L'une est la marque par défaut, que l'app appelle **ta signature** : la première que le créateur enregistre, ou celle qu'il désigne ensuite. Chaque récap peut en utiliser une autre. Le **ton** (`guides/`) reste séparé.
 
 ## 1. Les couleurs, sans IA
 Bibliothèque : `@material/material-color-utilities`, celle de Material 3 (licence Apache 2.0). Elle tourne dans l'interface, une fois regroupée par un outil comme esbuild.
@@ -35,7 +35,7 @@ De là viennent les **rôles** : fond, texte, accent, accent doux, et la couleur
 
 **À savoir** : la couleur choisie est ajustée pour rester lisible. En `fidele`, elle se retrouve telle quelle ou presque dans l'accent, mais pas partout. L'écran le montre tout de suite.
 
-Le créateur peut **imposer** un rôle, par exemple un fond crème. L'app vérifie alors le contraste (4,5 au moins) et propose la nuance lisible la plus proche s'il est insuffisant.
+Le créateur peut **imposer** le fond, par exemple crème : l'app en déduit s'il est clair ou sombre. Un modèle livré peut imposer d'autres rôles. L'app vérifie alors le contraste (4,5 au moins) et propose la nuance lisible la plus proche s'il est insuffisant.
 
 ## 2. Les réglages déduits du texte
 
@@ -99,23 +99,24 @@ Les listes sont fermées : l'app sait donc afficher toute combinaison. Ajouter u
 ### Ce que l'app vérifie
 - chaque valeur est dans la liste ; sinon elle prend la valeur par défaut et le signale
 - `d_apres` figure mot pour mot dans le texte ; sinon `dit` devient `deduit`
-- un réglage verrouillé n'est jamais changé
+- un réglage de `verrouilles`, choisi par le créateur, n'est jamais changé
 - une couleur suggérée est un code valide, et passe par le calcul de la partie 1
 
 Sans aucun modèle, tout fonctionne : le créateur choisit les réglages lui-même.
 
 ## 4. Ajuster
-Tout se voit en direct sur trois scènes d'exemple : un titre, une photo, un chiffre.
+Tout se voit en direct sur quatre exemples, un par style : les titres, les photos, les formes, le mouvement.
 
 | Geste | Effet |
 |---|---|
-| Changer un réglage | il est verrouillé : une nouvelle déduction n'y touche plus |
-| Réécrire le texte, puis « Déduire » | seuls les réglages non verrouillés changent |
-| « Plus calme », « plus joyeux » | ajouté au texte, puis nouvelle déduction |
+| Partir d'un modèle | tout le style est remplacé, sauf le nom |
+| Changer un réglage | l'app note qu'il l'a choisi lui-même (`verrouilles`), sans rien lui demander : l'IA n'y touche plus |
+| Choisir un fond clair, sombre, ou une couleur à soi | un seul des trois à la fois |
+| « Demander à l'IA » | elle change le reste, puis l'écran dit ce qui a changé et ce qu'elle a gardé. On peut annuler, ou lui laisser revoir aussi ses choix |
 | Dupliquer | une variante, sans toucher à l'original |
 
 ## 5. Dans la base
-Une marque est un `guide` de type `marque` : `contenu` garde le texte libre, `reglages` garde les couleurs choisies, les rôles imposés, les réglages, leur origine et ce qui est verrouillé. La session copie le tout au moment de créer un visuel, donc modifier une marque ne change pas les récaps déjà faits.
+Une marque est un `guide` de type `marque` : `contenu` garde le texte libre, `reglages` garde les couleurs choisies, les rôles imposés, les réglages, leur origine, ceux qu'il a choisis lui-même, et `signature` pour celle qui sert par défaut. La session copie le tout au moment de créer un visuel, donc modifier une marque ne change pas les récaps déjà faits.
 
 La palette calculée est enregistrée avec la page produite, pour garder le même rendu si la bibliothèque évolue.
 

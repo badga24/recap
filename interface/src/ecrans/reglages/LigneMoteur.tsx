@@ -37,8 +37,7 @@ export function LigneMoteur({ moteur: m, evenements, apres }: { moteur: Moteur; 
         <div>
           <p className="font-medium">{m.nom}{m.modele && <span className="font-normal text-on-surface-variant"> · {m.modele}</span>}</p>
           <p className="text-sm text-on-surface-variant">
-            {i && `${i.role} · ${mo(i.taille)} · `}{m.genre === "commande" ? "App sur cet ordinateur" : m.detail}
-            {m.genre !== "local" && (m.en_ligne ? " · ta matière lui est envoyée" : " · rien ne sort de chez toi")}
+            {i && `${i.role} · ${mo(i.taille)} · `}{m.genre === "commande" ? "Installé sur cet ordinateur" : m.detail}
             {connu && ` · ${secondes(connu)} par élément : ${verdict(connu)}`}
           </p>
         </div>

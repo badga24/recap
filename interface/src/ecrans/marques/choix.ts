@@ -10,13 +10,14 @@ export const choisir = (m: Marque, nom: string, valeur: string): Partial<Marque>
   ...(nom === "mode" && { roles_imposes: sansFondFixe(m.roles_imposes) }),
 });
 
-const SUR_LA_PHOTO = ["formes", "photos", "espace", "matiere", "decors", "texte"];
+/** Un style a son aperçu, et ses choix juste dessous. « aussi » : les autres réglages qui s'y voient. */
+export type Style = { id: "titres" | "photos" | "formes" | "mouvement"; titre: string; choix: string[]; aussi: string[] };
 
-/** La scène de l'exemple où cette retouche se voit : 0 le titre, 1 la photo, 2 le chiffre. Rien : on reste au titre, prêt à être lancé. */
-export const sceneOuVoir = (avant: Marque, x: Partial<Marque>) => {
-  const { reglages, roles_imposes } = { ...avant, ...x };
-  const change = (nom: string) => reglages[nom] !== avant.reglages[nom];
-  // Les scènes alternent les couleurs, et l'ordre dépend de la palette (FONDS, dans lecteur/page.js) : une seule est posée sur le fond.
-  if (change("mode") || roles_imposes.fond !== avant.roles_imposes.fond) return { rang: ["vif", "expressif"].includes(reglages.variante!) ? 1 : 2 };
-  return SUR_LA_PHOTO.some(change) ? { rang: 1 } : undefined;
-};
+/** Ce qui se voit partout : à choisir avant les styles. Le fond et la palette sont avec les couleurs. */
+export const COMMUNS = ["texte", "espace", "matiere"];
+export const STYLES: Style[] = [
+  { id: "titres", titre: "Aperçu des titres", choix: ["titres"], aussi: [...COMMUNS, "variante", "formes", "decors"] },
+  { id: "photos", titre: "Aperçu des photos", choix: ["photos"], aussi: [...COMMUNS, "variante", "formes", "decors"] },
+  { id: "formes", titre: "Aperçu des formes et des décors", choix: ["formes", "decors"], aussi: [...COMMUNS, "variante", "titres"] }, // sans « photos » : un tirage papier cache la forme
+  { id: "mouvement", titre: "Aperçu du mouvement", choix: ["mouvement", "rythme", "courbe"], aussi: [...COMMUNS, "variante", "titres", "formes", "decors"] },
+];

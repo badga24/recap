@@ -294,6 +294,7 @@ function etoile(pointes, r1, r2) {
 }
 
 const FONDS = ["vif", "expressif"].includes(R.variante) ? ["f-accent", "f-fond", "f-doux", "f-accent2"] : ["f-fond", "f-doux"];
+const FOND_DEMANDE = { fond: "f-fond", accent_doux: "f-doux" }; // un exemple choisit la couleur qu'il montre
 const FOND_DE = { ouverture: "f-accent", diplome: "f-doux" };
 
 /** Comment une scène prend la place de la précédente. */
@@ -310,7 +311,7 @@ function construire() {
   let debut = 0;
   D.scenes.forEach((s, rang) => {
     enCours = { animations: [], photos: [], videos: [], compteurs: [], decors: [], debut, duree: s.duree, rang };
-    const fond = FOND_DE[s.modele] ?? FONDS[rang % FONDS.length];
+    const fond = FOND_DEMANDE[s.fond] ?? FOND_DE[s.modele] ?? FONDS[rang % FONDS.length];
     const contenu = MODELES[s.modele]({ ...s, rang });
     enCours.e = el("section", `scene modele-${s.modele} ${fond}`, decorer(fond), contenu);
     if (rang > 0) animer(enCours.e, ENTREES[s.entree] ?? ENTREES.fondu, 0, PASSAGE, R.courbe === "rebond" && s.entree !== "volet" ? COURBE : "cubic-bezier(.3,.05,.15,1)");
@@ -466,7 +467,7 @@ function brancher() {
     mesurer();
     aller(instant);
   }).observe(cadre);
-  // L'aperçu de l'app demande une scène précise.
+  // L'aperçu de l'app demande une scène précise. On lui dit quand elle est à l'écran.
   addEventListener("message", (e) => {
     if (e.source === parent && Number.isInteger(e.data?.scene) && scenes[e.data.scene]) {
       lancee = true;
@@ -475,22 +476,31 @@ function brancher() {
       const s = scenes[e.data.scene];
       aller(s.debut + s.duree * 0.75);
       avancerBarres();
+      direDessinee(e.data.scene);
     }
   });
 }
+
+/** Deux images plus tard, ce qu'on vient de placer est vraiment affiché. */
+const direDessinee = (scene) => parent !== window
+  && requestAnimationFrame(() => requestAnimationFrame(() => parent.postMessage({ dessinee: true, scene }, "*")));
 
 const pret = (async () => {
   for (const [nom, valeur] of Object.entries(D.marque.roles)) document.documentElement.style.setProperty(`--${nom.replaceAll("_", "-")}`, valeur);
   const coin = { anguleux: 0, doux: 2.4, arrondi: 6, pilule: 10 }[R.formes] ?? 2.4;
   corpsPage.style.setProperty("--arrondi", coin);
-  corpsPage.classList.add(`photos-${R.photos}`, `espace-${R.espace}`, `matiere-${R.matiere}`, `police-${R.titres}`, ...(EXPORT ? ["export", "lancee"] : []));
+  corpsPage.classList.add(`photos-${R.photos}`, `espace-${R.espace}`, `matiere-${R.matiere}`, `police-${R.titres}`, ...(EXPORT ? ["export", "lancee"] : D.fige ? ["fige"] : []));
   construire();
   await poserMatiere();
   await Promise.all([...document.fonts].map((f) => f.load().catch(() => {})));
   await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
   await Promise.all([...document.querySelectorAll("video")].map((v) => v.readyState >= 2 || new Promise((ok) => { v.onloadeddata = v.onerror = ok; v.load(); })));
   mesurer();
-  aller(EXPORT ? 0 : Math.min(2500 * ALLURE, scenes[0].duree - 1));
-  if (!EXPORT) brancher();
+  aller(EXPORT || D.lance ? 0 : Math.min(2500 * ALLURE, scenes[0].duree - 1));
+  if (!EXPORT) {
+    brancher();
+    direDessinee();
+    if (D.lance) setTimeout(commencer, 200); // le temps que l'aperçu précédent s'efface
+  }
 })();
 globalThis.recap = { duree: DUREE, pret, aller: allerPrecisement };

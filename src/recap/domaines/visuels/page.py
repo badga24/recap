@@ -128,17 +128,23 @@ def _reparer(s: dict, presentes: dict, reglages: dict) -> dict:
     return {**autre, "duree_ms": s["duree_ms"]}
 
 
-def exemple(marque: dict) -> str:
-    """Trois scènes pour voir une marque : un titre, une photo, un chiffre."""
-    dessinee = _paysage_dessine(marque["roles"])
-    scenes = [
-        ("ouverture", {"titre": "Le gardien des clés", "pour": "Karim", "sousTitre": "Notre année"}, []),
-        ("photo", {"texte": "On t'avait confié les clés. On les a retrouvées dans le frigo."}, [dessinee]),
-        ("chiffre", {"nombre": "9", "texte": "9 photos à côté de Léa, 9 sourires."}, [])]
+STYLES = ("titres", "photos", "formes", "mouvement")
+
+
+def exemple(marque: dict, style: str, lance: bool = False) -> str:
+    """De quoi voir un style de la marque : une image fixe, ou deux scènes à jouer pour le mouvement."""
+    ouverture = ("ouverture", {"titre": "Le gardien des clés", "pour": "Karim", "sousTitre": "Notre année"}, [], None)
+    chiffre = {"nombre": "9", "texte": "9 photos à côté de Léa, 9 sourires."}
+    dessinee = [_paysage_dessine(marque["roles"])] if style in ("photos", "formes") else []
+    scenes = {
+        "titres": [ouverture],
+        "photos": [("photo", {"texte": "On t'avait confié les clés. On les a retrouvées dans le frigo."}, dessinee, "fond")],
+        "formes": [("chiffre", chiffre, dessinee, "accent_doux")],
+        "mouvement": [ouverture, ("chiffre", chiffre, [], None)]}[style]
     entrees = {"aucun": "fondu", "discret": "poser", "present": "glisser", "spectaculaire": "eclat"}
-    return _monter({"graine": 7, "export": False, "musique": None, "marque": {"reglages": marque["reglages"], "roles": marque["roles"]}, "scenes": [
-        {"modele": m, "champs": champs, "images": vues, "duree": 4000, "entree": entrees[marque["reglages"]["mouvement"]], "dessin": None}
-        for m, champs, vues in scenes]}, "Exemple")
+    return _monter({"graine": 7, "export": False, "fige": style != "mouvement", "lance": lance, "musique": None, "marque": {"reglages": marque["reglages"], "roles": marque["roles"]}, "scenes": [
+        {"modele": m, "champs": champs, "images": vues, "fond": fond, "duree": 4000 if len(scenes) == 1 else 2800, "entree": entrees[marque["reglages"]["mouvement"]], "dessin": None}
+        for m, champs, vues, fond in scenes]}, "Exemple")
 
 
 def _paysage_dessine(roles: dict) -> dict:

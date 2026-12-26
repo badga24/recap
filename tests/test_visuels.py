@@ -121,8 +121,16 @@ def test_marques_du_createur(client):
     m = next(m for m in client.get("/api/marques").json()["marques"] if m["id"] == id_)
     assert m["couleurs"] == ["#112233"] and m["reglages"]["formes"] == "pilule" and m["reglages"]["mode"] == "clair"
     assert client.delete(f"/api/guides/{id_}").status_code == 204
-    assert "Le gardien des clés" in client.post("/api/marques/exemple", json={"reglages": {}, "roles": ROLES}).text
-    assert client.post("/api/marques/exemple", json={"reglages": {}, "roles": {"fond": "red"}}).status_code == 422
+
+
+def test_un_exemple_par_style(client):
+    exemple = lambda **x: client.post("/api/marques/exemple", json={"style": "titres", "reglages": {}, "roles": ROLES} | x)
+    scenes = lambda style: [(s["modele"], len(s["images"])) for s in donnees_de(exemple(style=style).text)["scenes"]]
+    assert scenes("titres") == [("ouverture", 0)] and scenes("photos") == [("photo", 1)] and scenes("formes") == [("chiffre", 1)]
+    assert scenes("mouvement") == [("ouverture", 0), ("chiffre", 0)]
+    assert [donnees_de(exemple(style=s).text)["fige"] for s in ("titres", "photos", "formes", "mouvement")] == [True, True, True, False]
+    assert not donnees_de(exemple(style="mouvement").text)["lance"] and donnees_de(exemple(style="mouvement", lance=True).text)["lance"]
+    assert exemple(roles={"fond": "red"}).status_code == 422 and exemple(style="?").status_code == 422
 
 
 def test_signature(client):

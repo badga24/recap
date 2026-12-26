@@ -9,14 +9,7 @@ from pathlib import Path
 from recap.socle import catalogue
 from recap.socle.chemins import ressource
 
-VERSION = 2
-# Ce qui amène une base déjà créée à cette version. Une base neuve part directement de schema.sql.
-_MISES_A_JOUR = {
-    2: ["ALTER TABLE famille ADD COLUMN perso INTEGER NOT NULL DEFAULT 0",
-        "ALTER TABLE famille ADD COLUMN actif INTEGER NOT NULL DEFAULT 1",
-        "ALTER TABLE type_lien ADD COLUMN regle TEXT",
-        "ALTER TABLE type_lien ADD COLUMN cree_le TEXT"],
-}
+VERSION = 1
 
 
 def connecter(chemin: Path) -> sqlite3.Connection:
@@ -49,22 +42,11 @@ def preparer(chemin: Path) -> None:
         if version == 0:
             schema = ressource("conception/schema.sql").read_text(encoding="utf-8")
             c.executescript(f"BEGIN;\n{schema}\nPRAGMA user_version = {VERSION};\nCOMMIT;")
-        else:
-            _mettre_a_jour(c, version)
         c.execute("BEGIN")
         _charger_catalogue(c)
         _charger_guides(c)
         _charger_moteurs(c)
         c.execute("COMMIT")
-
-
-def _mettre_a_jour(c: sqlite3.Connection, version: int) -> None:
-    """Toutes les étapes ou aucune : une coupure au milieu laisse la base comme avant."""
-    with en_une_fois(c):
-        for suivante in range(version + 1, VERSION + 1):
-            for etape in _MISES_A_JOUR[suivante]:
-                c.execute(etape)
-        c.execute(f"PRAGMA user_version = {VERSION}")
 
 
 def _charger_catalogue(c: sqlite3.Connection) -> None:

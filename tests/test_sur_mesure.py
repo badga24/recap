@@ -25,22 +25,6 @@ def nommer(client):
     client.put(f"/api/visages/{client.get('/api/evenements/1/visages').json()[0]['id']}/nom", json={"personne_id": karim})
 
 
-def test_une_base_deja_creee_est_mise_a_jour(tmp_path):
-    chemin = tmp_path / "recap.db"
-    base.preparer(chemin)
-    c = base.connecter(chemin)
-    neuve = {t: [tuple(x) for x in c.execute(f"PRAGMA table_info({t})")] for t in ("famille", "type_lien")}
-    for table, colonne in (("famille", "perso"), ("famille", "actif"), ("type_lien", "regle"), ("type_lien", "cree_le")):
-        c.execute(f"ALTER TABLE {table} DROP COLUMN {colonne}")
-    c.execute("PRAGMA user_version = 1")
-    c.execute("INSERT INTO evenement(nom) VALUES ('Sortie')")
-    base.preparer(chemin)
-    assert {t: [tuple(x) for x in c.execute(f"PRAGMA table_info({t})")] for t in neuve} == neuve
-    assert c.execute("PRAGMA user_version").fetchone()[0] == base.VERSION
-    assert c.execute("SELECT nom FROM evenement").fetchone()[0] == "Sortie"
-    c.close()
-
-
 def test_il_reste_apres_un_redemarrage(client, tmp_path):
     id_ = ajouter(client)
     base.preparer(tmp_path / "recap.db")

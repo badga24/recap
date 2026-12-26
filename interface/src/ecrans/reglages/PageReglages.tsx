@@ -2,9 +2,11 @@ import { useEffect, useRef } from "react";
 import { travail } from "@/api/analyse";
 import { portes } from "@/api/connexions";
 import { api } from "@/api/evenements";
+import { aDistance } from "@/api/programme";
 import { recits } from "@/api/recaps";
 import { useDonnees } from "@/api/useDonnees";
 import { studio } from "@/api/visuels";
+import { wifi, type AccesWifi } from "@/api/wifi";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Carte } from "@/bibliotheque/Carte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
@@ -17,7 +19,10 @@ import { RelierIA } from "./RelierIA";
 import { Section } from "./Section";
 import { Signatures } from "./Signatures";
 import { SurMesure } from "./SurMesure";
+import { SurTelephone } from "./SurTelephone";
 import { Tons } from "./Tons";
+
+const FERME: AccesWifi = { ouvert: false, adresse: null, code: null, qr: null, appareils: [] };
 
 /** « section » vient de l'adresse : la page s'ouvre dessus. */
 export function PageReglages({ section }: { section?: string }) {
@@ -31,8 +36,10 @@ export function PageReglages({ section }: { section?: string }) {
   const marques = useDonnees(studio.marques);
   const tons = useDonnees(recits.tons);
   const surMesure = useDonnees(api.liensSurMesure);
+  // Ouvert, il est relu : un appareil qui entre s'affiche, et le code qui a servi est remplacé.
+  const telephone = useDonnees(async () => (aDistance() ? FERME : wifi.lire()), (d) => d.ouvert, 2000);
   // Tout s'affiche d'un coup : une section qui arriverait après décalerait celle où l'on va.
-  const pret = [machine, connexions, marques, tons, surMesure].every((x) => x.donnees || x.erreur);
+  const pret = [machine, connexions, marques, tons, surMesure, telephone].every((x) => x.donnees || x.erreur);
 
   const ouverte = useRef(false);
   useEffect(() => {
@@ -72,6 +79,7 @@ export function PageReglages({ section }: { section?: string }) {
                   .map((m) => <LigneMoteur key={m.id} moteur={m} evenements={machine.donnees!.evenements} apres={machine.recharger} />)}
               </ul>
             </Section>
+            {!aDistance() && <SurTelephone suivi={telephone} />}
             <ChoixApparence />
             <ChoixLangue />
           </div>

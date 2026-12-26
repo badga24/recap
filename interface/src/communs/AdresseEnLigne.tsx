@@ -1,5 +1,6 @@
 import type { FormEvent } from "react";
 import { portes, type Exterieur } from "@/api/connexions";
+import { aDistance } from "@/api/programme";
 import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
@@ -19,6 +20,7 @@ export function AdresseEnLigne({ exterieur: e, apres }: { exterieur: Exterieur; 
     const adresse = String(new FormData(evt.currentTarget).get("adresse") ?? "").trim();
     void faire(() => portes.choisirAdresse(adresse || null));
   };
+  if (aDistance()) return <p className="text-sm">{t("Ouvre d'abord l'adresse en ligne, sur l'ordinateur où Recap est installé.")}</p>;
   const possible = e.fixe !== null || e.tunnel_installe;
 
   return (

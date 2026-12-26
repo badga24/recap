@@ -51,6 +51,7 @@ Sans aucune IA, on peut relever les liens à la main, et la mise en images se fa
 - **L'apparence**, claire, sombre ou comme ton ordinateur, se choisit aussi dans les **Réglages**. Ton navigateur la retient.
 - **La langue**, français ou anglais, se choisit en bas des **Réglages**. Elle vaut pour l'app et pour les prochaines histoires ; celles déjà écrites ne changent pas.
 - **La vidéo** demande Chrome, Chromium, Edge ou Brave sur l'ordinateur. Compte quelques minutes pour une minute de film.
+- **Sur ton téléphone**, ou tout autre appareil du même wifi : dans les **Réglages**, ouvre l'accès, puis scanne le QR code. Tu y retrouves toute l'app, et tu peux y déposer des photos. Rien n'est chiffré sur le wifi : fais-le chez toi, pas sur un wifi public. L'accès se ferme quand tu coupes l'app. Si la page ne s'ouvre pas, laisse passer le port 8758 dans le pare-feu.
 - **L'adresse en ligne** sert aux liens de partage et aux IA en ligne. Elle demande [cloudflared](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/), ou une adresse à toi qui mène au port 8757. Elle est fermée tant que tu ne l'ouvres pas.
 
 ## Fabriquer le programme cliquable
@@ -63,7 +64,7 @@ Le programme `recap` arrive à la racine du projet, avec le logo : double-clique
 ```bash
 .venv/bin/python scripts/dev.py
 ```
-Une seule commande lance le serveur et l'interface, et ouvre l'app sur http://127.0.0.1:5173. L'interface se met à jour toute seule, et le serveur redémarre quand son code change. Ctrl+C arrête tout. Coupe d'abord l'app si elle tourne déjà.
+Une seule commande lance le serveur et l'interface, et ouvre l'app sur http://127.0.0.1:5173. L'interface se met à jour toute seule, et le serveur redémarre quand son code change. Ctrl+C arrête tout. Coupe d'abord l'app si elle tourne déjà. Un téléphone relié par le wifi voit l'interface construite, pas celle en cours de travail : relance `npm --prefix interface run build` pour la mettre à jour.
 
 L'app s'ouvre sur tes vraies données. Pour des essais, choisis [un autre dossier](#où-vont-tes-données).
 

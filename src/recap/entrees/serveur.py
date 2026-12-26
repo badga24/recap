@@ -13,9 +13,10 @@ from recap import __version__, moteurs
 from recap.communs import erreurs, guides, sessions
 from recap.domaines.evenements import liens, matiere
 from recap.domaines.visuels import films, musiques
-from recap.entrees import exterieur
+from recap.entrees import exterieur, wifi
 from recap.entrees.routes import analyse, connexions, evenements, langue, recaps, visuels
-from recap.entrees.routes.commun import Base, Donnees
+from recap.entrees.routes import wifi as routes_wifi
+from recap.entrees.routes.commun import A_DISTANCE, ICI, ADistance, Base, Donnees
 from recap.socle import base, langues
 from recap.socle.chemins import ressource
 
@@ -23,7 +24,7 @@ HOTES = {"127.0.0.1", "localhost"}
 _STATUTS = {erreurs.Introuvable: 404, liens.LienRefuse: 422, sessions.SessionRefusee: 409,
             moteurs.ErreurMoteur: 502, guides.GuideRefuse: 409,
             musiques.MusiqueRefusee: 422, films.FilmImpossible: 409,
-            exterieur.OuvertureImpossible: 409}  # leur message est montré au créateur, dans sa langue
+            exterieur.OuvertureImpossible: 409, wifi.WifiImpossible: 409}  # leur message est montré au créateur, dans sa langue
 
 
 def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None, port: int = 8756) -> FastAPI:
@@ -36,6 +37,7 @@ def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None, por
     @asynccontextmanager
     async def vie(_: FastAPI):
         yield
+        await run_in_threadpool(app.state.wifi.fermer)
         await run_in_threadpool(dehors.fermer)
         await run_in_threadpool(cineaste.fermer)
         await run_in_threadpool(ouvriers.fermer)
@@ -43,7 +45,7 @@ def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None, por
     app = FastAPI(title="Recap", version=__version__, docs_url=None, redoc_url=None, openapi_url=None, lifespan=vie)
     app.state.base, app.state.donnees, app.state.ouvriers = chemin_base, donnees, ouvriers
     app.state.films, app.state.port = cineaste, port
-    app.state.exterieur = dehors
+    app.state.exterieur, app.state.wifi = dehors, wifi.Wifi(app, donnees)
 
     def refuser(message: str, statut: int) -> JSONResponse:
         return JSONResponse({"detail": langues.traduire(message, langues.lire(donnees))}, status_code=statut)
@@ -52,7 +54,8 @@ def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None, por
     async def seulement_cette_app(requete: Request, suite):
         """Empêche un site ouvert dans le même navigateur de parler à l'app."""
         origine = requete.headers.get("origin")
-        if requete.url.hostname not in HOTES or (
+        # Depuis le wifi, la porte a déjà vérifié l'adresse demandée.
+        if (not requete.scope.get(A_DISTANCE) and requete.url.hostname not in HOTES) or (
             origine and urlsplit(origine).netloc != requete.headers.get("host")
         ):
             return refuser("Accès refusé.", 403)
@@ -68,16 +71,16 @@ def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None, por
     app.include_router(connexions.routes_mcp(en_ligne=False))
 
     @app.get("/api/etat")
-    def etat(c: Base, donnees: Donnees):
+    def etat(c: Base, donnees: Donnees, a_distance: ADistance):
         types, guides = c.execute(
             "SELECT (SELECT COUNT(*) FROM type_lien WHERE actif = 1), (SELECT COUNT(*) FROM guide)").fetchone()
         return {"app": "recap", "version": __version__, "types_de_lien": types, "guides": guides,
-                "donnees": str(donnees)}
+                "donnees": str(donnees), "a_distance": a_distance}
 
-    for domaine in (evenements, analyse, recaps, visuels, connexions, langue):
+    for domaine in (evenements, analyse, recaps, visuels, connexions, langue, routes_wifi):
         app.include_router(domaine.routes)
 
-    @app.post("/api/quitter", status_code=202)
+    @app.post("/api/quitter", status_code=202, dependencies=[ICI])
     def arreter():
         quitter()
         return {"arret": True}

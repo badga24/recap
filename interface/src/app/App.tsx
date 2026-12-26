@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { flushSync } from "react-dom";
 import { lecturesFinies } from "@/api/client";
-import { programme, type Etat } from "@/api/programme";
+import { aDistance, programme, type Etat } from "@/api/programme";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { IconeCouper, IconeReglages } from "@/bibliotheque/Icones";
 import { LienTexte } from "@/bibliotheque/LienTexte";
@@ -126,7 +126,7 @@ export function App() {
         <h1><a href="#/" className="block"><Logo className="-ml-[7px] h-12" /></a></h1>
         <div className="flex items-center gap-1">
           <Bouton en="a" href="#/reglages" aria-label={t("Réglages")} title={t("Réglages")} genre="icone"><IconeReglages /></Bouton>
-          <Bouton onClick={() => setDemande(true)} aria-haspopup="dialog" genre="discret" className="flex items-center gap-2"><IconeCouper className="size-5" />{t("Couper l'app")}</Bouton>
+          {!aDistance() && <Bouton onClick={() => setDemande(true)} aria-haspopup="dialog" genre="discret" className="flex items-center gap-2"><IconeCouper className="size-5" />{t("Couper l'app")}</Bouton>}
         </div>
       </header>
       {demande && <CouperApp annuler={() => setDemande(false)} apres={() => setCoupee(true)} />}
@@ -135,7 +135,7 @@ export function App() {
 
       {etat && (
         <footer className="mt-16 text-xs text-on-surface-variant wrap-anywhere">
-          {phrase("Version {version} · {types} types de lien · <a>Tes données</a> restent dans {dossier}", { a: (x) => <LienTexte href="#/confidentialite">{x}</LienTexte> }, { version: etat.version, types: etat.types_de_lien, dossier: etat.donnees })}
+          {phrase("Version {version} · {types} types de lien · <a>Tes données</a> restent dans {dossier}", { a: (x) => <LienTexte href="#/confidentialite">{x}</LienTexte> }, { version: etat.version, types: etat.types_de_lien, dossier: etat.a_distance ? t("ton ordinateur") : etat.donnees })}
         </footer>
       )}
     </div>

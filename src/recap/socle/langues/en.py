@@ -262,6 +262,24 @@ TEXTES = {
     "Ce lien n'existe pas ou n'est plus valable.": "This link doesn't exist or is no longer valid.",
     "Il n'y a rien ici.": "There's nothing here.",
 
+    # L'accès par le wifi
+    "Cela se fait sur l'ordinateur où Recap est installé.": "Do this on the computer where Recap is installed.",
+    "Cet appareil n'a plus accès à Recap. Scanne de nouveau le QR code affiché sur l'ordinateur.":
+        "This device no longer has access to Recap. Scan the QR code shown on the computer again.",
+    "Ce code n'est pas bon, ou a déjà servi. Prends celui affiché en ce moment sur l'ordinateur.":
+        "This code is wrong, or has already been used. Use the one shown on the computer right now.",
+    "Cet ordinateur n'est relié à aucun réseau local. Connecte-le à ton wifi, puis réessaie.":
+        "This computer isn't on any local network. Connect it to your Wi-Fi, then try again.",
+    "L'accès par le wifi n'a pas pu s'ouvrir. Réessaie dans un instant.": "Wi-Fi access couldn't be opened. Try again in a moment.",
+    "Un appareil": "A device",
+    "Ouvrir Recap sur cet appareil": "Open Recap on this device",
+    "Sur l'ordinateur, ouvre les réglages de Recap, puis « Sur ton téléphone ». Scanne le QR code, ou recopie le code ici.":
+        "On the computer, open the Recap settings, then “On your phone”. Scan the QR code, or type the code here.",
+    "Code": "Code",
+    "Entrer": "Enter",
+    "L'ordinateur ne répond pas. Vérifie que Recap y est ouvert, et que les deux appareils sont sur le même wifi.":
+        "The computer isn't responding. Check that Recap is open on it, and that both devices are on the same Wi-Fi.",
+
     # Les familles de liens
     "Positions": "Positions",
     "Expressions": "Expressions",

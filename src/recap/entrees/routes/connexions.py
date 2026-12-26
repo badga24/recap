@@ -13,7 +13,7 @@ from recap.communs import creations
 from recap.domaines.connexions import connexions
 from recap.entrees import exterieur, mcp
 from recap.entrees.exterieur import OuvertureImpossible
-from recap.entrees.routes.commun import Base, Donnees
+from recap.entrees.routes.commun import ICI, Base, Donnees
 from recap.socle import base, systeme
 
 routes = APIRouter(prefix="/api")
@@ -22,7 +22,7 @@ TAILLE_MAX = 2 * 1024 * 1024
 
 def routes_mcp(en_ligne: bool) -> APIRouter:
     """La même porte sur les deux serveurs, chacun avec ses propres accès."""
-    r = APIRouter()
+    r = APIRouter(dependencies=[] if en_ligne else [ICI])
 
     @r.post("/mcp/{jeton}")
     async def recevoir(jeton: str, requete: Request):
@@ -67,7 +67,7 @@ def lister(requete: Request, c: Base):
             "apps": [n for n, p in (("Claude Code", "claude"), ("Codex", "codex"), ("Antigravity", "antigravity")) if systeme.trouver(p)]}
 
 
-@routes.post("/connexions", status_code=201)
+@routes.post("/connexions", status_code=201, dependencies=[ICI])
 def relier(x: Relier, requete: Request, c: Base):
     """L'adresse contient le jeton : elle n'est montrée qu'une fois."""
     dehors = requete.app.state.exterieur.etat()
@@ -84,7 +84,7 @@ def _programme() -> list[str]:
     return [p] if (p := shutil.which("recap", path=str(sys.prefix) + ("/Scripts" if sys.platform == "win32" else "/bin"))) else [sys.executable, "-m", "recap"]
 
 
-@routes.delete("/connexions/{id_}", status_code=204)
+@routes.delete("/connexions/{id_}", status_code=204, dependencies=[ICI])
 def couper(id_: int, c: Base):
     connexions.couper(c, id_)
 
@@ -93,18 +93,18 @@ class Adresse(BaseModel):
     adresse: Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)] | None
 
 
-@routes.put("/exterieur/adresse", status_code=204)
+@routes.put("/exterieur/adresse", status_code=204, dependencies=[ICI])
 def choisir_adresse(a: Adresse, requete: Request, donnees: Donnees):
     requete.app.state.exterieur.fermer()
     exterieur.garder_adresse(donnees, a.adresse or None)
 
 
-@routes.post("/exterieur")
+@routes.post("/exterieur", dependencies=[ICI])
 def ouvrir(requete: Request):
     return requete.app.state.exterieur.ouvrir()
 
 
-@routes.delete("/exterieur", status_code=204)
+@routes.delete("/exterieur", status_code=204, dependencies=[ICI])
 def fermer(requete: Request):
     requete.app.state.exterieur.fermer()
 

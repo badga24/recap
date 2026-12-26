@@ -104,6 +104,10 @@ export function PageConfidentialite() {
         <p className="mt-1">{t("Qui a la vidéo, la page ou le lien voit les photos choisies et les vrais prénoms. Un lien a une date de fin, ne marche que si l'app est ouverte, et peut être coupé. Il passe par Cloudflare, sauf si tu as ta propre adresse.")}</p>
       </Partie>
 
+      <Partie titre={t("Quand tu ouvres Recap sur ton téléphone")}>
+        <p className="mt-1">{t("Tout passe par ton wifi, jamais par Internet, mais sans chiffrement : fais-le chez toi, pas sur un wifi public. Il faut un code pour entrer, et l'accès se ferme quand tu coupes l'app.")}</p>
+      </Partie>
+
       <Partie titre={t("Ce qui reste chez toi")}>
         <ul className="mt-1 list-disc space-y-1 pl-5">
           <li>{t("Tes fichiers d'origine : l'app travaille sur des copies, et supprimer un événement efface ces copies.")}</li>

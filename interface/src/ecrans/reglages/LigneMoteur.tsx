@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { travail, type Moteur } from "@/api/analyse";
 import type { Evenement } from "@/api/evenements";
+import { aDistance } from "@/api/programme";
 import { useAction } from "@/api/useAction";
 import { Avancement } from "@/bibliotheque/Avancement";
 import { Bouton } from "@/bibliotheque/Bouton";
@@ -46,7 +47,7 @@ export function LigneMoteur({ moteur: m, evenements, apres }: { moteur: Moteur; 
           {i && !i.installe && typeof i.etat !== "number" && <Bouton disabled={enCours} onClick={() => faire(() => travail.installer(i.modele))} genre="cadre">{t("Installer")}</Bouton>}
           {m.pret && famille && avecPhotos && <Bouton disabled={enCours} onClick={essayer} genre="discret">{enCours ? t("Essai…") : t("Essayer")}</Bouton>}
           {i?.installe && <Bouton disabled={enCours} onClick={() => faire(() => travail.desinstaller(i.modele))} genre="discret">{t("Retirer")}</Bouton>}
-          {m.genre === "api" && (
+          {m.genre === "api" && !aDistance() && (
             <Bouton disabled={enCours} onClick={() => confirm(t("Retirer {nom} et effacer sa clé ?", { nom: m.nom })) && faire(() => travail.retirerService(m.id))} genre="discret">{t("Retirer")}</Bouton>
           )}
         </div>

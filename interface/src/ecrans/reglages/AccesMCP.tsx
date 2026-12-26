@@ -1,5 +1,6 @@
 import type { FormEvent } from "react";
 import { commande, portes, type Acces, type Accueil, type Connexion } from "@/api/connexions";
+import { aDistance } from "@/api/programme";
 import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
@@ -30,7 +31,7 @@ export function LigneAcces({ connexion: x, apres, revoir }: { connexion: Connexi
         </div>
         <div className="flex items-center gap-1">
           {revoir && <Bouton onClick={revoir} aria-haspopup="dialog" genre="cadre">{t("Comment faire")}</Bouton>}
-          <Bouton disabled={enCours} onClick={couper} genre="discret">{t("Couper")}</Bouton>
+          {!aDistance() && <Bouton disabled={enCours} onClick={couper} genre="discret">{t("Couper")}</Bouton>}
         </div>
       </div>
       <p role="status" className="text-sm text-error">{message}</p>

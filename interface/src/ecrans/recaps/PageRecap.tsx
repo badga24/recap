@@ -89,11 +89,13 @@ function LigneHistoire({ cible: h, recap, evenement, enCours }: { cible: Cible; 
     <Carte en="li">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium wrap-anywhere">{h.nom} <Coche faite={choisie !== undefined} nom={t("Fait")} /></p>
-        {choisie && <LienTexte href={`#/histoires/${nouvelle ? derniere.id : choisie.id}`}>{nouvelle ? t("Comparer la nouvelle version") : t("Lire l'histoire")}</LienTexte>}
-        {choisie && <LienTexte href={`#/recaps/${recap}/visuel/${h.personne_id ?? 0}`}>{h.visuels.some((v) => v.faite) ? t("Voir en images") : t("Mettre en images")}</LienTexte>}
-        {!choisie && !h.assez && (
-          <LienTexte href={h.personne_id === null ? `#/evenements/${evenement}` : `#/personnes/${h.personne_id}`}>{t("Ajouter une anecdote")}</LienTexte>
-        )}
+        <div className="flex flex-wrap gap-x-6 gap-y-1">
+          {choisie && <LienTexte href={`#/histoires/${nouvelle ? derniere.id : choisie.id}`}>{nouvelle ? t("Comparer la nouvelle version") : t("Lire l'histoire")}</LienTexte>}
+          {choisie && <LienTexte href={`#/recaps/${recap}/visuel/${h.personne_id ?? 0}`}>{h.visuels.some((v) => v.faite) ? t("Voir en images") : t("Mettre en images")}</LienTexte>}
+          {!choisie && !h.assez && (
+            <LienTexte href={h.personne_id === null ? `#/evenements/${evenement}` : `#/personnes/${h.personne_id}`}>{t("Ajouter une anecdote")}</LienTexte>
+          )}
+        </div>
       </div>
       <p className="text-sm text-on-surface-variant">
         {derniere && !derniere.faite && !derniere.echec && enCours ? t("Écriture en cours…")

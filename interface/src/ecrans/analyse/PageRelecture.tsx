@@ -75,7 +75,7 @@ export function PageRelecture({ id }: { id: number }) {
           <p className="mt-1 text-center text-sm text-on-surface-variant">
             {lien.nb_sessions > 1 && `${t("Vu par {n} modèles", { n: lien.nb_sessions })} · `}{reste > 1 ? t("Encore {n}", { n: reste }) : t("La dernière")}
           </p>
-          <div className="mt-5 grid grid-cols-2 gap-3">
+          <div className="mx-auto mt-5 grid max-w-2xl grid-cols-2 gap-3">
             <Bouton disabled={enCours} onClick={() => repondre(true)} aria-keyshortcuts={TOUCHES.oui} className="py-3">{t("Oui")}</Bouton>
             <Bouton disabled={enCours} onClick={() => repondre(false)} aria-keyshortcuts={TOUCHES.non} genre="cadre" className="py-3 text-base">{t("Non")}</Bouton>
           </div>

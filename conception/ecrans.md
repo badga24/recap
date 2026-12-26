@@ -2,6 +2,8 @@
 
 Une seule personne utilise l'app : le créateur, sur son ordinateur ou sur un autre appareil du même wifi. On peut entrer et sortir de chaque étape à tout moment, rien n'oblige à finir la précédente.
 
+Tous les écrans ont la même largeur, celle de l'accueil. Elle se règle à un seul endroit : `interface/src/app/App.tsx`.
+
 ```
 Accueil ─► Événement ─► Analyse ─► Personnes ─► Relecture ─► Récap ─► Partage
    │           │                                               │

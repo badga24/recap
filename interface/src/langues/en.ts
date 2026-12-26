@@ -30,6 +30,9 @@ export const EN = {
   "aucun échec": "no failures",
   "{n} échec": "{n} failure",
   "{n} échecs": "{n} failures",
+  "aucun événement": "no events",
+  "{n} événement": "{n} event",
+  "{n} événements": "{n} events",
   "aucun fait": "no facts",
   "{n} fait": "{n} fact",
   "{n} faits": "{n} facts",
@@ -130,6 +133,8 @@ export const EN = {
   "Titre": "Title",
   "Notre année 2026": "Our 2026",
   "Événements racontés": "Events to cover",
+  "Pas encore analysé": "Not analyzed yet",
+  "Un événement pas encore analysé donne peu de choses à raconter. Tu peux créer le récap maintenant et l'analyser ensuite.": "An event that hasn't been analyzed yet gives little to tell. You can create the recap now and analyze it later.",
 
   // Accueil
   "Tes événements": "Your events",
@@ -159,6 +164,7 @@ export const EN = {
   "Des histoires à ta façon": "Stories told your way",
   "Tes récaps": "Your recaps",
   "Nouveau récap": "New recap",
+  "{histoires} sur {total}": "{histoires} out of {total}",
   "Quand la matière est prête, crée un récap pour en faire des histoires.": "Once the material is ready, create a recap to turn it into stories.",
   "En ce moment": "Right now",
 

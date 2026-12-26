@@ -6,6 +6,7 @@ from recap.communs import creations, guides, sessions
 from recap.communs.contrat import ReponseRefusee
 from recap.communs.creations import HISTOIRE, VISUEL
 from recap.communs.erreurs import Introuvable
+from recap.communs.extraits import couvertures
 from recap.communs.masque import Masque, montrer, prenoms
 from recap.communs.sessions import SUITE, Contexte, SessionRefusee
 from recap.communs.signalements import signaler
@@ -24,12 +25,24 @@ def _recap(c: sqlite3.Connection, id_: int) -> sqlite3.Row:
 
 
 def lister(c: sqlite3.Connection, evenement_id: int | None = None) -> list[dict]:
-    """Tous les récaps, ou ceux qui racontent cet événement."""
-    return [dict(r) for r in c.execute(
-        """SELECT r.id, r.titre, (SELECT group_concat(e.nom, ', ') FROM recap_evenement x JOIN evenement e ON e.id = x.evenement_id
-                                  WHERE x.recap_id = r.id) AS evenements
+    """Tous les récaps, ou ceux qui racontent cet événement. Leur couverture : l'image de leur premier événement qui en a une."""
+    vues = couvertures(c)
+    racontes: dict[int, list[sqlite3.Row]] = {}
+    for e in c.execute("""SELECT x.recap_id, e.id, e.nom FROM recap_evenement x JOIN evenement e ON e.id = x.evenement_id
+                          ORDER BY e.debut IS NULL, e.debut, e.id"""):
+        racontes.setdefault(e["recap_id"], []).append(e)
+    # Les mêmes histoires que dans « ouvrir » : le groupe, les participants, et ceux qui en ont déjà une.
+    lus = c.execute(
+        """SELECT r.id, r.titre,
+                  (SELECT COUNT(*) FROM creation WHERE recap_id = r.id AND type = :h AND partie IS NULL AND choisie = 1) AS histoires_faites,
+                  1 + (SELECT COUNT(*) FROM (
+                    SELECT p.personne_id FROM participation p JOIN recap_evenement x ON x.evenement_id = p.evenement_id WHERE x.recap_id = r.id
+                    UNION SELECT personne_id FROM creation WHERE recap_id = r.id AND partie IS NULL AND personne_id IS NOT NULL)) AS histoires
            FROM recap r WHERE :e IS NULL OR r.id IN (SELECT recap_id FROM recap_evenement WHERE evenement_id = :e)
-           ORDER BY r.id DESC""", {"e": evenement_id})]
+           ORDER BY r.id DESC""", {"e": evenement_id, "h": HISTOIRE}).fetchall()
+    return [{**dict(r), "evenements": ", ".join(e["nom"] for e in siens), "nb_evenements": len(siens),
+             "couverture": next((vues[e["id"]] for e in siens if e["id"] in vues), None)}
+            for r in lus for siens in [racontes.get(r["id"], [])]]
 
 
 def ecrire(c: sqlite3.Connection, id_: int | None, titre: str, evenements: list[int]) -> int:

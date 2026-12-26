@@ -10,7 +10,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 
-from recap.communs.extraits import chemin_image
+from recap.communs.extraits import chemin_image, couvertures
 from recap.domaines.evenements import groupe, liens, matiere, sur_mesure
 from recap.domaines.visuels import films
 from recap.entrees.routes.commun import Base, Donnees, Langue
@@ -41,16 +41,10 @@ class FicheEvenement(BaseModel):
 @routes.get("/evenements")
 def evenements(c: Base):
     """La couverture est la première image de l'événement, s'il en a une."""
-    lus = c.execute(
-        """SELECT e.id, e.nom, e.debut, e.fin,
-                  (SELECT COUNT(*) FROM fichier f WHERE f.evenement_id = e.id) AS nb_fichiers,
-                  v.id AS vue, substr(v.empreinte, 1, 12) AS marque
-           FROM evenement e LEFT JOIN fichier v ON v.id = (
-             SELECT f.id FROM fichier f JOIN extrait x ON x.fichier_id = f.id AND x.type = 'image'
-             WHERE f.evenement_id = e.id ORDER BY f.pris_le IS NULL, f.pris_le, f.id LIMIT 1)
-           ORDER BY e.debut DESC, e.id DESC""")
-    return [{**{n: e[n] for n in ("id", "nom", "debut", "fin", "nb_fichiers")},
-             "couverture": {"id": e["vue"], "marque": e["marque"]} if e["vue"] else None} for e in lus]
+    vues, analyses = couvertures(c), liens.evenements_analyses(c)
+    return [{**dict(e), "couverture": vues.get(e["id"]), "analyse": e["id"] in analyses} for e in c.execute(
+        """SELECT e.id, e.nom, e.debut, e.fin, (SELECT COUNT(*) FROM fichier f WHERE f.evenement_id = e.id) AS nb_fichiers
+           FROM evenement e ORDER BY e.debut DESC, e.id DESC""")]
 
 
 @routes.post("/evenements", status_code=201)

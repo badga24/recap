@@ -50,6 +50,7 @@ export function phrase<C extends Cle>(cle: C, balises: Record<string, (contenu: 
 
 const MOTS = {
   échec: ["aucun échec", "{n} échec", "{n} échecs"],
+  événement: ["aucun événement", "{n} événement", "{n} événements"],
   fait: ["aucun fait", "{n} fait", "{n} faits"],
   fichier: ["aucun fichier", "{n} fichier", "{n} fichiers"],
   "fichier ajouté": ["aucun fichier ajouté", "{n} fichier ajouté", "{n} fichiers ajoutés"],

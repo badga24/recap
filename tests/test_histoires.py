@@ -2,7 +2,7 @@ import json
 import re
 
 import pytest
-from conftest import ANNA, KARIM, histoire, raconter
+from conftest import ANNA, KARIM, histoire, png, raconter
 
 from recap.communs.signalements import nombres, signaler
 from recap.moteurs import ErreurMoteur
@@ -131,9 +131,33 @@ def test_les_recaps_d_un_evenement(client, recap):
     assert client.get("/api/recaps?evenement=2").json()[0]["evenements"] == "Sortie, Fête"
 
 
+def test_un_recap_dit_ou_il_en_est(client, recap, conteur):
+    lu = lambda: client.get("/api/recaps").json()[0]
+    ouvert = lambda: client.get(f"/api/recaps/{recap}").json()["histoires"]
+    assert (lu()["nb_evenements"], lu()["histoires_faites"], lu()["histoires"]) == (1, 0, len(ouvert())) == (1, 0, 3)
+    raconter(client, recap)
+    raconter(client, recap)  # une deuxième version ne compte pas deux fois
+    assert (lu()["histoires_faites"], lu()["histoires"]) == (1, 3)
+    client.delete(f"/api/evenements/1/participants/{KARIM}")
+    assert (lu()["histoires_faites"], lu()["histoires"]) == (1, len(ouvert())) == (1, 3)  # son histoire reste
+
+
+def test_couverture_d_un_recap(client):
+    for nom, debut in (("Fête", "2026-06-01"), ("Repas", "2026-03-01")):
+        client.post("/api/evenements", json={"nom": nom, "debut": debut})
+    client.post("/api/recaps", json={"titre": "L'année", "evenements": [1, 2, 3]})
+    lu = lambda: client.get("/api/recaps").json()[0]
+    assert lu()["couverture"] is None and lu()["evenements"] == "Repas, Fête, Sortie"
+    for e in (1, 2):
+        client.post(f"/api/evenements/{e}/fichiers?nom=a.png", content=png((e, 0, 0)))
+    couvertures = {e["id"]: e["couverture"] for e in client.get("/api/evenements").json()}
+    assert lu()["couverture"] == couvertures[2]  # le premier par la date, parmi ceux qui ont une image
+
+
 def test_recap_modifie_puis_supprime(client, recap):
     assert client.put(f"/api/recaps/{recap}", json={"titre": "Bilan", "evenements": [1]}).status_code == 204
-    assert client.get("/api/recaps").json() == [{"id": recap, "titre": "Bilan", "evenements": "Sortie"}]
+    [lu] = client.get("/api/recaps").json()
+    assert (lu["id"], lu["titre"], lu["evenements"]) == (recap, "Bilan", "Sortie")
     assert client.post("/api/recaps", json={"titre": "x", "evenements": [9]}).status_code == 404
     assert client.delete(f"/api/recaps/{recap}").status_code == 204 and client.get(f"/api/recaps/{recap}").status_code == 404
 

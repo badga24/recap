@@ -45,8 +45,8 @@ export function Accueil() {
               <NouvelEvenement premier={evenements.length === 0} />
             </ul>
           </section>
-          <SessionsEnCours suivi={sessions} />
           <Recaps evenements={evenements} recaps={recaps.donnees ?? []} />
+          <SessionsEnCours suivi={sessions} />
         </div>
       )}
     </main>

@@ -3,6 +3,7 @@ import { Alerte } from "@/bibliotheque/Alerte";
 import { Avancement } from "@/bibliotheque/Avancement";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
+import { CartePhoto } from "@/bibliotheque/CartePhoto";
 import { Case, Etiquette, Liste, Saisie, Zone } from "@/bibliotheque/Champs";
 import { Coche } from "@/bibliotheque/Coche";
 import { Copier } from "@/bibliotheque/Copier";
@@ -20,7 +21,7 @@ import { ChoixModele } from "@/communs/ChoixModele";
 import { Etapes } from "@/communs/Etapes";
 import { FormulaireRecap } from "@/communs/FormulaireRecap";
 import { Couleurs } from "./Couleurs";
-import { ANALYSE, MOTEURS, SESSION } from "./donneesFictives";
+import { ANALYSE, EVENEMENTS, MOTEURS, SESSION } from "./donneesFictives";
 import { ancre, Fiche } from "./Fiche";
 
 const rien = () => undefined;
@@ -73,6 +74,10 @@ const BIBLIOTHEQUE = [
     ["Carte", <Carte>Un bloc à part.</Carte>],
     ['en="li"', <ul><Carte en="li">Un élément de liste.</Carte></ul>],
   ]}>Un bloc à part, un élément d'une liste ou un formulaire.</Fiche>,
+  <Fiche fichier="bibliotheque/CartePhoto" exemples={[
+    ['genre="grande"', <div className="max-w-60"><CartePhoto href="#bibliotheque-CartePhoto" sansPhoto="14 juin" titre="Sortie de juin">Un détail</CartePhoto></div>],
+    ['genre="petite", en="label", choix', <div className="max-w-36"><CartePhoto en="label" genre="petite" sansPhoto="14 juin" titre="Sortie de juin" choix={<input type="checkbox" defaultChecked className="mt-0.5" />}>Un détail</CartePhoto></div>],
+  ]}>Ce qui se reconnaît à sa photo. Un lien, ou un choix quand on lui donne une case à cocher.</Fiche>,
   <Fiche fichier="bibliotheque/Tuile" exemples={[
     ['genre="couchee"', <Tuile Icone={IconePlume} titre="Ajouter ta signature" detail="Un récap qui te ressemble" />],
     ['genre="debout"', <div className="max-w-60"><Tuile genre="debout" Icone={IconeCle} titre="Une clé" detail="Claude, OpenAI, Mistral" /></div>],
@@ -126,7 +131,7 @@ const COMMUNS = [
     ["ecartee", <ul><CarteSession session={{ ...SESSION, etat: "terminee", faites: 120, ecartee: true }} apres={attendre} /></ul>],
   ]}>Un travail confié à un modèle, où il en est et ce qu'on peut en faire.</Fiche>,
   <Fiche fichier="communs/FormulaireRecap" exemples={[
-    ["evenements", <div inert><FormulaireRecap evenements={[{ id: 1, nom: "Sortie de juin" }, { id: 2, nom: "Repas de fin d'année" }]} valider={attendre} annuler={rien} /></div>],
+    ["evenements", <div inert><FormulaireRecap evenements={EVENEMENTS} valider={attendre} annuler={rien} /></div>],
   ]}>Créer un récap ou le modifier.</Fiche>,
   <Fiche fichier="communs/AdresseEnLigne" exemples={[
     ["fermée", <AdresseEnLigne exterieur={{ ouverte: false, adresse: null, fixe: null, tunnel_installe: true }} apres={attendre} />],

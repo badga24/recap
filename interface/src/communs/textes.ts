@@ -10,7 +10,11 @@ export const periode = ({ debut, fin }: { debut: string | null; fin: string | nu
   return jour ? enDate(jour) : t("Sans date");
 };
 
-export const jourEtMois = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(locale(), { day: "numeric", month: "long" });
+/** À la place de la photo d'un événement qui n'en a pas : « 14 juin ». */
+export const dateCourte = ({ debut, fin }: { debut: string | null; fin: string | null }) => {
+  const jour = debut ?? fin;
+  return jour ? new Date(`${jour}T12:00:00`).toLocaleDateString(locale(), { day: "numeric", month: "long" }) : t("Sans photo");
+};
 
 export const relever = (nb: number) => (nb === 0 ? t("Relever") : compter(nb, "lien"));
 

@@ -36,10 +36,6 @@ TEXTES = {
     "Une citation doit être dans l'anecdote, mot pour mot.": "A quote must appear in the anecdote, word for word.",
     "Un lien porte déjà ce nom.": "A tag already has this name.",
     "Choisis un modèle que l'app peut appeler elle-même.": "Choose a model that the app can call itself.",
-    "Ajoute d'abord une anecdote ou un document : l'essai se fait sur les tiens.": "Add an anecdote or a document first: the test uses yours.",
-    "Aucun texte de cet événement ne parle d'assez de personnes que tu as ajoutées.": "No text in this event mentions enough of the people you added.",
-    "Aucune photo de cet événement n'a assez de visages trouvés. Lance d'abord la recherche des visages.":
-        "No photo in this event has enough faces found. Run the face search first.",
     "Sans personne, ce lien ne peut pas dire avec qui.": "Without a person, this tag can't say who with.",
     "Ce lien a déjà servi : on ne peut plus changer où il se cherche, ni ce qu'il précise. Crée-en un autre.":
         "This tag has already been used: where it's looked for and what it specifies can no longer change. Create another one.",
@@ -72,6 +68,8 @@ TEXTES = {
         "Faces have to be found first. Install the “Faces” model in the settings.",
     "Il n'y a rien à envoyer pour cette famille.": "There's nothing to send for this category.",
     "Cet extrait n'est pas une image.": "This excerpt isn't an image.",
+    "Une de ces demandes n'existe plus. Recharge la page.": "One of these requests no longer exists. Reload the page.",
+    "Ce fichier n'est pas une photo.": "This file isn't a photo.",
     "Dépose d'abord quelques photos : l'essai se fait sur les tiennes.": "Add a few photos first: the trial runs on your own.",
     "Cherche d'abord les visages : cet essai en a besoin.": "Find the faces first: this trial needs them.",
     "Une erreur inattendue a interrompu le travail. Le détail est dans recap.log.": "An unexpected error stopped the work. Details are in recap.log.",

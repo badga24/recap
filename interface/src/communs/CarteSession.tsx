@@ -8,7 +8,7 @@ import { Copier } from "@/bibliotheque/Copier";
 import { compter, t } from "@/langues";
 
 const ETATS = { en_cours: t("En cours"), pause: t("En pause"), arretee: t("Arrêtée"), terminee: t("Terminée") };
-const TYPES = { lier: t("Analyse"), raconter: t("Histoires"), mettre_en_scene: t("Mise en scène"), deduire_marque: t("Signature"), decorer: t("Décors"), decrire_lien: t("Repérer autre chose") };
+const TYPES = { lier: t("Analyse"), raconter: t("Histoires"), mettre_en_scene: t("Mise en scène"), deduire_marque: t("Signature"), decorer: t("Décors"), decrire_lien: t("Repérer autre chose"), essayer_photos: t("Repérer autre chose"), essayer_textes: t("Repérer autre chose") };
 
 type Props = { session: Session; noms?: Map<string, string>; moteurs?: Moteur[]; lien?: string; apres: () => Promise<void> };
 

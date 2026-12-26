@@ -1,73 +1,66 @@
-"""Essayer un lien avant de l'enregistrer : ce qu'un modèle trouverait sur quelques extraits, sans rien écrire."""
-import random
+"""Tester des liens du créateur sur une photo ou un texte à part : ce qu'un modèle y trouverait, sans rien ranger dans la base."""
+import base64
 import sqlite3
-from collections.abc import Mapping
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from recap import moteurs
 from recap.communs import masque, sessions
 from recap.communs.contrat import ReponseRefusee, insister
 from recap.communs.sessions import SessionRefusee
-from recap.domaines.analyse import lier
+from recap.domaines.analyse import lier, visages
 from recap.moteurs import Appel
-from recap.socle import langues
-
-COMBIEN = 3
+from recap.socle import images, langues
 
 
-def essayer(c: sqlite3.Connection, donnees: Path, type_: Mapping, possibles: list[int], voulus: list[int], moteur_id: int, modele: str | None) -> list[dict]:
-    """« voulus » : les extraits de l'essai d'avant, pour comparer. Sans eux, ils sont tirés au hasard."""
-    m = sessions.moteur_ou_erreur(c, donnees, moteur_id, "activites" if type_["source"] == "image" else "textes")
+def sur_photo(c: sqlite3.Connection, donnees: Path, liens: list[str], photo: Path, moteur_id: int, modele: str | None) -> dict:
+    """Comme une analyse : les visages d'abord, si un lien en a besoin. « visages » : combien, ou rien s'ils n'ont pas été cherchés."""
+    m, types = _verifier(c, donnees, liens, "image", moteur_id)
+    cadres = _visages(c, donnees, photo) if any(t["concerne"] == "personne" for t in types) else None
+    demande = lier.composer(c, types, 1, dict.fromkeys(cadres or {}, 0), cadres=cadres, lire=lambda: images.lire(photo, lier.COTE_IMAGE))
+    trouves = _demander(c, donnees, m, modele, demande)
+    vue = demande.image_annotee() or images.en_jpeg(images.lire(photo, lier.COTE_IMAGE))
+    sessions.noter(c, "essayer_photos", moteur_id, modele)
+    return {"image": "data:image/jpeg;base64," + base64.b64encode(vue).decode(), "visages": None if cadres is None else len(cadres), "trouves": trouves}
+
+
+def sur_texte(c: sqlite3.Connection, donnees: Path, liens: list[str], texte: str, moteur_id: int, modele: str | None) -> dict:
+    """Les personnes sont celles que l'app connaît, tous événements confondus."""
+    m, types = _verifier(c, donnees, liens, "texte", moteur_id)
+    cache = masque.Masque(c).cacher(texte)
+    trouves = _demander(c, donnees, m, modele, lier.composer(c, types, 1, {f"p{p}": 0 for p in masque.variables(cache)}, texte=cache))
+    sessions.noter(c, "essayer_textes", moteur_id, modele)
+    return {"personnes": len(masque.variables(cache)), "trouves": trouves}
+
+
+def _verifier(c: sqlite3.Connection, donnees: Path, liens: list[str], source: str, moteur_id: int) -> tuple[sqlite3.Row, list[sqlite3.Row]]:
+    siens = {f["id"] for f in c.execute("SELECT id FROM famille WHERE perso = 1 AND actif = 1 AND type_extrait = ?", (source,))}
+    if not liens or not set(liens) <= siens:
+        raise SessionRefusee("Une de ces demandes n'existe plus. Recharge la page.")
+    m = sessions.moteur_ou_erreur(c, donnees, moteur_id, liens[0])
     if m["genre"] == "mcp":
         raise SessionRefusee("Choisis un modèle que l'app peut appeler elle-même.")
-    demandes = _choisir(c, donnees, type_, possibles, voulus)
-    consignes = lier.consignes(langues.lire(donnees))
+    return m, lier.types_de(c, liens)
 
-    def demander(d: lier.Demande) -> list[dict] | None:
-        appel = Appel(consignes, d.json, d.schema, (d.image_annotee(),) if d.image else (), contexte=d)
-        try:
-            return insister(moteurs.ouvrir(m, modele, donnees), appel, lambda r: lier.verifier(d, r)[0])[0]
-        except ReponseRefusee:
-            return None  # les autres extraits disent quand même quelque chose
 
-    with ThreadPoolExecutor(min(COMBIEN, moteurs.paralleles(m))) as fils:
-        reponses = list(fils.map(demander, demandes.values()))
-    if all(r is None for r in reponses):
-        raise SessionRefusee("Le modèle n'a pas respecté le format. Réessaie, ou choisis-en un autre.")
+def _visages(c: sqlite3.Connection, donnees: Path, photo: Path) -> dict[str, tuple]:
+    m = c.execute("SELECT id FROM moteur WHERE nom = 'Visages'").fetchone()
+    try:
+        moteur = moteurs.ouvrir(sessions.moteur_ou_erreur(c, donnees, m["id"], visages.FAMILLE), None, donnees)
+    except SessionRefusee:
+        raise SessionRefusee("Il faut d'abord trouver les visages. Installe le modèle « Visages » dans les réglages.") from None
+    return {f"v{n}": cadre for n, (cadre, _) in enumerate(moteur.chercher(images.lire(photo, visages.COTE)), 1)}
+
+
+def _demander(c: sqlite3.Connection, donnees: Path, m: sqlite3.Row, modele: str | None, demande: lier.Demande) -> list[dict]:
+    if demande.vide:  # personne à regarder : rien ne part
+        return []
+    appel = Appel(lier.consignes(langues.lire(donnees)), demande.json, demande.schema, (demande.image_annotee(),) if demande.image else (), contexte=demande)
+    try:
+        acceptes, _ = insister(moteurs.ouvrir(m, modele, donnees), appel, lambda r: lier.verifier(demande, r)[0])
+    except ReponseRefusee as e:
+        raise SessionRefusee("Le modèle n'a pas respecté le format. Réessaie, ou choisis-en un autre.") from e
     noms = masque.prenoms(c)
-    return [{"extrait_id": x, "type": d.json["extrait"]["type"], "texte": masque.montrer(d.json["extrait"].get("texte", ""), noms),
-             "trouves": None if r is None else [_en_clair(c, d, li, noms) for li in r]} for (x, d), r in zip(demandes.items(), reponses, strict=True)]
-
-
-def _choisir(c: sqlite3.Connection, donnees: Path, type_: Mapping, possibles: list[int], voulus: list[int]) -> dict[int, lier.Demande]:
-    if not possibles:
-        raise SessionRefusee("Dépose d'abord quelques photos : l'essai se fait sur les tiennes." if type_["source"] == "image" else
-                             "Ajoute d'abord une anecdote ou un document : l'essai se fait sur les tiens.")
-    demandes: dict[int, lier.Demande] = {}
-    for x in [v for v in voulus if v in possibles] or random.sample(possibles, len(possibles)):
-        demande = lier.preparer(c, donnees, x, [], 1, None, type_)
-        if not demande.vide:
-            demandes[x] = demande
-        if len(demandes) == COMBIEN:
-            break
-    if not demandes:
-        raise SessionRefusee("Aucune photo de cet événement n'a assez de visages trouvés. Lance d'abord la recherche des visages." if type_["source"] == "image" else
-                             "Aucun texte de cet événement ne parle d'assez de personnes que tu as ajoutées.")
-    return demandes
-
-
-def _en_clair(c: sqlite3.Connection, d: lier.Demande, li: dict, noms: dict[int, str]) -> dict:
-    """« repere » : le numéro dessiné sur l'image, pour un visage qui n'a pas encore de nom."""
-    return {"personne": _nommer(c, d, li.get("personne"), noms), "autre": _nommer(c, d, li.get("autre"), noms),
-            "texte": li.get("texte") and masque.montrer(li["texte"], noms)}
-
-
-def _nommer(c: sqlite3.Connection, d: lier.Demande, repere: str | None, noms: dict[int, str]) -> dict | None:
-    if repere is None:
-        return None
-    if repere.startswith("p"):  # dans un texte, l'identifiant est celui de la personne
-        return {"repere": None, "nom": noms.get(int(repere[1:]))}
-    a = c.execute("""SELECT COALESCE(a.personne_id, g.personne_id) AS personne_id FROM apparition a
-                     LEFT JOIN grappe g ON g.id = a.grappe_id WHERE a.id = ?""", (d.qui[repere],)).fetchone()
-    return {"repere": repere, "nom": a and noms.get(a["personne_id"])}
+    # Sur une photo, « qui » est le numéro dessiné sur le visage ; dans un texte, le prénom.
+    dire = lambda repere: noms.get(int(repere[1:]), repere) if repere and repere.startswith("p") else repere
+    return [{"lien": li["lien"], "personne": dire(li.get("personne")), "autre": dire(li.get("autre")),
+             "texte": li.get("texte") and masque.montrer(li["texte"], noms)} for li in acceptes]

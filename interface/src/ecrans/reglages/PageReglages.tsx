@@ -50,7 +50,7 @@ export function PageReglages({ section }: { section?: string }) {
             <RelierIA connexions={connexions} machine={machine} />
             <Signatures suivi={marques} />
             <Tons suivi={tons} />
-            <SurMesure suivi={surMesure} moteurs={machine.donnees?.moteurs ?? []} evenements={machine.donnees?.evenements ?? []} />
+            <SurMesure suivi={surMesure} moteurs={machine.donnees?.moteurs ?? []} relireMoteurs={machine.recharger} />
             <Section
               id="modeles"
               explication={t("Pour savoir qui est sur chaque photo, sans rien envoyer.")}

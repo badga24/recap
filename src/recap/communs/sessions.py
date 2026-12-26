@@ -31,7 +31,7 @@ class SessionRefusee(Exception):
 
 # ---- Lancer ----
 
-EN_DIRECT = {"deduire_marque", "decrire_lien"}  # le créateur attend la réponse : une IA reliée par MCP, que l'app ne peut pas appeler, ne convient pas
+EN_DIRECT = {"deduire_marque", "decrire_lien", "essayer_photos", "essayer_textes"}  # le créateur attend la réponse : une IA reliée par MCP, que l'app ne peut pas appeler, ne convient pas
 
 
 def savoir_faire(famille: sqlite3.Row) -> str:
@@ -59,7 +59,7 @@ def par_defaut(c: sqlite3.Connection, lus: list[dict]) -> dict[str, int]:
     Voisin : qui reçoit aussi des photos, ou aussi seulement des textes. Une IA qui n'a jamais reçu de photos n'est pas proposée pour elles.
     Avant elle, un modèle spécialisé de l'app ; à défaut, un modèle qui reste sur l'ordinateur ; sinon rien, et le créateur choisit.
     """
-    photos = {f["id"] for f in c.execute("SELECT id FROM famille WHERE type_extrait = 'image'")}
+    photos = {f["id"] for f in c.execute("SELECT id FROM famille WHERE type_extrait = 'image'")} | {"essayer_photos"}
     exact: dict[tuple[int, str], int] = {}
     voisin: dict[tuple[int, bool], int] = {}
     for u in c.execute("""SELECT s.moteur_id, CASE s.type WHEN 'lier' THEN t.famille_id ELSE s.type END AS travail, MAX(s.id) AS quand
@@ -76,6 +76,14 @@ def par_defaut(c: sqlite3.Connection, lus: list[dict]) -> dict[str, int]:
         if capables and any(rang(m := max(capables, key=lambda m: rang(m, travail)), travail)[:4]):
             choisis[travail] = m["id"]
     return choisis
+
+
+def noter(c: sqlite3.Connection, type_: str, moteur_id: int, modele: str | None) -> None:
+    """Un travail fait en direct laisse une seule trace : quelle IA a servi, pour la proposer la prochaine fois."""
+    dernier = c.execute("SELECT type, moteur_id FROM session ORDER BY id DESC LIMIT 1").fetchone()
+    if not dernier or tuple(dernier) != (type_, moteur_id):
+        s = ouvrir(c, type_, moteur_id, modele, etat="terminee")
+        c.execute("UPDATE session SET fin = CURRENT_TIMESTAMP WHERE id = ?", (s,))
 
 
 def ouvrir(c: sqlite3.Connection, type_: str, moteur_id: int, modele: str | None = None, **reste) -> int:

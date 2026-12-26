@@ -168,8 +168,13 @@ Le créateur écrit ce qu'il veut repérer : « Qui porte un déguisement, et le
 - Une fiche mal remplie est redemandée une fois. Ce qui est verrouillé est remis par l'app, quoi que rende le modèle
 - La conversation n'est pas gardée. Une session `decrire_lien` note seulement quelle IA a répondu, pour la proposer la fois suivante
 
-### Essayer avant d'enregistrer
-Trois extraits au hasard, envoyés au format de la partie 3 sous l'identifiant `perso_0`. Rien n'est écrit dans la base. Ceux où il n'y a rien à demander sont laissés de côté, par exemple une photo sans visage trouvé quand la fiche concerne une personne. Un nouvel essai reprend les mêmes, pour comparer deux règles.
+### Tester, à part des événements
+Une fois ses demandes créées, le créateur en teste une ou plusieurs ensemble, sur des photos ou un texte qu'il choisit pour ça. Chaque photo passe comme dans une analyse : les visages d'abord, si une demande parle d'une personne, puis une seule question au format de la partie 3 pour toutes les demandes cochées.
+
+- La photo est effacée dès la réponse. Aucun fichier, visage ni lien n'entre dans la base, et la demande ne compte pas comme ayant servi
+- Sans visage trouvé, une demande sur une personne n'est pas envoyée
+- Les personnes sont des numéros sur les photos. Dans un texte, ce sont celles que l'app connaît
+- Une session `essayer_photos` ou `essayer_textes` note seulement quelle IA a servi, pour la proposer la fois suivante
 
 ## 9. Par MCP
 Une session est ouverte dans l'app, puis deux outils suffisent :

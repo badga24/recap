@@ -1,7 +1,7 @@
 """Le contrat lier/1 : demander les liens d'un extrait à un modèle, vérifier sa réponse, l'enregistrer."""
 import json
 import sqlite3
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -55,20 +55,28 @@ class Demande:
 
 
 def preparer(c: sqlite3.Connection, donnees: Path, extrait_id: int, familles: list[str], numero: int,
-             session_id: int | None, essai: Mapping | None = None) -> Demande:
-    """Sans session : un aperçu de ce qui partirait, qui n'écrit rien. « essai » : un type pas encore enregistré, au lieu des familles."""
+             session_id: int | None) -> Demande:
+    """Sans session : un aperçu de ce qui partirait, qui n'écrit rien."""
     e = c.execute("SELECT id, type, texte, anecdote_id, fichier_id FROM extrait WHERE id = ?", (extrait_id,)).fetchone()
-    demande = {"contrat": CONTRAT, "tache": numero}
     if e["type"] == "texte":
         qui, texte = _citer(c, e, session_id)
+        return composer(c, types_de(c, familles), numero, qui, texte=texte)
+    qui, cadres = _visages(c, extrait_id)
+    return composer(c, types_de(c, familles), numero, qui, cadres=cadres, lire=lambda: images.lire(chemin_image(c, donnees, extrait_id), COTE_IMAGE))
+
+
+def composer(c: sqlite3.Connection, voulus: Sequence[Mapping], numero: int, qui: dict[str, int], *, texte: str | None = None,
+             cadres: Mapping[str, tuple] | None = None, lire: Callable[[], Image.Image] | None = None) -> Demande:
+    """La demande elle-même, pour un texte déjà masqué ou une image. L'extrait n'a pas besoin d'être dans la base."""
+    demande = {"contrat": CONTRAT, "tache": numero}
+    cadres = dict(cadres or {})
+    if texte is not None:
         demande |= {"extrait": {"type": "texte", "texte": texte}, "personnes": [{"id": p} for p in qui]}
-        cadres = {}
     else:
-        qui, cadres = _visages(c, extrait_id)
         demande |= {"extrait": {"type": "image", "image": "<image jointe>"},
                     "personnes": [{"id": v, "cadre": dict(zip(("x", "y", "largeur", "hauteur"), (round(n, 3) for n in cadre)))}
                                   for v, cadre in cadres.items()]}
-    types = [t for t in ([essai] if essai else _types(c, familles)) if t["concerne"] == "extrait" or (qui and (t["precise"] != "personne" or len(qui) > 1))]
+    types = [t for t in voulus if t["concerne"] == "extrait" or (qui and (t["precise"] != "personne" or len(qui) > 1))]
     noms = masque.Masque(c) if any(t["regle"] for t in types) else None  # le créateur a pu y écrire un prénom
     demande["liens_possibles"] = [
         {"id": t["id"], "libelle": noms.cacher(t["libelle"]) if t["regle"] else t["libelle"], "concerne": t["concerne"],
@@ -78,11 +86,11 @@ def preparer(c: sqlite3.Connection, donnees: Path, extrait_id: int, familles: li
         lien=choix(*(t["id"] for t in types)), personne=ou_vide(choix(*qui)) if qui else {"type": "null"},
         autre=ou_vide(choix(*qui)) if qui else {"type": "null"}, texte=ou_vide(TEXTE), confiance=ou_vide(NOMBRE)))) if types else {}
     # Sans rien à demander, pas la peine de lire l'image.
-    im = images.lire(chemin_image(c, donnees, extrait_id), COTE_IMAGE) if types and e["type"] == "image" else None
+    im = lire() if types and lire else None
     return Demande(demande, schema, qui, {t["id"]: t for t in types}, im, cadres)
 
 
-def _types(c: sqlite3.Connection, familles: list[str]) -> list[sqlite3.Row]:
+def types_de(c: sqlite3.Connection, familles: list[str]) -> list[sqlite3.Row]:
     return c.execute(
         f"""SELECT * FROM type_lien WHERE actif = 1 AND id <> ? AND famille_id IN ({','.join('?' * len(familles))})
             ORDER BY rowid""", (CITE, *familles)).fetchall()

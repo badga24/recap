@@ -42,10 +42,6 @@ class Fiche(BaseModel):
     def prerequis(self) -> str | None:
         return "visages" if self.source == "image" and self.concerne == "personne" else None
 
-    def en_type(self) -> dict:
-        """Comme dans la base, pour l'essayer avant de l'enregistrer."""
-        return {"id": f"{_PREFIXE}0", "serie": None, **{k: getattr(self, k) for k in ("libelle", "regle", "source", "concerne", "precise")}}
-
 
 def lister(c: sqlite3.Connection) -> list[dict]:
     """« servi » : des modèles l'ont déjà cherché, ou des liens existent."""
@@ -164,9 +160,7 @@ def proposer(c: sqlite3.Connection, donnees: Path, echange: list[Message], fiche
                                           lambda r: _lire_reponse(r, gardes, noms))
     except ReponseRefusee as e:
         raise SessionRefusee("Le modèle n'a pas respecté le format. Réessaie, ou choisis-en un autre.") from e
-    # Une trace, pour proposer la même IA la prochaine fois.
-    s = sessions.ouvrir(c, "decrire_lien", moteur_id, modele or exact, etat="terminee")
-    c.execute("UPDATE session SET fin = CURRENT_TIMESTAMP WHERE id = ?", (s,))
+    sessions.noter(c, "decrire_lien", moteur_id, modele or exact)
     return {**rendue.model_dump(exclude={"confiance"}), "reponse": reponse}
 
 

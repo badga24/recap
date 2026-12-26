@@ -1,11 +1,10 @@
 import { appeler, envoyer } from "./client";
-import type { FicheSurMesure } from "./evenements";
 
 export type FamilleSuivie = { id: string; nom: string; type_extrait: "image" | "texte"; prerequis_id: string | null; perso: boolean; total: number; faits: number };
 
 export type Session = {
   id: number;
-  type: "lier" | "raconter" | "mettre_en_scene" | "deduire_marque" | "decorer" | "decrire_lien";
+  type: "lier" | "raconter" | "mettre_en_scene" | "deduire_marque" | "decorer" | "decrire_lien" | "essayer_photos" | "essayer_textes";
   etat: "en_cours" | "pause" | "arretee" | "terminee";
   erreur: string | null;
   ecartee: boolean;
@@ -64,15 +63,11 @@ export type LienARelire = {
   source: "image" | "texte";
 };
 
-type Repere = { repere: string | null; nom: string | null }; // repere : le numéro dessiné sur l'image
-
-/** Ce qu'un modèle trouverait sur un extrait, sans rien enregistrer. trouves vide (null) : sa réponse était illisible. */
-export type Trouvaille = {
-  extrait_id: number;
-  type: "image" | "texte";
-  texte: string;
-  trouves: { personne: Repere | null; autre: Repere | null; texte: string | null }[] | null;
-};
+/** Ce qu'une IA trouve pendant un test. Sur une photo, « personne » est le numéro dessiné sur son visage ; dans un texte, son prénom. */
+export type Trouvaille = { lien: string; personne: string | null; autre: string | null; texte: string | null };
+/** « image » : la photo telle que l'IA l'a reçue. « visages » vide (null) : aucune demande n'en avait besoin. */
+export type EssaiPhoto = { image: string; visages: number | null; trouves: Trouvaille[] };
+export type EssaiTexte = { personnes: number; trouves: Trouvaille[] };
 
 export type Appareil = { systeme: string; coeurs: number; memoire_go: number; disque_libre_go: number; carte_graphique: string | null };
 
@@ -107,9 +102,9 @@ export const travail = {
   ajouterService: (s: Service) => envoyer<{ id: number }>("moteurs", s),
   retirerService: (id: number) => geste(`moteurs/${id}`, "DELETE"),
   modelesProposes: (adresse: string) => appeler<string[]>(`modeles-proposes?adresse=${encodeURIComponent(adresse)}`),
-  /** « extraits » : ceux de l'essai d'avant, pour comparer. Vide : trois au hasard. */
-  essayerSurMesure: (evenement: number, fiche: FicheSurMesure, moteur_id: number, extraits: number[]) =>
-    envoyer<Trouvaille[]>(`evenements/${evenement}/essai-sur-mesure`, { fiche, moteur_id, extraits }),
+  essayerPhoto: (photo: File, liens: string[], moteur_id: number) =>
+    appeler<EssaiPhoto>(`liens-sur-mesure/essai-photo?moteur_id=${moteur_id}&${liens.map((l) => `liens=${l}`).join("&")}`, { method: "POST", body: photo }),
+  essayerTexte: (texte: string, liens: string[], moteur_id: number) => envoyer<EssaiTexte>("liens-sur-mesure/essai-texte", { texte, liens, moteur_id }),
   essayer: (moteur: number, famille: string, evenement: number) =>
     envoyer<{ ms_par_unite: number; trouves: number; essayes: number }>(`moteurs/${moteur}/essai?famille=${famille}&evenement=${evenement}`, {}),
 };

@@ -1,8 +1,9 @@
 """Les liens ajoutés par le créateur, de sa règle jusqu'à l'histoire."""
 import pytest
-from conftest import KARIM, raconter
-from test_sessions import CLAUDE, VISAGES, analyse, lancer, modele, photos  # noqa: F401
+from conftest import KARIM, png, raconter
+from test_sessions import CLAUDE, VISAGES, FauxVisages, analyse, lancer, modele, photos  # noqa: F401
 
+from recap import moteurs
 from recap.socle import base
 
 FICHE = {"libelle": "porte un déguisement", "regle": "Un costume complet, comme celui de Karim. Une casquette ne compte pas.", "precise": "texte"}
@@ -190,45 +191,64 @@ def test_la_meme_ia_est_proposee_la_fois_suivante(client, modele):  # noqa: F811
     assert pour() == [CLAUDE]
 
 
-# ---- L'essai ----
+# ---- Le test, à part des événements ----
 
-def essayer(client, extraits=(), moteur=CLAUDE, **fiche):
-    return client.post("/api/evenements/1/essai-sur-mesure", json={"fiche": FICHE | fiche, "moteur_id": moteur, "extraits": list(extraits)})
+def essayer(client, *liens, moteur=CLAUDE, contenu=None):
+    return client.post("/api/liens-sur-mesure/essai-photo", params={"liens": liens, "moteur_id": moteur}, content=contenu or png((9, 9, 9), (200, 100)))
 
 
-def test_essayer_sans_rien_enregistrer(client, photos, modele, bdd):  # noqa: F811
-    assert "visages" in essayer(client).json()["detail"]
-    lancer(client, ["visages"], VISAGES)
-    nommer(client)
-    modele._repondre = deguise
-    etat = lambda: [bdd.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("lien", "tache", "session", "type_lien", "famille", "apparition")]
+def test_tester_plusieurs_liens_sur_une_photo_sans_rien_garder(client, modele, bdd, tmp_path):  # noqa: F811
+    a, b = ajouter(client), ajouter(client, libelle="montre un gâteau", concerne="extrait", precise="rien", regle="Un gâteau entier.")
+    modele._repondre = lambda appel: deguise(appel) | {"liens": [{"lien": a, "personne": "v2", "texte": "un pirate"}, {"lien": b}]}
+    etat = lambda: [bdd.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("lien", "tache", "apparition", "fichier", "extrait")]
     avant = etat()
-    vus = essayer(client).json()
-    assert len({v["extrait_id"] for v in vus}) == len(modele.appels) == 3 and etat() == avant
-    assert modele.appels[0].images and "Karim" not in modele.appels[0].texte
-    assert vus[0]["trouves"] == [{"personne": {"repere": "v1", "nom": "Karim"}, "autre": None, "texte": "un pirate"},
-                                 {"personne": {"repere": "v2", "nom": None}, "autre": None, "texte": "un pirate"}]
-    memes = [v["extrait_id"] for v in vus]
-    assert [v["extrait_id"] for v in essayer(client, memes).json()] == memes
+    vu = essayer(client, a, b).json()
+    assert vu["trouves"] == [{"lien": a, "personne": "v2", "autre": None, "texte": "un pirate"}, {"lien": b, "personne": None, "autre": None, "texte": None}]
+    assert vu["visages"] == 2 and vu["image"].startswith("data:image/jpeg;base64,")
+    assert len(modele.appels) == 1 and len(modele.appels[0].demande["liens_possibles"]) == 2  # une seule demande pour les deux
+    assert etat() == avant and not list((tmp_path / "attente").iterdir())
+    assert not client.get("/api/liens-sur-mesure").json()[0]["servi"]  # un test ne fige pas la fiche
 
 
-def test_essayer_dans_les_textes(client, modele, bdd):  # noqa: F811
+def test_les_visages_ne_sont_cherches_que_s_il_en_faut(client, modele, monkeypatch):  # noqa: F811
+    entier, qui = ajouter(client, concerne="extrait"), ajouter(client, libelle="danse la valse")
+    modele._repondre = lambda appel: {"contrat": "lier/1", "tache": 1, "liens": []}
+    monkeypatch.setattr(moteurs, "etat", lambda m, d: (m["nom"] != "Visages", "À installer"))
+    assert essayer(client, entier).json()["visages"] is None
+    assert "Visages" in essayer(client, entier, qui).json()["detail"]
+
+
+def test_une_photo_sans_visage_ne_part_pas(client, modele, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(FauxVisages, "chercher", lambda self, im: [])
+    vu = essayer(client, ajouter(client)).json()
+    assert (vu["visages"], vu["trouves"], modele.appels) == (0, [], []) and vu["image"]
+
+
+def test_tester_dans_un_texte(client, modele):  # noqa: F811
     client.post("/api/evenements/1/participants", json={"prenom": "Karim"})
-    assert essayer(client, source="texte").status_code == 409
-    client.post("/api/evenements/1/anecdotes", json={"texte": "Il a plu.", "personnes": []})
-    assert "personnes" in essayer(client, source="texte").json()["detail"]
-    client.post("/api/evenements/1/anecdotes", json={"texte": "Karim est venu en pirate.", "personnes": []})
+    id_ = ajouter(client, source="texte")
     modele._repondre = deguise
-    [vu] = essayer(client, source="texte").json()  # celui qui ne parle de personne est laissé de côté
-    assert vu["texte"] == "Karim est venu en pirate." and vu["trouves"][0]["personne"] == {"repere": None, "nom": "Karim"}
+    essai = lambda texte: client.post("/api/liens-sur-mesure/essai-texte", json={"liens": [id_], "texte": texte, "moteur_id": CLAUDE}).json()
+    assert essai("Karim est venu en pirate.") == {"personnes": 1, "trouves": [{"lien": id_, "personne": "Karim", "autre": None, "texte": "un pirate"}]}
+    assert "Karim" not in modele.appels[0].texte
+    assert essai("Il a plu.") == {"personnes": 0, "trouves": []} and len(modele.appels) == 1
 
 
-def test_essai_rate(client, photos, modele):  # noqa: F811
-    casse = {"contrat": "autre"}
-    modele._repondre = lambda appel: casse
-    assert essayer(client, [1, 2, 3], concerne="extrait").status_code == 409
-    ratee = modele.appels[0].images
-    modele._repondre = lambda appel: casse if appel.images == ratee else {"contrat": "lier/1", "tache": 1, "liens": []}
-    vus = [v["trouves"] for v in essayer(client, [1, 2, 3], concerne="extrait").json()]
-    assert vus.count(None) == 1 and vus.count([]) == 2  # une réponse illisible n'empêche pas de voir les autres
-    assert essayer(client, moteur=VISAGES).status_code == 409
+def test_test_refuse(client, modele, tmp_path):  # noqa: F811
+    photo, texte = ajouter(client), ajouter(client, libelle="raconte une blague", source="texte")
+    modele._repondre = lambda appel: {"contrat": "autre"}
+    assert essayer(client, photo).status_code == 409 and len(modele.appels) == 2  # redemandé une fois
+    assert [essayer(client, x).status_code for x in (texte, "danse", "perso_99")] == [409] * 3
+    assert essayer(client, photo, moteur=VISAGES).status_code == 409
+    assert essayer(client, photo, contenu=b"pas une image").status_code == 415
+    assert not list((tmp_path / "attente").iterdir())
+
+
+def test_l_ia_du_test_est_proposee_la_fois_suivante(client, modele):  # noqa: F811
+    id_ = ajouter(client, concerne="extrait", precise="rien")
+    modele._repondre = lambda appel: {"contrat": "lier/1", "tache": 1, "liens": []}
+    pour = lambda: [m["id"] for m in client.get("/api/moteurs").json() if "essayer_photos" in m["defaut_pour"]]
+    assert pour() == []
+    for _ in range(3):
+        assert essayer(client, id_).status_code == 200
+    assert pour() == [CLAUDE] and len(client.get("/api/sessions").json()) == 1

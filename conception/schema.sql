@@ -442,7 +442,7 @@ CREATE TABLE creation_source (
 
 -- Créations choisies dont la matière a changé : ce que disait un lien utilisé n'est plus retenu,
 -- ou une création utilisée n'est plus la version choisie. À signaler, pas à refaire d'office.
--- Ne signale pas les nouveaux liens arrivés depuis.
+-- Ne signale pas ce qui est arrivé depuis : voir domaines/recaps/nouveautes.py.
 CREATE VIEW creation_a_revoir AS
 WITH RECURSIVE touchee(id) AS (
   SELECT creation_id FROM creation_lien WHERE cle NOT IN (SELECT cle FROM lien_retenu)

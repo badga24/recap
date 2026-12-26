@@ -208,7 +208,8 @@ def _commencer_histoire(x: Acces, a: dict) -> list[dict] | str:
     creation = _commencer(x, s)
     if isinstance(creation, str):
         return creation
-    _, dossier, _ = _dossier(x, s, creation)
+    _, dossier, note = _dossier(x, s, creation)
+    creations.noter(x.c, creation, "dossiers", {**note, "lu": dossier.lu})  # ce qui arrive avant la réponse, le modèle ne l'aura pas vu
     return [{"type": "text", "text": raconter.consignes(dossier.langue, outil=True)}, _texte(dossier.demande)]
 
 
@@ -231,6 +232,7 @@ def _croiser(x: Acces, a: dict) -> dict:
 def _rendre_histoire(x: Acces, a: dict) -> dict:
     creation, s = x.creation(a, "raconter")
     atelier, dossier, note = _dossier(x, s, creation)
+    dossier.lu = note.get("lu", dossier.lu)
     return _rendre(x, s, creation, note, lambda: raconter.enregistrer(x.c, creation["id"], atelier.verifier(dossier, a), dossier.histoires))
 
 

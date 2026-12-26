@@ -1,4 +1,5 @@
 import type { Moteur } from "@/api/analyse";
+import type { Nouveau } from "@/api/recaps";
 import { compter, locale, t } from "@/langues";
 
 const enDate = (d: string) =>
@@ -35,6 +36,11 @@ export const nomDuMoteur = (m: Moteur) => {
 };
 
 export const enListe = (mots: string[]) => new Intl.ListFormat(locale()).format(mots);
+
+/** « 12 photos et 1 anecdote ». Vide s'il n'y a rien de nouveau. */
+export const direNouveau = (n: Nouveau) =>
+  enListe(([["photo", n.photo], ["vidéo", n.video], ["document", n.document], ["anecdote", n.anecdote]] as const)
+    .flatMap(([mot, combien]) => (combien ? [compter(combien, mot)] : [])));
 
 /** Un temps d'attente, arrondi : une estimation à la seconde serait trompeuse. */
 export const environ = (ms: number) => {

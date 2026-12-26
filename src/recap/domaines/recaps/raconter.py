@@ -51,6 +51,7 @@ class Dossier:
     histoires: list[int] = field(default_factory=list)  # pour le groupe : les versions utilisées
     calculs: int = 0
     langue: str = FRANCAIS
+    lu: dict = field(default_factory=dict)  # les événements lus, et quand : voir nouveautes.py
 
     def en_json(self) -> dict:
         return asdict(self)
@@ -65,9 +66,11 @@ class Atelier:
 
     def __init__(self, c: sqlite3.Connection, recap: int):
         self._c, self._recap = c, recap
+        lu_le = c.execute("SELECT CURRENT_TIMESTAMP").fetchone()[0]  # avant de lire : ce qui arrive pendant reste nouveau
         self.evenements = c.execute("""SELECT e.id, e.nom, e.debut FROM evenement e JOIN recap_evenement r ON r.evenement_id = e.id
                                        WHERE r.recap_id = ? ORDER BY e.debut IS NULL, e.debut, e.id""", (recap,)).fetchall()
-        self.matiere = Matiere(c, [e["id"] for e in self.evenements])
+        self.lu = {"evenements": [e["id"] for e in self.evenements], "le": lu_le}
+        self.matiere = Matiere(c, self.lu["evenements"])
         self.participants = self.matiere.participants
         self._masque = Masque(c, self.participants)
         self._cles = {li["id"]: li["cle"] for li in c.execute(
@@ -125,6 +128,7 @@ class Atelier:
         for t in d.demande["textes"]:
             d.preuves[t["id"]] = self._preuves(li["id"] for li in self._c.execute(
                 "SELECT id FROM lien_retenu WHERE extrait_id = ?", (int(t["id"][1:]),)))
+        d.lu = self.lu
         if cible is None:
             histoires = [h for p in self.participants if (h := creations.choisie(self._c, self._recap, creations.HISTOIRE, p))]
             d.histoires = [h["id"] for h in histoires]
@@ -245,7 +249,7 @@ class Atelier:
             raise ReponseRefusee(*raisons)
         cites = list(dict.fromkeys(x for s in propres for x in s["sources"]))
         vues = list(dict.fromkeys(x for s in propres for x in s["images"]))
-        return {"titre": " ".join(titre.split()), "langue": d.langue, "scenes": propres, "sources": {x: sources[x] for x in cites},
+        return {"titre": " ".join(titre.split()), "langue": d.langue, "lu": d.lu, "scenes": propres, "sources": {x: sources[x] for x in cites},
                 "preuves": {x: d.preuves.get(x, {}) for x in (*cites, *vues)}, "images_citees": vues,
                 "descriptions": {i["id"]: i["liens"] for i in d.demande["images"] if i["id"] in vues}}
 

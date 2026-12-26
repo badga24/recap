@@ -134,6 +134,15 @@ def test_adresse_d_un_service(client, adresse, statut):
     assert client.post("/api/moteurs", json=service(adresse=adresse, cle=None)).status_code == statut
 
 
+@pytest.mark.parametrize("modele, en_ligne", [
+    ("gpt-oss:120b-cloud", True), ("glm-4.6:cloud", True), ("gpt-oss:20b", False), ("cloud-mini:7b", False)])
+def test_un_modele_cloud_d_ollama_est_en_ligne(client, modele, en_ligne):
+    """Il se demande sur cet ordinateur, mais la matière part : l'app doit le dire, et ne pas le choisir d'elle-même."""
+    client.post("/api/moteurs", json=service(adresse="http://localhost:11434/v1", modele=modele, cle=None))
+    m = client.get("/api/moteurs").json()[-1]
+    assert (m["pret"], m["en_ligne"]) == (True, en_ligne)
+
+
 def test_installer_verifie_l_empreinte(tmp_path, monkeypatch):
     poids = local.Poids("x.onnx", "https://exemple.fr/x", "0" * 64, 3)
     monkeypatch.setitem(local.MODELES, "visages", ("", [poids]))

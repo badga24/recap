@@ -8,10 +8,9 @@ import { studio } from "@/api/visuels";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Carte } from "@/bibliotheque/Carte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
-import { Connexions } from "./Connexions";
 import { LigneMoteur } from "./LigneMoteur";
 import { allerA, MenuReglages } from "./MenuReglages";
-import { NouveauService } from "./NouveauService";
+import { RelierIA } from "./RelierIA";
 import { Section } from "./Section";
 import { Signatures } from "./Signatures";
 import { Tons } from "./Tons";
@@ -35,12 +34,6 @@ export function PageReglages({ section }: { section?: string }) {
   }, [pret, section]);
 
   const a = machine.donnees?.appareil;
-  const modeles = (enLigne: boolean) => (
-    <ul className="mt-3 space-y-2">
-      {machine.donnees?.moteurs.filter((m) => m.en_ligne === enLigne && m.genre !== "mcp")
-        .map((m) => <LigneMoteur key={m.id} moteur={m} evenements={machine.donnees!.evenements} apres={machine.recharger} />)}
-    </ul>
-  );
 
   return (
     <main className="mt-6">
@@ -50,10 +43,10 @@ export function PageReglages({ section }: { section?: string }) {
         <div className="mt-6 grid gap-8 md:grid-cols-[13rem_1fr] md:gap-12">
           <MenuReglages />
           <div className="min-w-0 space-y-12">
-            <Connexions suivi={connexions} />
+            <RelierIA connexions={connexions} machine={machine} />
             <Signatures suivi={marques} />
             <Tons suivi={tons} />
-            <Section id="modeles" explication="Rien ne sort de chez toi. Un essai mesure le temps réel sur trois de tes photos.">
+            <Section id="modeles" explication="Des modèles installés avec l'app, sur cet ordinateur : rien ne sort de chez toi. Un essai mesure le temps réel sur trois de tes photos.">
               <Alerte reessayer={machine.recharger}>{machine.erreur}</Alerte>
               {a && (
                 <Carte en="p" className="mt-3 text-sm">
@@ -61,12 +54,11 @@ export function PageReglages({ section }: { section?: string }) {
                   {a.carte_graphique && ` · ${a.carte_graphique}`}
                 </Carte>
               )}
-              {modeles(false)}
+              <ul className="mt-3 space-y-2">
+                {machine.donnees?.moteurs.filter((m) => m.genre === "local")
+                  .map((m) => <LigneMoteur key={m.id} moteur={m} evenements={machine.donnees!.evenements} apres={machine.recharger} />)}
+              </ul>
             </Section>
-            <Section id="en-ligne" explication="Ils savent tout faire, mais ta matière leur est envoyée. Les prénoms sont toujours remplacés par des numéros.">
-              {modeles(true)}
-            </Section>
-            <NouveauService apres={machine.recharger} />
           </div>
         </div>
       )}

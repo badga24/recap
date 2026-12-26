@@ -1,41 +1,16 @@
-import { useState, type FormEvent } from "react";
+import type { FormEvent } from "react";
 import { commande, portes, type Acces, type Accueil, type Connexion } from "@/api/connexions";
 import { useAction } from "@/api/useAction";
-import type { useDonnees } from "@/api/useDonnees";
-import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Etiquette, Liste, Saisie } from "@/bibliotheque/Champs";
 import { Copier } from "@/bibliotheque/Copier";
-import { AdresseEnLigne } from "@/communs/AdresseEnLigne";
 import { moment } from "@/communs/textes";
-import { Section } from "./Section";
 
-/** Les IA qui viennent chercher le travail elles-mêmes. */
-export function Connexions({ suivi: { donnees, erreur, recharger } }: { suivi: ReturnType<typeof useDonnees<Accueil>> }) {
-  const [acces, setAcces] = useState<{ nom: string; enLigne: boolean } & Acces>();
-  return (
-    <Section id="ia" explication="Une app comme Claude Code ou ChatGPT vient chercher le travail et le rend, dans ta propre conversation. Elle ne voit que les sessions que tu lui confies, sans aucun prénom.">
-      <Alerte reessayer={recharger}>{erreur}</Alerte>
-      {donnees && (
-        <div className="mt-3 space-y-3">
-          {donnees.connexions.length > 0 && <ul className="space-y-2">{donnees.connexions.map((x) => <Ligne key={x.id} connexion={x} apres={async () => {
-            if (acces?.id === x.id) setAcces(undefined);
-            await recharger();
-          }} />)}</ul>}
-          {acces && <Mode key={acces.id} acces={acces} />}
-          <Relier key={donnees.connexions.length} accueil={donnees} apres={async (a) => {
-            setAcces(a);
-            await recharger();
-          }} />
-          <AdresseEnLigne exterieur={donnees.exterieur} apres={recharger} />
-        </div>
-      )}
-    </Section>
-  );
-}
+export type AccesCree = { nom: string; enLigne: boolean } & Acces;
 
-function Ligne({ connexion: x, apres }: { connexion: Connexion; apres: () => Promise<void> }) {
+/** Une IA qui vient chercher le travail elle-même. */
+export function LigneAcces({ connexion: x, apres }: { connexion: Connexion; apres: () => Promise<void> }) {
   const { message, enCours, agir } = useAction();
   const couper = () => confirm(`Couper l'accès de ${x.nom} ? Ce qu'elle a déjà fait est gardé.`) && void agir(async () => {
     await portes.couper(x.id);
@@ -47,7 +22,7 @@ function Ligne({ connexion: x, apres }: { connexion: Connexion; apres: () => Pro
         <div>
           <p className="font-medium wrap-anywhere">{x.nom}</p>
           <p className="text-sm text-on-surface-variant">
-            {x.portee === "locale" ? "Sur cet ordinateur" : "En ligne"} · {x.voir_images ? "voit les images" : "ne voit pas les images"}
+            {x.portee === "locale" ? "App sur cet ordinateur" : "Lien en ligne"} · {x.voir_images ? "voit les images" : "ne voit pas les images"}
             {x.expire_le && ` · jusqu'au ${moment(`${x.expire_le}Z`)}`}
             {x.vue_le ? ` · dernière activité : ${moment(`${x.vue_le}Z`)}` : " · pas encore utilisée"}
           </p>
@@ -59,8 +34,8 @@ function Ligne({ connexion: x, apres }: { connexion: Connexion; apres: () => Pro
   );
 }
 
-function Relier({ accueil: a, apres }: { accueil: Accueil; apres: (a: { nom: string; enLigne: boolean } & Acces) => Promise<void> }) {
-  const [enLigne, setEnLigne] = useState(false);
+/** En ligne, l'accès a toujours une fin. */
+export function FormulaireAcces({ accueil: a, enLigne, apres }: { accueil: Accueil; enLigne: boolean; apres: (a: AccesCree) => Promise<void> }) {
   const { message, enCours, agir } = useAction();
   const pris = new Set(a.connexions.map((x) => x.nom));
   const libre = a.apps.map((x) => `${x} (reliée)`).find((n) => !pris.has(n));
@@ -75,20 +50,16 @@ function Relier({ accueil: a, apres }: { accueil: Accueil; apres: (a: { nom: str
   };
   return (
     <Carte en="form" onSubmit={relier} className="space-y-3">
-      <p className="font-medium">Relier une IA</p>
-      {a.apps.length > 0 && <p className="text-sm text-on-surface-variant">Trouvées sur cet ordinateur : {a.apps.join(", ")}.</p>}
+      <p className="text-sm text-on-surface-variant">
+        Elle ne voit que les sessions que tu lui confies.
+        {!enLigne && " Elle vient chercher le travail et le rend, dans ta propre conversation."}
+        {!enLigne && a.apps.length > 0 && ` Trouvées sur cet ordinateur : ${a.apps.join(", ")}.`}
+      </p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Etiquette>Nom<Saisie name="nom" required maxLength={60} defaultValue={enLigne ? "" : libre ?? ""} key={String(enLigne)} placeholder="ChatGPT" /></Etiquette>
-        <Etiquette>
-          Où elle se trouve
-          <Liste value={enLigne ? "oui" : "non"} onChange={(e) => setEnLigne(e.target.value === "oui")}>
-            <option value="non">Une app sur cet ordinateur</option>
-            <option value="oui" disabled={!a.exterieur.ouverte}>En ligne{a.exterieur.ouverte ? "" : " (ouvre d'abord l'adresse)"}</option>
-          </Liste>
-        </Etiquette>
+        <Etiquette>Nom<Saisie name="nom" required maxLength={60} defaultValue={enLigne ? "" : libre ?? ""} placeholder={enLigne ? "ChatGPT" : "Claude Code"} /></Etiquette>
         <Etiquette>
           Accès
-          <Liste name="jours" key={String(enLigne)} defaultValue={enLigne ? "7" : ""}>
+          <Liste name="jours" defaultValue={enLigne ? "7" : ""}>
             {!enLigne && <option value="">Jusqu'à ce que je le coupe</option>}
             <option value="1">Un jour</option>
             <option value="7">7 jours</option>
@@ -100,20 +71,20 @@ function Relier({ accueil: a, apres }: { accueil: Accueil; apres: (a: { nom: str
         <input type="checkbox" name="images" className="mt-1" />
         <span>Elle peut voir les images des analyses que je lui confie. Sans cela, elle ne reçoit que du texte.</span>
       </label>
-      <Bouton disabled={enCours}>Créer l'accès</Bouton>
+      <Bouton disabled={enCours}>{enLigne ? "Créer le lien" : "Créer l'accès"}</Bouton>
       <p role="status" className="text-sm text-error">{message}</p>
     </Carte>
   );
 }
 
 /** Montré une seule fois : l'app ne garde pas le code de l'accès. */
-function Mode({ acces: a }: { acces: { nom: string; enLigne: boolean } & Acces }) {
+export function ModeAcces({ acces: a }: { acces: AccesCree }) {
   return (
-    <div className="rounded-xl border border-primary bg-surface p-5">
+    <div className="mt-3 rounded-xl border border-primary bg-surface p-5">
       <p className="font-medium">{a.nom} : à faire maintenant</p>
       <p className="mt-1 text-sm text-on-surface-variant">Garde cette adresse pour toi : elle contient le code de l'accès, et ne sera plus montrée.</p>
       {a.enLigne
-        ? <Copier nom="Adresse du serveur MCP, à donner dans les réglages de ton IA (connecteurs)" texte={a.adresse} />
+        ? <Copier nom="Lien à donner dans les réglages de ton IA (connecteurs, serveur MCP)" texte={a.adresse} />
         : (
           <>
             <Copier nom="Claude Code, dans un terminal" texte={commande(["claude", "mcp", "add", "--scope", "user", "--transport", "http", "recap", a.adresse])} />

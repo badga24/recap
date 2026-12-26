@@ -34,7 +34,7 @@ Sous Windows, remplace `.venv/bin/` par `.venv\Scripts\`.
 L'app s'ouvre dans le navigateur, sur `http://127.0.0.1:8756`. Fermer l'onglet ne l'arrête pas : pour ça, il y a le bouton **Couper l'app**.
 
 ## Choisir les modèles
-Tout se règle dans **Réglages**. Il en faut un qui regarde les photos et un qui écrit ; le même peut faire les deux.
+Tout se règle dans **Réglages** : les visages dans **Reconnaître les visages**, et toute IA dans **Relier ton IA**, par une app de ton ordinateur, une clé ou un lien en ligne. Il en faut un qui regarde les photos et un qui écrit ; le même peut faire les deux.
 
 | Modèle | Ce qu'il fait | Ce qu'il faut |
 |---|---|---|
@@ -42,7 +42,7 @@ Tout se règle dans **Réglages**. Il en faut un qui regarde les photos et un qu
 | Claude Code, Codex | tout | l'app installée et connectée à ton compte |
 | Ollama, LM Studio | selon le modèle | le logiciel ouvert sur ton ordinateur |
 | Claude, OpenAI, Mistral ou un service compatible | selon le modèle | ta clé, gardée dans le trousseau du système |
-| Ton IA reliée par MCP | tout, dans ta propre conversation | un accès créé dans **Relier ton IA** |
+| Ton IA reliée par MCP | tout, dans ta propre conversation | dans **Relier ton IA** : **Une autre app (MCP)** sur ton ordinateur, ou **Un lien en ligne** |
 
 Sans aucune IA, on peut relever les liens à la main, et la mise en images se fait par l'app. Seule l'écriture des histoires demande un modèle.
 

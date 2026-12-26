@@ -31,11 +31,18 @@ class SessionRefusee(Exception):
 
 # ---- Lancer ----
 
+def savoir_faire(famille: sqlite3.Row) -> str:
+    """Ce qu'un modèle doit savoir faire pour cette famille. Un lien du créateur demande de regarder une image, ou de lire un texte."""
+    return famille["id"] if not famille["perso"] else "activites" if famille["type_extrait"] == "image" else "textes"
+
+
 def moteur_ou_erreur(c: sqlite3.Connection, donnees: Path, id_: int, travail: str) -> sqlite3.Row:
     m = c.execute("SELECT * FROM moteur WHERE id = ? AND actif = 1", (id_,)).fetchone()
     if not m:
         raise Introuvable("Ce modèle n'existe plus.")
-    if not c.execute("SELECT 1 FROM capacite WHERE moteur_id = ? AND travail = ?", (id_, travail)).fetchone():
+    famille = c.execute("SELECT id, type_extrait, perso FROM famille WHERE id = ?", (travail,)).fetchone()
+    besoin = savoir_faire(famille) if famille else travail
+    if not c.execute("SELECT 1 FROM capacite WHERE moteur_id = ? AND travail = ?", (id_, besoin)).fetchone():
         raise SessionRefusee(f"{m['nom']} ne sait pas faire ce travail.")
     pret, manque = moteurs.etat(m, donnees)
     if not pret:

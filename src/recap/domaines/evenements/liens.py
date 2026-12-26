@@ -9,6 +9,9 @@ from recap.communs.extraits import CITATION_MAX, TEXTE_MAX, verifier_personnes
 from recap.socle.base import en_une_fois
 
 
+SUR_MESURE = "Sur mesure"
+
+
 class LienRefuse(Exception):
     """Le message est montré tel quel au créateur."""
 
@@ -21,13 +24,16 @@ class FicheLien(BaseModel):
 
 
 def catalogue(c: sqlite3.Connection) -> list[dict]:
-    """Les types de lien, par famille, dans l'ordre de liens.md."""
-    familles = {f["id"]: {**dict(f), "types": []}
-                for f in c.execute("SELECT id, nom, type_extrait FROM famille ORDER BY rowid")}
+    """Les types de lien, par famille, dans l'ordre de liens.md. Ceux du créateur viennent ensuite, ensemble."""
+    groupes: dict[str, dict] = {}
+    familles: dict[str, dict] = {}  # famille -> le groupe où elle s'affiche
+    for f in c.execute("SELECT id, nom, type_extrait, perso FROM famille WHERE actif = 1 ORDER BY perso, rowid"):
+        id_, nom = (f"sur_mesure_{f['type_extrait']}", SUR_MESURE) if f["perso"] else (f["id"], f["nom"])
+        familles[f["id"]] = groupes.setdefault(id_, {"id": id_, "nom": nom, "type_extrait": f["type_extrait"], "types": []})
     for t in c.execute(
             "SELECT id, famille_id, libelle, serie, concerne, precise FROM type_lien WHERE actif = 1 ORDER BY rowid"):
         familles[t["famille_id"]]["types"].append({k: t[k] for k in t.keys() if k != "famille_id"})
-    return list(familles.values())
+    return list(groupes.values())
 
 
 def compter(c: sqlite3.Connection, evenement_id: int) -> dict[int, int]:

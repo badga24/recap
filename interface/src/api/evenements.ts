@@ -71,6 +71,15 @@ export type TypeLien = {
 
 export type Famille = { id: string; nom: string; type_extrait: "image" | "texte"; types: TypeLien[] };
 
+/** Un lien ajouté par le créateur : ce qu'il veut faire repérer, avec ses mots. */
+export type FicheSurMesure = Pick<TypeLien, "libelle" | "concerne" | "precise"> & {
+  regle: string;
+  source: Famille["type_extrait"];
+  confiance: boolean; // utilisé sans attendre la relecture
+};
+
+export type LienSurMesure = FicheSurMesure & { id: string; servi: boolean };
+
 export type FicheLien = { type: string; personne: number | null; autre?: number; texte?: string };
 
 export type Lien = { id: number; type: string; personne: number | null; autre: number | null; texte: string | null };
@@ -115,6 +124,10 @@ export const api = {
   modifierAnecdote: (id: number, a: FicheAnecdote) => envoyer<void>(`anecdotes/${id}`, a, "PUT"),
   supprimerAnecdote: (id: number) => appeler<void>(`anecdotes/${id}`, { method: "DELETE" }),
   familles: () => appeler<Famille[]>("familles"),
+  liensSurMesure: () => appeler<LienSurMesure[]>("liens-sur-mesure"),
+  ajouterSurMesure: (l: FicheSurMesure) => envoyer<{ id: string }>("liens-sur-mesure", l),
+  modifierSurMesure: (id: string, l: FicheSurMesure) => envoyer<void>(`liens-sur-mesure/${id}`, l, "PUT"),
+  supprimerSurMesure: (id: string) => appeler<void>(`liens-sur-mesure/${id}`, { method: "DELETE" }),
   extrait: (id: number) => appeler<Extrait>(`extraits/${id}`),
   placer: (extrait: number, personne: number) =>
     appeler<void>(`extraits/${extrait}/personnes/${personne}`, { method: "PUT" }),

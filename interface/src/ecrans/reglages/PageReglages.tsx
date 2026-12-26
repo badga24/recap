@@ -15,6 +15,7 @@ import { allerA, MenuReglages } from "./MenuReglages";
 import { RelierIA } from "./RelierIA";
 import { Section } from "./Section";
 import { Signatures } from "./Signatures";
+import { SurMesure } from "./SurMesure";
 import { Tons } from "./Tons";
 
 /** « section » vient de l'adresse : la page s'ouvre dessus. */
@@ -28,8 +29,9 @@ export function PageReglages({ section }: { section?: string }) {
   const connexions = useDonnees(portes.lister);
   const marques = useDonnees(studio.marques);
   const tons = useDonnees(recits.tons);
+  const surMesure = useDonnees(api.liensSurMesure);
   // Tout s'affiche d'un coup : une section qui arriverait après décalerait celle où l'on va.
-  const pret = [machine, connexions, marques, tons].every((x) => x.donnees || x.erreur);
+  const pret = [machine, connexions, marques, tons, surMesure].every((x) => x.donnees || x.erreur);
 
   useEffect(() => {
     if (pret && section) allerA(section);
@@ -48,6 +50,7 @@ export function PageReglages({ section }: { section?: string }) {
             <RelierIA connexions={connexions} machine={machine} />
             <Signatures suivi={marques} />
             <Tons suivi={tons} />
+            <SurMesure suivi={surMesure} />
             <Section
               id="modeles"
               explication={t("Pour savoir qui est sur chaque photo, sans rien envoyer.")}

@@ -56,7 +56,7 @@ def _charger_catalogue(c: sqlite3.Connection) -> None:
              prerequis_id = excluded.prerequis_id""",
         [(id_, nom, type_, catalogue.PREREQUIS.get(id_)) for id_, (nom, type_) in catalogue.FAMILLES.items()])
     types = catalogue.lire_types(ressource("liens.md").read_text(encoding="utf-8"))
-    c.execute("UPDATE type_lien SET actif = 0")  # un type retiré du catalogue garde ses liens
+    c.execute("UPDATE type_lien SET actif = 0 WHERE cree_le IS NULL")  # un type retiré du catalogue garde ses liens
     c.executemany(
         """INSERT INTO type_lien(id, famille_id, libelle, serie, concerne, precise, reciproque, fiabilite, actif)
            VALUES (:id, :famille_id, :libelle, :serie, :concerne, :precise, :reciproque, :fiabilite, 1)

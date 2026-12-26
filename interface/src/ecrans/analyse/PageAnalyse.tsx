@@ -73,7 +73,7 @@ export function PageAnalyse({ id }: { id: number }) {
                 <li key={f.id} className="grid gap-x-4 gap-y-2 p-4 sm:grid-cols-[1fr_15rem] sm:items-center">
                   <div>
                     <p className="flex items-baseline justify-between gap-2">
-                      <span className="font-medium">{f.nom}</span>
+                      <span className="font-medium wrap-anywhere">{f.nom}{f.perso && <span className="ml-2 text-sm font-normal text-on-surface-variant">{t("sur mesure")}</span>}</span>
                       <span className="text-sm text-on-surface-variant">{fini ? t("Fini") : t("{n} sur {total}", { n: f.faits, total: f.total })}{!fini && vitesse && ` · ${environ(vitesse * (f.total - f.faits))}`}</span>
                     </p>
                     <div className="mt-2"><Avancement part={f.faits / f.total} nom={f.nom} /></div>
@@ -98,7 +98,8 @@ export function PageAnalyse({ id }: { id: number }) {
               );
             })}
           </ul>
-          <p className="mt-3 text-sm text-on-surface-variant">
+          <p className="mt-3 text-sm"><LienTexte href="#/reglages/reperer">{t("Faire repérer autre chose")}</LienTexte></p>
+          <p className="mt-1 text-sm text-on-surface-variant">
             {phrase("Un modèle manque ? <ia>Relie une IA</ia> ou <visages>installe la reconnaissance des visages</visages>.", {
             ia: (x) => <LienTexte href="#/reglages/ia">{x}</LienTexte>,
             visages: (x) => <LienTexte href="#/reglages/modeles">{x}</LienTexte>,

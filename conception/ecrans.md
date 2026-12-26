@@ -7,7 +7,7 @@ Accueil ─► Événement ─► Analyse ─► Personnes ─► Relecture ─�
    │           │                                               │
    │           └── fichiers, anecdotes                         └── histoire, visuel
    └── Signature
-Réglages : IA reliées, signature, tons, reconnaissance des visages, langue ─► Tes données et les IA
+Réglages : IA reliées, signature, tons, repérer autre chose, reconnaissance des visages, langue ─► Tes données et les IA
 ```
 
 ## 1. Accueil
@@ -37,6 +37,7 @@ Le tableau de bord du travail. Une ligne par famille de liens :
 | Activités | 0 sur 120 | à choisir | Lancer |
 
 - Choisir le modèle par famille, et par type de matière : photos, vidéos, textes
+- Les liens ajoutés par le créateur viennent en dernier, marqués « sur mesure »
 - Mettre en pause, arrêter, **confier le reste à un autre modèle**
 - Écarter une session dont les résultats sont mauvais
 - Avant tout envoi en ligne : ce qui part, vers qui, et un aperçu masqué
@@ -93,6 +94,14 @@ Une seule page, dans l'ordre où on s'en sert : d'où on part, puis ce qu'on ret
 - **Couleurs** : en choisir une à trois, ou prendre celles d'une photo. Au même endroit : le **fond** (clair, sombre, ou une couleur à soi), la palette, et le résultat
 - **Style** : d'abord ce qui se voit partout (texte, espace, matière). Puis quatre **aperçus** côte à côte, avec leurs choix juste dessous : titres, photos, formes et décors, mouvement. Celui du mouvement se joue quand on y touche. Chaque réglage montre tous ses choix, et le passage du texte qui l'explique
 - Nom, dupliquer et supprimer en bas, loin d'Enregistrer
+
+## 12. Repérer autre chose
+Dans les réglages : ce que le créateur veut faire chercher en plus de `liens.md`, avec ses mots. Une demande sert à tous ses événements, et se lance ou non à chaque analyse.
+
+- **La règle** : quand le noter, et quand ne pas le noter. Elle part telle quelle vers le modèle, noms masqués
+- Où chercher (photos ou textes), au sujet de qui, ce qu'il faut préciser. Ces choix sont figés dès que la demande a servi
+- Quelques mots pour le dire, lus après un prénom dans la relecture et les histoires
+- À confirmer dans la relecture, sauf choix contraire
 
 ## États à prévoir partout
 Vide, en cours, terminé, en erreur avec quoi faire, et « à revoir ».

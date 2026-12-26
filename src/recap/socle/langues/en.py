@@ -34,6 +34,10 @@ TEXTES = {
     "Il manque la précision.": "The detail is missing.",
     "La précision est trop longue : {} caractères au plus.": "The detail is too long: {} characters at most.",
     "Une citation doit être dans l'anecdote, mot pour mot.": "A quote must appear in the anecdote, word for word.",
+    "Un lien porte déjà ce nom.": "A tag already has this name.",
+    "Sans personne, ce lien ne peut pas dire avec qui.": "Without a person, this tag can't say who with.",
+    "Ce lien a déjà servi : on ne peut plus changer où il se cherche, ni ce qu'il précise. Crée-en un autre.":
+        "This tag has already been used: where it's looked for and what it specifies can no longer change. Create another one.",
 
     # Les fichiers
     "Format non pris en charge. Dépose des JPEG, PNG, WebP, HEIC, MP4, MOV, WebM, PDF ou TXT.":
@@ -262,6 +266,7 @@ TEXTES = {
     "Relations": "Relationships",
     "Scène": "Scene",
     "Textes": "Texts",
+    "Sur mesure": "Custom",
 
     # Les types de lien de liens.md : « Karim smiles »
     "sourit": "smiles",

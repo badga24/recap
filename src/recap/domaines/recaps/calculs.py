@@ -178,12 +178,13 @@ class Matiere:
                               WHERE IFNULL(s.ecartee, 0) = 0"""):
             if a["personne_id"] is not None and a["extrait_id"] in self._moment:
                 self.vu[a["personne_id"]][self._moment[a["extrait_id"]]].add(a["extrait_id"])
-        # Une image relevée à la main compte comme regardée pour toutes les familles.
+        # Une image relevée à la main compte comme regardée pour toutes les familles. Pour un lien ajouté par le créateur,
+        # seulement si elle l'a été depuis : avant, personne ne pouvait l'y chercher.
         self._regarde: dict[str, set[int]] = defaultdict(set)
-        a_la_main = {x["extrait_id"] for x in c.execute(
-            "SELECT DISTINCT extrait_id FROM lien WHERE session_id IS NULL AND retire = 0")}
-        for famille in {t["famille_id"] for t in self.types.values()}:
-            self._regarde[famille] |= a_la_main
+        a_la_main = {x["extrait_id"]: x["quand"] for x in c.execute(
+            "SELECT extrait_id, MAX(cree_le) AS quand FROM lien WHERE session_id IS NULL AND retire = 0 GROUP BY extrait_id")}
+        for t in self.types.values():
+            self._regarde[t["famille_id"]] |= {x for x, quand in a_la_main.items() if not t["cree_le"] or quand >= t["cree_le"]}
         for t in c.execute("""SELECT t.extrait_id, t.famille_id FROM tache t JOIN session s ON s.id = t.session_id
                               WHERE t.etat = 'terminee' AND s.ecartee = 0 AND t.extrait_id IS NOT NULL"""):
             self._regarde[t["famille_id"]].add(t["extrait_id"])

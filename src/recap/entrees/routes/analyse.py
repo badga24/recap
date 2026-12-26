@@ -183,7 +183,7 @@ class Service(BaseModel):
         if self.protocole == "openai":
             adresse = urlsplit(self.adresse or "")
             # Sans chiffrement, la clé et la matière circuleraient en clair.
-            if not adresse.hostname or not (adresse.scheme == "https" or (adresse.scheme == "http" and api.sur_place({"adresse": self.adresse}))):
+            if not adresse.hostname or not (adresse.scheme == "https" or (adresse.scheme == "http" and api.adresse_locale(self.adresse))):
                 raise SessionRefusee("L'adresse doit commencer par https://, sauf pour un modèle sur cet ordinateur.")
         return {"protocole": self.protocole, "modele": self.modele, "images": self.images,
                 **({"adresse": self.adresse} if self.protocole == "openai" else {})}
@@ -269,7 +269,7 @@ def retirer_service(id_: int, c: Base):
 @routes.get("/modeles-proposes")
 def modeles_proposes(adresse: str):
     """Seulement pour un service de cet ordinateur : l'app n'appelle pas une adresse inconnue."""
-    return api.modeles_proposes(adresse) if api.sur_place({"adresse": adresse}) else []
+    return api.modeles_proposes(adresse) if api.adresse_locale(adresse) else []
 
 
 @routes.post("/moteurs/{id_}/essai")

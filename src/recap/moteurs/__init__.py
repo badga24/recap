@@ -29,7 +29,7 @@ def etat(moteur: sqlite3.Row, donnees: Path) -> tuple[bool, str]:
 
 def paralleles(moteur: sqlite3.Row) -> int:
     """Combien de demandes à la fois. Un modèle local occupe déjà tout l'ordinateur."""
-    if api.sur_place(json.loads(moteur["reglages"])):
+    if api.adresse_locale(json.loads(moteur["reglages"]).get("adresse")):
         return 1
     return {"commande": 3, "api": 4}.get(moteur["genre"], 1)
 

@@ -2,6 +2,7 @@
 (OpenAI, Mistral, et sur l'ordinateur Ollama ou LM Studio). La clé est dans le trousseau du système."""
 import base64
 import json
+import re
 from urllib.parse import urlsplit
 
 import httpx2
@@ -13,6 +14,7 @@ from recap.moteurs.commun import Appel, ErreurMoteur, lire_json
 _SERVICE = "recap"
 _JETONS_MAX = 16_000
 _DELAI = 15 * 60
+_CHEZ_OLLAMA = re.compile(r"[:-]cloud$", re.I)  # « gpt-oss:120b-cloud » : demandé à Ollama sur cet ordinateur, mais il tourne chez eux
 
 
 def garder_cle(moteur_id: int, cle: str) -> None:
@@ -36,14 +38,21 @@ def _cle(moteur_id: int) -> str | None:
         return None
 
 
+def adresse_locale(adresse: str | None) -> bool:
+    """Le service répond sur cet ordinateur. Il peut quand même confier le travail à un modèle en ligne : voir sur_place."""
+    return urlsplit(adresse or "").hostname in ("127.0.0.1", "localhost", "::1")
+
+
 def sur_place(reglages: dict) -> bool:
     """Le modèle tourne sur cet ordinateur : rien ne part sur Internet."""
-    return urlsplit(reglages.get("adresse") or "").hostname in ("127.0.0.1", "localhost", "::1")
+    return adresse_locale(reglages.get("adresse")) and not _CHEZ_OLLAMA.search(reglages.get("modele") or "")
 
 
 def etat(moteur_id: int, reglages: dict) -> tuple[bool, str]:
     if sur_place(reglages):
         return True, "Sur cet ordinateur"
+    if adresse_locale(reglages.get("adresse")):  # Ollama s'y connecte avec son propre compte : pas de clé à donner ici
+        return True, "En ligne, par Ollama"
     return (True, "Clé enregistrée") if _cle(moteur_id) else (False, "Il manque la clé")
 
 

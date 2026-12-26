@@ -4,10 +4,12 @@ import signe from "../../../docs/logo/signe.svg";
 import { programme, type Etat } from "@/api/programme";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { IconeCouper, IconeReglages } from "@/bibliotheque/Icones";
+import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Accueil } from "@/ecrans/accueil/Accueil";
 import { PageAnalyse } from "@/ecrans/analyse/PageAnalyse";
 import { PageRelecture } from "@/ecrans/analyse/PageRelecture";
 import { PageVisages } from "@/ecrans/analyse/PageVisages";
+import { PageConfidentialite } from "@/ecrans/confidentialite/PageConfidentialite";
 import { PageEvenement } from "@/ecrans/evenements/PageEvenement";
 import { PagePersonne } from "@/ecrans/evenements/PagePersonne";
 import { PageLiens } from "@/ecrans/liens/PageLiens";
@@ -32,6 +34,7 @@ const ECRANS: [RegExp, (n: Numeros, mot?: string) => ReactNode][] = [
   [/^marques\/(\d+)$/, ([m]) => <PageMarque id={m} />],
   [/^histoires\/(\d+)$/, ([h]) => <PageHistoire key={h} id={h} />],
   [/^reglages(?:\/([a-z-]+))?$/, (_, section) => <PageReglages section={section} />],
+  [/^confidentialite$/, () => <PageConfidentialite />],
   [/^personnes\/(\d+)$/, ([p]) => <PagePersonne key={p} id={p} />],
 ];
 
@@ -89,7 +92,7 @@ export function App() {
 
       {etat && (
         <footer className="mt-16 text-xs text-on-surface-variant wrap-anywhere">
-          Version {etat.version} · {etat.types_de_lien} types de lien · Tes données restent dans {etat.donnees}
+          Version {etat.version} · {etat.types_de_lien} types de lien · <LienTexte href="#/confidentialite">Tes données</LienTexte> restent dans {etat.donnees}
         </footer>
       )}
     </div>

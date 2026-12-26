@@ -6,7 +6,8 @@ import { Carte } from "@/bibliotheque/Carte";
 import { Case, Etiquette, Liste, Saisie, Zone } from "@/bibliotheque/Champs";
 import { Copier } from "@/bibliotheque/Copier";
 import { Fenetre } from "@/bibliotheque/Fenetre";
-import { IconeBulle, IconeCle, IconeCouper, IconeEtincelle, IconeFermer, IconeLien, IconeOrdinateur, IconePlume, IconePlus, IconeReglages, IconeRetour, IconeVisage } from "@/bibliotheque/Icones";
+import { IconeAide, IconeBulle, IconeCle, IconeCouper, IconeEtincelle, IconeFermer, IconeLien, IconeOrdinateur, IconePlume, IconePlus, IconeReglages, IconeRetour, IconeVisage } from "@/bibliotheque/Icones";
+import { Infobulle } from "@/bibliotheque/Infobulle";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Pastille } from "@/bibliotheque/Pastille";
 import { Tuile } from "@/bibliotheque/Tuile";
@@ -73,6 +74,9 @@ const BIBLIOTHEQUE = [
   <Fiche fichier="bibliotheque/Fenetre" exemples={[
     ["titre, fermer, retour", <ExempleFenetre />],
   ]}>Une question, ou quelques étapes, sans quitter l'écran. <code>large</code> : pour un formulaire.</Fiche>,
+  <Fiche fichier="bibliotheque/Infobulle" exemples={[
+    ["sujet", <div className="relative flex items-center gap-1"><p className="text-lg titre">Tons</p><Infobulle sujet="Tons">Un ton est un texte que l'IA suit pour écrire.</Infobulle></div>],
+  ]}>Le détail qu'on veut lire une fois, à côté d'un titre. Une phrase courte dit l'essentiel à l'écran, et ce qu'il faut savoir avant d'agir n'y est jamais caché.</Fiche>,
   <Fiche fichier="bibliotheque/Alerte" exemples={[
     ['genre="erreur", reessayer', <Alerte reessayer={rien}>L'app ne répond pas.</Alerte>],
     ['genre="attention"', <Alerte genre="attention">Il faut d'abord écrire une histoire.</Alerte>],
@@ -87,7 +91,7 @@ const BIBLIOTHEQUE = [
   <Fiche fichier="bibliotheque/Icones" exemples={[
     ["IconeReglages, IconePlus, IconeCouper", <Rangee><IconeReglages /><IconePlus /><IconeCouper /></Rangee>],
     ["IconeEtincelle, IconePlume, IconeVisage, IconeBulle", <Rangee><IconeEtincelle /><IconePlume /><IconeVisage /><IconeBulle /></Rangee>],
-    ["IconeOrdinateur, IconeCle, IconeLien, IconeRetour, IconeFermer", <Rangee><IconeOrdinateur /><IconeCle /><IconeLien /><IconeRetour /><IconeFermer /></Rangee>],
+    ["IconeOrdinateur, IconeCle, IconeLien, IconeRetour, IconeFermer, IconeAide", <Rangee><IconeOrdinateur /><IconeCle /><IconeLien /><IconeRetour /><IconeFermer /><IconeAide /></Rangee>],
     ['className="size-10"', <IconePlus className="size-10" />],
   ]}>Dessinées au trait, de la couleur du texte autour.</Fiche>,
 ];

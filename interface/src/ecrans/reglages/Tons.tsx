@@ -28,7 +28,11 @@ export function Tons({ suivi: { donnees = [], erreur, recharger } }: { suivi: Re
   });
 
   return (
-    <Section id="tons" explication="La façon de raconter tes histoires. Copie un ton de l'app pour en faire le tien.">
+    <Section
+      id="tons"
+      explication="La façon de raconter tes histoires."
+      aide="Un ton est un texte que l'IA suit pour écrire : qui raconte, ce qui est permis, ce qu'il faut éviter. Tu le choisis au moment d'écrire une histoire. Ceux de l'app ne se modifient pas : copie-en un pour en faire le tien."
+    >
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       <ul className="mt-3 space-y-2">
         {donnees.map((t) => (

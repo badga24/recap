@@ -13,7 +13,11 @@ export function Signatures({ suivi: { donnees, erreur, recharger } }: Props) {
   const siennes = donnees?.marques.filter((m) => !m.fourni) ?? [];
   const modeles = donnees?.marques.filter((m) => m.fourni) ?? [];
   return (
-    <Section id="signature" explication="Tes couleurs, tes formes, ton ambiance : ce qui fait qu'on reconnaît un récap de toi.">
+    <Section
+      id="signature"
+      explication="Les couleurs, les formes et l'ambiance de tes récaps."
+      aide="C'est ce qui fait qu'on reconnaît un récap de toi : rien n'y indique qu'il vient de l'app. La changer ne touche pas aux récaps déjà faits."
+    >
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {siennes.length > 0 && (
         <ul className="mt-3 space-y-2">

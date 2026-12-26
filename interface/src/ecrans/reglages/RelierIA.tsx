@@ -4,6 +4,7 @@ import type { Accueil } from "@/api/connexions";
 import type { Evenement } from "@/api/evenements";
 import type { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
+import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Tuile } from "@/bibliotheque/Tuile";
 import { AdresseEnLigne } from "@/communs/AdresseEnLigne";
 import { LigneAcces, type AccesCree } from "./AccesMCP";
@@ -28,7 +29,11 @@ export function RelierIA({ connexions, machine }: Props) {
   const reliees = moteurs.length + (accueil?.connexions.length ?? 0);
 
   return (
-    <Section id="ia" explication="Elle regarde les photos et écrit les histoires. Les prénoms sont toujours remplacés par des numéros.">
+    <Section
+      id="ia"
+      explication={<>Elle regarde les photos et écrit les histoires. <LienTexte href="#/confidentialite">Ce qu'elle reçoit de toi</LienTexte></>}
+      aide="Il en faut une qui regarde les images et une qui écrit : la même peut faire les deux. Sans IA, tu peux relever à la main ce qu'on voit sur les photos, et l'app met en images. Seule l'écriture des histoires en demande une."
+    >
       <Alerte reessayer={recharger}>{connexions.erreur || machine.erreur}</Alerte>
       {reliees > 0 && (
         <ul aria-label="IA reliées" className="mt-3 space-y-2">

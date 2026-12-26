@@ -25,6 +25,7 @@ vitrine        la page qui montre bibliotheque et communs aux contributeurs
 | `recaps` | composer un récap, écrire et corriger les histoires | `recaps` |
 | `visuels` | mettre une histoire en images, filmer, partager | `visuels`, `connexions` |
 | `marques` | régler une signature | `visuels` |
+| `confidentialite` | dire ce qui reste sur l'ordinateur, et ce qu'une IA reçoit | `analyse` |
 | `reglages` | relier une IA, signatures, tons, modèles. Une adresse par section : `#/reglages/tons` | toutes |
 
 ## Qu'est-ce que je touche ?

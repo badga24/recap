@@ -47,6 +47,10 @@ export function MenuReglages() {
             </a>
           </li>
         ))}
+        {/* Une page à lire, pas une section : elle a son propre écran. */}
+        <li className="md:mt-2 md:border-t md:border-outline-variant md:pt-2">
+          <a href="#/confidentialite" className="block rounded-full px-4 py-2 text-sm text-on-surface-variant hover:bg-on-surface/8">Tes données et les IA →</a>
+        </li>
       </ul>
     </nav>
   );

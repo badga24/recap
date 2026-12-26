@@ -17,7 +17,7 @@ export type Voie = "app" | "cle" | "lien";
 export const VOIES: Record<Voie, Facon> = {
   app: {
     titre: "Une app sur cet ordinateur",
-    detail: "Ollama, LM Studio ou une autre",
+    detail: "Ollama, LM Studio…",
     Icone: IconeOrdinateur,
     explication: "Claude Code et Codex se relient tout seuls dès qu'ils sont installés et connectés à ton compte.",
     choix: [

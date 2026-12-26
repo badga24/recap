@@ -8,8 +8,11 @@ export function Section({ id, explication, children }: Props) {
   return (
     <section id={id} tabIndex={-1} aria-labelledby={`titre-${id}`} className="scroll-mt-6 outline-none last:min-h-[calc(100vh-1.5rem)]">
       <h3 id={`titre-${id}`} className="text-lg titre">{SECTIONS[id]}</h3>
-      {explication && <p className="mt-1 text-sm text-on-surface-variant">{explication}</p>}
-      {children}
+      {/* Un seul retrait, pour tout sauf le grand titre. Les sous-titres n'en ajoutent pas. */}
+      <div className="pl-3 sm:pl-6">
+        {explication && <p className="mt-1 text-sm text-on-surface-variant">{explication}</p>}
+        {children}
+      </div>
     </section>
   );
 }

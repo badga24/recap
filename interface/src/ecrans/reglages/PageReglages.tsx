@@ -46,7 +46,11 @@ export function PageReglages({ section }: { section?: string }) {
             <RelierIA connexions={connexions} machine={machine} />
             <Signatures suivi={marques} />
             <Tons suivi={tons} />
-            <Section id="modeles" explication="Des modèles installés avec l'app, sur cet ordinateur : rien ne sort de chez toi. Un essai mesure le temps réel sur trois de tes photos.">
+            <Section
+              id="modeles"
+              explication="Pour savoir qui est sur chaque photo, sans rien envoyer."
+              aide="Chaque modèle se télécharge une fois, puis travaille sur ton ordinateur, même sans connexion. « Visages » trouve et reconnaît les personnes ; les deux MediaPipe notent les expressions et les postures. « Essayer » mesure le temps réel sur trois de tes photos."
+            >
               <Alerte reessayer={machine.recharger}>{machine.erreur}</Alerte>
               {a && (
                 <Carte en="p" className="mt-3 text-sm">

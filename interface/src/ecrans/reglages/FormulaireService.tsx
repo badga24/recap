@@ -41,7 +41,7 @@ export function FormulaireService({ service, apres }: { service: Service; apres:
 
   return (
     <form onSubmit={ajouter} className="space-y-3">
-      {!depart.cle && <p className="text-sm text-on-surface-variant">Ouvre d'abord {depart.nom}, avec un modèle déjà téléchargé. Rien ne sort de chez toi.</p>}
+      {!depart.cle && <p className="text-sm text-on-surface-variant">Ouvre d'abord {depart.nom}, avec un modèle déjà téléchargé.</p>}
       <Etiquette>Nom<Saisie name="nom" required defaultValue={depart.nom} maxLength={60} /></Etiquette>
       {depart.protocole === "openai" && <Etiquette>Adresse<Saisie name="adresse" required type="url" defaultValue={depart.adresse} /></Etiquette>}
       <Etiquette>

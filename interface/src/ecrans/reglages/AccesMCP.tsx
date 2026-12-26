@@ -22,7 +22,7 @@ export function LigneAcces({ connexion: x, apres, revoir }: { connexion: Connexi
         <div>
           <p className="font-medium wrap-anywhere">{x.nom}</p>
           <p className="text-sm text-on-surface-variant">
-            {x.portee === "locale" ? "App sur cet ordinateur" : "Lien en ligne"} · {x.voir_images ? "voit les images" : "ne voit pas les images"}
+            {x.portee === "locale" ? "Installé sur cet ordinateur" : "Lien en ligne"} · {x.voir_images ? "voit les images" : "ne voit pas les images"}
             {x.expire_le && ` · jusqu'au ${moment(`${x.expire_le}Z`)}`}
             {x.vue_le ? ` · dernière activité : ${moment(`${x.vue_le}Z`)}` : " · pas encore utilisée"}
           </p>

@@ -21,8 +21,8 @@ export const VOIES: Record<Voie, Facon> = {
     Icone: IconeOrdinateur,
     explication: "Claude Code et Codex se relient tout seuls dès qu'ils sont installés et connectés à ton compte.",
     choix: [
-      { id: "ollama", titre: "Ollama", detail: "Rien ne sort de chez toi", Icone: IconeOrdinateur },
-      { id: "lmstudio", titre: "LM Studio", detail: "Rien ne sort de chez toi", Icone: IconeOrdinateur },
+      { id: "ollama", titre: "Ollama", Icone: IconeOrdinateur },
+      { id: "lmstudio", titre: "LM Studio", Icone: IconeOrdinateur },
       { id: "acces", titre: "Une autre app (MCP)", detail: "Elle travaille dans ta propre conversation", Icone: IconeBulle },
     ],
   },

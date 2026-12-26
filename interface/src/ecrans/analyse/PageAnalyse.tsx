@@ -9,6 +9,7 @@ import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Etiquette, Liste } from "@/bibliotheque/Champs";
 import { LienTexte } from "@/bibliotheque/LienTexte";
+import { parDefaut } from "@/communs/ChoixModele";
 import { CarteSession } from "@/communs/CarteSession";
 import { Etapes } from "@/communs/Etapes";
 import { environ, nomDuMoteur } from "@/communs/textes";
@@ -29,8 +30,8 @@ export function PageAnalyse({ id }: { id: number }) {
   const aFaire = familles.filter((f) => f.faits < f.total);
   const modeleDe = (famille: string): Moteur | undefined => {
     const capables = moteurs.filter((m) => m.pret && famille in m.travaux);
-    // Par défaut, seulement ce qui reste sur l'ordinateur. Envoyer en ligne est toujours un choix.
-    return famille in choix ? capables.find((m) => m.id === choix[famille]) : capables.find((m) => !m.en_ligne);
+    // Par défaut, le dernier utilisé. Une IA en ligne n'y vient qu'après avoir déjà reçu des photos, et l'écran dit ce qui part avant de lancer.
+    return capables.find((m) => m.id === (choix[famille] ?? parDefaut(capables, famille)));
   };
   const parModele = new Map<Moteur, string[]>();
   for (const f of aFaire) {

@@ -164,7 +164,7 @@ def _rendre_liens(x: Acces, a: dict) -> dict:
             bilan.append({"tache": lot.taches[0], "refuse": ["Les personnes de cet extrait ont changé entre-temps. prochaines_taches te le redonnera."]})
             continue
         try:
-            acceptes, refus = lier.verifier(x.c, demande, r)
+            acceptes, refus = lier.verifier(demande, r)
             lier.enregistrer(x.c, s["id"], lot.taches, demande, acceptes, refus)
             x.c.execute("UPDATE session SET reglages = json_remove(reglages, ?) WHERE id = ?", (_numeros(lot), s["id"]))
             bilan.append({"tache": lot.taches[0], "acceptes": len(acceptes), **({"liens_refuses": refus} if refus else {})})

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { Moteur } from "@/api/analyse";
 import { api, type LienSurMesure } from "@/api/evenements";
 import { useAction } from "@/api/useAction";
 import type { useDonnees } from "@/api/useDonnees";
@@ -8,12 +9,21 @@ import { Carte } from "@/bibliotheque/Carte";
 import { t } from "@/langues";
 import { FenetreSurMesure } from "./FenetreSurMesure";
 import { Section } from "./Section";
+import { TestSurMesure } from "./TestSurMesure";
+
+type Props = { suivi: ReturnType<typeof useDonnees<LienSurMesure[]>>; moteurs: Moteur[]; relireMoteurs: () => Promise<void> };
 
 /** Ce que le créateur fait chercher en plus, avec ses mots. Se lance ensuite depuis l'analyse d'un événement. */
-export function SurMesure({ suivi: { donnees = [], erreur, recharger } }: { suivi: ReturnType<typeof useDonnees<LienSurMesure[]>> }) {
+export function SurMesure({ suivi: { donnees = [], erreur, recharger }, moteurs, relireMoteurs }: Props) {
   const [ouvert, setOuvert] = useState<LienSurMesure | "nouveau">();
+  const [test, setTest] = useState(false);
   const { message, enCours, agir } = useAction();
 
+  /** L'IA qui vient de servir est proposée la fois suivante. */
+  const fermer = (cacher: () => void) => {
+    cacher();
+    void relireMoteurs();
+  };
   const supprimer = (l: LienSurMesure) =>
     confirm(t("Supprimer « {nom} » ? Ce qui a été trouvé ne comptera plus, et les histoires qui s'en servent seront à revoir.", { nom: l.libelle })) && agir(async () => {
       await api.supprimerSurMesure(l.id);
@@ -24,6 +34,7 @@ export function SurMesure({ suivi: { donnees = [], erreur, recharger } }: { suiv
     <Section
       id="reperer"
       explication={t("Ce que l'IA doit chercher en plus, avec tes mots.")}
+      action={donnees.length > 0 && <Bouton onClick={() => setTest(true)} genre="cadre" aria-haspopup="dialog" aria-label={t("Tester tes demandes")}>{t("Tester")}</Bouton>}
       aide={<>{t("Décris ce qu'il faut repérer, par exemple qui porte un déguisement. Chaque demande s'ajoute à l'analyse de tes événements, où tu choisis de la lancer ou non. Sur des photos déjà analysées, elle seule est cherchée. Ce que l'IA trouve est compté, et peut entrer dans les histoires.")}{" "}{t("Il faut une IA qui regarde les photos, ou qui lit les textes : la reconnaissance des visages ne lit pas tes demandes.")}</>}
     >
       <Alerte reessayer={recharger}>{erreur}</Alerte>
@@ -48,7 +59,8 @@ export function SurMesure({ suivi: { donnees = [], erreur, recharger } }: { suiv
       )}
       <Bouton onClick={() => setOuvert("nouveau")} genre="cadre" className="mt-3">{t("Ajouter")}</Bouton>
       <p role="status" className="text-sm text-error">{message}</p>
-      {ouvert && <FenetreSurMesure lien={ouvert === "nouveau" ? undefined : ouvert} fermer={() => setOuvert(undefined)} recharger={recharger} />}
+      {ouvert && <FenetreSurMesure lien={ouvert === "nouveau" ? undefined : ouvert} moteurs={moteurs} fermer={() => fermer(() => setOuvert(undefined))} recharger={recharger} />}
+      {test && <TestSurMesure demandes={donnees} moteurs={moteurs} fermer={() => fermer(() => setTest(false))} />}
     </Section>
   );
 }

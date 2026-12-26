@@ -186,7 +186,7 @@ CREATE TABLE guide (
 -- et lui confier ce qui reste.
 CREATE TABLE session (
   id          INTEGER PRIMARY KEY,
-  type        TEXT NOT NULL,      -- [code] 'preparer', 'lier', 'raconter', 'deduire_marque', 'mettre_en_scene', 'decorer'
+  type        TEXT NOT NULL,      -- [code] 'preparer', 'lier', 'raconter', 'deduire_marque', 'mettre_en_scene', 'decorer', 'decrire_lien', 'essayer_photos', 'essayer_textes'
   moteur_id   INTEGER NOT NULL REFERENCES moteur(id),
   modele      TEXT,               -- modèle exact annoncé par l'app, si elle le donne
   guide_id    INTEGER REFERENCES guide(id) ON DELETE SET NULL,
@@ -223,7 +223,7 @@ CREATE TABLE type_lien (
   famille_id TEXT NOT NULL REFERENCES famille(id),
   libelle    TEXT NOT NULL,       -- 'a le visage neutre' : se comprend seul
   serie      TEXT,                -- types qui s'excluent : 'expression' ; vide = cumulable
-  precise    TEXT NOT NULL DEFAULT 'rien' CHECK (precise IN ('rien', 'personne', 'texte')),
+  precise    TEXT NOT NULL DEFAULT 'rien' CHECK (precise IN ('rien', 'personne', 'texte')), -- sans effet avec une regle : c'est elle qui le dit
   fiabilite  TEXT NOT NULL DEFAULT 'C' CHECK (fiabilite IN ('A', 'B', 'C')),
   concerne   TEXT NOT NULL DEFAULT 'personne' CHECK (concerne IN ('personne', 'extrait')),
   reciproque INTEGER NOT NULL DEFAULT 0, -- 1 = vaut dans les deux sens ('a_cote_de') : le code crée aussi l'inverse

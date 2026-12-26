@@ -8,6 +8,8 @@ type Props = {
   explication: ReactNode;
   /** Comment ça marche, pour qui veut le savoir : dans une bulle, à côté du titre. */
   aide: ReactNode;
+  /** Un bouton au bout de la ligne du titre. */
+  action?: ReactNode;
   children: ReactNode;
 };
 
@@ -15,7 +17,7 @@ type Props = {
  * Une section des réglages, séparée de la précédente par un trait. En y allant, c'est son titre qui monte en haut de l'écran, pas le trait.
  * La dernière garde la hauteur de l'écran : son titre peut donc y monter aussi.
  */
-export function Section({ id, explication, aide, children }: Props) {
+export function Section({ id, explication, aide, action, children }: Props) {
   return (
     <section
       id={id}
@@ -26,6 +28,7 @@ export function Section({ id, explication, aide, children }: Props) {
       <div className="relative flex items-center gap-1">
         <h3 id={`titre-${id}`} className="text-lg titre">{SECTIONS[id]}</h3>
         <Infobulle sujet={SECTIONS[id]}>{aide}</Infobulle>
+        {action && <div className="ml-auto">{action}</div>}
       </div>
       <p className="text-sm text-on-surface-variant">{explication}</p>
       {children}

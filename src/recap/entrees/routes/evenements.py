@@ -8,7 +8,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, StringConstraints, model_validator
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 from recap.communs.extraits import chemin_image
 from recap.domaines.evenements import groupe, liens, matiere, sur_mesure
@@ -200,6 +200,19 @@ def liens_sur_mesure(c: Base):
 @routes.post("/liens-sur-mesure", status_code=201)
 def ajouter_lien_sur_mesure(f: sur_mesure.Fiche, c: Base):
     return {"id": sur_mesure.ajouter(c, f)}
+
+
+class Demande(BaseModel):
+    echange: Annotated[list[sur_mesure.Message], Field(min_length=1, max_length=40)]
+    fiche: sur_mesure.Fiche | None = None  # celle du moment, avec ses retouches
+    fige: bool = False  # il a déjà servi : où il se cherche et ce qu'il précise ne changent plus
+    moteur_id: int
+    modele: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)] | None = None
+
+
+@routes.post("/liens-sur-mesure/proposition")
+def proposer_lien_sur_mesure(d: Demande, c: Base, donnees: Donnees):
+    return sur_mesure.proposer(c, donnees, d.echange, d.fiche, d.fige, d.moteur_id, d.modele)
 
 
 @routes.put("/liens-sur-mesure/{id_}", status_code=204)

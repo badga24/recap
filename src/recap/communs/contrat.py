@@ -38,12 +38,22 @@ def nettoyer(valeur):
     return [nettoyer(v) for v in valeur] if isinstance(valeur, list) else valeur
 
 
-def verifier_entete(reponse: object, contrat: str, champ: str, numero: int) -> dict:
+def insister(moteur, appel, recevoir):
+    """Demande, vérifie, et redemande une fois avec les raisons. Rend ce qui est reçu, et le modèle exact. Pour un travail que le créateur attend."""
+    reponse, exact = moteur.repondre(appel)
+    try:
+        return recevoir(reponse), exact
+    except ReponseRefusee as e:
+        reponse, exact = moteur.repondre(appel.corriger(e.raisons))
+        return recevoir(reponse), exact
+
+
+def verifier_entete(reponse: object, contrat: str, champ: str | None = None, numero: int | None = None) -> dict:
     if not isinstance(reponse, dict):
         raise ReponseRefusee("La réponse doit être un objet JSON.")
     reponse = nettoyer(reponse)
     if reponse.get("contrat") != contrat:
         raise ReponseRefusee(f"Le contrat attendu est {contrat}.")
-    if reponse.get(champ) != numero:
+    if champ and reponse.get(champ) != numero:
         raise ReponseRefusee(f"« {champ} » doit valoir {numero}.")
     return reponse

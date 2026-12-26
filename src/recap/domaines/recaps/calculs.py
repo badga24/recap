@@ -202,12 +202,15 @@ class Matiere:
             cles = [Cle(li["type_lien_id"], li["autre_personne_id"])]
             if li["texte"]:
                 cles.append(Cle(li["type_lien_id"], None, li["texte"].casefold()))
+            if li["autre_personne_id"] and self.types[li["type_lien_id"]]["cree_le"]:  # « avec qui » n'est pas toujours dit : le total compte tout
+                cles.append(Cle(li["type_lien_id"]))
             for cle in cles:
                 self.preuves[li["personne_id"], cle][li["extrait_id"]].append(li["id"])
         self._incertain: dict[tuple[int | None, Cle], set[int]] = defaultdict(set)
         for li in c.execute("SELECT type_lien_id, extrait_id, personne_id, autre_personne_id FROM lien_a_relire"):
             if li["extrait_id"] in self._moment:
-                self._incertain[li["personne_id"], Cle(li["type_lien_id"], li["autre_personne_id"])].add(self._moment[li["extrait_id"]])
+                for autre in {li["autre_personne_id"]} | ({None} if self.types[li["type_lien_id"]]["cree_le"] else set()):
+                    self._incertain[li["personne_id"], Cle(li["type_lien_id"], autre)].add(self._moment[li["extrait_id"]])
         self.suivis = {p: self._suivre(p) for p in self.vu}
         self.scene = self._suivre(None)
 

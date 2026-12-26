@@ -56,7 +56,7 @@ def test_image_sans_visage(base, tmp_path):
 
 def test_enregistrer(base, tmp_path):
     d = demander(base, tmp_path, 1, ["activites", "relations"])
-    ok, refus = lier.verifier(base, d, reponse(
+    ok, refus = lier.verifier(d, reponse(
         {"lien": "mange", "personne": "v1", "autre": None, "texte": " une  pomme ", "confiance": 0.8},
         {"lien": "mange", "personne": "v1", "texte": "une pomme", "confiance": 0.8},
         {"lien": "parle_avec", "personne": "v1", "autre": "v2"}, {"lien": "est_heureux", "personne": "v1"}))
@@ -70,7 +70,7 @@ def test_enregistrer(base, tmp_path):
 
 def test_les_noms_reviennent_dans_la_base(base, tmp_path):
     d = demander(base, tmp_path, 2, ["textes"])
-    ok, _ = lier.verifier(base, d, reponse({"lien": "a_fait", "personne": "p2", "texte": "a retrouvé les clés de {p1}"},
+    ok, _ = lier.verifier(d, reponse({"lien": "a_fait", "personne": "p2", "texte": "a retrouvé les clés de {p1}"},
                                            {"lien": "a_dit", "personne": "p2", "texte": "elles sont au frais"}))
     lier.enregistrer(base, 1, [7], d, ok, [])
     assert ("a retrouvé les clés de Karim",) in {tuple(x) for x in base.execute("SELECT texte FROM lien")}
@@ -85,13 +85,13 @@ def test_les_noms_reviennent_dans_la_base(base, tmp_path):
 def test_lien_refuse_seul(base, tmp_path, lien, raison):
     d = demander(base, tmp_path, 1, ["activites", "relations"])
     bons = [{"lien": "danse", "personne": "v1"}, {"lien": "parle", "personne": "v2"}]
-    ok, [refus] = lier.verifier(base, d, reponse(*bons, lien))
+    ok, [refus] = lier.verifier(d, reponse(*bons, lien))
     assert ok == bons and raison in refus
 
 
 def test_deux_liens_de_la_meme_serie(base, tmp_path):
     d = demander(base, tmp_path, 1, ["expressions"])
-    ok, refus = lier.verifier(base, d, reponse(
+    ok, refus = lier.verifier(d, reponse(
         {"lien": "sourit", "personne": "v1"}, {"lien": "rit", "personne": "v1"}, {"lien": "rit", "personne": "v2"},
         {"lien": "est_flou", "personne": "v2"}))
     assert [li["personne"] for li in ok] == ["v2", "v2"] and len(refus) == 2
@@ -100,10 +100,10 @@ def test_deux_liens_de_la_meme_serie(base, tmp_path):
 def test_citation_inexacte(base, tmp_path):
     d = demander(base, tmp_path, 2, ["textes"])
     with pytest.raises(ReponseRefusee, match="mot pour mot"):
-        lier.verifier(base, d, reponse({"lien": "a_dit", "personne": "p2", "texte": "elles sont au frigo"}))
+        lier.verifier(d, reponse({"lien": "a_dit", "personne": "p2", "texte": "elles sont au frigo"}))
 
 
 @pytest.mark.parametrize("r", [[], {"contrat": "lier/2", "tache": 7, "liens": []}, reponse(tache=8), {"contrat": "lier/1", "tache": 7}])
 def test_reponse_entiere_refusee(base, tmp_path, r):
     with pytest.raises(ReponseRefusee):
-        lier.verifier(base, demander(base, tmp_path, 1, ["activites"]), r)
+        lier.verifier(demander(base, tmp_path, 1, ["activites"]), r)

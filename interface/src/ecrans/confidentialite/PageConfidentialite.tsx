@@ -12,6 +12,7 @@ const ENVOIS = [
   [t("Lire tes textes"), t("Tes anecdotes et le texte de tes documents. Et ce que tu fais repérer en plus, avec tes mots.")],
   [t("Écrire une histoire"), t("Les faits relevés, tes textes, tes consignes, ce que tu fais repérer en plus, le ton choisi, le nom et la date des événements, et s'il faut écrire « il » ou « elle ». Aucune photo.")],
   [t("Mettre en images"), t("L'histoire, le format des photos et ce qu'on y voit. Aucune photo.")],
+  [t("Repérer autre chose"), t("Ta conversation avec elle et la fiche. Si tu lances un test : les photos ou le texte que tu y mets, comme pour une analyse.")],
   [t("Régler ta signature"), t("Le texte où tu la décris, et tes couleurs.")],
 ] as const;
 

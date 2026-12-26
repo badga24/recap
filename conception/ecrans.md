@@ -105,6 +105,9 @@ Dans les réglages : ce que le créateur veut faire chercher en plus de `liens.m
 - Quelques mots pour le dire, lus après un prénom dans la relecture et les histoires
 - À confirmer dans la relecture, sauf choix contraire
 
+## Choisir une IA
+Partout où une IA se choisit, **la dernière utilisée pour ce travail** est proposée d'avance. À défaut, un modèle spécialisé de l'app, puis la dernière utilisée pour un travail voisin, puis un modèle qui reste sur l'ordinateur. Une IA qui n'a jamais reçu de photos n'est pas proposée pour en recevoir : la première fois, c'est toujours un choix. La règle est dans `sessions.par_defaut`.
+
 ## États à prévoir partout
 Vide, en cours, terminé, en erreur avec quoi faire, et « à revoir ».
 

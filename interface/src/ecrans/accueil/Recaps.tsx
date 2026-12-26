@@ -4,6 +4,7 @@ import { recits } from "@/api/recaps";
 import { useDonnees } from "@/api/useDonnees";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { FormulaireRecap } from "@/communs/FormulaireRecap";
+import { t } from "@/langues";
 
 export function Recaps({ evenements }: { evenements: Evenement[] }) {
   const { donnees = [] } = useDonnees(recits.lister);
@@ -13,8 +14,8 @@ export function Recaps({ evenements }: { evenements: Evenement[] }) {
   return (
     <section aria-labelledby="recaps">
       <div className="flex items-center justify-between">
-        <h2 id="recaps" className="text-2xl titre">Tes récaps</h2>
-        {!nouveau && <Bouton onClick={() => setNouveau(true)} genre="cadre">Nouveau récap</Bouton>}
+        <h2 id="recaps" className="text-2xl titre">{t("Tes récaps")}</h2>
+        {!nouveau && <Bouton onClick={() => setNouveau(true)} genre="cadre">{t("Nouveau récap")}</Bouton>}
       </div>
       {nouveau && (
         <FormulaireRecap
@@ -23,7 +24,7 @@ export function Recaps({ evenements }: { evenements: Evenement[] }) {
           valider={async (r) => { location.hash = `#/recaps/${(await recits.creer(r)).id}`; }}
         />
       )}
-      {!nouveau && donnees.length === 0 && <p className="mt-3 text-on-surface-variant">Quand la matière est prête, crée un récap pour en faire des histoires.</p>}
+      {!nouveau && donnees.length === 0 && <p className="mt-3 text-on-surface-variant">{t("Quand la matière est prête, crée un récap pour en faire des histoires.")}</p>}
       <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {donnees.map((r) => (
           <li key={r.id}>

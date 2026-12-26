@@ -1,4 +1,5 @@
 import type { Marque } from "@/api/visuels";
+import { t } from "@/langues";
 
 /** Un fond fixé (celui d'un modèle, par exemple) cacherait le passage de clair à sombre. */
 export const sansFondFixe = ({ fond: _, texte: __, ...reste }: Marque["roles_imposes"]) => reste;
@@ -16,8 +17,8 @@ export type Style = { id: "titres" | "photos" | "formes" | "mouvement"; titre: s
 /** Ce qui se voit partout : à choisir avant les styles. Le fond et la palette sont avec les couleurs. */
 export const COMMUNS = ["texte", "espace", "matiere"];
 export const STYLES: Style[] = [
-  { id: "titres", titre: "Aperçu des titres", choix: ["titres"], aussi: [...COMMUNS, "variante", "formes", "decors"] },
-  { id: "photos", titre: "Aperçu des photos", choix: ["photos"], aussi: [...COMMUNS, "variante", "formes", "decors"] },
-  { id: "formes", titre: "Aperçu des formes et des décors", choix: ["formes", "decors"], aussi: [...COMMUNS, "variante", "titres"] }, // sans « photos » : un tirage papier cache la forme
-  { id: "mouvement", titre: "Aperçu du mouvement", choix: ["mouvement", "rythme", "courbe"], aussi: [...COMMUNS, "variante", "titres", "formes", "decors"] },
+  { id: "titres", titre: t("Aperçu des titres"), choix: ["titres"], aussi: [...COMMUNS, "variante", "formes", "decors"] },
+  { id: "photos", titre: t("Aperçu des photos"), choix: ["photos"], aussi: [...COMMUNS, "variante", "formes", "decors"] },
+  { id: "formes", titre: t("Aperçu des formes et des décors"), choix: ["formes", "decors"], aussi: [...COMMUNS, "variante", "titres"] }, // sans « photos » : un tirage papier cache la forme
+  { id: "mouvement", titre: t("Aperçu du mouvement"), choix: ["mouvement", "rythme", "courbe"], aussi: [...COMMUNS, "variante", "titres", "formes", "decors"] },
 ];

@@ -6,7 +6,7 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 
-from recap.socle import base
+from recap.socle import base, langues
 
 
 def connexion(requete: Request) -> Iterator[sqlite3.Connection]:
@@ -21,5 +21,10 @@ def dossier(requete: Request) -> Path:
     return requete.app.state.donnees
 
 
+def langue_choisie(requete: Request) -> str:
+    return langues.lire(requete.app.state.donnees)
+
+
 Base = Annotated[sqlite3.Connection, Depends(connexion)]
 Donnees = Annotated[Path, Depends(dossier)]
+Langue = Annotated[str, Depends(langue_choisie)]

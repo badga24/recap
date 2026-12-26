@@ -9,6 +9,7 @@ app            assemble les écrans : adresses, en-tête, arrêt du programme
          ├─ api            les appels au serveur et leurs types
          └─ bibliotheque   les composants visuels, qui ne savent rien de Recap
 
+langues        les textes de l'app, traduits ; toutes les couches s'en servent
 vitrine        la page qui montre bibliotheque et communs aux contributeurs
 ```
 
@@ -50,6 +51,22 @@ Pour ajouter un composant à `bibliotheque/` ou à `communs/` :
 1. Un fichier à son nom, avec un commentaire qui dit quand s'en servir
 2. Ses variantes sont une option nommée (`genre`, `etat`), pas des classes à recopier
 3. Une `Fiche` dans `src/vitrine/Vitrine.tsx`, avec chaque variante. Un test échoue si elle manque
+
+## Les textes et les langues
+Tout ce qui s'affiche passe par `@/langues`. La clé est la phrase française elle-même :
+```tsx
+t("Visage {n}", { n: 3 })                                    // une valeur
+compter(n, "fichier")                                        // un nombre et son nom, accordés
+phrase("<a>Tes données</a> restent ici", { a: (x) => <LienTexte href="…">{x}</LienTexte> })
+```
+Une même phrase qui a deux sens prend un suffixe, qui ne s'affiche pas : `t("o|touche du clavier")`.
+
+La traduction va dans `src/langues/en.ts`. Si elle manque, `npm run build` échoue et montre la phrase. Les dates et les nombres suivent `locale()`.
+
+**Ajouter une langue**, par exemple `es` :
+1. `src/langues/es.ts` sur le modèle de `en.ts`, puis une ligne dans `TABLES` et les mots de `compter`, dans `src/langues/index.ts`
+2. Côté serveur, `src/recap/socle/langues/es.py`, puis une ligne dans `TABLES` et une dans `NOMS`
+3. Les tons dans `guides/es/`
 
 ## Où mettre un nouveau fichier ?
 1. Il sert à un seul domaine : dans le dossier de ce domaine. C'est le cas le plus courant.

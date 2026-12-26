@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { t } from "@/langues";
 import { classes } from "./en";
 
 const GENRES = {
@@ -18,7 +19,7 @@ export function Alerte({ children, genre = "erreur", reessayer }: Props) {
   if (!children) return null;
   return (
     <p role="alert" className={classes("mt-4 rounded-lg p-4 wrap-anywhere", GENRES[genre])}>
-      {children} {reessayer && <button onClick={reessayer} className="underline">Réessayer</button>}
+      {children} {reessayer && <button onClick={reessayer} className="underline">{t("Réessayer")}</button>}
     </p>
   );
 }

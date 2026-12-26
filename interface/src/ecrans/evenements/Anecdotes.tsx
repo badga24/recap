@@ -4,14 +4,15 @@ import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { enListe, nomComplet, relever } from "@/communs/textes";
+import { t } from "@/langues";
 import { FormulaireAnecdote } from "./FormulaireAnecdote";
 
 type Props = { evenement: number; anecdotes: Anecdote[]; participants: Personne[]; apres: () => Promise<void> };
 
 const contexte = (a: Anecdote) =>
   [
-    a.personnes.length > 0 && `Sur ${enListe(a.personnes.map(nomComplet))}`,
-    a.auteur && `racontée par ${nomComplet(a.auteur)}`,
+    a.personnes.length > 0 && t("Sur {noms}", { noms: enListe(a.personnes.map(nomComplet)) }),
+    a.auteur && t("racontée par {nom}", { nom: nomComplet(a.auteur) }),
   ].filter(Boolean).join(" · ");
 
 export function Anecdotes({ evenement, anecdotes, participants, apres }: Props) {
@@ -26,7 +27,7 @@ export function Anecdotes({ evenement, anecdotes, participants, apres }: Props) 
   };
 
   const supprimer = (a: Anecdote) => {
-    if (!confirm("Supprimer cette anecdote ? Ce qui a été relevé dessus sera perdu.")) return;
+    if (!confirm(t("Supprimer cette anecdote ? Ce qui a été relevé dessus sera perdu."))) return;
     void agir(async () => {
       await api.supprimerAnecdote(a.id);
       await apres();
@@ -35,7 +36,7 @@ export function Anecdotes({ evenement, anecdotes, participants, apres }: Props) 
 
   return (
     <section aria-labelledby="anecdotes">
-      <h3 id="anecdotes" className="text-lg titre">Anecdotes</h3>
+      <h3 id="anecdotes" className="text-lg titre">{t("Anecdotes")}</h3>
       {ouverte === "nouvelle" ? (
         <FormulaireAnecdote participants={participants} enregistrer={(f) => enregistrer(f)} fermer={fermer} />
       ) : (
@@ -43,7 +44,7 @@ export function Anecdotes({ evenement, anecdotes, participants, apres }: Props) 
           onClick={() => setOuverte("nouvelle")}
           className="mt-3 w-full text-left text-on-surface-variant hover:border-primary"
         >
-          Un moment drôle, une phrase culte, un imprévu : raconte…
+          {t("Un moment drôle, une phrase culte, un imprévu : raconte…")}
         </Carte>
       )}
       <p role="status" className="text-sm text-error">{message}</p>
@@ -61,8 +62,8 @@ export function Anecdotes({ evenement, anecdotes, participants, apres }: Props) 
                     <a href={`#/evenements/${evenement}/liens/${a.extrait_id}`} className="rounded-full px-3 py-2 text-sm font-medium text-tertiary hover:bg-on-surface/8">
                       {relever(a.nb_liens)}
                     </a>
-                    <Bouton onClick={() => setOuverte(a.id)} genre="discret">Modifier</Bouton>
-                    <Bouton disabled={enCours} onClick={() => supprimer(a)} genre="discret">Supprimer</Bouton>
+                    <Bouton onClick={() => setOuverte(a.id)} genre="discret">{t("Modifier")}</Bouton>
+                    <Bouton disabled={enCours} onClick={() => supprimer(a)} genre="discret">{t("Supprimer")}</Bouton>
                   </div>
                 </div>
               </article>

@@ -1,8 +1,10 @@
+import { t } from "@/langues";
+
 /** Les étapes d'un événement, dans l'ordre où on les fait. */
 export function Etapes({ evenement, ici }: { evenement: number; ici: "" | "analyse" | "visages" | "relecture" }) {
-  const etapes = [["", "Matière"], ["analyse", "Analyse"], ["visages", "Personnes"], ["relecture", "Relecture"]] as const;
+  const etapes = [["", t("Matière")], ["analyse", t("Analyse")], ["visages", t("Personnes")], ["relecture", t("Relecture")]] as const;
   return (
-    <nav aria-label="Étapes" className="mt-4 mb-6 flex gap-1 overflow-x-auto border-b border-outline-variant">
+    <nav aria-label={t("Étapes")} className="mt-4 mb-6 flex gap-1 overflow-x-auto border-b border-outline-variant">
       {etapes.map(([chemin, nom]) => (
         <a
           key={chemin}

@@ -7,6 +7,7 @@ import { Alerte } from "@/bibliotheque/Alerte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Tuile } from "@/bibliotheque/Tuile";
 import { AdresseEnLigne } from "@/communs/AdresseEnLigne";
+import { t } from "@/langues";
 import { LigneAcces, type AccesCree } from "./AccesMCP";
 import { FenetreRelier, VOIES, type Etape, type Voie } from "./FenetreRelier";
 import { LigneMoteur } from "./LigneMoteur";
@@ -31,12 +32,12 @@ export function RelierIA({ connexions, machine }: Props) {
   return (
     <Section
       id="ia"
-      explication={<>Elle regarde les photos et écrit les histoires. <LienTexte href="#/confidentialite">Ce qu'elle reçoit de toi</LienTexte></>}
-      aide="Il en faut une qui regarde les images et une qui écrit : la même peut faire les deux. Sans IA, tu peux relever à la main ce qu'on voit sur les photos, et l'app met en images. Seule l'écriture des histoires en demande une."
+      explication={<>{t("Elle regarde les photos et écrit les histoires.")}{" "}<LienTexte href="#/confidentialite">{t("Ce qu'elle reçoit de toi")}</LienTexte></>}
+      aide={t("Il en faut une qui regarde les images et une qui écrit : la même peut faire les deux. Sans IA, tu peux relever à la main ce qu'on voit sur les photos, et l'app met en images. Seule l'écriture des histoires en demande une.")}
     >
       <Alerte reessayer={recharger}>{connexions.erreur || machine.erreur}</Alerte>
       {reliees > 0 && (
-        <ul aria-label="IA reliées" className="mt-3 space-y-2">
+        <ul aria-label={t("IA reliées")} className="mt-3 space-y-2">
           {moteurs.map((m) => <LigneMoteur key={m.id} moteur={m} evenements={machine.donnees!.evenements} apres={machine.recharger} />)}
           {accueil?.connexions.map((x) => {
             const acces = crees.find((a) => a.id === x.id);
@@ -46,7 +47,7 @@ export function RelierIA({ connexions, machine }: Props) {
       )}
       {accueil && (
         <>
-          <h4 className="mt-6 font-medium">{reliees > 0 ? "En relier une autre" : "Comment la relier ?"}</h4>
+          <h4 className="mt-6 font-medium">{reliees > 0 ? t("En relier une autre") : t("Comment la relier ?")}</h4>
           <ul className="mt-3 grid gap-3 sm:grid-cols-3">
             {(Object.keys(VOIES) as Voie[]).map((voie) => (
               <li key={voie}>

@@ -5,6 +5,7 @@ import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Etiquette, Liste, Zone } from "@/bibliotheque/Champs";
 import { nomComplet } from "@/communs/textes";
+import { t } from "@/langues";
 
 type Props = {
   anecdote?: Anecdote;
@@ -27,7 +28,7 @@ export function FormulaireAnecdote({ anecdote, participants, enregistrer, fermer
     evt.preventDefault();
     const lu = new FormData(evt.currentTarget);
     const texte = String(lu.get("texte") ?? "").trim();
-    if (!texte) return setMessage("L'anecdote est vide.");
+    if (!texte) return setMessage(t("L'anecdote est vide."));
     void agir(() => enregistrer({
       texte,
       auteur_id: Number(lu.get("auteur")) || null,
@@ -38,20 +39,20 @@ export function FormulaireAnecdote({ anecdote, participants, enregistrer, fermer
   return (
     <Carte en="form" onSubmit={envoyer} noValidate className="mt-3">
       <Etiquette>
-        Ce qui s'est passé
+        {t("Ce qui s'est passé")}
         <Zone
           name="texte"
           rows={4}
           maxLength={10000}
           autoFocus
           defaultValue={anecdote?.texte}
-          placeholder="Karim devait garder les clés. Léa les a retrouvées dans le frigo."
+          placeholder={t("Karim devait garder les clés. Léa les a retrouvées dans le frigo.")}
         />
       </Etiquette>
       {personnes.length > 0 ? (
         <>
           <fieldset className="mt-3 text-sm">
-            <legend>Qui est concerné</legend>
+            <legend>{t("Qui est concerné")}</legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {personnes.map((p) => (
                 <label key={p.id} className="flex cursor-pointer items-center gap-2 rounded-full border border-outline-variant px-3 py-1.5 hover:border-primary has-checked:border-primary has-checked:bg-primary-container">
@@ -67,19 +68,19 @@ export function FormulaireAnecdote({ anecdote, participants, enregistrer, fermer
             </div>
           </fieldset>
           <Etiquette className="mt-3">
-            Racontée par
+            {t("Racontée par")}
             <Liste name="auteur" defaultValue={anecdote?.auteur?.id ?? ""}>
-              <option value="">Moi</option>
+              <option value="">{t("Moi")}</option>
               {personnes.map((p) => <option key={p.id} value={p.id}>{nomComplet(p)}</option>)}
             </Liste>
           </Etiquette>
         </>
       ) : (
-        <p className="mt-2 text-sm text-on-surface-variant">Ajoute d'abord les participants pour dire qui est concerné. Tu peux aussi le faire après.</p>
+        <p className="mt-2 text-sm text-on-surface-variant">{t("Ajoute d'abord les participants pour dire qui est concerné. Tu peux aussi le faire après.")}</p>
       )}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Bouton disabled={enCours}>Enregistrer</Bouton>
-        <Bouton type="button" onClick={fermer} genre="discret">Annuler</Bouton>
+        <Bouton disabled={enCours}>{t("Enregistrer")}</Bouton>
+        <Bouton type="button" onClick={fermer} genre="discret">{t("Annuler")}</Bouton>
         <p role="status" className="text-sm text-error">{message}</p>
       </div>
     </Carte>

@@ -47,6 +47,7 @@ Tout se règle dans **Réglages** : les visages dans **Reconnaître les visages*
 Sans aucune IA, on peut relever les liens à la main, et la mise en images se fait par l'app. Seule l'écriture des histoires demande un modèle.
 
 ## Pour aller plus loin
+- **La langue**, français ou anglais, se choisit en bas des **Réglages**. Elle vaut pour l'app et pour les prochaines histoires ; celles déjà écrites ne changent pas.
 - **La vidéo** demande Chrome, Chromium, Edge ou Brave sur l'ordinateur. Compte quelques minutes pour une minute de film.
 - **L'adresse en ligne** sert aux liens de partage et aux IA en ligne. Elle demande [cloudflared](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/), ou une adresse à toi qui mène au port 8757. Elle est fermée tant que tu ne l'ouvres pas.
 
@@ -76,7 +77,7 @@ L'app s'ouvre sur tes vraies données. Pour des essais, choisis [un autre dossie
 | [`conception/`](conception/architecture.md) | l'architecture, les contrats, les calculs, la base et les écrans |
 | [`docs/`](docs/image-de-marque.md) | l'image de marque de l'app : caractère, voix, allure |
 | [`liens.md`](liens.md) | ce que l'app sait relever |
-| `guides/`, `marques/` | les tons et les identités visuelles |
+| `guides/`, `marques/` | les tons et les identités visuelles. Les tons traduits sont dans `guides/en/` |
 | `lecteur/` | la page animée, ses musiques, et les polices, dont celles de l'app |
 | `src/recap/` | le serveur (Python, FastAPI, SQLite) |
 | [`interface/`](interface/README.md) | l'interface (React, Vite), ses couches, ses domaines et sa bibliothèque de composants |

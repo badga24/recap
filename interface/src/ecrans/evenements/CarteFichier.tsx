@@ -1,14 +1,15 @@
 import { adresseFichier, adresseImage, adresseVignette, type Fichier } from "@/api/evenements";
 import { duree, moment, relever } from "@/communs/textes";
+import { t } from "@/langues";
 
-const genre = (mime: string) => (mime.startsWith("video/") ? "Vidéo" : mime === "application/pdf" ? "PDF" : "Texte");
+const genre = (mime: string) => (mime.startsWith("video/") ? t("Vidéo") : mime === "application/pdf" ? "PDF" : t("Texte"));
 
 type Props = { evenement: number; fichier: Fichier; supprimer: () => void };
 
 export function CarteFichier({ evenement, fichier: f, supprimer }: Props) {
   return (
     <li className="overflow-hidden rounded-lg border border-outline-variant bg-surface">
-      <a href={f.mime_type === "image/heic" ? adresseImage(f.extraits[0]!, 2400, f.marque) : adresseFichier(f)} target="_blank" rel="noreferrer" aria-label={`Ouvrir ${f.nom}`} className="block aspect-square bg-surface-container">
+      <a href={f.mime_type === "image/heic" ? adresseImage(f.extraits[0]!, 2400, f.marque) : adresseFichier(f)} target="_blank" rel="noreferrer" aria-label={t("Ouvrir {nom}", { nom: f.nom })} className="block aspect-square bg-surface-container">
         {f.mime_type.startsWith("image/") || (f.mime_type.startsWith("video/") && f.extraits.length > 0) ? (
           <span className="relative block size-full">
             <img src={adresseVignette(f)} alt="" loading="lazy" className="size-full object-cover" />
@@ -22,15 +23,15 @@ export function CarteFichier({ evenement, fichier: f, supprimer }: Props) {
       </a>
       <div className="p-2 text-xs">
         <p className="truncate" title={f.nom}>{f.nom}</p>
-        <p className="text-on-surface-variant">{f.pris_le ? moment(f.pris_le) : "Sans date"}</p>
+        <p className="text-on-surface-variant">{f.pris_le ? moment(f.pris_le) : t("Sans date")}</p>
         <div className="flex items-center justify-between gap-2 text-on-surface-variant">
           {f.extraits[0] !== undefined && (
-            <a href={`#/evenements/${evenement}/liens/${f.extraits[0]}`} aria-label={`${relever(f.nb_liens)} : ${f.nom}`} className="py-1 font-medium text-tertiary hover:underline">
+            <a href={`#/evenements/${evenement}/liens/${f.extraits[0]}`} aria-label={t("{nom} : {etat}", { nom: relever(f.nb_liens), etat: f.nom })} className="py-1 font-medium text-tertiary hover:underline">
               {relever(f.nb_liens)}
             </a>
           )}
-          <button onClick={supprimer} aria-label={`Supprimer ${f.nom}`} className="ml-auto rounded px-1 py-1 hover:text-on-surface hover:underline">
-            Supprimer
+          <button onClick={supprimer} aria-label={t("Supprimer {nom}", { nom: f.nom })} className="ml-auto rounded px-1 py-1 hover:text-on-surface hover:underline">
+            {t("Supprimer")}
           </button>
         </div>
       </div>

@@ -5,7 +5,8 @@ import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
-import { compter, nomComplet } from "@/communs/textes";
+import { nomComplet } from "@/communs/textes";
+import { compter, t } from "@/langues";
 import { FormulaireAnecdote } from "./FormulaireAnecdote";
 
 /** L'album d'une personne et ses anecdotes, tous événements confondus. */
@@ -25,7 +26,7 @@ export function PagePersonne({ id }: { id: number }) {
 
   return (
     <main className="mt-6">
-      <LienTexte en="button" onClick={() => history.back()} genre="retour">← Retour</LienTexte>
+      <LienTexte en="button" onClick={() => history.back()} genre="retour">{t("← Retour")}</LienTexte>
       {erreur && <Alerte>{erreur}</Alerte>}
       {personne && (
         <>
@@ -36,8 +37,8 @@ export function PagePersonne({ id }: { id: number }) {
           </p>
 
           <section aria-labelledby="album" className="mt-8">
-            <h3 id="album" className="text-lg titre">Album</h3>
-            {personne.album.length === 0 && <p className="mt-2 text-sm text-on-surface-variant">Rien pour l'instant. Nomme les visages, ou relève une photo.</p>}
+            <h3 id="album" className="text-lg titre">{t("Album")}</h3>
+            {personne.album.length === 0 && <p className="mt-2 text-sm text-on-surface-variant">{t("Rien pour l'instant. Nomme les visages, ou relève une photo.")}</p>}
             <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
               {personne.album.map((f) => (
                 <li key={f.id}>
@@ -50,12 +51,12 @@ export function PagePersonne({ id }: { id: number }) {
           </section>
 
           <section aria-labelledby="siennes" className="mt-8">
-            <h3 id="siennes" className="text-lg titre">Anecdotes</h3>
+            <h3 id="siennes" className="text-lg titre">{t("Anecdotes")}</h3>
             <ul className="mt-3 space-y-2">
               {personne.anecdotes.map((a) => (
                 <Carte en="li" key={a.id}>
                   <p className="whitespace-pre-wrap wrap-anywhere">{a.texte}</p>
-                  <p className="mt-1 text-sm text-on-surface-variant">{a.evenement ?? "Sans événement"}</p>
+                  <p className="mt-1 text-sm text-on-surface-variant">{a.evenement ?? t("Sans événement")}</p>
                 </Carte>
               ))}
             </ul>
@@ -70,7 +71,7 @@ export function PagePersonne({ id }: { id: number }) {
                 }}
               />
             ) : (
-              <Bouton onClick={() => setEcrire(true)} genre="discret" className="mt-2">+ Une anecdote qui ne tient à aucun événement</Bouton>
+              <Bouton onClick={() => setEcrire(true)} genre="discret" className="mt-2">{t("+ Une anecdote qui ne tient à aucun événement")}</Bouton>
             )}
           </section>
         </>

@@ -276,7 +276,7 @@ const MODELES = {
     s.champs.texte && zoneTexte(0.18, ecrire(s.champs.texte, "", 900, 5.6))),
   extrait_video: (s) => corps("bord", zone(photo(s.images[0], { zoom: false })), zoneTexte(0.28, ecrire(s.champs.texte, "", 400, 6.4))),
   diplome: (s) => {
-    const e = el("div", "diplome", petitDessin(s), el("p", "petit", "Décerné à"), el("p", "titre nom", s.champs.pour), el("div", "filet"),
+    const e = el("div", "diplome", petitDessin(s), el("p", "petit", D.mots.decerne), el("p", "titre nom", s.champs.pour), el("div", "filet"),
       zoneTexte(0.34, ecrire(s.champs.texte, "titre", 500, 7.6)));
     if (!s.images[0]) e.insertAdjacentHTML("beforeend", `<svg class="sceau" viewBox="0 0 100 100" aria-hidden="true"><path d="M35 60L26 98l24-13 24 13-9-38z" fill="var(--accent2)"/><path d="${etoile(16, 46, 40)}" fill="var(--accent)"/><circle cx="50" cy="46" r="26" fill="none" stroke="var(--sur-accent)" stroke-width="2.5"/><path d="M39 46l8 8 15-16" fill="none" stroke="var(--sur-accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
     apparaitre(e, 0, { scale: ".95" });
@@ -402,7 +402,7 @@ const suivreVideos = () => scenes.forEach((s, n) => s.videos.forEach((v) => (jou
 function jouer(oui) {
   joue = oui;
   corpsPage.classList.toggle("arretee", !oui);
-  document.getElementById("pause").setAttribute("aria-label", oui ? "Pause" : "Reprendre");
+  document.getElementById("pause").setAttribute("aria-label", oui ? D.mots.pause : D.mots.reprendre);
   if (musique) oui ? musique.play().catch(() => {}) : musique.pause();
   suivreVideos();
   if (oui) {

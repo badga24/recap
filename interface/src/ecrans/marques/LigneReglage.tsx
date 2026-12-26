@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { REGLAGES, type Marque } from "@/api/visuels";
 import { Pastille } from "@/bibliotheque/Pastille";
+import { t } from "@/langues";
 import { choisir } from "./choix";
 
 /** Un nom à gauche, ses choix à droite. Dans une colonne étroite, ils vont dessous. */
@@ -35,7 +36,7 @@ export function LigneReglage({ nom, marque: m, possibles, modifier, etroite, aut
         })}
         {autre?.choix}
       </div>
-      {o?.d_apres ? <p className="mt-1 text-on-surface-variant">D'après « {o.d_apres} »</p> : o?.origine === "deduit" && <p className="mt-1 text-on-surface-variant">Interprété par l'IA</p>}
+      {o?.d_apres ? <p className="mt-1 text-on-surface-variant">{t("D'après « {passage} »", { passage: o.d_apres })}</p> : o?.origine === "deduit" && <p className="mt-1 text-on-surface-variant">{t("Interprété par l'IA")}</p>}
     </Ligne>
   );
 }

@@ -19,6 +19,7 @@ from recap.domaines.analyse import lier, releve
 from recap.domaines.recaps import raconter, recaps
 from recap.domaines.visuels import contrat as contrat_visuel
 from recap.domaines.visuels import visuels
+from recap.socle import langues
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 LOT_MAX = 5
@@ -108,7 +109,7 @@ def _prochaines_taches(x: Acces, a: dict) -> list[dict] | str:
             contenus += _tache(x, s, lot)
     if not contenus:
         return _suite(x, s)
-    return [{"type": "text", "text": lier.CONSIGNES}, *(m for t in contenus for m in _montrer(t, images))]
+    return [{"type": "text", "text": lier.consignes(langues.lire(x.donnees))}, *(m for t in contenus for m in _montrer(t, images))]
 
 
 def _commencees(c: sqlite3.Connection, session: int) -> list[releve.Lot]:
@@ -208,7 +209,7 @@ def _commencer_histoire(x: Acces, a: dict) -> list[dict] | str:
     if isinstance(creation, str):
         return creation
     _, dossier, _ = _dossier(x, s, creation)
-    return [{"type": "text", "text": raconter.consignes(outil=True)}, _texte(dossier.demande)]
+    return [{"type": "text", "text": raconter.consignes(dossier.langue, outil=True)}, _texte(dossier.demande)]
 
 
 def _dossier(x: Acces, s: sqlite3.Row, creation: sqlite3.Row) -> tuple[raconter.Atelier, raconter.Dossier, dict]:

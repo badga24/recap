@@ -3,10 +3,23 @@ import json
 import sqlite3
 
 from recap.communs.erreurs import Introuvable
+from recap.socle.catalogue import lire_ton
+from recap.socle.chemins import ressource
+from recap.socle.langues import FRANCAIS
 
 
 class GuideRefuse(Exception):
     """Le message est montré tel quel au créateur."""
+
+
+def ton(g: sqlite3.Row, langue: str) -> dict:
+    """Un ton livré avec l'app se lit dans la langue demandée : guides/en/humour.md traduit guides/humour.md."""
+    if g["fourni"] and langue != FRANCAIS:
+        for p in ressource("guides").glob("*.md"):
+            if lire_ton(p)[0] == g["nom"] and (traduit := ressource(f"guides/{langue}/{p.name}")).is_file():
+                nom, contenu, _ = lire_ton(traduit)
+                return {**dict(g), "nom": nom, "contenu": contenu}
+    return dict(g)
 
 
 def ajouter(c: sqlite3.Connection, type_: str, nom: str, contenu: str, reglages: dict | None = None) -> int:

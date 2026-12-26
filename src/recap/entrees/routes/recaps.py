@@ -8,7 +8,8 @@ from recap.communs import creations, guides
 from recap.domaines.recaps import recaps
 from recap.domaines.visuels import films
 from recap.entrees.routes.analyse import Modele
-from recap.entrees.routes.commun import Base, Donnees
+from recap.entrees.routes.commun import Base, Donnees, Langue
+from recap.socle.langues import traduire
 
 routes = APIRouter(prefix="/api")
 Texte = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
@@ -46,8 +47,11 @@ def creer(r: FicheRecap, c: Base):
 
 
 @routes.get("/recaps/{id_}")
-def ouvrir(id_: int, c: Base):
-    return recaps.ouvrir(c, id_)
+def ouvrir(id_: int, c: Base, langue: Langue):
+    lu = recaps.ouvrir(c, id_)
+    versions = lambda vues: [{**v, "echec": traduire(v["echec"], langue), "moteur": traduire(v["moteur"], langue)} for v in vues]
+    return {**lu, "histoires": [{**h, "nom": traduire(h["nom"], langue) if h["personne_id"] is None else h["nom"],
+                                 "versions": versions(h["versions"]), "visuels": versions(h["visuels"])} for h in lu["histoires"]]}
 
 
 @routes.put("/recaps/{id_}", status_code=204)
@@ -62,8 +66,8 @@ def supprimer(id_: int, c: Base, donnees: Donnees):
 
 
 @routes.get("/tons")
-def tons(c: Base):
-    return [dict(g) for g in c.execute("SELECT id, nom, contenu, fourni FROM guide WHERE type = 'ton' ORDER BY nom COLLATE NOCASE")]
+def tons(c: Base, langue: Langue):
+    return [guides.ton(g, langue) for g in c.execute("SELECT id, nom, contenu, fourni FROM guide WHERE type = 'ton' ORDER BY nom COLLATE NOCASE")]
 
 
 class Ton(BaseModel):
@@ -94,8 +98,9 @@ def raconter(id_: int, r: Raconter, requete: Request, c: Base, donnees: Donnees)
 
 
 @routes.get("/histoires/{id_}")
-def histoire(id_: int, c: Base):
-    return recaps.lire_histoire(c, id_)
+def histoire(id_: int, c: Base, langue: Langue):
+    lue = recaps.lire_histoire(c, id_, langue)
+    return {**lue, "scenes": [{**s, "signalements": [traduire(x, langue) for x in s["signalements"]]} for s in lue["scenes"]]}
 
 
 @routes.post("/histoires/{id_}/corrections", status_code=201)

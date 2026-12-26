@@ -11,6 +11,7 @@ from recap.communs.erreurs import Introuvable
 from recap.communs.sessions import ATTENDRE, FINI, SUITE, Contexte, SessionRefusee
 from recap.domaines.analyse import lier, visages
 from recap.moteurs import Appel
+from recap.socle import langues
 from recap.socle.base import en_une_fois
 
 # ---- Lancer ----
@@ -126,7 +127,7 @@ def _pas_lier(x: Contexte) -> str:
                 passer(x.c, lot)
                 return SUITE
             image = demande.image_annotee() if x.genre != "local" else None
-            appel = Appel(lier.CONSIGNES, demande.json, demande.schema, (image,) if image else (), contexte=demande)
+            appel = Appel(lier.consignes(langues.lire(x.donnees)), demande.json, demande.schema, (image,) if image else (), contexte=demande)
             acceptes, refus = x.demander(appel, lambda r: lier.verifier(x.c, demande, r))
             lier.enregistrer(x.c, x.session["id"], lot.taches, demande, acceptes, refus)
     except ReponseRefusee as e:

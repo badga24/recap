@@ -6,12 +6,13 @@ import pytest
 
 # Chaque couche, et celles qu'elle peut utiliser en plus d'elle-même.
 INTERFACE = {
-    "vitrine": {"communs", "api", "bibliotheque"},
-    "app": {"ecrans", "communs", "api", "bibliotheque"},
-    "ecrans": {"communs", "api", "bibliotheque"},
-    "communs": {"api", "bibliotheque"},
-    "api": set(),
-    "bibliotheque": set(),
+    "vitrine": {"communs", "api", "bibliotheque", "langues"},
+    "app": {"ecrans", "communs", "api", "bibliotheque", "langues"},
+    "ecrans": {"communs", "api", "bibliotheque", "langues"},
+    "communs": {"api", "bibliotheque", "langues"},
+    "api": {"langues"},
+    "bibliotheque": {"langues"},
+    "langues": set(),
 }
 SRC = Path(__file__).resolve().parents[1] / "interface/src"
 _IMPORT = re.compile(r"""(?:\bfrom|\bimport)\s*\(?\s*["']([^"']+)["']""")

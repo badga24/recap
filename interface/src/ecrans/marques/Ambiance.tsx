@@ -5,6 +5,7 @@ import { Carte } from "@/bibliotheque/Carte";
 import { Zone } from "@/bibliotheque/Champs";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { ChoixModele } from "@/communs/ChoixModele";
+import { phrase, t } from "@/langues";
 import { Remplace, type Remplacement } from "./Remplace";
 
 type Props = {
@@ -26,22 +27,22 @@ export function Ambiance({ texte, ecrire, moteurs, demander, enCours, refus, que
   return (
     <Carte>
       <label className="block titre">
-        Ou décris l'ambiance avec tes mots
-        <Zone value={texte} rows={4} maxLength={3000} onChange={(e) => ecrire(e.target.value)} placeholder="Chaleureux, un peu rétro, des formes rondes. Que ça bouge, mais sans donner le tournis." className="font-sans font-normal" />
+        {t("Ou décris l'ambiance avec tes mots")}
+        <Zone value={texte} rows={4} maxLength={3000} onChange={(e) => ecrire(e.target.value)} placeholder={t("Chaleureux, un peu rétro, des formes rondes. Que ça bouge, mais sans donner le tournis.")} className="font-sans font-normal" />
       </label>
       {moteurs.some((m) => m.pret) ? (
         <div className="mt-3 flex flex-wrap items-end gap-3">
-          <div className="min-w-48 flex-1"><ChoixModele nom="IA qui choisit le style" sans="Choisis une IA" moteurs={moteurs} valeur={moteur} changer={setMoteur} /></div>
-          <Bouton type="button" disabled={!possible} onClick={() => demander(moteur)} genre="cadre">{enCours ? "Un instant…" : "Demander à l'IA"}</Bouton>
+          <div className="min-w-48 flex-1"><ChoixModele nom={t("IA qui choisit le style")} sans={t("Choisis une IA")} moteurs={moteurs} valeur={moteur} changer={setMoteur} /></div>
+          <Bouton type="button" disabled={!possible} onClick={() => demander(moteur)} genre="cadre">{enCours ? t("Un instant…") : t("Demander à l'IA")}</Bouton>
         </div>
       ) : (
-        <p className="mt-2 text-sm text-on-surface-variant"><LienTexte href="#/reglages/ia">Relie une IA</LienTexte> pour qu'elle en tire un style. Sans elle, choisis-le plus bas.</p>
+        <p className="mt-2 text-sm text-on-surface-variant">{phrase("<a>Relie une IA</a> pour qu'elle en tire un style. Sans elle, choisis-le plus bas.", { a: (x) => <LienTexte href="#/reglages/ia">{x}</LienTexte> })}</p>
       )}
       {refus && <p role="alert" className="mt-2 text-sm text-error wrap-anywhere">{refus}</p>}
       <Remplace remplacement={remplacement} annuler={annuler} toutRevoir={possible ? () => demander(moteur, true) : undefined} />
       {questions.length > 0 && (
         <div className="mt-3 text-sm">
-          <p>Pour un style plus juste, réponds dans ton texte :</p>
+          <p>{t("Pour un style plus juste, réponds dans ton texte :")}</p>
           <ul className="list-disc pl-5">{questions.map((q) => <li key={q}>{q}</li>)}</ul>
         </div>
       )}

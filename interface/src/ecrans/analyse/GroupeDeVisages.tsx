@@ -5,7 +5,8 @@ import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Etiquette, Liste } from "@/bibliotheque/Champs";
-import { compter, nomComplet } from "@/communs/textes";
+import { nomComplet } from "@/communs/textes";
+import { compter, t } from "@/langues";
 
 type Props = { evenement: number; groupe: GroupeVisages; autres: GroupeVisages[]; participants: Personne[]; personnes: Personne[]; apres: () => Promise<void> };
 
@@ -30,7 +31,7 @@ export function GroupeDeVisages({ evenement, groupe: g, autres, participants, pe
   const creer = (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
     const prenom = String(new FormData(evt.currentTarget).get("prenom") ?? "").trim();
-    if (!prenom) return setMessage("Écris un prénom.");
+    if (!prenom) return setMessage(t("Écris un prénom."));
     void faire(async () => {
       const { id } = await api.creerParticipant(evenement, { prenom, nom: null, accord: null, surnoms: [] });
       await travail.nommer(g.id, id);
@@ -41,12 +42,12 @@ export function GroupeDeVisages({ evenement, groupe: g, autres, participants, pe
   return (
     <Carte en="li">
       <p className="font-medium">
-        {nom ?? (g.ignoree ? "Ignoré" : "Qui est-ce ?")}
+        {nom ?? (g.ignoree ? t("Ignoré") : t("Qui est-ce ?"))}
         <span className="ml-2 text-sm font-normal text-on-surface-variant">{compter(g.nb_fichiers, "fichier")}</span>
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         {g.visages.slice(0, tous ? undefined : PREMIERS).map((v, n) => (
-          <button key={v.id} onClick={() => basculer(v.id)} aria-pressed={choisis.includes(v.id)} aria-label={`Visage ${n + 1}`} className={`overflow-hidden rounded-lg border-2 ${choisis.includes(v.id) ? "border-primary" : "border-transparent"}`}>
+          <button key={v.id} onClick={() => basculer(v.id)} aria-pressed={choisis.includes(v.id)} aria-label={t("Visage {n}", { n: n + 1 })} className={`overflow-hidden rounded-lg border-2 ${choisis.includes(v.id) ? "border-primary" : "border-transparent"}`}>
             <img src={adresseVisage(v.id)} alt="" loading="lazy" className="size-16 bg-surface-container object-cover" />
           </button>
         ))}
@@ -57,37 +58,37 @@ export function GroupeDeVisages({ evenement, groupe: g, autres, participants, pe
         {choisis.length > 0 ? (
           <>
             <Bouton disabled={enCours || choisis.length === g.visages.length} onClick={() => faire(() => travail.separer(choisis))} genre="cadre">
-              Séparer : ce n'est pas la même personne
+              {t("Séparer : ce n'est pas la même personne")}
             </Bouton>
-            <Bouton onClick={() => setChoisis([])} genre="discret">Annuler</Bouton>
+            <Bouton onClick={() => setChoisis([])} genre="discret">{t("Annuler")}</Bouton>
           </>
         ) : g.ignoree ? (
-          <Bouton disabled={enCours} onClick={() => faire(() => travail.ignorer(g.id, false))} genre="cadre">Ne plus ignorer</Bouton>
+          <Bouton disabled={enCours} onClick={() => faire(() => travail.ignorer(g.id, false))} genre="cadre">{t("Ne plus ignorer")}</Bouton>
         ) : (
           <>
             {g.supposition !== null && (
-              <Bouton disabled={enCours} onClick={() => faire(() => travail.nommer(g.id, g.supposition))}>C'est {connus.get(g.supposition)}</Bouton>
+              <Bouton disabled={enCours} onClick={() => faire(() => travail.nommer(g.id, g.supposition))}>{t("C'est {nom}", { nom: connus.get(g.supposition) ?? "" })}</Bouton>
             )}
-            <Liste genre="petite" aria-label="Nom de cette personne" value={g.personne_id ?? ""} disabled={enCours} onChange={(e) => choisir(e.target.value)}>
-              <option value="">{nom ? "Retirer le nom" : "Choisir un nom…"}</option>
-              <option value="nouvelle">Quelqu'un de nouveau…</option>
-              {participants.length> 0 && <optgroup label="Dans cet événement">{participants.map((p) => <option key={p.id} value={p.id}>{nomComplet(p)}</option>)}</optgroup>}
-              {ailleurs.length> 0 && <optgroup label="Déjà dans Recap">{ailleurs.map((p) => <option key={p.id} value={p.id}>{nomComplet(p)}</option>)}</optgroup>}
+            <Liste genre="petite" aria-label={t("Nom de cette personne")} value={g.personne_id ?? ""} disabled={enCours} onChange={(e) => choisir(e.target.value)}>
+              <option value="">{nom ? t("Retirer le nom") : t("Choisir un nom…")}</option>
+              <option value="nouvelle">{t("Quelqu'un de nouveau…")}</option>
+              {participants.length> 0 && <optgroup label={t("Dans cet événement")}>{participants.map((p) => <option key={p.id} value={p.id}>{nomComplet(p)}</option>)}</optgroup>}
+              {ailleurs.length> 0 && <optgroup label={t("Déjà dans Recap")}>{ailleurs.map((p) => <option key={p.id} value={p.id}>{nomComplet(p)}</option>)}</optgroup>}
             </Liste>
             {!nom && autres.length > 0 && (
-              <Liste genre="petite" aria-label="Réunir avec un autre groupe" value="" disabled={enCours} onChange={(e) => faire(() => travail.fusionner(Number(e.target.value), g.id))}>
-                <option value="" disabled>Réunir avec…</option>
-                {autres.map((o, n) => <option key={o.id} value={o.id}>{o.personne_id ? connus.get(o.personne_id) : `Groupe sans nom ${n + 1} (${compter(o.nb_fichiers, "fichier")})`}</option>)}
+              <Liste genre="petite" aria-label={t("Réunir avec un autre groupe")} value="" disabled={enCours} onChange={(e) => faire(() => travail.fusionner(Number(e.target.value), g.id))}>
+                <option value="" disabled>{t("Réunir avec…")}</option>
+                {autres.map((o, n) => <option key={o.id} value={o.id}>{o.personne_id ? connus.get(o.personne_id) : t("Groupe sans nom {n} ({fichiers})", { n: n + 1, fichiers: compter(o.nb_fichiers, "fichier") })}</option>)}
               </Liste>
             )}
-            {!nom && <Bouton disabled={enCours} onClick={() => faire(() => travail.ignorer(g.id, true))} genre="discret">Ignorer cet inconnu</Bouton>}
+            {!nom && <Bouton disabled={enCours} onClick={() => faire(() => travail.ignorer(g.id, true))} genre="discret">{t("Ignorer cet inconnu")}</Bouton>}
           </>
         )}
       </div>
       {nouvelle && (
         <form onSubmit={creer} className="mt-3 flex items-end gap-2">
-          <Etiquette className="grow">Prénom<input name="prenom" autoFocus maxLength={60} autoComplete="off" className="mt-1 w-full rounded-lg border border-outline bg-surface px-4 py-2" /></Etiquette>
-          <Bouton disabled={enCours}>Ajouter</Bouton>
+          <Etiquette className="grow">{t("Prénom")}<input name="prenom" autoFocus maxLength={60} autoComplete="off" className="mt-1 w-full rounded-lg border border-outline bg-surface px-4 py-2" /></Etiquette>
+          <Bouton disabled={enCours}>{t("Ajouter")}</Bouton>
         </form>
       )}
       <p role="status" className="text-sm text-error">{message}</p>

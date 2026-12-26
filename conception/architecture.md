@@ -83,7 +83,8 @@ donnees/
 ├── films/                    vidéos des visuels
 ├── musiques/                 morceaux ajoutés
 ├── modeles/                  modèles installés
-└── adresse.json              l'adresse en ligne à soi, s'il y en a une
+├── adresse.json              l'adresse en ligne à soi, s'il y en a une
+└── langue.json               la langue choisie dans les réglages
 ```
 - Les clés d'API vont dans le trousseau du système, jamais dans la base
 - Supprimer un événement supprime aussi ses fichiers. L'app montre avant ce qui sera perdu, dont les histoires qui en dépendent

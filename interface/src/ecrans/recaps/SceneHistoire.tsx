@@ -2,6 +2,7 @@ import { adresseImage } from "@/api/evenements";
 import type { Scene } from "@/api/recaps";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
+import { t } from "@/langues";
 
 export function SceneHistoire({ rang, scene: s, refaire }: { rang: number; scene: Scene; refaire?: () => void }) {
   return (
@@ -15,15 +16,15 @@ export function SceneHistoire({ rang, scene: s, refaire }: { rang: number; scene
       )}
       {s.signalements.length > 0 && (
         <ul className="mt-3 space-y-1 rounded-lg bg-warning-container p-3 text-sm text-on-warning-container">
-          {s.signalements.map((r) => <li key={r} className="wrap-anywhere">À vérifier : {r}</li>)}
+          {s.signalements.map((r) => <li key={r} className="wrap-anywhere">{t("À vérifier : {remarque}", { remarque: r })}</li>)}
         </ul>
       )}
       <div className="mt-2 flex items-start justify-between gap-2">
         <details className="text-sm text-on-surface-variant">
-          <summary className="cursor-pointer py-2">D'où ça vient</summary>
+          <summary className="cursor-pointer py-2">{t("D'où ça vient")}</summary>
           <ul className="list-disc space-y-1 pl-5">{s.sources.map((x) => <li key={x} className="wrap-anywhere">{x}</li>)}</ul>
         </details>
-        {refaire && <Bouton onClick={refaire} genre="discret" className="shrink-0">Refaire</Bouton>}
+        {refaire && <Bouton onClick={refaire} genre="discret" className="shrink-0">{t("Refaire")}</Bouton>}
       </div>
     </Carte>
   );

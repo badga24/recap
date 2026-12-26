@@ -3,6 +3,7 @@ import { api } from "@/api/evenements";
 import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
+import { t } from "@/langues";
 import { CarteEvenement } from "./CarteEvenement";
 import { NouvelEvenement } from "./NouvelEvenement";
 import { lireOptions, Options } from "./Options";
@@ -29,9 +30,9 @@ export function Accueil() {
           <Options options={options.donnees ?? []} />
           <section aria-labelledby="evenements">
             <div className="flex min-h-10 items-center justify-between gap-3">
-              <h2 id="evenements" className="text-2xl titre">Tes événements</h2>
+              <h2 id="evenements" className="text-2xl titre">{t("Tes événements")}</h2>
               {evenements.length > MONTRES && (
-                <Bouton onClick={() => setTous(!tous)} aria-expanded={tous} genre="discret">{tous ? "Voir moins" : `Voir les ${evenements.length}`}</Bouton>
+                <Bouton onClick={() => setTous(!tous)} aria-expanded={tous} genre="discret">{tous ? t("Voir moins") : t("Voir les {n}", { n: evenements.length })}</Bouton>
               )}
             </div>
             <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

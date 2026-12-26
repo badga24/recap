@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { classes } from "@/bibliotheque/en";
+import { t } from "@/langues";
 
 /** Les sections, dans l'ordre de l'écran. Leur identifiant est dans l'adresse (#/reglages/tons) : un autre écran peut donc y mener. */
 export const SECTIONS = {
-  ia: "Relier ton IA",
-  signature: "Ta signature",
-  tons: "Tons",
-  modeles: "Reconnaître les visages",
+  ia: t("Relier ton IA"),
+  signature: t("Ta signature"),
+  tons: t("Tons"),
+  modeles: t("Reconnaître les visages"),
+  langue: t("Langue"),
 };
 
 /** Amène à une section, et y place la lecture au clavier. */
@@ -32,7 +34,7 @@ export function MenuReglages() {
   }, []);
 
   return (
-    <nav aria-label="Réglages" className="self-start md:sticky md:top-6">
+    <nav aria-label={t("Réglages")} className="self-start md:sticky md:top-6">
       <ul className="flex flex-wrap gap-1 md:flex-col">
         {Object.entries(SECTIONS).map(([section, titre]) => (
           <li key={section}>
@@ -49,7 +51,7 @@ export function MenuReglages() {
         ))}
         {/* Une page à lire, pas une section : elle a son propre écran. */}
         <li className="md:mt-2 md:border-t md:border-outline-variant md:pt-2">
-          <a href="#/confidentialite" className="block rounded-full px-4 py-2 text-sm text-on-surface-variant hover:bg-on-surface/8">Tes données et les IA →</a>
+          <a href="#/confidentialite" className="block rounded-full px-4 py-2 text-sm text-on-surface-variant hover:bg-on-surface/8">{t("Tes données et les IA →")}</a>
         </li>
       </ul>
     </nav>

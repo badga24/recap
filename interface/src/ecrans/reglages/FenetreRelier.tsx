@@ -4,6 +4,7 @@ import { Fenetre } from "@/bibliotheque/Fenetre";
 import { IconeBulle, IconeCle, IconeEtincelle, IconeLien, IconeOrdinateur, IconePlus } from "@/bibliotheque/Icones";
 import { Tuile } from "@/bibliotheque/Tuile";
 import { AdresseEnLigne } from "@/communs/AdresseEnLigne";
+import { t } from "@/langues";
 import { FormulaireAcces, ModeAcces, type AccesCree } from "./AccesMCP";
 import { FormulaireService, type Service } from "./FormulaireService";
 
@@ -16,33 +17,33 @@ export type Voie = "app" | "cle" | "lien";
 /** Les façons de relier une IA, et ce qu'on peut relier par chacune. */
 export const VOIES: Record<Voie, Facon> = {
   app: {
-    titre: "Une app sur cet ordinateur",
-    detail: "Ollama, LM Studio…",
+    titre: t("Une app sur cet ordinateur"),
+    detail: t("Ollama, LM Studio…"),
     Icone: IconeOrdinateur,
-    explication: "Claude Code et Codex se relient tout seuls dès qu'ils sont installés et connectés à ton compte.",
+    explication: t("Claude Code et Codex se relient tout seuls dès qu'ils sont installés et connectés à ton compte."),
     choix: [
       { id: "ollama", titre: "Ollama", Icone: IconeOrdinateur },
       { id: "lmstudio", titre: "LM Studio", Icone: IconeOrdinateur },
-      { id: "acces", titre: "Une autre app (MCP)", detail: "Elle travaille dans ta propre conversation", Icone: IconeBulle },
+      { id: "acces", titre: t("Une autre app (MCP)"), detail: t("Elle travaille dans ta propre conversation"), Icone: IconeBulle },
     ],
   },
   cle: {
-    titre: "Une clé",
-    detail: "Claude, OpenAI, Mistral ou un autre service",
+    titre: t("Une clé"),
+    detail: t("Claude, OpenAI, Mistral ou un autre service"),
     Icone: IconeCle,
-    explication: "La clé vient de ton compte chez le service. Elle est gardée dans le trousseau du système, jamais avec tes données.",
+    explication: t("La clé vient de ton compte chez le service. Elle est gardée dans le trousseau du système, jamais avec tes données."),
     choix: [
       { id: "claude", titre: "Claude", Icone: IconeEtincelle },
       { id: "openai", titre: "OpenAI", Icone: IconeEtincelle },
       { id: "mistral", titre: "Mistral", Icone: IconeEtincelle },
-      { id: "autre", titre: "Un autre service", detail: "Compatible avec celui d'OpenAI", Icone: IconePlus },
+      { id: "autre", titre: t("Un autre service"), detail: t("Compatible avec celui d'OpenAI"), Icone: IconePlus },
     ],
   },
   lien: {
-    titre: "Un lien en ligne",
-    detail: "Pour ChatGPT ou une autre IA en ligne",
+    titre: t("Un lien en ligne"),
+    detail: t("Pour ChatGPT ou une autre IA en ligne"),
     Icone: IconeLien,
-    explication: "Tu donnes un lien à ton IA. Elle vient chercher le travail et le rend, dans ta propre conversation.",
+    explication: t("Tu donnes un lien à ton IA. Elle vient chercher le travail et le rend, dans ta propre conversation."),
     choix: [],
   },
 };
@@ -67,9 +68,9 @@ export function FenetreRelier({ etape, aller, accueil, recharger, cree }: Props)
 
   if ("acces" in etape) {
     return (
-      <Fenetre large titre={`${etape.acces.nom} : à faire maintenant`} fermer={fermer}>
+      <Fenetre large titre={t("{nom} : à faire maintenant", { nom: etape.acces.nom })} fermer={fermer}>
         <ModeAcces acces={etape.acces} />
-        <div className="mt-6 flex justify-end"><Bouton onClick={fermer}>C'est fait</Bouton></div>
+        <div className="mt-6 flex justify-end"><Bouton onClick={fermer}>{t("C'est fait")}</Bouton></div>
       </Fenetre>
     );
   }

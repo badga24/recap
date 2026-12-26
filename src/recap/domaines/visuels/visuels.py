@@ -13,6 +13,7 @@ from recap.communs.sessions import SUITE, Contexte, SessionRefusee
 from recap.domaines.visuels import contrat, marques, musiques, page
 from recap.domaines.visuels.mise_en_scene import MODELES, mettre_en_scene, permises, repartir
 from recap.moteurs import Appel
+from recap.socle import langues
 from recap.socle.base import en_une_fois
 
 
@@ -97,17 +98,20 @@ def en_page(c: sqlite3.Connection, donnees: Path, id_: int, export: bool = False
     if not v["contenu"]:
         raise Introuvable("Ce visuel n'est pas encore prêt.")
     noms = prenoms(c)
-    titre, pour = _titre_et_destinataire(c, v)
-    return page.assembler(c, donnees, json.loads(v["contenu"]), noms, pour, titre, export), f"{titre} - {pour}"
+    titre, pour, langue = _titre_destinataire_et_langue(c, v)
+    return page.assembler(c, donnees, json.loads(v["contenu"]), noms, pour, titre, langue, export), f"{titre} - {pour}"
 
 
-def _titre_et_destinataire(c: sqlite3.Connection, v: sqlite3.Row) -> tuple[str, str]:
+def _titre_destinataire_et_langue(c: sqlite3.Connection, v: sqlite3.Row) -> tuple[str, str, str]:
+    """La page est dans la langue de son histoire, pas dans celle de l'app."""
     titre = c.execute("SELECT titre FROM recap WHERE id = ?", (v["recap_id"],)).fetchone()["titre"]
-    return titre, "Tout le groupe" if v["personne_id"] is None else prenoms(c).get(v["personne_id"], "")
+    histoire = json.loads(creations.lire(c, json.loads(v["contenu"])["histoire"])["contenu"])
+    langue = histoire.get("langue", langues.FRANCAIS)
+    return titre, langues.dire("Tout le groupe", langue) if v["personne_id"] is None else prenoms(c).get(v["personne_id"], ""), langue
 
 
 def nom_de(c: sqlite3.Connection, id_: int) -> str:
-    return " - ".join(_titre_et_destinataire(c, creations.lire(c, id_, VISUEL)))
+    return " - ".join(_titre_destinataire_et_langue(c, creations.lire(c, id_, VISUEL))[:2])
 
 
 def musique_de(c: sqlite3.Connection, id_: int) -> str | None:
@@ -216,7 +220,7 @@ def deduire_marque(c: sqlite3.Connection, donnees: Path, texte: str, couleurs: l
         raise SessionRefusee("Pour déduire une marque, choisis un modèle que l'app peut appeler elle-même.")
     demande = marques.demande(Masque(c).cacher(texte), couleurs, verrouilles)
     try:
-        reponse, exact = moteurs.ouvrir(m, modele, donnees).repondre(Appel(marques.CONSIGNES, demande, marques.SCHEMA))
+        reponse, exact = moteurs.ouvrir(m, modele, donnees).repondre(Appel(marques.consignes(langues.lire(donnees)), demande, marques.SCHEMA))
         rendu = marques.verifier(demande, reponse)
     except ReponseRefusee as e:
         raise SessionRefusee("Le modèle n'a pas respecté le format. Réessaie, ou choisis-en un autre.") from e

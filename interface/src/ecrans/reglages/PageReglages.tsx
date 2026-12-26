@@ -8,6 +8,8 @@ import { studio } from "@/api/visuels";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Carte } from "@/bibliotheque/Carte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
+import { t } from "@/langues";
+import { ChoixLangue } from "./ChoixLangue";
 import { LigneMoteur } from "./LigneMoteur";
 import { allerA, MenuReglages } from "./MenuReglages";
 import { RelierIA } from "./RelierIA";
@@ -37,8 +39,8 @@ export function PageReglages({ section }: { section?: string }) {
 
   return (
     <main className="mt-6">
-      <LienTexte href="#/" genre="retour">← Accueil</LienTexte>
-      <h2 className="mt-4 text-2xl titre">Réglages</h2>
+      <LienTexte href="#/" genre="retour">{t("← Accueil")}</LienTexte>
+      <h2 className="mt-4 text-2xl titre">{t("Réglages")}</h2>
       {pret && (
         <div className="mt-6 grid gap-8 md:grid-cols-[13rem_1fr] md:gap-12">
           <MenuReglages />
@@ -48,13 +50,13 @@ export function PageReglages({ section }: { section?: string }) {
             <Tons suivi={tons} />
             <Section
               id="modeles"
-              explication="Pour savoir qui est sur chaque photo, sans rien envoyer."
-              aide="Chaque modèle se télécharge une fois, puis travaille sur ton ordinateur, même sans connexion. « Visages » trouve et reconnaît les personnes ; les deux MediaPipe notent les expressions et les postures. « Essayer » mesure le temps réel sur trois de tes photos."
+              explication={t("Pour savoir qui est sur chaque photo, sans rien envoyer.")}
+              aide={t("Chaque modèle se télécharge une fois, puis travaille sur ton ordinateur, même sans connexion. « Visages » trouve et reconnaît les personnes ; les deux MediaPipe notent les expressions et les postures. « Essayer » mesure le temps réel sur trois de tes photos.")}
             >
               <Alerte reessayer={machine.recharger}>{machine.erreur}</Alerte>
               {a && (
                 <Carte en="p" className="mt-3 text-sm">
-                  {a.systeme} · {a.coeurs} cœurs · {a.memoire_go} Go de mémoire · {a.disque_libre_go} Go libres
+                  {t("{systeme} · {coeurs} cœurs · {memoire} Go de mémoire · {libres} Go libres", { systeme: a.systeme, coeurs: a.coeurs, memoire: a.memoire_go, libres: a.disque_libre_go })}
                   {a.carte_graphique && ` · ${a.carte_graphique}`}
                 </Carte>
               )}
@@ -63,6 +65,7 @@ export function PageReglages({ section }: { section?: string }) {
                   .map((m) => <LigneMoteur key={m.id} moteur={m} evenements={machine.donnees!.evenements} apres={machine.recharger} />)}
               </ul>
             </Section>
+            <ChoixLangue />
           </div>
         </div>
       )}

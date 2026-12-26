@@ -13,8 +13,9 @@ from pydantic import BaseModel, StringConstraints, model_validator
 from recap.communs.extraits import chemin_image
 from recap.domaines.evenements import groupe, liens, matiere
 from recap.domaines.visuels import films
-from recap.entrees.routes.commun import Base, Donnees
+from recap.entrees.routes.commun import Base, Donnees, Langue
 from recap.socle import images
+from recap.socle.langues import traduire
 
 routes = APIRouter(prefix="/api")
 GARDER = {"Cache-Control": "private, max-age=31536000, immutable"}
@@ -184,8 +185,9 @@ def supprimer_anecdote(id_: int, c: Base):
 # ---- Liens relevés à la main ----
 
 @routes.get("/familles")
-def familles(c: Base):
-    return liens.catalogue(c)
+def familles(c: Base, langue: Langue):
+    return [{**f, "nom": traduire(f["nom"], langue), "types": [{**t, "libelle": traduire(t["libelle"], langue)} for t in f["types"]]}
+            for f in liens.catalogue(c)]
 
 
 @routes.get("/evenements/{id_}/extraits")

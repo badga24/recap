@@ -4,6 +4,7 @@ import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Case, Etiquette, Saisie } from "@/bibliotheque/Champs";
+import { t } from "@/langues";
 
 type Props = {
   evenements: Pick<Evenement, "id" | "nom">[];
@@ -20,16 +21,16 @@ export function FormulaireRecap({ evenements, depart, valider, annuler }: Props)
   const envoyer = (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
     const titre = String(new FormData(evt.currentTarget).get("titre") ?? "").trim();
-    if (!titre) return setMessage("Donne un titre au récap.");
-    if (choisis.length === 0) return setMessage("Choisis au moins un événement.");
+    if (!titre) return setMessage(t("Donne un titre au récap."));
+    if (choisis.length === 0) return setMessage(t("Choisis au moins un événement."));
     void agir(() => valider({ titre, evenements: choisis }));
   };
 
   return (
     <Carte en="form" onSubmit={envoyer} noValidate className="mt-3">
-      <Etiquette>Titre<Saisie name="titre" defaultValue={depart?.titre} autoFocus maxLength={120} placeholder="Notre année 2026" /></Etiquette>
+      <Etiquette>{t("Titre")}<Saisie name="titre" defaultValue={depart?.titre} autoFocus maxLength={120} placeholder={t("Notre année 2026")} /></Etiquette>
       <fieldset className="mt-3">
-        <legend className="text-sm">Événements racontés</legend>
+        <legend className="text-sm">{t("Événements racontés")}</legend>
         <div className="mt-1 max-h-60 overflow-y-auto">
           {evenements.map((e) => (
             <Case key={e.id} className="py-1" checked={choisis.includes(e.id)} onChange={() => setChoisis(choisis.includes(e.id) ? choisis.filter((x) => x !== e.id) : [...choisis, e.id])}><span className="wrap-anywhere">{e.nom}</span></Case>
@@ -37,8 +38,8 @@ export function FormulaireRecap({ evenements, depart, valider, annuler }: Props)
         </div>
       </fieldset>
       <div className="mt-3 flex items-center gap-2">
-        <Bouton disabled={enCours}>Enregistrer</Bouton>
-        <Bouton type="button" onClick={annuler} genre="discret">Annuler</Bouton>
+        <Bouton disabled={enCours}>{t("Enregistrer")}</Bouton>
+        <Bouton type="button" onClick={annuler} genre="discret">{t("Annuler")}</Bouton>
         <p role="status" className="text-sm text-error">{message}</p>
       </div>
     </Carte>

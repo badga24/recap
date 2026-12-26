@@ -7,7 +7,7 @@ Accueil ─► Événement ─► Analyse ─► Personnes ─► Relecture ─�
    │           │                                               │
    │           └── fichiers, anecdotes                         └── histoire, visuel
    └── Signature
-Réglages : IA reliées, signature, tons, reconnaissance des visages ─► Tes données et les IA
+Réglages : IA reliées, signature, tons, reconnaissance des visages, langue ─► Tes données et les IA
 ```
 
 ## 1. Accueil

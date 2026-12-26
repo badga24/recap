@@ -9,8 +9,8 @@ import { moment } from "@/communs/textes";
 
 export type AccesCree = { nom: string; enLigne: boolean } & Acces;
 
-/** Une IA qui vient chercher le travail elle-même. */
-export function LigneAcces({ connexion: x, apres }: { connexion: Connexion; apres: () => Promise<void> }) {
+/** Une IA qui vient chercher le travail elle-même. « revoir » : tant que son code est encore connu. */
+export function LigneAcces({ connexion: x, apres, revoir }: { connexion: Connexion; apres: () => Promise<void>; revoir?: () => void }) {
   const { message, enCours, agir } = useAction();
   const couper = () => confirm(`Couper l'accès de ${x.nom} ? Ce qu'elle a déjà fait est gardé.`) && void agir(async () => {
     await portes.couper(x.id);
@@ -27,7 +27,10 @@ export function LigneAcces({ connexion: x, apres }: { connexion: Connexion; apre
             {x.vue_le ? ` · dernière activité : ${moment(`${x.vue_le}Z`)}` : " · pas encore utilisée"}
           </p>
         </div>
-        <Bouton disabled={enCours} onClick={couper} genre="discret">Couper</Bouton>
+        <div className="flex items-center gap-1">
+          {revoir && <Bouton onClick={revoir} aria-haspopup="dialog" genre="cadre">Comment faire</Bouton>}
+          <Bouton disabled={enCours} onClick={couper} genre="discret">Couper</Bouton>
+        </div>
       </div>
       <p role="status" className="text-sm text-error">{message}</p>
     </Carte>
@@ -49,7 +52,7 @@ export function FormulaireAcces({ accueil: a, enLigne, apres }: { accueil: Accue
     });
   };
   return (
-    <Carte en="form" onSubmit={relier} className="space-y-3">
+    <form onSubmit={relier} className="space-y-3">
       <p className="text-sm text-on-surface-variant">
         Elle ne voit que les sessions que tu lui confies.
         {!enLigne && " Elle vient chercher le travail et le rend, dans ta propre conversation."}
@@ -73,16 +76,15 @@ export function FormulaireAcces({ accueil: a, enLigne, apres }: { accueil: Accue
       </label>
       <Bouton disabled={enCours}>{enLigne ? "Créer le lien" : "Créer l'accès"}</Bouton>
       <p role="status" className="text-sm text-error">{message}</p>
-    </Carte>
+    </form>
   );
 }
 
-/** Montré une seule fois : l'app ne garde pas le code de l'accès. */
+/** Ce qu'il reste à faire dans l'IA. L'app ne garde pas le code de l'accès : il n'est donné qu'à sa création. */
 export function ModeAcces({ acces: a }: { acces: AccesCree }) {
   return (
-    <div className="mt-3 rounded-xl border border-primary bg-surface p-5">
-      <p className="font-medium">{a.nom} : à faire maintenant</p>
-      <p className="mt-1 text-sm text-on-surface-variant">Garde cette adresse pour toi : elle contient le code de l'accès, et ne sera plus montrée.</p>
+    <>
+      <p className="mt-3 text-sm text-on-surface-variant">Garde cette adresse pour toi : elle contient le code de l'accès, et ne pourra plus être relue une fois cette page quittée.</p>
       {a.enLigne
         ? <Copier nom="Lien à donner dans les réglages de ton IA (connecteurs, serveur MCP)" texte={a.adresse} />
         : (
@@ -94,6 +96,6 @@ export function ModeAcces({ acces: a }: { acces: AccesCree }) {
           </>
         )}
       <p className="mt-3 text-sm">Ensuite, choisis « {a.nom} » comme modèle pour une analyse ou une histoire. L'app te donnera la phrase à lui dire.</p>
-    </div>
+    </>
   );
 }

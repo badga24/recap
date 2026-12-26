@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import { travail } from "@/api/analyse";
 import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
-import { Carte } from "@/bibliotheque/Carte";
 import { Case, Etiquette, Saisie } from "@/bibliotheque/Champs";
 
 /** Des réglages de départ. L'adresse et le modèle restent modifiables. */
@@ -41,7 +40,7 @@ export function FormulaireService({ service, apres }: { service: Service; apres:
   };
 
   return (
-    <Carte en="form" onSubmit={ajouter} className="space-y-3">
+    <form onSubmit={ajouter} className="space-y-3">
       {!depart.cle && <p className="text-sm text-on-surface-variant">Ouvre d'abord {depart.nom}, avec un modèle déjà téléchargé. Rien ne sort de chez toi.</p>}
       <Etiquette>Nom<Saisie name="nom" required defaultValue={depart.nom} maxLength={60} /></Etiquette>
       {depart.protocole === "openai" && <Etiquette>Adresse<Saisie name="adresse" required type="url" defaultValue={depart.adresse} /></Etiquette>}
@@ -54,6 +53,6 @@ export function FormulaireService({ service, apres }: { service: Service; apres:
       <Case className="text-sm" name="images" defaultChecked>Ce modèle sait regarder des images</Case>
       <Bouton disabled={enCours}>Relier</Bouton>
       <p role="status" className="text-sm text-error">{message}</p>
-    </Carte>
+    </form>
   );
 }

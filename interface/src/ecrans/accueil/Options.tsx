@@ -2,6 +2,7 @@ import { travail } from "@/api/analyse";
 import { recits } from "@/api/recaps";
 import { studio } from "@/api/visuels";
 import { IconeBulle, IconeEtincelle, IconePlume, IconeVisage } from "@/bibliotheque/Icones";
+import { Tuile } from "@/bibliotheque/Tuile";
 
 const OPTIONS = [
   { section: "ia", Icone: IconeEtincelle, titre: "Relier ton IA", pourquoi: "Elle écrit les histoires" },
@@ -26,13 +27,7 @@ export function Options({ options }: { options: Awaited<ReturnType<typeof lireOp
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
         {options.map(({ section, Icone, titre, pourquoi }) => (
           <li key={section}>
-            <a href={`#/reglages/${section}`} className="flex h-full items-center gap-3 rounded-xl border border-outline-variant bg-surface px-4 py-3 hover:border-primary">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-container text-on-primary-container"><Icone className="size-5" /></span>
-              <span className="min-w-0">
-                <span className="block font-medium">{titre}</span>
-                <span className="block text-sm text-on-surface-variant">{pourquoi}</span>
-              </span>
-            </a>
+            <Tuile en="a" href={`#/reglages/${section}`} Icone={Icone} titre={titre} detail={pourquoi} />
           </li>
         ))}
       </ul>

@@ -114,7 +114,8 @@ body {
   color: var(--color-on-surface-variant);
 }
 
-:focus-visible {
+/* tabindex="-1" : une section ou un titre où l'app amène la lecture, pas un élément à actionner. */
+:focus-visible:not([tabindex="-1"]) {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }

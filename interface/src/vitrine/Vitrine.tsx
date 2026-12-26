@@ -1,13 +1,15 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Avancement } from "@/bibliotheque/Avancement";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Case, Etiquette, Liste, Saisie, Zone } from "@/bibliotheque/Champs";
 import { Copier } from "@/bibliotheque/Copier";
-import { IconeBulle, IconeCouper, IconeEtincelle, IconePlume, IconePlus, IconeReglages, IconeVisage } from "@/bibliotheque/Icones";
+import { Fenetre } from "@/bibliotheque/Fenetre";
+import { IconeBulle, IconeCle, IconeCouper, IconeEtincelle, IconeFermer, IconeLien, IconeOrdinateur, IconePlume, IconePlus, IconeReglages, IconeRetour, IconeVisage } from "@/bibliotheque/Icones";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Pastille } from "@/bibliotheque/Pastille";
+import { Tuile } from "@/bibliotheque/Tuile";
 import { AdresseEnLigne } from "@/communs/AdresseEnLigne";
 import { Apercu } from "@/communs/Apercu";
 import { CarteSession } from "@/communs/CarteSession";
@@ -21,6 +23,20 @@ import { ancre, Fiche } from "./Fiche";
 const rien = () => undefined;
 const attendre = async () => undefined;
 const Rangee = ({ children }: { children: ReactNode }) => <div className="flex flex-wrap items-center gap-2">{children}</div>;
+
+function ExempleFenetre() {
+  const [etape, setEtape] = useState(0);
+  return (
+    <>
+      <Bouton genre="cadre" onClick={() => setEtape(1)}>Ouvrir</Bouton>
+      {etape > 0 && (
+        <Fenetre titre={etape === 1 ? "Choisir un ton" : "Humour"} fermer={() => setEtape(0)} retour={etape === 2 ? () => setEtape(1) : undefined}>
+          <div className="mt-4">{etape === 1 ? <Tuile Icone={IconeBulle} titre="Humour" onClick={() => setEtape(2)} /> : <p>La deuxième étape.</p>}</div>
+        </Fenetre>
+      )}
+    </>
+  );
+}
 
 const BIBLIOTHEQUE = [
   <Fiche fichier="bibliotheque/Bouton" exemples={[
@@ -49,6 +65,14 @@ const BIBLIOTHEQUE = [
     ["Carte", <Carte>Un bloc à part.</Carte>],
     ['en="li"', <ul><Carte en="li">Un élément de liste.</Carte></ul>],
   ]}>Un bloc à part, un élément d'une liste ou un formulaire.</Fiche>,
+  <Fiche fichier="bibliotheque/Tuile" exemples={[
+    ['genre="couchee"', <Tuile Icone={IconePlume} titre="Ajouter ta signature" detail="Un récap qui te ressemble" />],
+    ['genre="debout"', <div className="max-w-60"><Tuile genre="debout" Icone={IconeCle} titre="Une clé" detail="Claude, OpenAI, Mistral" /></div>],
+    ['en="a"', <Tuile en="a" href="#bibliotheque-Tuile" Icone={IconeVisage} titre="Reconnaître les visages" />],
+  ]}>Un choix qui mérite une explication : toute la carte se clique. Pour une simple action, un bouton suffit.</Fiche>,
+  <Fiche fichier="bibliotheque/Fenetre" exemples={[
+    ["titre, fermer, retour", <ExempleFenetre />],
+  ]}>Une question, ou quelques étapes, sans quitter l'écran. <code>large</code> : pour un formulaire.</Fiche>,
   <Fiche fichier="bibliotheque/Alerte" exemples={[
     ['genre="erreur", reessayer', <Alerte reessayer={rien}>L'app ne répond pas.</Alerte>],
     ['genre="attention"', <Alerte genre="attention">Il faut d'abord écrire une histoire.</Alerte>],
@@ -63,6 +87,7 @@ const BIBLIOTHEQUE = [
   <Fiche fichier="bibliotheque/Icones" exemples={[
     ["IconeReglages, IconePlus, IconeCouper", <Rangee><IconeReglages /><IconePlus /><IconeCouper /></Rangee>],
     ["IconeEtincelle, IconePlume, IconeVisage, IconeBulle", <Rangee><IconeEtincelle /><IconePlume /><IconeVisage /><IconeBulle /></Rangee>],
+    ["IconeOrdinateur, IconeCle, IconeLien, IconeRetour, IconeFermer", <Rangee><IconeOrdinateur /><IconeCle /><IconeLien /><IconeRetour /><IconeFermer /></Rangee>],
     ['className="size-10"', <IconePlus className="size-10" />],
   ]}>Dessinées au trait, de la couleur du texte autour.</Fiche>,
 ];

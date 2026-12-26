@@ -166,3 +166,61 @@ def test_sans_modele_de_visage(client, photos, monkeypatch):
     assert r.status_code == 409 and "visages" in r.json()["detail"]
     r = client.post("/api/evenements/1/analyses", json={"familles": ["textes"], "moteur_id": VISAGES})
     assert r.status_code == 409 and "ne sait pas" in r.json()["detail"]
+
+
+# ---- Le modèle proposé d'avance ----
+
+def proposes(client):
+    return {t: m["nom"] for m in client.get("/api/moteurs").json() for t in m["defaut_pour"]}
+
+
+@pytest.fixture
+def pretes(client, monkeypatch, bdd):
+    """Toutes les IA sont prêtes, et une fonction qui fait comme si l'une avait travaillé."""
+    monkeypatch.setattr(moteurs, "etat", lambda m, d: (True, "Prêt"))
+    client.post("/api/evenements/1/anecdotes", json={"texte": "Il a plu.", "personnes": []})
+
+    def travailler(moteur, travail, ecartee=0):
+        famille = bdd.execute("SELECT 1 FROM famille WHERE id = ?", (travail,)).fetchone()
+        s = bdd.execute("INSERT INTO session(type, moteur_id, etat, ecartee) VALUES (?, ?, 'terminee', ?)",
+                        ("lier" if famille else travail, moteur, ecartee)).lastrowid
+        if famille:
+            bdd.execute("INSERT INTO tache(session_id, extrait_id, famille_id, etat) VALUES (?, 1, ?, 'terminee')", (s, travail))
+    return travailler
+
+
+def test_au_debut_seulement_ce_qui_reste_sur_l_ordinateur(client, pretes):
+    p = proposes(client)
+    assert (p["visages"], p["expressions"], p["positions"]) == ("Visages", "MediaPipe visage", "Recap")
+    assert not {"raconter", "activites", "textes", "deduire_marque"} & set(p)
+
+
+def test_la_derniere_ia_utilisee_est_proposee(client, pretes):
+    pretes(CLAUDE, "raconter")
+    p = proposes(client)
+    assert p["raconter"] == p["textes"] == p["deduire_marque"] == p["decorer"] == "Claude Code"
+    assert "activites" not in p  # elle n'a jamais reçu de photos
+    pretes(CODEX, "activites")
+    p = proposes(client)
+    assert p["activites"] == p["scene"] == "Codex" and p["raconter"] == "Claude Code"
+    assert p["expressions"] == "MediaPipe visage"  # un modèle spécialisé d'abord...
+    pretes(CODEX, "expressions")
+    assert proposes(client)["expressions"] == "Codex"  # ... sauf si le créateur en a pris un autre
+    pretes(CODEX, "raconter")
+    assert proposes(client)["raconter"] == "Codex"
+
+
+def test_une_session_ecartee_ou_une_ia_absente_ne_compte_pas(client, pretes, monkeypatch):
+    pretes(CLAUDE, "raconter")
+    pretes(CODEX, "raconter", ecartee=1)
+    assert proposes(client)["raconter"] == "Claude Code"
+    monkeypatch.setattr(moteurs, "etat", lambda m, d: (m["nom"] != "Claude Code", ""))
+    assert "raconter" not in proposes(client)
+
+
+def test_une_ia_reliee_n_est_pas_proposee_quand_on_attend_sa_reponse(client, pretes):
+    client.post("/api/connexions", json={"nom": "Mon IA"})
+    relie = next(m["id"] for m in client.get("/api/moteurs").json() if m["nom"] == "Mon IA")
+    pretes(relie, "raconter")
+    p = proposes(client)
+    assert p["raconter"] == "Mon IA" and "deduire_marque" not in p

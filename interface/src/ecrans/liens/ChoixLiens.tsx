@@ -54,7 +54,7 @@ export function ChoixLiens({ familles, liens, autres, enCours, ajouter, retirer 
           })}
         </div>
 
-        {f.types.flatMap((type) => (type.precise === "texte" ? liens.filter((l) => l.type === type.id).map((l) => (
+        {f.types.flatMap((type) => liens.filter((l) => l.type === type.id && l.texte).map((l) => (
           <p key={l.id} className="mt-2 flex items-center gap-2 text-sm">
             <span className="wrap-anywhere">{t("{libelle} : {precision}", { libelle: type.libelle, precision: l.texte ?? "" })}</span>
             <button
@@ -67,10 +67,10 @@ export function ChoixLiens({ familles, liens, autres, enCours, ajouter, retirer 
               {t("Retirer")}
             </button>
           </p>
-        )) : []))}
+        )))}
 
         {f.types.flatMap((type) => {
-          const avec = type.precise === "personne" ? liens.filter((l) => l.type === type.id) : [];
+          const avec = liens.filter((l) => l.type === type.id && l.autre !== null);
           if (avec.length === 0 || type.id === ouvert) return [];
           const noms = avec.map((l) => autres.find((a) => a.id === l.autre)?.nom).join(", ");
           return [<p key={type.id} className="mt-2 text-sm wrap-anywhere">{t("{libelle} : {precision}", { libelle: type.libelle, precision: noms })}</p>];

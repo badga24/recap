@@ -4,7 +4,7 @@ export type FamilleSuivie = { id: string; nom: string; type_extrait: "image" | "
 
 export type Session = {
   id: number;
-  type: "lier" | "raconter" | "mettre_en_scene" | "deduire_marque" | "decorer";
+  type: "lier" | "raconter" | "mettre_en_scene" | "deduire_marque" | "decorer" | "decrire_lien" | "essayer_photos" | "essayer_textes";
   etat: "en_cours" | "pause" | "arretee" | "terminee";
   erreur: string | null;
   ecartee: boolean;
@@ -27,6 +27,7 @@ export type Moteur = {
   nom: string;
   genre: "local" | "commande" | "api" | "mcp";
   travaux: Record<string, number | null>; // travail -> millisecondes par extrait, si on l'a mesuré
+  defaut_pour: string[]; // les travaux où il est proposé d'avance : le dernier utilisé
   pret: boolean;
   detail: string;
   en_ligne: boolean;
@@ -62,6 +63,12 @@ export type LienARelire = {
   source: "image" | "texte";
 };
 
+/** Ce qu'une IA trouve pendant un test. Sur une photo, « personne » est le numéro dessiné sur son visage ; dans un texte, son prénom. */
+export type Trouvaille = { lien: string; personne: string | null; autre: string | null; texte: string | null };
+/** « image » : la photo telle que l'IA l'a reçue. « visages » vide (null) : aucune demande n'en avait besoin. */
+export type EssaiPhoto = { image: string; visages: number | null; trouves: Trouvaille[] };
+export type EssaiTexte = { personnes: number; trouves: Trouvaille[] };
+
 export type Appareil = { systeme: string; coeurs: number; memoire_go: number; disque_libre_go: number; carte_graphique: string | null };
 
 export type Service = { nom: string; protocole: "anthropic" | "openai"; adresse: string | null; modele: string; images: boolean; cle: string | null };
@@ -95,8 +102,13 @@ export const travail = {
   ajouterService: (s: Service) => envoyer<{ id: number }>("moteurs", s),
   retirerService: (id: number) => geste(`moteurs/${id}`, "DELETE"),
   modelesProposes: (adresse: string) => appeler<string[]>(`modeles-proposes?adresse=${encodeURIComponent(adresse)}`),
+  essayerPhoto: (photo: File, liens: string[], moteur_id: number) =>
+    appeler<EssaiPhoto>(`liens-sur-mesure/essai-photo?moteur_id=${moteur_id}&${liens.map((l) => `liens=${l}`).join("&")}`, { method: "POST", body: photo }),
+  essayerTexte: (texte: string, liens: string[], moteur_id: number) => envoyer<EssaiTexte>("liens-sur-mesure/essai-texte", { texte, liens, moteur_id }),
   essayer: (moteur: number, famille: string, evenement: number) =>
     envoyer<{ ms_par_unite: number; trouves: number; essayes: number }>(`moteurs/${moteur}/essai?famille=${famille}&evenement=${evenement}`, {}),
 };
 
+/** L'image telle qu'un modèle la reçoit : réduite, avec un numéro sur chaque visage. */
+export const adresseAnnotee = (extrait: number) => `/api/extraits/${extrait}/annotee`;
 export const adresseVisage = (apparition: number) => `/api/apparitions/${apparition}/visage`;

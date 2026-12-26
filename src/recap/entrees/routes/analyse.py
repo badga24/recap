@@ -7,7 +7,8 @@ import time
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
-from fastapi import APIRouter, Query, Request, Response
+from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, StringConstraints
 
 from recap import moteurs
@@ -15,9 +16,9 @@ from recap.communs import sessions
 from recap.communs.erreurs import Introuvable
 from recap.communs.extraits import chemin_image
 from recap.communs.sessions import SessionRefusee
-from recap.domaines.analyse import lier, releve, visages
+from recap.domaines.analyse import essai, lier, releve, visages
 from recap.domaines.connexions import connexions
-from recap.domaines.evenements import liens
+from recap.domaines.evenements import liens, matiere
 from recap.entrees.routes.commun import Base, Donnees, Langue
 from recap.entrees.routes.evenements import GARDER, evenement_ou_404
 from recap.moteurs import Appel, ErreurMoteur, api, local
@@ -87,6 +88,34 @@ def image_annotee(id_: int, c: Base, donnees: Donnees):
     if not (image := demande.image_annotee()):
         raise Introuvable("Cet extrait n'est pas une image.")
     return Response(image, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+# ---- Tester des liens du créateur, à part de tout événement ----
+
+class EssaiTexte(BaseModel):
+    liens: Annotated[list[str], Field(min_length=1)]
+    texte: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=5000)]
+    moteur_id: int
+    modele: Modele = None
+
+
+@routes.post("/liens-sur-mesure/essai-photo")
+async def essayer_photo(requete: Request, c: Base, donnees: Donnees, moteur_id: int, liens: Annotated[list[str], Query(min_length=1)], modele: Modele = None):
+    """Une photo par requête : son contenu est le corps. Elle est effacée aussitôt."""
+    recu, _ = await matiere.recevoir(requete.stream(), donnees)
+    try:
+        if not (await run_in_threadpool(matiere.reconnaitre, recu, "")).mime_type.startswith("image/"):
+            raise matiere.FichierRefuse("Ce fichier n'est pas une photo.")
+        return await run_in_threadpool(essai.sur_photo, c, donnees, liens, recu, moteur_id, modele)
+    except matiere.FichierRefuse as e:
+        raise HTTPException(415, str(e)) from e
+    finally:
+        recu.unlink(missing_ok=True)
+
+
+@routes.post("/liens-sur-mesure/essai-texte")
+def essayer_texte(e: EssaiTexte, c: Base, donnees: Donnees):
+    return essai.sur_texte(c, donnees, e.liens, e.texte, e.moteur_id, e.modele)
 
 
 # ---- Sessions ----
@@ -216,6 +245,10 @@ def lister_moteurs(c: Base, donnees: Donnees, langue: Langue):
     siennes = [(f["id"], sessions.savoir_faire(f)) for f in c.execute("SELECT id, type_extrait, perso FROM famille WHERE perso = 1 AND actif = 1")]
     for travaux in capacites.values():
         travaux |= {f: travaux[besoin] for f, besoin in siennes if besoin in travaux}
+        if "textes" in travaux:
+            travaux |= {"decrire_lien": None, "essayer_textes": None}
+        if "activites" in travaux:
+            travaux["essayer_photos"] = None
     rendus = []
     for m in c.execute("SELECT * FROM moteur WHERE actif = 1 ORDER BY id"):
         reglages = json.loads(m["reglages"])
@@ -229,7 +262,8 @@ def lister_moteurs(c: Base, donnees: Donnees, langue: Langue):
             "protocole": reglages.get("protocole"), "adresse": reglages.get("adresse"),
             "installation": modele and {"modele": modele, "role": traduire(local.MODELES[modele][0], langue), "installe": pret,
                                         "taille": sum(p.taille for p in local.MODELES[modele][1]), "etat": traduire(installation, langue) if isinstance(installation, str) else installation}})
-    return rendus
+    choisis = sessions.par_defaut(c, rendus)
+    return [{**m, "defaut_pour": sorted(t for t, id_ in choisis.items() if id_ == m["id"])} for m in rendus]
 
 
 @routes.post("/modeles/{nom}", status_code=202)

@@ -5,6 +5,7 @@ import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { duree } from "@/communs/textes";
+import { t } from "@/langues";
 import { Releve } from "./Releve";
 
 type Props = { evenement: number; extrait: number };
@@ -46,25 +47,25 @@ export function PageLiens({ evenement: id, extrait }: Props) {
 
   return (
     <main className="mt-6">
-      <LienTexte href={`#/evenements/${id}`} genre="retour">← {evenement?.nom ?? "L'événement"}</LienTexte>
+      <LienTexte href={`#/evenements/${id}`} genre="retour">← {evenement?.nom ?? t("L'événement")}</LienTexte>
       {erreur && <Alerte>{erreur}</Alerte>}
       {evenement && rang < 0 && (
-        <Alerte>Cette source n'existe plus.</Alerte>
+        <Alerte>{t("Cette source n'existe plus.")}</Alerte>
       )}
       {evenement && rang >= 0 && (
         <>
-          <nav aria-label="Photos et anecdotes" className="mt-4 flex items-center justify-between">
-            {avant !== undefined ? <Bouton en="a" href={adresse(avant)} genre="discret">← Précédente</Bouton> : <span />}
-            <span className="text-sm text-on-surface-variant">{rang + 1} sur {sources.length}</span>
-            {apres !== undefined ? <Bouton en="a" href={adresse(apres)} genre="discret">Suivante →</Bouton> : <span />}
+          <nav aria-label={t("Photos et anecdotes")} className="mt-4 flex items-center justify-between">
+            {avant !== undefined ? <Bouton en="a" href={adresse(avant)} genre="discret">{t("← Précédente")}</Bouton> : <span />}
+            <span className="text-sm text-on-surface-variant">{t("{n} sur {total}", { n: rang + 1, total: sources.length })}</span>
+            {apres !== undefined ? <Bouton en="a" href={adresse(apres)} genre="discret">{t("Suivante →")}</Bouton> : <span />}
           </nav>
           {source?.nom && (
             <p className="mt-2 text-center text-sm text-on-surface-variant wrap-anywhere">
-              {source.nom}{source.debut_ms !== null && ` · à ${duree(source.debut_ms)}`}
+              {source.nom}{source.debut_ms !== null && ` · ${t("à {instant}", { instant: duree(source.debut_ms) })}`}
             </p>
           )}
           {source?.type === "image" && (
-            <a href={adresseFichier({ id: source.fichier_id!, marque: source.marque! })} target="_blank" rel="noreferrer" aria-label={`Ouvrir ${source.nom}`}>
+            <a href={adresseFichier({ id: source.fichier_id!, marque: source.marque! })} target="_blank" rel="noreferrer" aria-label={t("Ouvrir {nom}", { nom: source.nom ?? "" })}>
               <img src={adresseImage(source.id, 1600, source.marque!)} alt={source.nom ?? ""} className="mt-3 max-h-[60vh] w-full rounded-xl bg-surface-container object-contain" />
             </a>
           )}

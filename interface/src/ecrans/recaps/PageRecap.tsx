@@ -9,7 +9,7 @@ import { Carte } from "@/bibliotheque/Carte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { CarteSession } from "@/communs/CarteSession";
 import { FormulaireRecap } from "@/communs/FormulaireRecap";
-import { compter } from "@/communs/textes";
+import { compter, t } from "@/langues";
 import { FormulaireRaconter } from "./FormulaireRaconter";
 
 /** L'histoire du groupe et celle de chacun : où elles en sont, et de quoi les écrire. */
@@ -25,7 +25,7 @@ export function PageRecap({ id }: { id: number }) {
 
   return (
     <main className="mt-6">
-      <LienTexte href="#/" genre="retour">← Accueil</LienTexte>
+      <LienTexte href="#/" genre="retour">{t("← Accueil")}</LienTexte>
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {recap && (
         <>
@@ -45,7 +45,7 @@ function EnTete({ recap, apres }: { recap: RecapOuvert; apres: () => Promise<voi
   const [ouvert, setOuvert] = useState(false);
   const { donnees: evenements } = useDonnees(api.evenements);
   const supprimer = async () => {
-    if (!confirm(`Supprimer « ${recap.titre} » et toutes ses histoires ? Tes événements ne sont pas touchés.`)) return;
+    if (!confirm(t("Supprimer « {titre} » et toutes ses histoires ? Tes événements ne sont pas touchés.", { titre: recap.titre }))) return;
     await recits.supprimer(recap.id);
     location.hash = "#/";
   };
@@ -62,7 +62,7 @@ function EnTete({ recap, apres }: { recap: RecapOuvert; apres: () => Promise<voi
             setOuvert(false);
           }}
         />
-        <Bouton onClick={supprimer} genre="discret">Supprimer ce récap</Bouton>
+        <Bouton onClick={supprimer} genre="discret">{t("Supprimer ce récap")}</Bouton>
       </div>
     );
   }
@@ -72,7 +72,7 @@ function EnTete({ recap, apres }: { recap: RecapOuvert; apres: () => Promise<voi
         <h2 className="text-xl titre wrap-anywhere">{recap.titre}</h2>
         <p className="text-sm text-on-surface-variant wrap-anywhere">{recap.evenements.map((e) => e.nom).join(", ")}</p>
       </div>
-      <Bouton onClick={() => setOuvert(true)} genre="discret">Modifier</Bouton>
+      <Bouton onClick={() => setOuvert(true)} genre="discret">{t("Modifier")}</Bouton>
     </div>
   );
 }
@@ -85,20 +85,20 @@ function LigneHistoire({ cible: h, recap, evenement, enCours }: { cible: Cible; 
     <Carte en="li">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium wrap-anywhere">{h.nom}</p>
-        {choisie && <LienTexte href={`#/histoires/${nouvelle ? derniere.id : choisie.id}`}>{nouvelle ? "Comparer la nouvelle version" : "Lire l'histoire"}</LienTexte>}
-        {choisie && <LienTexte href={`#/recaps/${recap}/visuel/${h.personne_id ?? 0}`}>{h.visuels.some((v) => v.faite) ? "Voir en images" : "Mettre en images"}</LienTexte>}
+        {choisie && <LienTexte href={`#/histoires/${nouvelle ? derniere.id : choisie.id}`}>{nouvelle ? t("Comparer la nouvelle version") : t("Lire l'histoire")}</LienTexte>}
+        {choisie && <LienTexte href={`#/recaps/${recap}/visuel/${h.personne_id ?? 0}`}>{h.visuels.some((v) => v.faite) ? t("Voir en images") : t("Mettre en images")}</LienTexte>}
         {!choisie && !h.assez && (
-          <LienTexte href={h.personne_id === null ? `#/evenements/${evenement}` : `#/personnes/${h.personne_id}`}>Ajouter une anecdote</LienTexte>
+          <LienTexte href={h.personne_id === null ? `#/evenements/${evenement}` : `#/personnes/${h.personne_id}`}>{t("Ajouter une anecdote")}</LienTexte>
         )}
       </div>
       <p className="text-sm text-on-surface-variant">
-        {derniere && !derniere.faite && !derniere.echec && enCours ? "Écriture en cours…"
+        {derniere && !derniere.faite && !derniere.echec && enCours ? t("Écriture en cours…")
           : choisie ? compter(h.versions.filter((v) => v.faite).length, "version")
-          : h.assez ? `Prête à raconter : ${compter(h.matiere, "fait")}`
-          : `Pas assez de matière : ${compter(h.matiere, "fait")}`}
+          : h.assez ? t("Prête à raconter : {faits}", { faits: compter(h.matiere, "fait") })
+          : t("Pas assez de matière : {faits}", { faits: compter(h.matiere, "fait") })}
       </p>
-      {h.visuels.some((v) => v.choisie && v.a_revoir) && <p className="mt-1 text-sm text-warning">Les images ne suivent plus l'histoire choisie.</p>}
-      {choisie?.a_revoir && <p className="mt-1 text-sm text-warning">À revoir : des faits utilisés ont été corrigés depuis.</p>}
+      {h.visuels.some((v) => v.choisie && v.a_revoir) && <p className="mt-1 text-sm text-warning">{t("Les images ne suivent plus l'histoire choisie.")}</p>}
+      {choisie?.a_revoir && <p className="mt-1 text-sm text-warning">{t("À revoir : des faits utilisés ont été corrigés depuis.")}</p>}
       {derniere?.echec && <p className="mt-1 text-sm text-error wrap-anywhere">{derniere.echec}</p>}
     </Carte>
   );

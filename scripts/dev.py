@@ -21,7 +21,7 @@ INTERFACE = RACINE / "interface"
 SERVEUR, VITE = 8756, 5173  # interface/vite.config.ts envoie /api vers le premier
 ADRESSE = f"http://127.0.0.1:{VITE}"
 # Ce que le serveur lit à son démarrage. Le lecteur est relu à chaque page.
-SURVEILLES = ["src/recap/**/*.py", "conception/schema.sql", "liens.md", "guides/*.md", "marques/*.md"]
+SURVEILLES = ["src/recap/**/*.py", "conception/schema.sql", "liens.md", "guides/**/*.md", "marques/*.md"]
 
 
 def empreinte(racine: Path = RACINE) -> dict[Path, int]:

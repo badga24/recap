@@ -20,7 +20,7 @@ from recap.communs.erreurs import Introuvable
 from recap.domaines.connexions import connexions
 from recap.domaines.visuels import visuels
 from recap.entrees.routes.commun import Base, Donnees
-from recap.socle import systeme
+from recap.socle import langues, systeme
 
 PORT = 8757  # fixe si possible : une adresse à soi doit pouvoir y mener
 _ADRESSE = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
@@ -46,6 +46,9 @@ def creer_app_publique(chemin_base: Path, donnees: Path) -> FastAPI:
 
     app.include_router(routes_mcp(en_ligne=True))
 
+    def absent(message: str) -> PlainTextResponse:
+        return PlainTextResponse(langues.traduire(message, langues.lire(donnees)), status_code=404)
+
     @app.get("/r/{jeton}")
     def regarder(jeton: str, c: Base, dossier: Donnees):
         creation = connexions.creation_partagee(c, jeton)
@@ -54,11 +57,11 @@ def creer_app_publique(chemin_base: Path, donnees: Path) -> FastAPI:
                 return HTMLResponse(visuels.en_page(c, dossier, creation)[0])
         except Introuvable:
             pass
-        return PlainTextResponse("Ce lien n'existe pas ou n'est plus valable.", status_code=404)
+        return absent("Ce lien n'existe pas ou n'est plus valable.")
 
     @app.exception_handler(404)
     def rien(*_):
-        return PlainTextResponse("Il n'y a rien ici.", status_code=404)
+        return absent("Il n'y a rien ici.")
     return app
 
 

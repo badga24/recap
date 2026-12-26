@@ -7,6 +7,7 @@ import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Etiquette, Saisie } from "@/bibliotheque/Champs";
 import { palette } from "@/communs/palette";
+import { t } from "@/langues";
 import { Ambiance } from "./Ambiance";
 import { sansFondFixe } from "./choix";
 import { Couleurs } from "./Couleurs";
@@ -66,7 +67,7 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
     const nouveaux = { ...r.reglages, ...gardes };
     const colore = avant.couleurs.length === 0 && r.couleurs_suggerees.length > 0;
     const changes = Object.keys(REGLAGES).filter((n) => nouveaux[n] !== avant.reglages[n]);
-    const quoi = [colore && "couleurs", enumerer(changes)].filter(Boolean).join(", ");
+    const quoi = [colore && t("couleurs"), enumerer(changes)].filter(Boolean).join(", ");
     setM({
       ...avant, reglages: nouveaux, origines: r.origines, verrouilles: Object.keys(gardes),
       univers: r.univers, consigne_decors: r.consigne_decors, interdits: r.interdits, ...(colore && { couleurs: r.couleurs_suggerees }),
@@ -74,7 +75,7 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
     });
     setQuestions(r.questions);
     setRemplacement({
-      texte: quoi ? `L'IA a changé : ${quoi}.` : "L'IA n'a changé aucun réglage.",
+      texte: quoi ? t("L'IA a changé : {quoi}.", { quoi }) : t("L'IA n'a changé aucun réglage."),
       gardes: enumerer(Object.keys(gardes)),
       avant: {
         reglages: avant.reglages, origines: avant.origines, verrouilles: avant.verrouilles, couleurs: avant.couleurs, roles_imposes: avant.roles_imposes,
@@ -108,26 +109,26 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
     await studio.signer(depart.id);
     await recharger();
   });
-  const supprimer = () => confirm(`Supprimer la signature « ${depart.nom} » ? Les visuels déjà faits ne changent pas.`) && agir(async () => {
+  const supprimer = () => confirm(t("Supprimer la signature « {nom} » ? Les visuels déjà faits ne changent pas.", { nom: depart.nom })) && agir(async () => {
     await recits.supprimerGuide(depart.id);
     location.hash = "#/reglages/signature";
   });
 
-  const etat = depart.fourni ? "Pas encore enregistrée"
-    : changee ? "Modifications pas encore enregistrées"
-    : depart.id === signature ? "Enregistrée. Tes nouveaux récaps la portent."
-    : "Enregistrée. Tes nouveaux récaps en portent une autre.";
+  const etat = depart.fourni ? t("Pas encore enregistrée")
+    : changee ? t("Modifications pas encore enregistrées")
+    : depart.id === signature ? t("Enregistrée. Tes nouveaux récaps la portent.")
+    : t("Enregistrée. Tes nouveaux récaps en portent une autre.");
 
   return (
     <>
       <div className="sticky top-0 z-10 mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-surface py-3">
         <div className="min-w-0">
-          <h2 className="text-2xl titre wrap-anywhere">{m.nom.trim() || "Ta signature"}</h2>
+          <h2 className="text-2xl titre wrap-anywhere">{m.nom.trim() || t("Ta signature")}</h2>
           <p role="status" className="text-sm text-on-surface-variant">{etat}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {!depart.fourni && depart.id !== signature && <Bouton disabled={enCours || !m.nom.trim()} onClick={signer} genre="cadre">En faire ma signature</Bouton>}
-          <Bouton disabled={enCours || !changee || !m.nom.trim()} onClick={enregistrer}>Enregistrer</Bouton>
+          {!depart.fourni && depart.id !== signature && <Bouton disabled={enCours || !m.nom.trim()} onClick={signer} genre="cadre">{t("En faire ma signature")}</Bouton>}
+          <Bouton disabled={enCours || !changee || !m.nom.trim()} onClick={enregistrer}>{t("Enregistrer")}</Bouton>
         </div>
         {message && <p role="alert" className="w-full text-sm text-error wrap-anywhere">{message}</p>}
       </div>
@@ -143,11 +144,11 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
         <Couleurs marque={m} roles={roles} possibles={possibles} modifier={modifier} dire={setMessage} />
         <ReglagesMarque marque={m} roles={roles} possibles={possibles} modifier={modifier} />
         <Carte>
-          <Etiquette>Nom de la signature<Saisie value={m.nom} maxLength={60} onChange={(e) => modifier({ nom: e.target.value })} /></Etiquette>
+          <Etiquette>{t("Nom de la signature")}<Saisie value={m.nom} maxLength={60} onChange={(e) => modifier({ nom: e.target.value })} /></Etiquette>
           {!depart.fourni && (
             <div className="mt-3 flex flex-wrap gap-2">
-              <Bouton disabled={enCours} onClick={() => agir(() => ajouter(`${(m.nom.trim() || depart.nom).slice(0, 52)} (copie)`))} genre="cadre">Dupliquer</Bouton>
-              <Bouton disabled={enCours} onClick={supprimer} genre="discret">Supprimer</Bouton>
+              <Bouton disabled={enCours} onClick={() => agir(() => ajouter(t("{nom} (copie)", { nom: (m.nom.trim() || depart.nom).slice(0, 52) })))} genre="cadre">{t("Dupliquer")}</Bouton>
+              <Bouton disabled={enCours} onClick={supprimer} genre="discret">{t("Supprimer")}</Bouton>
             </div>
           )}
         </Carte>

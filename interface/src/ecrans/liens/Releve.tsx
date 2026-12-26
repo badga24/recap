@@ -7,6 +7,7 @@ import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Pastille } from "@/bibliotheque/Pastille";
 import { nomComplet } from "@/communs/textes";
+import { t } from "@/langues";
 import { ChoixLiens } from "./ChoixLiens";
 
 type Props = { id: number; participants: Personne[]; familles: Famille[] };
@@ -47,7 +48,7 @@ export function Releve({ id, participants, familles }: Props) {
   };
   const enlever = (p: { id: number; prenom: string; nom: string | null }) => {
     const relies = liens.some((l) => l.personne === p.id || l.autre === p.id);
-    if (relies && !confirm(`Enlever ${nomComplet(p)} d'ici ? Ses liens seront perdus.`)) return;
+    if (relies && !confirm(t("Enlever {nom} d'ici ? Ses liens seront perdus.", { nom: nomComplet(p) }))) return;
     void faire(() => api.enlever(id, p.id));
   };
 
@@ -56,9 +57,9 @@ export function Releve({ id, participants, familles }: Props) {
       {!image && <Carte en="p" className="mt-3 whitespace-pre-wrap wrap-anywhere">{extrait.texte}</Carte>}
 
       <section aria-labelledby="qui" className="mt-6">
-        <h2 id="qui" className="text-lg titre">{image ? "Qui est sur l'image" : "De qui parle ce texte"}</h2>
+        <h2 id="qui" className="text-lg titre">{image ? t("Qui est sur l'image") : t("De qui parle ce texte")}</h2>
         {participants.length === 0 && personnes.length === 0 && (
-          <p className="mt-2 text-sm text-on-surface-variant">Ajoute d'abord les participants sur la page de l'événement.</p>
+          <p className="mt-2 text-sm text-on-surface-variant">{t("Ajoute d'abord les participants sur la page de l'événement.")}</p>
         )}
         <div className="mt-3 flex flex-wrap gap-2">
           {personnes.map((p) => (
@@ -67,14 +68,14 @@ export function Releve({ id, participants, familles }: Props) {
             </Pastille>
           ))}
           <Pastille aria-pressed={sujet === null} onClick={() => setChoisi("source")} etat={sujet === null ? "cochee" : "libre"}>
-            {image ? "L'image entière" : "Le texte entier"}
+            {image ? t("L'image entière") : t("Le texte entier")}
           </Pastille>
           {absents.map((p) => (
             <Pastille
               key={p.id}
               disabled={enCours}
               onClick={() => placer(p)}
-              aria-label={`Ajouter ${nomComplet(p)}`}
+              aria-label={t("Ajouter {nom}", { nom: nomComplet(p) })}
               etat="proposee"
             >
               + {nomComplet(p)}
@@ -88,11 +89,11 @@ export function Releve({ id, participants, familles }: Props) {
       <Carte en="section" aria-labelledby="sujet" className="mt-3">
         <div className="flex items-center justify-between gap-2">
           <h3 id="sujet" className="titre wrap-anywhere">
-            {personne ? nomComplet(personne) : image ? "L'image entière" : "Le texte entier"}
+            {personne ? nomComplet(personne) : image ? t("L'image entière") : t("Le texte entier")}
           </h3>
           {personne && !personne.concernee && (
             <Bouton disabled={enCours} onClick={() => enlever(personne)} genre="discret">
-              {image ? "Enlever de l'image" : "Enlever du texte"}
+              {image ? t("Enlever de l'image") : t("Enlever du texte")}
             </Bouton>
           )}
         </div>

@@ -11,7 +11,8 @@ from recap.communs import creations, guides
 from recap.communs.erreurs import Introuvable
 from recap.domaines.visuels import films, marques, musiques, page, visuels
 from recap.entrees.routes.analyse import Modele
-from recap.entrees.routes.commun import Base, Donnees
+from recap.entrees.routes.commun import Base, Donnees, Langue
+from recap.socle.langues import traduire
 
 routes = APIRouter(prefix="/api")
 Indications = Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] | None
@@ -56,9 +57,17 @@ class Deduire(BaseModel):
     modele: Modele = None
 
 
+def _traduite(m: dict, langue: str) -> dict:
+    """Une marque livrée avec l'app se montre dans la langue du créateur. Les siennes restent comme il les a écrites."""
+    if not m["fourni"]:
+        return m
+    return {**m, **{n: traduire(m[n], langue) for n in ("nom", "texte", "univers", "consigne_decors")},
+            "interdits": [traduire(x, langue) for x in m["interdits"]]}
+
+
 @routes.get("/marques")
-def lister_marques(c: Base):
-    return {"marques": [marques.en_json(g) for g in c.execute("SELECT * FROM guide WHERE type = 'marque' ORDER BY fourni DESC, id")],
+def lister_marques(c: Base, langue: Langue):
+    return {"marques": [_traduite(marques.en_json(g), langue) for g in c.execute("SELECT * FROM guide WHERE type = 'marque' ORDER BY fourni DESC, id")],
             "signature": marques.signature(c), "possibles": marques.REGLAGES}
 
 
@@ -79,8 +88,8 @@ def signer(id_: int, c: Base):
 
 
 @routes.post("/marques/exemple")
-def exemple(e: Exemple):
-    return HTMLResponse(page.exemple({"reglages": marques.completer({"reglages": e.reglages})["reglages"], "roles": e.roles}, e.style, e.lance))
+def exemple(e: Exemple, langue: Langue):
+    return HTMLResponse(page.exemple({"reglages": marques.completer({"reglages": e.reglages})["reglages"], "roles": e.roles}, e.style, e.lance, langue))
 
 
 @routes.post("/marques/deduction")
@@ -93,8 +102,8 @@ def deduire(d: Deduire, c: Base, donnees: Donnees):
 # ---- Musiques ----
 
 @routes.get("/musiques")
-def lister_musiques(donnees: Donnees):
-    return musiques.lister(donnees)
+def lister_musiques(donnees: Donnees, langue: Langue):
+    return [{**m, "nom": traduire(m["nom"], langue)} if m["fournie"] else m for m in musiques.lister(donnees)]
 
 
 @routes.get("/musiques/{id_}")
@@ -172,8 +181,13 @@ def creer_visuel(id_: int, v: NouveauVisuel, requete: Request, c: Base, donnees:
 
 
 @routes.get("/visuels/{id_}")
-def ouvrir_visuel(id_: int, requete: Request, c: Base, donnees: Donnees):
-    return visuels.ouvrir(c, donnees, id_) | {"film": requete.app.state.films.etat(id_)}
+def ouvrir_visuel(id_: int, requete: Request, c: Base, donnees: Donnees, langue: Langue):
+    return visuels.ouvrir(c, donnees, id_) | {"film": _film(requete, id_, langue)}
+
+
+def _film(requete: Request, id_: int, langue: str) -> dict:
+    etat = requete.app.state.films.etat(id_)
+    return {**etat, "erreur": traduire(etat["erreur"], langue)}
 
 
 @routes.post("/visuels/{id_}/corrections", status_code=201)
@@ -199,12 +213,12 @@ def ouvrir_page(id_: int, c: Base, donnees: Donnees, telecharger: bool = False):
 
 
 @routes.post("/visuels/{id_}/film", status_code=202)
-def filmer(id_: int, requete: Request, c: Base):
+def filmer(id_: int, requete: Request, c: Base, langue: Langue):
     creations.lire(c, id_, creations.VISUEL)
     if not films.navigateur():
         raise films.FilmImpossible("Il faut Chrome, Edge, Brave ou Chromium sur cet ordinateur pour faire la vidéo.")
     requete.app.state.films.demarrer(id_)
-    return requete.app.state.films.etat(id_)
+    return _film(requete, id_, langue)
 
 
 @routes.delete("/visuels/{id_}/film", status_code=204)

@@ -18,6 +18,7 @@ from recap.domaines.visuels.mise_en_scene import MODELES, mettre_en_scene
 from recap.socle import images
 from recap.socle.chemins import ressource
 from recap.socle.ffmpeg import ffmpeg
+from recap.socle.langues import FRANCAIS, dire
 
 COTE_PHOTO, COTE_PETITE = 1500, 900
 EXTRAIT_VIDEO_S = 8
@@ -88,7 +89,8 @@ def _en_ligne(contenu: bytes, type_: str) -> str:
     return f"data:{type_};base64,{base64.b64encode(contenu).decode()}"
 
 
-def assembler(c: sqlite3.Connection, donnees: Path, visuel: dict, noms: dict[int, str], pour: str, sous_titre: str, export: bool = False) -> str:
+def assembler(c: sqlite3.Connection, donnees: Path, visuel: dict, noms: dict[int, str], pour: str, sous_titre: str,
+              langue: str = FRANCAIS, export: bool = False) -> str:
     """visuel : le contenu d'une création, avec des variables à la place des noms."""
     marque = visuel["marque"]
     presentes = infos(c, donnees, sorted({int(i[1:]) for s in visuel["scenes"] for i in s["images"]}))
@@ -103,7 +105,7 @@ def assembler(c: sqlite3.Connection, donnees: Path, visuel: dict, noms: dict[int
                     "champs": {n: _espacer(montrer(v, noms)) for n, v in s["champs"].items()} | ({"pour": pour} if s["modele"] == "diplome" else {}),
                     "images": [_photo(c, donnees, i, COTE_PETITE if len(s["images"]) > 2 else COTE_PHOTO, s["modele"] == "extrait_video") for i in s["images"]]}
                    for s in [ouverture, *scenes]]}
-    return _monter(donnees_page, montrer(visuel["titre"], noms))
+    return _monter(donnees_page, montrer(visuel["titre"], noms), langue)
 
 
 def _espacer(texte: str) -> str:
@@ -131,20 +133,20 @@ def _reparer(s: dict, presentes: dict, reglages: dict) -> dict:
 STYLES = ("titres", "photos", "formes", "mouvement")
 
 
-def exemple(marque: dict, style: str, lance: bool = False) -> str:
+def exemple(marque: dict, style: str, lance: bool = False, langue: str = FRANCAIS) -> str:
     """De quoi voir un style de la marque : une image fixe, ou deux scènes à jouer pour le mouvement."""
-    ouverture = ("ouverture", {"titre": "Le gardien des clés", "pour": "Karim", "sousTitre": "Notre année"}, [], None)
-    chiffre = {"nombre": "9", "texte": "9 photos à côté de Léa, 9 sourires."}
+    ouverture = ("ouverture", {"titre": dire("Le gardien des clés", langue), "pour": "Karim", "sousTitre": dire("Notre année", langue)}, [], None)
+    chiffre = {"nombre": "9", "texte": dire("9 photos à côté de Léa, 9 sourires.", langue)}
     dessinee = [_paysage_dessine(marque["roles"])] if style in ("photos", "formes") else []
     scenes = {
         "titres": [ouverture],
-        "photos": [("photo", {"texte": "On t'avait confié les clés. On les a retrouvées dans le frigo."}, dessinee, "fond")],
+        "photos": [("photo", {"texte": dire("On t'avait confié les clés. On les a retrouvées dans le frigo.", langue)}, dessinee, "fond")],
         "formes": [("chiffre", chiffre, dessinee, "accent_doux")],
         "mouvement": [ouverture, ("chiffre", chiffre, [], None)]}[style]
     entrees = {"aucun": "fondu", "discret": "poser", "present": "glisser", "spectaculaire": "eclat"}
     return _monter({"graine": 7, "export": False, "fige": style != "mouvement", "lance": lance, "musique": None, "marque": {"reglages": marque["reglages"], "roles": marque["roles"]}, "scenes": [
         {"modele": m, "champs": champs, "images": vues, "fond": fond, "duree": 4000 if len(scenes) == 1 else 2800, "entree": entrees[marque["reglages"]["mouvement"]], "dessin": None}
-        for m, champs, vues, fond in scenes]}, "Exemple")
+        for m, champs, vues, fond in scenes]}, dire("Exemple", langue), langue)
 
 
 def _paysage_dessine(roles: dict) -> dict:
@@ -160,7 +162,10 @@ def _paysage_dessine(roles: dict) -> dict:
     return {"src": _en_ligne(sortie.getvalue(), "image/jpeg"), "l": 900, "h": 1100, "visages": []}
 
 
-def _monter(donnees_page: dict, titre: str) -> str:
+_MOTS = {"pause": "Pause", "reprendre": "Reprendre", "decerne": "Décerné à"}  # ceux qu'écrit page.js
+
+
+def _monter(donnees_page: dict, titre: str, langue: str) -> str:
     r = donnees_page["marque"]["reglages"]
     familles = {"--police-titre": _POLICES[r["titres"]], "--police-texte": _POLICES[r["texte"]]}
     style = ("".join(_police(p) for p in dict.fromkeys(familles.values())) + ":root{" + "".join(f"{n}:'{p}';" for n, p in familles.items()) + "}"
@@ -168,8 +173,9 @@ def _monter(donnees_page: dict, titre: str) -> str:
     script = ressource("lecteur/page.js").read_text(encoding="utf-8")
     empreinte = "sha256-" + base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
     # « < » n'a pas d'autre sens dans du JSON : ainsi, aucun texte ne peut fermer la balise.
-    contenu = json.dumps(donnees_page, ensure_ascii=False).replace("<", "\\u003c")
-    page = ressource("lecteur/page.html").read_text(encoding="utf-8")
+    contenu = json.dumps(donnees_page | {"mots": {n: dire(m, langue) for n, m in _MOTS.items()}}, ensure_ascii=False).replace("<", "\\u003c")
+    page = ressource("lecteur/page.html").read_text(encoding="utf-8").replace("__LANGUE__", langue)
+    page = re.sub(r"\{\{(.+?)\}\}", lambda m: html.escape(dire(m[1], langue)), page)  # les textes du modèle, avant ceux du récap
     morceaux = {"__EMPREINTE__": empreinte, "__TITRE__": html.escape(titre), "__STYLE__": style, "__DONNEES__": contenu, "__SCRIPT__": script}
     for marque_page, valeur in morceaux.items():
         avant, _, apres = page.partition(marque_page)

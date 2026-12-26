@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
@@ -14,16 +14,16 @@ from recap.communs import erreurs, guides, sessions
 from recap.domaines.evenements import liens, matiere
 from recap.domaines.visuels import films, musiques
 from recap.entrees import exterieur
-from recap.entrees.routes import analyse, connexions, evenements, recaps, visuels
+from recap.entrees.routes import analyse, connexions, evenements, langue, recaps, visuels
 from recap.entrees.routes.commun import Base, Donnees
-from recap.socle import base
+from recap.socle import base, langues
 from recap.socle.chemins import ressource
 
 HOTES = {"127.0.0.1", "localhost"}
 _STATUTS = {erreurs.Introuvable: 404, liens.LienRefuse: 422, sessions.SessionRefusee: 409,
             moteurs.ErreurMoteur: 502, guides.GuideRefuse: 409,
             musiques.MusiqueRefusee: 422, films.FilmImpossible: 409,
-            exterieur.OuvertureImpossible: 409}  # leur message est montré tel quel au créateur
+            exterieur.OuvertureImpossible: 409}  # leur message est montré au créateur, dans sa langue
 
 
 def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None, port: int = 8756) -> FastAPI:
@@ -45,6 +45,9 @@ def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None, por
     app.state.films, app.state.port = cineaste, port
     app.state.exterieur = dehors
 
+    def refuser(message: str, statut: int) -> JSONResponse:
+        return JSONResponse({"detail": langues.traduire(message, langues.lire(donnees))}, status_code=statut)
+
     @app.middleware("http")
     async def seulement_cette_app(requete: Request, suite):
         """Empêche un site ouvert dans le même navigateur de parler à l'app."""
@@ -52,15 +55,15 @@ def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None, por
         if requete.url.hostname not in HOTES or (
             origine and urlsplit(origine).netloc != requete.headers.get("host")
         ):
-            return JSONResponse({"detail": "Accès refusé."}, status_code=403)
+            return refuser("Accès refusé.", 403)
         reponse = await suite(requete)
         reponse.headers["Cross-Origin-Resource-Policy"] = "same-origin"  # ni afficher ses photos
         reponse.headers["X-Content-Type-Options"] = "nosniff"
         return reponse
 
     for erreur, statut in _STATUTS.items():
-        app.add_exception_handler(
-            erreur, lambda _, e, statut=statut: JSONResponse({"detail": str(e)}, status_code=statut))
+        app.add_exception_handler(erreur, lambda _, e, statut=statut: refuser(str(e), statut))
+    app.add_exception_handler(HTTPException, lambda _, e: refuser(e.detail, e.status_code))
 
     app.include_router(connexions.routes_mcp(en_ligne=False))
 
@@ -71,7 +74,7 @@ def creer_app(chemin_base: Path, quitter: Callable[[], None] = lambda: None, por
         return {"app": "recap", "version": __version__, "types_de_lien": types, "guides": guides,
                 "donnees": str(donnees)}
 
-    for domaine in (evenements, analyse, recaps, visuels, connexions):
+    for domaine in (evenements, analyse, recaps, visuels, connexions, langue):
         app.include_router(domaine.routes)
 
     @app.post("/api/quitter", status_code=202)

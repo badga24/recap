@@ -16,7 +16,7 @@ Ce que Recap doit inspirer, comment il parle et à quoi il ressemble. À lire av
 
 Les associations et les équipes sont les bienvenues, mais l'app ne prend pas pour autant un ton d'entreprise.
 
-Recap est un outil libre, porté par sa communauté. Il est en français pour commencer, avec l'international en vue.
+Recap est un outil libre, porté par sa communauté. Il parle français et anglais, et chacun peut ajouter sa langue.
 
 ## 3. Ce qu'on veut entendre
 

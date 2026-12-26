@@ -95,7 +95,7 @@ def lire_types(texte: str) -> list[TypeLien]:
 
 def lire_ton(chemin: Path) -> tuple[str, str, str]:
     texte = chemin.read_text(encoding="utf-8")
-    nom = re.search(r"^# Guide : (.+)$", texte, re.M)[1].strip()
+    nom = re.search(r"^# Guide ?: (.+)$", texte, re.M)[1].strip()
     return nom, texte, "{}"
 
 

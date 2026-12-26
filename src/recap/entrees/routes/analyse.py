@@ -1,6 +1,7 @@
 """Moteurs, sessions, visages et relecture."""
 import json
 import logging
+import sqlite3
 import threading
 import time
 from typing import Annotated, Literal
@@ -17,11 +18,12 @@ from recap.communs.sessions import SessionRefusee
 from recap.domaines.analyse import lier, releve, visages
 from recap.domaines.connexions import connexions
 from recap.domaines.evenements import liens
-from recap.entrees.routes.commun import Base, Donnees
+from recap.entrees.routes.commun import Base, Donnees, Langue
 from recap.entrees.routes.evenements import GARDER, evenement_ou_404
 from recap.moteurs import Appel, ErreurMoteur, api, local
 from recap.socle import images, systeme
 from recap.socle.base import en_une_fois
+from recap.socle.langues import traduire
 
 routes = APIRouter(prefix="/api")
 Modele = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)] | None
@@ -36,7 +38,7 @@ class Analyse(BaseModel):
 
 
 @routes.get("/evenements/{id_}/analyse")
-def analyse(id_: int, c: Base):
+def analyse(id_: int, c: Base, langue: Langue):
     """Une ligne par famille : où on en est, et combien de liens attendent une relecture."""
     evenement_ou_404(c, id_)
     lignes = c.execute(
@@ -47,9 +49,15 @@ def analyse(id_: int, c: Base):
              SELECT e.id, e.type FROM extrait e LEFT JOIN fichier f ON f.id = e.fichier_id LEFT JOIN anecdote a ON a.id = e.anecdote_id
              WHERE :e IN (f.evenement_id, a.evenement_id)) e ON e.type = fa.type_extrait
            GROUP BY fa.id ORDER BY fa.rowid""", {"e": id_})
-    return {"familles": [{**dict(f), "faits": f["faits"] or 0} for f in lignes], "sessions": sessions.resumer(c, id_),
+    return {"familles": [{**dict(f), "nom": traduire(f["nom"], langue), "faits": f["faits"] or 0} for f in lignes],
+            "sessions": _sessions(c, langue, id_),
             "a_relire": len(liens.a_relire(c, id_)),
             "visages_sans_nom": sum(1 for g in visages.grappes(c, id_) if g["personne_id"] is None and not g["ignoree"])}
+
+
+def _sessions(c: sqlite3.Connection, langue: str, evenement: int | None = None, actives: bool = False) -> list[dict]:
+    return [{**s, "erreur": traduire(s["erreur"], langue), "moteur": traduire(s["moteur"], langue)}
+            for s in sessions.resumer(c, evenement, actives)]
 
 
 @routes.post("/evenements/{id_}/analyses", status_code=201)
@@ -62,7 +70,7 @@ def lancer(id_: int, a: Analyse, requete: Request, c: Base, donnees: Donnees):
 
 
 @routes.get("/evenements/{id_}/apercu")
-def apercu(id_: int, c: Base, donnees: Donnees, familles: Annotated[list[str], Query(min_length=1)]):
+def apercu(id_: int, c: Base, donnees: Donnees, langue: Langue, familles: Annotated[list[str], Query(min_length=1)]):
     """Exactement ce qui partirait pour un premier extrait, sans rien envoyer."""
     evenement_ou_404(c, id_)
     type_ = c.execute("SELECT type_extrait FROM famille WHERE id = ?", (familles[0],)).fetchone()
@@ -70,7 +78,7 @@ def apercu(id_: int, c: Base, donnees: Donnees, familles: Annotated[list[str], Q
     if not extrait:
         raise Introuvable("Il n'y a rien à envoyer pour cette famille.")
     demande = lier.preparer(c, donnees, extrait["id"], familles, 1, None)
-    return {"extrait_id": extrait["id"], "demande": demande.json, "consignes": lier.CONSIGNES}
+    return {"extrait_id": extrait["id"], "demande": demande.json, "consignes": lier.consignes(langue)}
 
 
 @routes.get("/extraits/{id_}/annotee")
@@ -89,8 +97,8 @@ class Confier(BaseModel):
 
 
 @routes.get("/sessions")
-def lister_sessions(c: Base, actives: bool = False):
-    return sessions.resumer(c, actives=actives)
+def lister_sessions(c: Base, langue: Langue, actives: bool = False):
+    return _sessions(c, langue, actives=actives)
 
 
 @routes.post("/sessions/{id_}/{geste}", status_code=204)
@@ -193,12 +201,13 @@ _installations: dict[str, float | str] = {}  # modèle -> part reçue, ou messag
 
 
 @routes.get("/appareil")
-def appareil(donnees: Donnees):
-    return systeme.appareil(donnees)
+def appareil(donnees: Donnees, langue: Langue):
+    lu = systeme.appareil(donnees)
+    return {**lu, "carte_graphique": traduire(lu["carte_graphique"], langue)}
 
 
 @routes.get("/moteurs")
-def lister_moteurs(c: Base, donnees: Donnees):
+def lister_moteurs(c: Base, donnees: Donnees, langue: Langue):
     connexions.expirer(c)
     capacites: dict[int, dict] = {}
     for x in c.execute("SELECT moteur_id, travail, ms_par_unite FROM capacite ORDER BY rowid"):
@@ -208,12 +217,14 @@ def lister_moteurs(c: Base, donnees: Donnees):
         reglages = json.loads(m["reglages"])
         pret, detail = moteurs.etat(m, donnees)
         modele = next(iter(reglages.get("modeles", [])), None)
+        installation = _installations.get(modele)
         rendus.append({
-            "id": m["id"], "nom": m["nom"], "genre": m["genre"], "travaux": capacites.get(m["id"], {}), "pret": pret, "detail": detail,
+            "id": m["id"], "nom": traduire(m["nom"], langue), "genre": m["genre"], "travaux": capacites.get(m["id"], {}), "pret": pret,
+            "detail": traduire(detail, langue),
             "en_ligne": m["genre"] != "local" and not api.sur_place(reglages), "modele": reglages.get("modele"),
             "protocole": reglages.get("protocole"), "adresse": reglages.get("adresse"),
-            "installation": modele and {"modele": modele, "role": local.MODELES[modele][0], "installe": pret,
-                                        "taille": sum(p.taille for p in local.MODELES[modele][1]), "etat": _installations.get(modele)}})
+            "installation": modele and {"modele": modele, "role": traduire(local.MODELES[modele][0], langue), "installe": pret,
+                                        "taille": sum(p.taille for p in local.MODELES[modele][1]), "etat": traduire(installation, langue) if isinstance(installation, str) else installation}})
     return rendus
 
 
@@ -273,7 +284,7 @@ def modeles_proposes(adresse: str):
 
 
 @routes.post("/moteurs/{id_}/essai")
-def essayer(id_: int, famille: str, evenement: int, c: Base, donnees: Donnees):
+def essayer(id_: int, famille: str, evenement: int, c: Base, donnees: Donnees, langue: Langue):
     """Trois extraits, sans rien enregistrer : le temps réel sur cet appareil."""
     m = sessions.moteur_ou_erreur(c, donnees, id_, famille)
     voulu = c.execute("SELECT type_extrait FROM famille WHERE id = ?", (famille,)).fetchone()
@@ -290,7 +301,7 @@ def essayer(id_: int, famille: str, evenement: int, c: Base, donnees: Donnees):
             if demande.vide:
                 continue
             image = demande.image_annotee() if m["genre"] != "local" else None
-            reponse, _ = moteur.repondre(Appel(lier.CONSIGNES, demande.json, demande.schema, (image,) if image else (), contexte=demande))
+            reponse, _ = moteur.repondre(Appel(lier.consignes(langue), demande.json, demande.schema, (image,) if image else (), contexte=demande))
             trouves += len(reponse.get("liens", []))
         mesures.append((time.monotonic() - debut) * 1000)
     if not mesures:

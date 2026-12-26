@@ -9,6 +9,10 @@ import { Carte } from "@/bibliotheque/Carte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Etapes } from "@/communs/Etapes";
 import { nomComplet } from "@/communs/textes";
+import { t } from "@/langues";
+
+/** L'initiale de chaque réponse, dans la langue de l'app. */
+const TOUCHES = { oui: t("o|touche du clavier"), non: t("n|touche du clavier"), passer: t("p|touche du clavier") };
 
 /** Une question à la fois. On peut s'arrêter quand on veut : ce qui n'est pas relu n'est pas utilisé. */
 export function PageRelecture({ id }: { id: number }) {
@@ -29,9 +33,9 @@ export function PageRelecture({ id }: { id: number }) {
   useEffect(() => {
     const clavier = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.key === "o") void repondre(true);
-      if (e.key === "n") void repondre(false);
-      if (e.key === "p" && lien) setRang(rang + 1);
+      if (e.key === TOUCHES.oui) void repondre(true);
+      if (e.key === TOUCHES.non) void repondre(false);
+      if (e.key === TOUCHES.passer && lien) setRang(rang + 1);
     };
     addEventListener("keydown", clavier);
     return () => removeEventListener("keydown", clavier);
@@ -39,14 +43,14 @@ export function PageRelecture({ id }: { id: number }) {
 
   return (
     <main className="mt-6">
-      <LienTexte href="#/" genre="retour">← Tes événements</LienTexte>
+      <LienTexte href="#/" genre="retour">{t("← Tes événements")}</LienTexte>
       <h2 className="mt-4 text-xl titre wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
       <Etapes evenement={id} ici="relecture" />
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {donnees && !lien && (
         <p className="text-on-surface-variant">
-          {rang > 0 ? "C'est fini. " : "Rien à relire. "}
-          Les liens incertains arrivent ici une fois les photos analysées et les visages nommés.
+          {rang > 0 ? t("C'est fini.") : t("Rien à relire.")}{" "}
+          {t("Les liens incertains arrivent ici une fois les photos analysées et les visages nommés.")}
         </p>
       )}
       {donnees && lien && (
@@ -54,17 +58,17 @@ export function PageRelecture({ id }: { id: number }) {
           <Preuve key={lien.extrait_id} lien={lien} />
           <h3 className="mt-5 text-center text-2xl titre wrap-anywhere">{question(lien, donnees.noms)}</h3>
           <p className="mt-1 text-center text-sm text-on-surface-variant">
-            {lien.nb_sessions > 1 && `Vu par ${lien.nb_sessions} modèles · `}{reste > 1 ? `Encore ${reste}` : "La dernière"}
+            {lien.nb_sessions > 1 && `${t("Vu par {n} modèles", { n: lien.nb_sessions })} · `}{reste > 1 ? t("Encore {n}", { n: reste }) : t("La dernière")}
           </p>
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <Bouton disabled={enCours} onClick={() => repondre(true)} aria-keyshortcuts="o" className="py-3">Oui</Bouton>
-            <Bouton disabled={enCours} onClick={() => repondre(false)} aria-keyshortcuts="n" genre="cadre" className="py-3 text-base">Non</Bouton>
+            <Bouton disabled={enCours} onClick={() => repondre(true)} aria-keyshortcuts={TOUCHES.oui} className="py-3">{t("Oui")}</Bouton>
+            <Bouton disabled={enCours} onClick={() => repondre(false)} aria-keyshortcuts={TOUCHES.non} genre="cadre" className="py-3 text-base">{t("Non")}</Bouton>
           </div>
           <div className="mt-2 flex justify-center gap-2">
-            <Bouton en="a" href={`#/evenements/${id}/liens/${lien.extrait_id}`} genre="discret">Corriger</Bouton>
-            <Bouton onClick={() => setRang(rang + 1)} aria-keyshortcuts="p" genre="discret">Passer</Bouton>
+            <Bouton en="a" href={`#/evenements/${id}/liens/${lien.extrait_id}`} genre="discret">{t("Corriger")}</Bouton>
+            <Bouton onClick={() => setRang(rang + 1)} aria-keyshortcuts={TOUCHES.passer} genre="discret">{t("Passer")}</Bouton>
           </div>
-          <p className="mt-3 text-center text-xs text-on-surface-variant">Au clavier : O, N, P</p>
+          <p className="mt-3 text-center text-xs text-on-surface-variant">{t("Au clavier : {touches}", { touches: Object.values(TOUCHES).join(", ").toUpperCase() })}</p>
           <p role="status" className="text-center text-sm text-error">{message}</p>
         </section>
       )}
@@ -73,14 +77,14 @@ export function PageRelecture({ id }: { id: number }) {
 }
 
 const question = (l: LienARelire, noms: Map<number, string>) => {
-  const sujet = l.personne !== null ? noms.get(l.personne) : l.source === "image" ? "Cette image" : "Ce texte";
-  return [sujet, l.libelle, l.autre !== null && noms.get(l.autre), l.texte && `« ${l.texte} »`].filter(Boolean).join(" ") + " ?";
+  const sujet = l.personne !== null ? noms.get(l.personne) : l.source === "image" ? t("Cette image") : t("Ce texte");
+  return t("{phrase} ?", { phrase: [sujet, l.libelle, l.autre !== null && noms.get(l.autre), l.texte && t("« {texte} »", { texte: l.texte })].filter(Boolean).join(" ") });
 };
 
 function Preuve({ lien }: { lien: LienARelire }) {
   const [texte, setTexte] = useState("");
   useEffect(() => {
-    if (lien.source === "texte") void api.extrait(lien.extrait_id).then((e) => setTexte(e.texte ?? ""), () => setTexte("Ce texte n'a pas pu être lu."));
+    if (lien.source === "texte") void api.extrait(lien.extrait_id).then((e) => setTexte(e.texte ?? ""), () => setTexte(t("Ce texte n'a pas pu être lu.")));
   }, [lien]);
   if (lien.source === "texte") return <Carte en="p" className="whitespace-pre-wrap wrap-anywhere">{texte}</Carte>;
   const cent = (n: number | null) => `${(n ?? 0) * 100}%`;

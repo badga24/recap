@@ -32,7 +32,7 @@ def repartir(modele: str, texte: str) -> dict[str, str] | None:
         milieu = (len(phrases) + 1) // 2
         return {"gauche": " ".join(phrases[:milieu]), "droite": " ".join(phrases[milieu:])} if len(phrases) > 1 else None
     if modele == "citation":
-        m = re.fullmatch(r"(.*?)\s*(«.+?»|“.+?”)\s*(.*?)", texte, re.S)
+        m = re.fullmatch(r"(.*?)\s*(«.+?»|“.+?”|\"[^\"]+\")\s*(.*?)", texte, re.S)
         if m and not (m[1] and m[3]):
             return {"citation": m[2], **({"texte": m[1] or m[3]} if m[1] or m[3] else {})}
         return {"citation": texte}
@@ -75,13 +75,13 @@ def mettre_en_scene(scenes: list[dict], images: dict[str, dict], reglages: dict)
 def _choix(role: str, dernier: bool, texte: str, images: list[str], formats: dict[str, dict]) -> list[tuple[str, dict]]:
     """Les modèles qui conviennent, le meilleur d'abord. « titre » convient toujours."""
     ordre = []
-    if "titre" in role:
+    if "titre" in role or "title" in role:
         ordre.append("diplome")
     if dernier or "compliment" in role:
         ordre.append("final")
     if any(formats[i]["format"] == "video" for i in images):
         ordre.append("extrait_video")
-    if re.search(r"«[^»]{12,}»", texte):
+    if re.search(r"«[^»]{12,}»|“[^”]{12,}”|\"[^\"]{12,}\"", texte):
         ordre.append("citation")
     ordre += {0: ["chiffre"], 1: ["chiffre", "photo"] if re.match(r"\W*\w+\W+\w*\W*\d|\d", texte) else ["photo", "chiffre"],
               2: ["comparaison", "duo"]}.get(len(images), ["mosaique", "duo"])

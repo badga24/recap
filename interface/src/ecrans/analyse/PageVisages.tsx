@@ -4,6 +4,7 @@ import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Etapes } from "@/communs/Etapes";
+import { t } from "@/langues";
 import { GroupeDeVisages } from "./GroupeDeVisages";
 
 /** Les visages regroupés par ressemblance : on nomme un groupe, et toutes ses photos sont rangées. */
@@ -24,24 +25,24 @@ export function PageVisages({ id }: { id: number }) {
 
   return (
     <main className="mt-6">
-      <LienTexte href="#/" genre="retour">← Tes événements</LienTexte>
+      <LienTexte href="#/" genre="retour">{t("← Tes événements")}</LienTexte>
       <h2 className="mt-4 text-xl titre wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
       <Etapes evenement={id} ici="visages" />
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {donnees && groupes.length === 0 && (
         <p className="text-on-surface-variant">
-          Aucun visage trouvé pour l'instant. <LienTexte href={`#/evenements/${id}/analyse`}>Lance la recherche des visages.</LienTexte>
+          {t("Aucun visage trouvé pour l'instant.")}{" "}<LienTexte href={`#/evenements/${id}/analyse`}>{t("Lance la recherche des visages.")}</LienTexte>
         </p>
       )}
       {vus.length > 0 && (
         <>
-          <p className="text-sm text-on-surface-variant">Dis qui est qui. Si un visage n'est pas au bon endroit, touche-le puis sépare-le.</p>
+          <p className="text-sm text-on-surface-variant">{t("Dis qui est qui. Si un visage n'est pas au bon endroit, touche-le puis sépare-le.")}</p>
           {liste(vus)}
         </>
       )}
       {ignores.length > 0 && (
         <details className="mt-6">
-          <summary className="cursor-pointer text-sm text-on-surface-variant">Inconnus ignorés ({ignores.length})</summary>
+          <summary className="cursor-pointer text-sm text-on-surface-variant">{t("Inconnus ignorés ({n})", { n: ignores.length })}</summary>
           {liste(ignores)}
         </details>
       )}

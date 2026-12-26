@@ -7,6 +7,7 @@ import { Bouton } from "@/bibliotheque/Bouton";
 import { Liste } from "@/bibliotheque/Champs";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { moment } from "@/communs/textes";
+import { t } from "@/langues";
 import { EditionHistoire } from "./EditionHistoire";
 import { FormulaireRaconter } from "./FormulaireRaconter";
 import { SceneHistoire } from "./SceneHistoire";
@@ -45,23 +46,23 @@ export function PageHistoire({ id }: { id: number }) {
       <Alerte>{erreur}</Alerte>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        {h.choisie ? <span className="rounded-full bg-primary-container px-3 py-1.5 text-sm text-on-primary-container">Version choisie</span> : <Bouton disabled={enCours} onClick={garder}>Garder cette version</Bouton>}
-        <Bouton onClick={() => setMode("modifier")} genre="cadre">Modifier</Bouton>
-        <Bouton onClick={() => refaire([])} genre="cadre">Tout refaire</Bouton>
-        {h.choisie && <Bouton en="a" href={`#/recaps/${recap.id}/visuel/${h.personne_id ?? 0}`}>Mettre en images</Bouton>}
+        {h.choisie ? <span className="rounded-full bg-primary-container px-3 py-1.5 text-sm text-on-primary-container">{t("Version choisie")}</span> : <Bouton disabled={enCours} onClick={garder}>{t("Garder cette version")}</Bouton>}
+        <Bouton onClick={() => setMode("modifier")} genre="cadre">{t("Modifier")}</Bouton>
+        <Bouton onClick={() => refaire([])} genre="cadre">{t("Tout refaire")}</Bouton>
+        {h.choisie && <Bouton en="a" href={`#/recaps/${recap.id}/visuel/${h.personne_id ?? 0}`}>{t("Mettre en images")}</Bouton>}
         <p role="status" className="text-sm text-error">{message}</p>
       </div>
       {versions.length > 1 && (
         <div className="mt-3 flex flex-wrap gap-3 text-sm">
-          <label>Version{" "}
+          <label>{t("Version")}{" "}
             <Liste genre="petite" value={h.id} onChange={(e) => { location.hash = `#/histoires/${e.target.value}`; }}>
-              {versions.map((v) => <option key={v.id} value={v.id}>{v.version} · {v.moteur ?? "à la main"} · {moment(`${v.cree_le}Z`)}{v.choisie ? " · choisie" : ""}</option>)}
+              {versions.map((v) => <option key={v.id} value={v.id}>{v.version} · {v.moteur ?? t("à la main")} · {moment(`${v.cree_le}Z`)}{v.choisie ? ` · ${t("choisie")}` : ""}</option>)}
             </Liste>
           </label>
-          <label>À côté de{" "}
+          <label>{t("À côté de")}{" "}
             <Liste genre="petite" value={autre?.id ?? 0} onChange={(e) => comparer(Number(e.target.value))}>
-              <option value={0}>rien</option>
-              {versions.filter((v) => v.id !== h.id).map((v) => <option key={v.id} value={v.id}>version {v.version}</option>)}
+              <option value={0}>{t("rien")}</option>
+              {versions.filter((v) => v.id !== h.id).map((v) => <option key={v.id} value={v.id}>{t("version {n}", { n: v.version })}</option>)}
             </Liste>
           </label>
         </div>
@@ -69,9 +70,9 @@ export function PageHistoire({ id }: { id: number }) {
 
       {mode === "refaire" && (
         <section className="mt-5">
-          <h3 className="mb-2 titre">{aRefaire.length > 0 ? "Refaire cette scène" : "Refaire toute l'histoire"}</h3>
+          <h3 className="mb-2 titre">{aRefaire.length > 0 ? t("Refaire cette scène") : t("Refaire toute l'histoire")}</h3>
           <FormulaireRaconter recap={recap} depuis={{ creation: h.id, personne: h.personne_id, scenes: aRefaire }} apres={() => { location.hash = `#/recaps/${recap.id}`; }} />
-          <Bouton onClick={() => setMode("lire")} genre="discret">Annuler</Bouton>
+          <Bouton onClick={() => setMode("lire")} genre="discret">{t("Annuler")}</Bouton>
         </section>
       )}
       {mode === "modifier" ? (

@@ -5,6 +5,7 @@ import { ENTREES, MODELES, studio, type SceneVisuelle, type Visuel } from "@/api
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Case, Etiquette, Liste, Saisie } from "@/bibliotheque/Champs";
+import { compter, t } from "@/langues";
 
 type Props = { visuel: Visuel; montrer: (scene: number) => void; apres: (id?: number) => Promise<void> };
 type Changee = SceneVisuelle & { dessin: boolean };
@@ -23,7 +24,7 @@ export function ScenesVisuel({ visuel: v, montrer, apres }: Props) {
 
   return (
     <section className="mt-8">
-      <h3 className="text-lg titre">Les scènes</h3>
+      <h3 className="text-lg titre">{t("Les scènes")}</h3>
       <ol className="mt-3 space-y-2">
         {scenes.map((s, n) => (
           <Carte en="li" key={s.id}>
@@ -35,8 +36,8 @@ export function ScenesVisuel({ visuel: v, montrer, apres }: Props) {
               </div>
             </div>
             <div className="-mx-2 mt-1">
-              <Bouton onClick={() => { montrer(n + 1); scrollTo({ top: 0, behavior: "smooth" }); }} genre="discret">Voir</Bouton>
-              <Bouton onClick={() => setOuverte(ouverte === s.id ? undefined : s.id)} aria-expanded={ouverte === s.id} genre="discret">Modifier</Bouton>
+              <Bouton onClick={() => { montrer(n + 1); scrollTo({ top: 0, behavior: "smooth" }); }} genre="discret">{t("Voir")}</Bouton>
+              <Bouton onClick={() => setOuverte(ouverte === s.id ? undefined : s.id)} aria-expanded={ouverte === s.id} genre="discret">{t("Modifier")}</Bouton>
             </div>
             {ouverte === s.id && <Reglages scene={s} visuel={v} changer={(x) => changer(s.id, x)} />}
           </Carte>
@@ -44,8 +45,8 @@ export function ScenesVisuel({ visuel: v, montrer, apres }: Props) {
       </ol>
       {changees.length > 0 && (
         <div className="sticky bottom-3 mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-primary bg-surface p-3">
-          <Bouton disabled={enCours} onClick={enregistrer}>Appliquer</Bouton>
-          <Bouton onClick={() => setScenes(v.scenes.map((s) => ({ ...s, dessin: s.dessine })))} genre="discret">Annuler</Bouton>
+          <Bouton disabled={enCours} onClick={enregistrer}>{t("Appliquer")}</Bouton>
+          <Bouton onClick={() => setScenes(v.scenes.map((s) => ({ ...s, dessin: s.dessine })))} genre="discret">{t("Annuler")}</Bouton>
           <p role="status" className="text-sm text-error">{message}</p>
         </div>
       )}
@@ -63,17 +64,17 @@ function Reglages({ scene: s, visuel: v, changer }: { scene: Changee; visuel: Vi
     <div className="mt-2 border-t border-outline-variant pt-3">
       <div className="grid gap-3 sm:grid-cols-3">
         <Etiquette>
-          Présentation
+          {t("Présentation")}
           <Liste value={s.modele} onChange={(e) => changer({ modele: e.target.value, images: s.images.slice(0, v.bornes[e.target.value]![1]) })}>
             {s.modeles.filter((m) => v.bornes[m]![0] <= v.images.length).map((m) => <option key={m} value={m}>{MODELES[m]}</option>)}
           </Liste>
         </Etiquette>
         <Etiquette>
-          Durée, en secondes
+          {t("Durée, en secondes")}
           <Saisie type="number" min={3} max={15} value={Math.round(s.duree_ms / 1000)} onChange={(e) => changer({ duree_ms: Math.min(15, Math.max(1, Number(e.target.value))) * 1000 })} />
         </Etiquette>
         <Etiquette>
-          Arrivée
+          {t("Arrivée")}
           <Liste value={s.entree} onChange={(e) => changer({ entree: e.target.value })}>
             {v.entrees.map((x) => <option key={x} value={x}>{ENTREES[x]}</option>)}
           </Liste>
@@ -82,18 +83,18 @@ function Reglages({ scene: s, visuel: v, changer }: { scene: Changee; visuel: Vi
       {maxi > 0 && v.images.length > 0 && (
         <fieldset className="mt-3">
           <legend className="text-sm">
-            {mini === maxi ? `Choisis ${mini} photo${mini > 1 ? "s" : ""}` : mini === 0 ? "Une photo, si tu veux" : `De ${mini} à ${maxi} photos`} ({s.images.length} choisie{s.images.length > 1 ? "s" : ""})
+            {mini === maxi ? t("Choisis {photos}", { photos: compter(mini, "photo") }) : mini === 0 ? t("Une photo, si tu veux") : t("De {mini} à {maxi} photos", { mini, maxi })} ({t("{n} sur {total}", { n: s.images.length, total: maxi })})
           </legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {v.images.map((i) => (
-              <button key={i} aria-pressed={s.images.includes(i)} aria-label={`Photo ${i}`} onClick={() => basculer(i)} className={`overflow-hidden rounded-lg border-2 ${s.images.includes(i) ? "border-primary" : "border-transparent opacity-60"}`}>
+              <button key={i} aria-pressed={s.images.includes(i)} aria-label={t("Photo {i}", { i })} onClick={() => basculer(i)} className={`overflow-hidden rounded-lg border-2 ${s.images.includes(i) ? "border-primary" : "border-transparent opacity-60"}`}>
                 <img src={adresseImage(i, 200)} alt="" loading="lazy" className="size-16 object-cover" />
               </button>
             ))}
           </div>
         </fieldset>
       )}
-      {s.dessine && <Case className="mt-3 text-sm" checked={s.dessin} onChange={(e) => changer({ dessin: e.target.checked })}>Garder le dessin</Case>}
+      {s.dessine && <Case className="mt-3 text-sm" checked={s.dessin} onChange={(e) => changer({ dessin: e.target.checked })}>{t("Garder le dessin")}</Case>}
     </div>
   );
 }

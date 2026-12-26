@@ -7,6 +7,7 @@ import { Carte } from "@/bibliotheque/Carte";
 import { Copier } from "@/bibliotheque/Copier";
 import { AdresseEnLigne } from "@/communs/AdresseEnLigne";
 import { moment } from "@/communs/textes";
+import { t } from "@/langues";
 
 /** Un lien vers ce seul visuel, tant que l'ordinateur est allumé. */
 export function Partage({ visuel }: { visuel: number }) {
@@ -28,24 +29,24 @@ export function Partage({ visuel }: { visuel: number }) {
   });
   return (
     <Carte en="details" className="mt-4">
-      <summary className="cursor-pointer titre">Partager par un lien</summary>
+      <summary className="cursor-pointer titre">{t("Partager par un lien")}</summary>
       <p className="mt-2 mb-3 text-sm text-on-surface-variant">
-        Il ne montre que ce récap, et seulement quand ton ordinateur est allumé. Le plus simple reste d'envoyer la vidéo. Dans les deux cas, la personne qui le reçoit peut le transmettre.
+        {t("Il ne montre que ce récap, et seulement quand ton ordinateur est allumé. Le plus simple reste d'envoyer la vidéo. Dans les deux cas, la personne qui le reçoit peut le transmettre.")}
       </p>
       {donnees && !donnees.exterieur.ouverte && <AdresseEnLigne exterieur={donnees.exterieur} apres={recharger} />}
       {donnees?.exterieur.ouverte && (
         <form onSubmit={creer} className="flex flex-wrap items-center gap-2">
-          <label className="text-sm">Pendant <select name="jours" defaultValue="7" className="rounded-lg border border-outline bg-surface px-2 py-2"><option value="1">un jour</option><option value="7">7 jours</option><option value="30">30 jours</option></select></label>
-          <Bouton disabled={enCours} genre="cadre">Créer un lien</Bouton>
+          <label className="text-sm">{t("Pendant")} <select name="jours" defaultValue="7" className="rounded-lg border border-outline bg-surface px-2 py-2"><option value="1">{t("un jour")}</option><option value="7">{t("7 jours")}</option><option value="30">{t("30 jours")}</option></select></label>
+          <Bouton disabled={enCours} genre="cadre">{t("Créer un lien")}</Bouton>
         </form>
       )}
-      {adresse && <Copier nom="Lien, montré une seule fois" texte={adresse} />}
+      {adresse && <Copier nom={t("Lien, montré une seule fois")} texte={adresse} />}
       {donnees && donnees.partages.length > 0 && (
         <ul className="mt-3 text-sm">
           {donnees.partages.map((p, n) => (
             <li key={p.id} className="flex items-center justify-between gap-2">
-              Lien {n + 1}, jusqu'au {moment(`${p.expire_le}Z`)}
-              <Bouton disabled={enCours} onClick={() => couper(p.id)} genre="discret">Couper</Bouton>
+              {t("Lien {n}, jusqu'au {date}", { n: n + 1, date: moment(`${p.expire_le}Z`) })}
+              <Bouton disabled={enCours} onClick={() => couper(p.id)} genre="discret">{t("Couper")}</Bouton>
             </li>
           ))}
         </ul>

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { t } from "@/langues";
 import { Bouton } from "./Bouton";
 import { IconeFermer, IconeRetour } from "./Icones";
 import { classes } from "./en";
@@ -50,9 +51,9 @@ export function Fenetre({ titre, fermer, quitter, retour, large = false, childre
     >
       <div className="p-6">
         <div className="flex items-start gap-2">
-          {retour && <Bouton type="button" onClick={retour} genre="icone" aria-label="Retour" className="-ml-2 shrink-0"><IconeRetour /></Bouton>}
+          {retour && <Bouton type="button" onClick={retour} genre="icone" aria-label={t("Retour")} className="-ml-2 shrink-0"><IconeRetour /></Bouton>}
           <h2 id={id} ref={tete} tabIndex={-1} className="min-w-0 flex-1 pt-1 text-2xl titre outline-none wrap-anywhere">{titre}</h2>
-          <Bouton type="button" onClick={demander} genre="icone" aria-label="Fermer" className="-mr-2 shrink-0"><IconeFermer /></Bouton>
+          <Bouton type="button" onClick={demander} genre="icone" aria-label={t("Fermer")} className="-mr-2 shrink-0"><IconeFermer /></Bouton>
         </div>
         {children}
       </div>

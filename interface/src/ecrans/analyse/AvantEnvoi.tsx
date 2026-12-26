@@ -3,7 +3,7 @@ import { travail, type FamilleSuivie, type Moteur } from "@/api/analyse";
 import { raison } from "@/api/client";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
-import { compter } from "@/communs/textes";
+import { compter, t } from "@/langues";
 
 type Apercu = Awaited<ReturnType<typeof travail.apercu>>;
 
@@ -25,16 +25,16 @@ export function AvantEnvoi({ evenement, moteur, familles }: { evenement: number;
 
   return (
     <Carte en="section" className="mt-4 text-sm">
-      <h3 className="titre">Ce qui part vers {moteur.nom}</h3>
+      <h3 className="titre">{t("Ce qui part vers {nom}", { nom: moteur.nom })}</h3>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-on-surface-variant">
-        {combien("image") > 0 && <li>{compter(combien("image"), "image")}, en copie réduite, sans lieu ni date. Les visages y sont visibles, avec un numéro à la place du nom.</li>}
-        {combien("texte") > 0 && <li>{compter(combien("texte"), "texte")}, les noms et surnoms connus étant remplacés par des numéros.</li>}
+        {combien("image") > 0 && <li>{t("{images}, en copie réduite, sans lieu ni date. Les visages y sont visibles, avec un numéro à la place du nom.", { images: compter(combien("image"), "image") })}</li>}
+        {combien("texte") > 0 && <li>{t("{textes}, les noms et surnoms connus étant remplacés par des numéros.", { textes: compter(combien("texte"), "texte") })}</li>}
       </ul>
-      {!apercus && <Bouton onClick={voir} genre="discret" className="-mx-2 mt-1">Voir un exemple exact</Bouton>}
+      {!apercus && <Bouton onClick={voir} genre="discret" className="-mx-2 mt-1">{t("Voir un exemple exact")}</Bouton>}
       {erreur && <p className="text-error">{erreur}</p>}
       {apercus?.map((a) => (
         <div key={a.extrait_id} className="mt-3">
-          {a.demande.extrait.type === "image" && <img src={`/api/extraits/${a.extrait_id}/annotee`} alt="L'image telle qu'elle est envoyée" className="max-h-72 rounded-lg" />}
+          {a.demande.extrait.type === "image" && <img src={`/api/extraits/${a.extrait_id}/annotee`} alt={t("L'image telle qu'elle est envoyée")} className="max-h-72 rounded-lg" />}
           <pre className="mt-2 max-h-56 overflow-auto rounded-lg bg-surface-container p-3 text-xs">{JSON.stringify(a.demande, null, 1)}</pre>
         </div>
       ))}

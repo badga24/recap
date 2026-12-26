@@ -4,11 +4,12 @@ import type { Marque, Roles } from "@/api/visuels";
 import { Carte } from "@/bibliotheque/Carte";
 import { Pastille } from "@/bibliotheque/Pastille";
 import { couleursDe, estSombre } from "@/communs/palette";
+import { t } from "@/langues";
 import { choisir } from "./choix";
 import { Ligne, LigneReglage } from "./LigneReglage";
 
 const NOUVELLE = "#B93A0B";
-const PLACES = ["Principale", "Deuxième", "Troisième"];
+const PLACES = [t("Principale"), t("Deuxième"), t("Troisième")];
 const NUANCIER = "h-5 w-6 cursor-pointer bg-transparent";
 
 type Props = { marque: Marque; roles: Roles; possibles: Record<string, string[]>; modifier: (x: Partial<Marque>) => void; dire: (message: string) => void };
@@ -27,16 +28,16 @@ export function Couleurs({ marque: m, roles, possibles, modifier, dire }: Props)
       colorer(await couleursDe(f));
       dire("");
     } catch (x) {
-      dire(x instanceof DOMException ? "Cette image ne s'ouvre pas dans le navigateur. Essaie un JPEG ou un PNG." : raison(x));
+      dire(x instanceof DOMException ? t("Cette image ne s'ouvre pas dans le navigateur. Essaie un JPEG ou un PNG.") : raison(x));
     }
   };
   const fixerFond = (fond: string) => modifier({ ...choisir(m, "mode", estSombre(fond) ? "sombre" : "clair"), roles_imposes: { ...m.roles_imposes, fond } });
 
   return (
     <Carte>
-      <h3 className="titre">Couleurs</h3>
+      <h3 className="titre">{t("Couleurs")}</h3>
       <div className="mt-3 space-y-3">
-        <Ligne titre="Les tiennes">
+        <Ligne titre={t("Les tiennes")}>
           <div className="flex flex-wrap items-center gap-1.5">
             {couleurs.map((c, n) => (
               <span key={n} className="flex items-center rounded-full border border-outline-variant pl-3">
@@ -44,11 +45,11 @@ export function Couleurs({ marque: m, roles, possibles, modifier, dire }: Props)
                   <input type="color" value={c} onChange={(e) => colorer(couleurs.map((x, i) => (i === n ? e.target.value : x)))} className={NUANCIER} />
                   {PLACES[n]}
                 </label>
-                <button type="button" aria-label={`Retirer la couleur ${PLACES[n]!.toLowerCase()}`} onClick={() => colorer(couleurs.filter((_, i) => i !== n))} className="px-3 py-1.5 text-on-surface-variant">×</button>
+                <button type="button" aria-label={t("Retirer la couleur {place}", { place: PLACES[n]!.toLowerCase() })} onClick={() => colorer(couleurs.filter((_, i) => i !== n))} className="px-3 py-1.5 text-on-surface-variant">×</button>
               </span>
             ))}
-            {couleurs.length < 3 && <Pastille type="button" etat="proposee" onClick={() => colorer([...couleurs, NOUVELLE])}>+ Ajouter</Pastille>}
-            <Pastille en="label" etat="proposee" className="cursor-pointer">Prendre celles d'une photo<input type="file" accept="image/*" onChange={depuisPhoto} className="sr-only" /></Pastille>
+            {couleurs.length < 3 && <Pastille type="button" etat="proposee" onClick={() => colorer([...couleurs, NOUVELLE])}>{t("+ Ajouter")}</Pastille>}
+            <Pastille en="label" etat="proposee" className="cursor-pointer">{t("Prendre celles d'une photo")}<input type="file" accept="image/*" onChange={depuisPhoto} className="sr-only" /></Pastille>
           </div>
         </Ligne>
 
@@ -58,8 +59,8 @@ export function Couleurs({ marque: m, roles, possibles, modifier, dire }: Props)
             retenu: fondFixe,
             choix: (
               <Pastille en="label" etat={fondFixe ? "cochee" : "libre"} className="flex cursor-pointer items-center gap-2">
-                <input type="color" aria-label={fondFixe ? "Fond : ta couleur, retenue" : "Fond : ta couleur"} value={roles.fond} onChange={(e) => fixerFond(e.target.value)} className={NUANCIER} />
-                Ta couleur
+                <input type="color" aria-label={fondFixe ? t("Fond : ta couleur, retenue") : t("Fond : ta couleur")} value={roles.fond} onChange={(e) => fixerFond(e.target.value)} className={NUANCIER} />
+                {t("Ta couleur")}
               </Pastille>
             ),
           }}
@@ -67,8 +68,8 @@ export function Couleurs({ marque: m, roles, possibles, modifier, dire }: Props)
 
         <LigneReglage nom="variante" marque={m} possibles={possibles} modifier={modifier} />
 
-        <Ligne titre="Résultat">
-          <div role="img" aria-label="Les couleurs de tes récaps" className="flex h-8 overflow-hidden rounded-lg border border-outline-variant">
+        <Ligne titre={t("Résultat")}>
+          <div role="img" aria-label={t("Les couleurs de tes récaps")} className="flex h-8 overflow-hidden rounded-lg border border-outline-variant">
             {[roles.fond, roles.accent_doux, roles.accent, roles.accent2, roles.texte].map((c, n) => <span key={n} className="flex-1" style={{ background: c }} />)}
           </div>
         </Ligne>

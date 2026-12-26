@@ -1,6 +1,7 @@
 import type { Marque } from "@/api/visuels";
 import { Carte } from "@/bibliotheque/Carte";
 import { palette } from "@/communs/palette";
+import { t } from "@/langues";
 
 type Props = { marque: Marque; modeles: Marque[]; choisir: (m: Marque) => void };
 
@@ -10,7 +11,7 @@ const style = (m: Marque) => JSON.stringify([m.couleurs, m.roles_imposes, m.regl
 export function Modeles({ marque, modeles, choisir }: Props) {
   return (
     <Carte>
-      <h3 className="titre">Pars d'un modèle</h3>
+      <h3 className="titre">{t("Pars d'un modèle")}</h3>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
         {modeles.map((m) => {
           const r = palette(m);

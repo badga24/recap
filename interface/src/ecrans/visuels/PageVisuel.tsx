@@ -14,6 +14,7 @@ import { CarteSession } from "@/communs/CarteSession";
 import { ChoixModele } from "@/communs/ChoixModele";
 import { palette } from "@/communs/palette";
 import { moment } from "@/communs/textes";
+import { compter, t } from "@/langues";
 import { ChoixHabillage } from "./ChoixHabillage";
 import { FilmVisuel } from "./FilmVisuel";
 import { Partage } from "./Partage";
@@ -52,26 +53,26 @@ export function PageVisuel({ recap: recapId, personne }: { recap: number; person
   return (
     <main className="mt-6">
       <LienTexte href={`#/recaps/${recap.id}`} genre="retour">← {recap.titre}</LienTexte>
-      <h2 className="mt-4 text-xl titre wrap-anywhere">{cible?.nom ?? "Récap"} en images</h2>
+      <h2 className="mt-4 text-xl titre wrap-anywhere">{t("{nom} en images", { nom: cible?.nom ?? t("Récap") })}</h2>
       <Alerte>{erreur}</Alerte>
-      {!cible?.versions.some((x) => x.choisie) && <Alerte genre="attention">Il faut d'abord écrire une histoire. <a href={`#/recaps/${recap.id}`} className="underline">Y aller</a></Alerte>}
-      {info?.a_revoir && <Alerte genre="attention">À revoir : l'histoire a changé depuis ce visuel. Refais-le pour qu'il la suive.</Alerte>}
+      {!cible?.versions.some((x) => x.choisie) && <Alerte genre="attention">{t("Il faut d'abord écrire une histoire.")}{" "}<a href={`#/recaps/${recap.id}`} className="underline">{t("Y aller")}</a></Alerte>}
+      {info?.a_revoir && <Alerte genre="attention">{t("À revoir : l'histoire a changé depuis ce visuel. Refais-le pour qu'il la suive.")}</Alerte>}
       {donnees.echec && <Alerte>{donnees.echec}</Alerte>}
       {sessions.length > 0 && <ul className="mt-4 space-y-2">{sessions.map((s) => <CarteSession key={s.id} session={s} apres={recharger} />)}</ul>}
 
       {v && (
         <div className="mt-6 grid gap-6 sm:grid-cols-[18rem_1fr]">
-          <Apercu key={v.id} titre={`Aperçu : ${v.titre}`} adresse={adressePage(v.id)} scene={scene} />
+          <Apercu key={v.id} titre={t("Aperçu : {titre}", { titre: v.titre })} adresse={adressePage(v.id)} scene={scene} />
           <div>
             {versions.length > 1 && (
               <Etiquette className="mb-4">
-                Version
+                {t("Version")}
                 <Liste value={v.id} onChange={(e) => ouvrir(Number(e.target.value))}>
-                  {versions.map((x) => <option key={x.id} value={x.id}>{x.version} · {x.moteur ?? "par l'app"} · {moment(`${x.cree_le}Z`)}{x.choisie ? " · choisie" : ""}</option>)}
+                  {versions.map((x) => <option key={x.id} value={x.id}>{x.version} · {x.moteur ?? t("par l'app")} · {moment(`${x.cree_le}Z`)}{x.choisie ? ` · ${t("choisie")}` : ""}</option>)}
                 </Liste>
               </Etiquette>
             )}
-            {!v.choisie && <Bouton onClick={() => garder(v.id)} className="mb-4">Garder cette version</Bouton>}
+            {!v.choisie && <Bouton onClick={() => garder(v.id)} className="mb-4">{t("Garder cette version")}</Bouton>}
             <FilmVisuel visuel={v} apres={recharger} />
             <Partage key={v.id} visuel={v.id} />
             {v.marque.reglages.decors === "dessins" && v.scenes.some((s) => s.decor && !s.dessine) && <Decors visuel={v} moteurs={donnees.moteurs} apres={recharger} />}
@@ -117,16 +118,16 @@ function Creer({ donnees: d, apres, recharger }: { donnees: Donnees; apres: (id?
 
   return (
     <Carte en="form" onSubmit={creer} className="mt-6">
-      <h3 className="mb-3 titre">{v ? "Changer l'habillage, ou tout refaire" : "Mettre en images"}</h3>
+      <h3 className="mb-3 titre">{v ? t("Changer l'habillage, ou tout refaire") : t("Mettre en images")}</h3>
       <ChoixHabillage marques={d.marques} musiques={d.musiques} {...habillage} changer={(h) => setHabillage({ ...habillage, ...h })} recharger={recharger} />
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <ChoixModele nom="Mise en scène" sans="Par l'app, tout de suite" moteurs={moteurs} valeur={moteur} changer={setMoteur} />
-        {choisi && <Etiquette>Indications, si tu en as<Saisie name="indications" maxLength={1000} placeholder="Plus de photos, moins de texte…" /></Etiquette>}
+        <ChoixModele nom={t("Mise en scène")} sans={t("Par l'app, tout de suite")} moteurs={moteurs} valeur={moteur} changer={setMoteur} />
+        {choisi && <Etiquette>{t("Indications, si tu en as")}<Saisie name="indications" maxLength={1000} placeholder={t("Plus de photos, moins de texte…")} /></Etiquette>}
       </div>
-      {choisi?.en_ligne && <p className="mt-3 text-sm text-on-surface-variant">Partent vers {choisi.nom} : l'histoire avec des numéros à la place des noms, le format des photos et ce qu'on y voit. Aucune photo.</p>}
+      {choisi?.en_ligne && <p className="mt-3 text-sm text-on-surface-variant">{t("Partent vers {nom} : l'histoire avec des numéros à la place des noms, le format des photos et ce qu'on y voit. Aucune photo.", { nom: choisi.nom })}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        {v && <Bouton type="button" disabled={enCours} onClick={rhabiller}>Changer la signature et la musique</Bouton>}
-        <Bouton disabled={enCours} genre={v ? "cadre" : "principal"}>{enCours ? "Un instant…" : v ? "Refaire la mise en scène" : "Mettre en images"}</Bouton>
+        {v && <Bouton type="button" disabled={enCours} onClick={rhabiller}>{t("Changer la signature et la musique")}</Bouton>}
+        <Bouton disabled={enCours} genre={v ? "cadre" : "principal"}>{enCours ? t("Un instant…") : v ? t("Refaire la mise en scène") : t("Mettre en images")}</Bouton>
         <p role="status" className="text-sm text-error">{message}</p>
       </div>
     </Carte>
@@ -142,10 +143,10 @@ function Decors({ visuel: v, moteurs, apres }: { visuel: Visuel; moteurs: Donnee
   });
   return (
     <Carte className="mt-4">
-      <h3 className="mb-2 titre">Dessins</h3>
-      <p className="mb-2 text-sm text-on-surface-variant">Un modèle peut dessiner {v.scenes.filter((s) => s.decor && !s.dessine).length} petit(s) décor(s) prévus par la mise en scène.</p>
+      <h3 className="mb-2 titre">{t("Dessins")}</h3>
+      <p className="mb-2 text-sm text-on-surface-variant">{t("Un modèle peut dessiner {decors}, prévus par la mise en scène.", { decors: compter(v.scenes.filter((s) => s.decor && !s.dessine).length, "petit décor") })}</p>
       <ChoixModele moteurs={moteurs.filter((m) => "decorer" in m.travaux)} valeur={moteur} changer={setMoteur} />
-      <Bouton disabled={enCours || !moteur} onClick={dessiner} genre="cadre" className="mt-3">Dessiner</Bouton>
+      <Bouton disabled={enCours || !moteur} onClick={dessiner} genre="cadre" className="mt-3">{t("Dessiner")}</Bouton>
       <p role="status" className="text-sm text-error">{message}</p>
     </Carte>
   );

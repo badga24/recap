@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
+import { t } from "@/langues";
 import { Bouton } from "./Bouton";
 import { IconeAide } from "./Icones";
 
@@ -29,7 +30,7 @@ export function Infobulle({ sujet, children }: Props) {
       onKeyDown={(e) => e.key === "Escape" && fermer()}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setEpinglee(false)}
     >
-      <Bouton type="button" genre="icone" aria-label={`Aide : ${sujet}`} aria-expanded={ouverte} aria-controls={id} onClick={() => setEpinglee(!epinglee)}>
+      <Bouton type="button" genre="icone" aria-label={t("Aide : {sujet}", { sujet })} aria-expanded={ouverte} aria-controls={id} onClick={() => setEpinglee(!epinglee)}>
         <IconeAide className="size-5" />
       </Bouton>
       {/* Le vide au-dessus du cadre en fait partie : la souris peut y descendre sans le fermer. */}

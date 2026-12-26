@@ -1,3 +1,4 @@
+import { t } from "@/langues";
 import { appeler, envoyer } from "./client";
 
 export type Roles = Record<"fond" | "texte" | "accent" | "sur_accent" | "accent_doux" | "sur_accent_doux" | "accent2" | "sur_accent2", string>;
@@ -90,24 +91,24 @@ export const studio = {
 export const adressePage = (id: number) => `/api/visuels/${id}/page`;
 
 export const MODELES: Record<string, string> = {
-  titre: "Grand titre", photo: "Photo", mosaique: "Mosaïque", chiffre: "Grand chiffre", comparaison: "Deux photos l'une après l'autre", duo: "Duo",
-  citation: "Citation", extrait_video: "Extrait de vidéo", diplome: "Diplôme", final: "Photo de fin",
+  titre: t("Grand titre"), photo: t("Photo"), mosaique: t("Mosaïque"), chiffre: t("Grand chiffre"), comparaison: t("Deux photos l'une après l'autre"), duo: t("Duo"),
+  citation: t("Citation"), extrait_video: t("Extrait de vidéo"), diplome: t("Diplôme"), final: t("Photo de fin"),
 };
 
-export const ENTREES: Record<string, string> = { fondu: "Fondu", glisser: "Glisse", poser: "Se pose", zoom: "Grandit", volet: "Volet", eclat: "Éclat" };
+export const ENTREES: Record<string, string> = { fondu: t("Fondu"), glisser: t("Glisse"), poser: t("Se pose"), zoom: t("Grandit"), volet: t("Volet"), eclat: t("Éclat") };
 
 /** Les réglages d'une marque, dans les mots du créateur. */
 export const REGLAGES: Record<string, [string, Record<string, string>]> = {
-  variante: ["Palette", { pose: "Posée", vif: "Vive", expressif: "Expressive", fidele: "Fidèle à ta couleur", neutre: "Neutre", mono: "Noir et blanc" }],
-  mode: ["Fond", { clair: "Clair", sombre: "Sombre" }],
-  formes: ["Formes", { anguleux: "Anguleuses", doux: "Douces", arrondi: "Arrondies", pilule: "Très rondes" }],
-  mouvement: ["Mouvement", { aucun: "Aucun", discret: "Discret", present: "Présent", spectaculaire: "Spectaculaire" }],
-  rythme: ["Rythme", { lent: "Lent", normal: "Normal", rapide: "Rapide" }],
-  courbe: ["Arrivée", { nette: "Nette", souple: "Souple", rebond: "Avec rebond" }],
-  titres: ["Titres", { empattements: "Classiques", simple: "Simples", arrondie: "Ronds", manuscrite: "Écrits à la main", machine: "Machine à écrire" }],
-  texte: ["Texte", { empattements: "Classique", simple: "Simple", arrondie: "Rond" }],
-  photos: ["Photos", { plein_cadre: "Plein cadre", bordees: "Bordées", tirage: "Tirages papier", decoupees: "Découpées" }],
-  espace: ["Espace", { aere: "Aéré", normal: "Normal", dense: "Serré" }],
-  matiere: ["Matière", { aucune: "Aucune", papier: "Papier", grain: "Grain" }],
-  decors: ["Décors", { aucun: "Aucun", dessins: "Dessins", formes: "Formes" }],
+  variante: [t("Palette"), { pose: t("Posée"), vif: t("Vive"), expressif: t("Expressive"), fidele: t("Fidèle à ta couleur"), neutre: t("Neutre"), mono: t("Noir et blanc") }],
+  mode: [t("Fond"), { clair: t("Clair"), sombre: t("Sombre") }],
+  formes: [t("Formes"), { anguleux: t("Anguleuses"), doux: t("Douces"), arrondi: t("Arrondies"), pilule: t("Très rondes") }],
+  mouvement: [t("Mouvement"), { aucun: t("Aucun"), discret: t("Discret"), present: t("Présent"), spectaculaire: t("Spectaculaire") }],
+  rythme: [t("Rythme"), { lent: t("Lent"), normal: t("Normal"), rapide: t("Rapide") }],
+  courbe: [t("Arrivée"), { nette: t("Nette"), souple: t("Souple"), rebond: t("Avec rebond") }],
+  titres: [t("Titres"), { empattements: t("Classiques"), simple: t("Simples"), arrondie: t("Ronds"), manuscrite: t("Écrits à la main"), machine: t("Machine à écrire") }],
+  texte: [t("Texte"), { empattements: t("Classique"), simple: t("Simple"), arrondie: t("Rond") }],
+  photos: [t("Photos"), { plein_cadre: t("Plein cadre"), bordees: t("Bordées"), tirage: t("Tirages papier"), decoupees: t("Découpées") }],
+  espace: [t("Espace"), { aere: t("Aéré"), normal: t("Normal"), dense: t("Serré") }],
+  matiere: [t("Matière|texture"), { aucune: t("Aucune"), papier: t("Papier"), grain: t("Grain") }],
+  decors: [t("Décors"), { aucun: t("Aucun"), dessins: t("Dessins"), formes: t("Formes") }],
 };

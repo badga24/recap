@@ -36,6 +36,11 @@ lancement      démarre le serveur et ouvre le navigateur
 
 `sessions` ne connaît aucun domaine. Chacun y ajoute ce qu'il sait faire, dans `PAS`, `APRES` ou `A_L_ARRET` : par exemple `sessions.PAS["raconter"]`, à la fin de `domaines/recaps/recaps.py`.
 
+## Les langues
+Le code écrit ses messages en français, et les garde ainsi dans la base. Les routes les traduisent au dernier moment, avec `socle/langues` : `traduire` pour un message déjà rempli, `dire` pour une phrase à trous. Un nouveau message a sa traduction dans `socle/langues/en.py` ; `tests/test_langues.py` échoue si elle manque.
+
+Une histoire garde la langue dans laquelle elle a été écrite, et sa page la suit. Ce qui est destiné à un modèle (consignes, refus, outils MCP) reste en français.
+
 ## Qu'est-ce que je touche ?
 
 | Je modifie | À revoir |

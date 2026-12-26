@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="__LANGUE__">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,15 +10,15 @@
 </head>
 <body>
 <main id="cadre" aria-live="polite"></main>
-<nav id="commandes" aria-label="Lecture">
+<nav id="commandes" aria-label="{{Lecture}}">
   <div id="barres"></div>
-  <button id="avant" aria-label="Scène précédente"></button>
-  <button id="apres" aria-label="Scène suivante"></button>
+  <button id="avant" aria-label="{{Scène précédente}}"></button>
+  <button id="apres" aria-label="{{Scène suivante}}"></button>
   <div id="outils">
-    <button id="son" aria-label="Couper la musique" hidden><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="barre" d="M4 4l16 16"/></svg></button>
-    <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path class="deux" d="M8 5v14M16 5v14"/><path class="un" d="M7 4l13 8-13 8z"/></svg></button>
+    <button id="son" aria-label="{{Couper la musique}}" hidden><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="barre" d="M4 4l16 16"/></svg></button>
+    <button id="pause" aria-label="{{Pause}}"><svg viewBox="0 0 24 24"><path class="deux" d="M8 5v14M16 5v14"/><path class="un" d="M7 4l13 8-13 8z"/></svg></button>
   </div>
-  <button id="debut">Regarder</button>
+  <button id="debut">{{Regarder}}</button>
 </nav>
 <script type="application/json" id="donnees">__DONNEES__</script>
 <script>__SCRIPT__</script>

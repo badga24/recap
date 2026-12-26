@@ -4,6 +4,7 @@ import { studio } from "@/api/visuels";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Pastille } from "@/bibliotheque/Pastille";
+import { t } from "@/langues";
 import { Edition } from "./Edition";
 
 /** La signature du créateur, dans le code une « marque ». Ouvrir un modèle livré, c'est en commencer une nouvelle à partir de lui. */
@@ -16,12 +17,12 @@ export function PageMarque({ id }: { id: number }) {
   const siennes = donnees?.marques.filter((m) => !m.fourni) ?? [];
   return (
     <main className="mt-6">
-      <LienTexte href="#/reglages/signature" genre="retour">← Réglages</LienTexte>
+      <LienTexte href="#/reglages/signature" genre="retour">{t("← Réglages")}</LienTexte>
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {depart && donnees && (
         <>
           {siennes.some((m) => m.id !== depart.id) && (
-            <nav aria-label="Tes signatures" className="mt-4 flex flex-wrap gap-2">
+            <nav aria-label={t("Tes signatures")} className="mt-4 flex flex-wrap gap-2">
               {siennes.map((m) => (
                 <Pastille en="a" key={m.id} href={`#/marques/${m.id}`} aria-current={m.id === depart.id ? "page" : undefined} etat={m.id === depart.id ? "cochee" : "libre"}>{m.nom}</Pastille>
               ))}
@@ -30,7 +31,7 @@ export function PageMarque({ id }: { id: number }) {
           <Edition
             key={depart.id}
             depart={depart}
-            nomPropose={siennes.length > 0 ? `Ma signature ${siennes.length + 1}` : "Ma signature"}
+            nomPropose={siennes.length > 0 ? t("Ma signature {n}", { n: siennes.length + 1 }) : t("Ma signature")}
             signature={donnees.signature}
             modeles={donnees.marques.filter((m) => m.fourni)}
             moteurs={donnees.moteurs}

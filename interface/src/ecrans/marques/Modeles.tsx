@@ -1,14 +1,13 @@
 import type { Marque } from "@/api/visuels";
 import { Carte } from "@/bibliotheque/Carte";
 import { palette } from "@/communs/palette";
-import { Remplace, type Remplacement } from "./Remplace";
 
-type Props = { marque: Marque; modeles: Marque[]; choisir: (m: Marque) => void; remplacement?: Remplacement; annuler: () => void };
+type Props = { marque: Marque; modeles: Marque[]; choisir: (m: Marque) => void };
 
 const style = (m: Marque) => JSON.stringify([m.couleurs, m.roles_imposes, m.reglages]);
 
 /** Les modèles livrés. Un clic remplace tout le style, sauf le nom. */
-export function Modeles({ marque, modeles, choisir, remplacement, annuler }: Props) {
+export function Modeles({ marque, modeles, choisir }: Props) {
   return (
     <Carte>
       <h3 className="titre">Pars d'un modèle</h3>
@@ -30,7 +29,6 @@ export function Modeles({ marque, modeles, choisir, remplacement, annuler }: Pro
           );
         })}
       </div>
-      <Remplace remplacement={remplacement?.par === "modele" ? remplacement : undefined} annuler={annuler} />
     </Carte>
   );
 }

@@ -109,7 +109,7 @@ Tout se voit en direct sur trois scènes d'exemple : un titre, une photo, un chi
 
 | Geste | Effet |
 |---|---|
-| Partir d'un modèle | tout le style est remplacé, sauf le nom. On peut annuler |
+| Partir d'un modèle | tout le style est remplacé, sauf le nom |
 | Changer un réglage | l'app note qu'il l'a choisi lui-même (`verrouilles`), sans rien lui demander : l'IA n'y touche plus |
 | Choisir un fond clair ou sombre | le fond fixé par un modèle est oublié |
 | « Demander à l'IA » | elle change le reste, puis l'écran dit ce qui a changé et ce qu'elle a gardé. On peut annuler, ou lui laisser revoir aussi ses choix |

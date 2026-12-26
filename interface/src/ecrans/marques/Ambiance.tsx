@@ -42,7 +42,7 @@ export function Ambiance({ texte, ecrire, moteurs, demander, enCours, refus, que
         <p className="mt-2 text-sm text-on-surface-variant"><LienTexte href="#/reglages/ia">Relie une IA</LienTexte> pour qu'elle en tire un style. Sans elle, choisis-le plus bas.</p>
       )}
       {refus && <p role="alert" className="mt-2 text-sm text-error wrap-anywhere">{refus}</p>}
-      <Remplace remplacement={remplacement?.par === "ia" ? remplacement : undefined} annuler={annuler} toutRevoir={possible ? () => demander(moteur, true) : undefined} />
+      <Remplace remplacement={remplacement} annuler={annuler} toutRevoir={possible ? () => demander(moteur, true) : undefined} />
       {questions.length > 0 && (
         <div className="mt-3 text-sm">
           <p>Pour un style plus juste, réponds dans ton texte :</p>

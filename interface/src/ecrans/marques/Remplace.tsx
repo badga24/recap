@@ -1,8 +1,8 @@
 import type { Marque } from "@/api/visuels";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 
-/** Ce qu'un modèle ou l'IA vient de remplacer d'un coup, et de quoi revenir en arrière. */
-export type Remplacement = { par: "modele" | "ia"; texte: string; gardes?: string; avant: Partial<Marque> };
+/** Ce que l'IA vient de remplacer d'un coup, et de quoi revenir en arrière. */
+export type Remplacement = { texte: string; gardes?: string; avant: Partial<Marque> };
 
 type Props = { remplacement?: Remplacement; annuler: () => void; toutRevoir?: () => void };
 

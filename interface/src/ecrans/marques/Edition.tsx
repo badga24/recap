@@ -60,11 +60,9 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
     setRemplacement(undefined);
   };
 
-  const partirDe = ({ id: _, nom, fourni: __, ...contenu }: Marque) => {
-    const { id: ___, nom: ____, fourni: _____, ...avant } = m;
-    setM({ ...m, ...contenu });
+  const partirDe = ({ id: _, nom: __, fourni: ___, ...contenu }: Marque) => {
+    modifier(contenu);
     setQuestions([]);
-    setRemplacement({ par: "modele", texte: `Tu pars du modèle « ${nom} ».`, avant });
   };
 
   /** Ce que le créateur a choisi lui-même est gardé, sauf s'il demande de tout revoir. */
@@ -86,7 +84,6 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
     });
     setQuestions(r.questions);
     setRemplacement({
-      par: "ia",
       texte: quoi ? `L'IA a changé : ${quoi}.` : "L'IA n'a changé aucun réglage.",
       gardes: enumerer(Object.keys(gardes)),
       avant: {
@@ -147,11 +144,11 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
 
       <div className="mt-2 grid gap-6 md:grid-cols-[1fr_18rem] lg:gap-10">
         <div className="order-2 min-w-0 space-y-4 md:order-1">
-          <Modeles marque={m} modeles={modeles} choisir={partirDe} remplacement={remplacement} annuler={annuler} />
+          <Modeles marque={m} modeles={modeles} choisir={partirDe} />
           <Ambiance
             texte={m.texte}
             // Le texte n'est pas ce que l'IA a changé : le corriger laisse la possibilité d'annuler.
-            ecrire={(texte) => (remplacement?.par === "ia" ? setM((x) => ({ ...x, texte })) : modifier({ texte }))}
+            ecrire={(texte) => setM((x) => ({ ...x, texte }))}
             moteurs={moteurs} demander={demander} enCours={enDemande} refus={refus} questions={questions} remplacement={remplacement} annuler={annuler}
           />
           <Couleurs marque={m} roles={roles} modifier={modifier} dire={setMessage} />

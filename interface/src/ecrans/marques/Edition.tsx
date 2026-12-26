@@ -11,7 +11,8 @@ import { t } from "@/langues";
 import { Ambiance } from "./Ambiance";
 import { sansFondFixe } from "./choix";
 import { Couleurs } from "./Couleurs";
-import { Modeles } from "./Modeles";
+import { FenetreModeles } from "./FenetreModeles";
+import { MiseEnScene } from "./MiseEnScene";
 import { ReglagesMarque } from "./ReglagesMarque";
 import type { Remplacement } from "./Remplace";
 
@@ -31,6 +32,7 @@ const enumerer = (noms: string[]) => noms.map((n) => REGLAGES[n]![0].toLowerCase
 export function Edition({ depart, nomPropose, signature, modeles, moteurs, possibles, recharger }: Props) {
   const [m, setM] = useState(() => (depart.fourni ? { ...depart, nom: nomPropose } : depart));
   const [remplacement, setRemplacement] = useState<Remplacement>();
+  const [choixModele, setChoixModele] = useState(false);
   const [questions, setQuestions] = useState<string[]>([]);
   const { message, setMessage, enCours, agir } = useAction();
   const { message: refus, enCours: enDemande, agir: demanderUneFois } = useAction();
@@ -51,9 +53,16 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
     setRemplacement(undefined);
   };
 
-  const partirDe = ({ id: _, nom: __, fourni: ___, ...contenu }: Marque) => {
-    modifier(contenu);
+  const partirDe = ({ id: _, nom, fourni: __, ...contenu }: Marque) => {
+    const { id: ___, nom: ____, fourni: _____, ...avant } = m;
+    setM((x) => ({ ...x, ...contenu }));
+    setRemplacement({ texte: t("Tout est rempli avec le modèle « {nom} ».", { nom }), avant });
     setQuestions([]);
+  };
+  /** Corriger le texte laisse annuler ce que l'IA a changé : elle n'y touche pas. Un modèle, lui, l'a remplacé. */
+  const ecrire = (texte: string) => {
+    setM((x) => ({ ...x, texte }));
+    if (remplacement?.avant.texte !== undefined) setRemplacement(undefined);
   };
 
   /** Ce que le créateur a choisi lui-même est gardé, sauf s'il demande de tout revoir. */
@@ -67,7 +76,8 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
     const nouveaux = { ...r.reglages, ...gardes };
     const colore = avant.couleurs.length === 0 && r.couleurs_suggerees.length > 0;
     const changes = Object.keys(REGLAGES).filter((n) => nouveaux[n] !== avant.reglages[n]);
-    const quoi = [colore && t("couleurs"), enumerer(changes)].filter(Boolean).join(", ");
+    const misEnScene = (["univers", "consigne_decors", "interdits"] as const).some((n) => JSON.stringify(r[n]) !== JSON.stringify(avant[n]));
+    const quoi = [colore && t("couleurs"), misEnScene && t("mise en scène"), enumerer(changes)].filter(Boolean).join(", ");
     setM({
       ...avant, reglages: nouveaux, origines: r.origines, verrouilles: Object.keys(gardes),
       univers: r.univers, consigne_decors: r.consigne_decors, interdits: r.interdits, ...(colore && { couleurs: r.couleurs_suggerees }),
@@ -134,13 +144,12 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
       </div>
 
       <div className="mt-2 space-y-4">
-        <Modeles marque={m} modeles={modeles} choisir={partirDe} />
         <Ambiance
           texte={m.texte}
-          // Le texte n'est pas ce que l'IA a changé : le corriger laisse la possibilité d'annuler.
-          ecrire={(texte) => setM((x) => ({ ...x, texte }))}
+          ecrire={ecrire} voirModeles={() => setChoixModele(true)}
           moteurs={moteurs} demander={demander} enCours={enDemande} refus={refus} questions={questions} remplacement={remplacement} annuler={annuler}
         />
+        <MiseEnScene marque={m} modifier={modifier} />
         <Couleurs marque={m} roles={roles} possibles={possibles} modifier={modifier} dire={setMessage} />
         <ReglagesMarque marque={m} roles={roles} possibles={possibles} modifier={modifier} />
         <Carte>
@@ -153,6 +162,7 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
           )}
         </Carte>
       </div>
+      {choixModele && <FenetreModeles marque={m} modeles={modeles} choisir={partirDe} fermer={() => setChoixModele(false)} />}
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { Moteur } from "@/api/analyse";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
@@ -18,18 +18,21 @@ type Props = {
   questions: string[];
   remplacement?: Remplacement;
   annuler: () => void;
+  voirModeles: () => void;
 };
 
-/** L'ambiance avec ses mots, et l'IA qui en tire un style. Une IA en ligne n'est jamais choisie à sa place. */
-export function Ambiance({ texte, ecrire, moteurs, demander, enCours, refus, questions, remplacement, annuler }: Props) {
+/** D'où on part : un modèle, ou l'ambiance avec ses mots et l'IA qui en tire un style. Une IA en ligne n'est jamais choisie à sa place. */
+export function Ambiance({ texte, ecrire, moteurs, demander, enCours, refus, questions, remplacement, annuler, voirModeles }: Props) {
   const [moteur, setMoteur] = useState(() => moteurs.find((m) => m.pret && !m.en_ligne)?.id ?? 0);
+  const champ = useId();
   const possible = !enCours && moteur > 0 && texte.trim().length >= 5;
   return (
     <Carte>
-      <label className="block titre">
-        {t("Ou décris l'ambiance avec tes mots")}
-        <Zone value={texte} rows={4} maxLength={3000} onChange={(e) => ecrire(e.target.value)} placeholder={t("Chaleureux, un peu rétro, des formes rondes. Que ça bouge, mais sans donner le tournis.")} className="font-sans font-normal" />
-      </label>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label htmlFor={champ} className="titre">{t("Décris l'ambiance avec tes mots")}</label>
+        <Bouton type="button" onClick={voirModeles} genre="cadre">{t("Partir d'un modèle")}</Bouton>
+      </div>
+      <Zone id={champ} value={texte} rows={3} maxLength={3000} onChange={(e) => ecrire(e.target.value)} placeholder={t("Chaleureux, un peu rétro, des formes rondes. Que ça bouge, mais sans donner le tournis.")} className="mt-2" />
       {moteurs.some((m) => m.pret) ? (
         <div className="mt-3 flex flex-wrap items-end gap-3">
           <div className="min-w-48 flex-1"><ChoixModele nom={t("IA qui choisit le style")} sans={t("Choisis une IA")} moteurs={moteurs} valeur={moteur} changer={setMoteur} /></div>

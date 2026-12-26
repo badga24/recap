@@ -24,8 +24,8 @@ def _recap(c: sqlite3.Connection, id_: int) -> sqlite3.Row:
     return r
 
 
-def lister(c: sqlite3.Connection, evenement_id: int | None = None) -> list[dict]:
-    """Tous les récaps, ou ceux qui racontent cet événement. Leur couverture : l'image de leur premier événement qui en a une."""
+def lister(c: sqlite3.Connection, evenement_id: int | None = None, personne_id: int | None = None) -> list[dict]:
+    """Tous les récaps, ou ceux qui racontent cet événement, ou cette personne. Leur couverture : l'image de leur premier événement qui en a une."""
     vues = couvertures(c)
     racontes: dict[int, list[sqlite3.Row]] = {}
     for e in c.execute("""SELECT x.recap_id, e.id, e.nom FROM recap_evenement x JOIN evenement e ON e.id = x.evenement_id
@@ -38,8 +38,11 @@ def lister(c: sqlite3.Connection, evenement_id: int | None = None) -> list[dict]
                   1 + (SELECT COUNT(*) FROM (
                     SELECT p.personne_id FROM participation p JOIN recap_evenement x ON x.evenement_id = p.evenement_id WHERE x.recap_id = r.id
                     UNION SELECT personne_id FROM creation WHERE recap_id = r.id AND partie IS NULL AND personne_id IS NOT NULL)) AS histoires
-           FROM recap r WHERE :e IS NULL OR r.id IN (SELECT recap_id FROM recap_evenement WHERE evenement_id = :e)
-           ORDER BY r.id DESC""", {"e": evenement_id, "h": HISTOIRE}).fetchall()
+           FROM recap r WHERE (:e IS NULL OR r.id IN (SELECT recap_id FROM recap_evenement WHERE evenement_id = :e))
+             AND (:p IS NULL OR r.id IN (
+               SELECT x.recap_id FROM recap_evenement x JOIN participation p ON p.evenement_id = x.evenement_id WHERE p.personne_id = :p
+               UNION SELECT recap_id FROM creation WHERE personne_id = :p AND partie IS NULL))
+           ORDER BY r.id DESC""", {"e": evenement_id, "p": personne_id, "h": HISTOIRE}).fetchall()
     return [{**dict(r), "evenements": ", ".join(e["nom"] for e in siens), "nb_evenements": len(siens),
              "couverture": next((vues[e["id"]] for e in siens if e["id"] in vues), None)}
             for r in lus for siens in [racontes.get(r["id"], [])]]

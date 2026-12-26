@@ -37,8 +37,8 @@ class Corrections(BaseModel):
 
 
 @routes.get("/recaps")
-def lister(c: Base, evenement: int | None = None):
-    return recaps.lister(c, evenement)
+def lister(c: Base, evenement: int | None = None, personne: int | None = None):
+    return recaps.lister(c, evenement, personne)
 
 
 @routes.post("/recaps", status_code=201)

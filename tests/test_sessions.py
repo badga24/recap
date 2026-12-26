@@ -106,6 +106,9 @@ def test_qui_etait_la(client, photos, modele, bdd):
     client.post("/api/evenements", json={"nom": "Fête"})
     client.put(f"/api/evenements/2/participants/{karim}")
     assert la(2) == {karim: (0, grand)}  # pas encore vu ici : son visage vient d'un autre événement
+    partout = {p["id"]: (p["nb_evenements"], p["nb_images"], p["visage"]) for p in client.get("/api/personnes").json()}
+    assert partout == {karim: (2, 4, grand), lea: (1, 0, None)}
+    assert {e["id"]: e["nb_images"] for e in client.get(f"/api/personnes/{karim}").json()["evenements"]} == {1: 4, 2: 0}
     bdd.execute("UPDATE session SET ecartee = 1")
     assert la(1) == {karim: (0, None), lea: (0, None)}
 

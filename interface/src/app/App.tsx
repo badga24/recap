@@ -13,6 +13,7 @@ import { PageVisages } from "@/ecrans/analyse/PageVisages";
 import { PageConfidentialite } from "@/ecrans/confidentialite/PageConfidentialite";
 import { PageEvenement } from "@/ecrans/evenements/PageEvenement";
 import { PagePersonne } from "@/ecrans/evenements/PagePersonne";
+import { PagePersonnes } from "@/ecrans/evenements/PagePersonnes";
 import { PageLiens } from "@/ecrans/liens/PageLiens";
 import { PageMarque } from "@/ecrans/marques/PageMarque";
 import { PageHistoire } from "@/ecrans/recaps/PageHistoire";
@@ -41,6 +42,7 @@ const ECRANS: [RegExp, number, (n: Numeros, mot?: string) => ReactElement][] = [
   [/^histoires\/(\d+)$/, 2, ([h]) => <PageHistoire key={h} id={h} />],
   [/^reglages(?:\/([a-z-]+))?$/, 1, (_, section) => <PageReglages section={section} />],
   [/^confidentialite$/, 2, () => <PageConfidentialite />],
+  [/^personnes$/, 1, () => <PagePersonnes />],
   [/^personnes\/(\d+)$/, 5, ([p]) => <PagePersonne key={p} id={p} />],
 ];
 

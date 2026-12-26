@@ -7,17 +7,25 @@ import { Etiquette, Liste, Saisie } from "@/bibliotheque/Champs";
 import { nomComplet } from "@/communs/textes";
 import { t } from "@/langues";
 
-type Props = { personne: Personne; evenement: number; apres: () => Promise<void>; fermer: () => void };
+type Props = {
+  personne: Personne;
+  /** Celui d'où on l'ouvre : on peut l'en retirer. Sans lui, on est déjà sur sa fiche. */
+  evenement?: number;
+  apres: () => Promise<void>;
+  fermer: () => void;
+  /** Quand la personne n'existe plus. Sans lui : comme après un autre changement. */
+  supprimee?: () => void;
+};
 
-export function FormulairePersonne({ personne: p, evenement, apres, fermer }: Props) {
+export function FormulairePersonne({ personne: p, evenement, apres, fermer, supprimee }: Props) {
   const { message, setMessage, enCours, agir } = useAction();
 
-  const faire = async (action: () => Promise<unknown>) => {
+  const faire = async (action: () => Promise<unknown>, ensuite?: () => void) => {
     const fait = await agir(async () => {
       await action();
-      await apres();
+      if (!ensuite) await apres();
     });
-    if (fait) fermer();
+    if (fait) (ensuite ?? fermer)();
   };
 
   const enregistrer = (evt: FormEvent<HTMLFormElement>) => {
@@ -39,7 +47,7 @@ export function FormulairePersonne({ personne: p, evenement, apres, fermer }: Pr
 
   const supprimer = () => {
     if (!confirm(t("Supprimer {nom} de tous les événements ? Sa fiche et ce qui a été relevé sur cette personne seront perdus. Les anecdotes de l'événement restent, sans son nom à côté.", { nom: nomComplet(p) }))) return;
-    void faire(() => api.supprimerPersonne(p.id));
+    void faire(() => api.supprimerPersonne(p.id), supprimee);
   };
 
   return (
@@ -70,11 +78,13 @@ export function FormulairePersonne({ personne: p, evenement, apres, fermer }: Pr
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <Bouton disabled={enCours}>{t("Enregistrer")}</Bouton>
         <Bouton type="button" onClick={fermer} genre="discret">{t("Annuler")}</Bouton>
-        <Bouton en="a" href={`#/personnes/${p.id}`} genre="discret">{t("Album")}</Bouton>
+        {evenement !== undefined && <Bouton en="a" href={`#/personnes/${p.id}`} genre="discret">{t("Voir sa fiche")}</Bouton>}
         <span className="grow" />
-        <Bouton type="button" disabled={enCours} onClick={() => faire(() => api.desinscrire(evenement, p.id))} genre="discret">
-          {t("Retirer de l'événement")}
-        </Bouton>
+        {evenement !== undefined && (
+          <Bouton type="button" disabled={enCours} onClick={() => faire(() => api.desinscrire(evenement, p.id))} genre="discret">
+            {t("Retirer de l'événement")}
+          </Bouton>
+        )}
         <Bouton type="button" disabled={enCours} onClick={supprimer} genre="discret">{t("Supprimer")}</Bouton>
       </div>
       <p role="status" className="mt-1 text-sm text-error">{message}</p>

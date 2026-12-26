@@ -36,6 +36,9 @@ export type Personne = FichePersonne & { id: number };
 /** Quelqu'un qui était là. « nb_images » : 0 s'il n'est reconnu sur aucune photo de l'événement. « visage » : une apparition à montrer. */
 export type Participant = Personne & { nb_images: number; visage: number | null };
 
+/** Quelqu'un, tous événements confondus. */
+export type PersonneConnue = Participant & { nb_evenements: number };
+
 export type FicheAnecdote = { texte: string; auteur_id: number | null; personnes: number[] };
 
 export type Anecdote = { id: number; texte: string; auteur: Nomme | null; personnes: Nomme[]; extrait_id: number; nb_liens: number };
@@ -49,7 +52,8 @@ export type EvenementOuvert = Omit<Evenement, "nb_fichiers" | "couverture" | "an
   consignes: Consigne[];
 };
 
-export type PersonneOuverte = Personne & {
+export type PersonneOuverte = PersonneConnue & {
+  evenements: (Pick<Evenement, "id" | "nom" | "debut" | "fin"> & { nb_images: number })[];
   album: (Pick<Fichier, "id" | "nom" | "mime_type" | "marque"> & { evenement_id: number; premier_ms: number | null })[];
   anecdotes: { id: number; texte: string; evenement_id: number | null; evenement: string | null }[];
 };
@@ -116,7 +120,7 @@ export const api = {
     appeler<{ id: number; doublon: boolean }>(
       `evenements/${evenement}/fichiers?nom=${encodeURIComponent(f.name)}`, { method: "POST", body: f }),
   supprimerFichier: (id: number) => appeler<void>(`fichiers/${id}`, { method: "DELETE" }),
-  personnes: () => appeler<Personne[]>("personnes"),
+  personnes: () => appeler<PersonneConnue[]>("personnes"),
   creerParticipant: (evenement: number, p: FichePersonne) =>
     envoyer<{ id: number }>(`evenements/${evenement}/participants`, p),
   inscrire: (evenement: number, personne: number) =>

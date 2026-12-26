@@ -63,7 +63,20 @@ def test_modifier_une_personne(client):
     lea = ajouter(client, "Léa", surnoms=["Lili"], accord="feminin")
     assert client.put(f"/api/personnes/{lea}", json={"prenom": "Léa", "nom": "B.", "surnoms": ["Lélé"]}).status_code == 204
     assert client.get("/api/personnes").json() == [
-        {"id": lea, "prenom": "Léa", "nom": "B.", "accord": None, "surnoms": ["Lélé"]}]
+        {"id": lea, "prenom": "Léa", "nom": "B.", "accord": None, "surnoms": ["Lélé"], "nb_images": 0, "visage": None, "nb_evenements": 1}]
+
+
+def test_la_fiche_montre_ses_evenements(client):
+    lea, paul = ajouter(client, "Léa"), ajouter(client, "Paul")
+    client.put("/api/evenements/2", json={"nom": "Fête", "debut": "2026-06-14"})
+    client.put(f"/api/evenements/2/participants/{lea}")
+    siens = lambda p: client.get(f"/api/personnes/{p}").json()["evenements"]
+    assert siens(lea) == [{"id": 2, "nom": "Fête", "debut": "2026-06-14", "fin": None, "nb_images": 0},
+                          {"id": 1, "nom": "Sortie", "debut": None, "fin": None, "nb_images": 0}]
+    assert [e["id"] for e in siens(paul)] == [1]
+    assert {p["id"]: p["nb_evenements"] for p in client.get("/api/personnes").json()} == {lea: 2, paul: 1}
+    client.delete(f"/api/evenements/1/participants/{paul}")
+    assert siens(paul) == [] and client.get(f"/api/personnes/{paul}").json()["nb_evenements"] == 0
 
 
 @pytest.mark.parametrize("corps", [{}, {"prenom": " "}, {"prenom": "x", "accord": "autre"}, {"prenom": "x", "surnoms": [""]}])

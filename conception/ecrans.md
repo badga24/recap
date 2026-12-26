@@ -15,7 +15,8 @@ Réglages : IA reliées, signature, tons, repérer autre chose, reconnaissance d
 ## 1. Accueil
 Pensé d'abord pour un ordinateur portable : des rangées sur toute la largeur, l'une sous l'autre.
 
-- **Les événements d'abord**, chacun avec sa première photo, puis une carte à plat pour en **ajouter** un. Les sessions en cours et les récaps viennent ensuite. Au-delà de sept événements, les autres s'affichent à la demande
+- **Les événements d'abord**, chacun avec sa première photo, puis une carte à plat pour en **ajouter** un. Les récaps et les sessions en cours viennent ensuite. Au-delà de sept événements, les autres s'affichent à la demande
+- **Les personnes**, après les récaps : une rangée avec celles qu'on voit le plus, et un lien vers tout le monde (écran 4)
 - **En dernier** : **ta signature** (écran 11), avec son aperçu à côté du texte. Elle ne sert qu'au moment de faire un récap. Tant qu'il n'y en a pas, on essaie les modèles livrés et on part de l'un d'eux
 - En haut : les réglages, en icône
 
@@ -52,7 +53,8 @@ Le tableau de bord du travail. Une ligne par famille de liens :
 
 ## 4. Personnes
 - Les visages regroupés : nommer, fusionner deux groupes, en séparer un, ignorer un inconnu
-- La fiche d'une personne : prénom, surnoms, accord, et son **album**
+- **Tout le monde**, depuis l'accueil : visage, nom, nombre d'événements et d'images
+- La fiche d'une personne : ses événements, ses récaps, son **album** et ses anecdotes. Prénom, surnoms et accord se modifient sur place, sans passer par un événement
 - Ajouter quelqu'un à la main sur une photo
 
 ## 5. Relecture

@@ -1,23 +1,30 @@
 import { useCallback, useEffect, useState } from "react";
 import { raison } from "@/api/client";
 import { adresseVignette, api, type PersonneOuverte } from "@/api/evenements";
+import { recits, type ResumeRecap } from "@/api/recaps";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
-import { nomComplet } from "@/communs/textes";
+import { periode } from "@/communs/textes";
 import { compter, t } from "@/langues";
+import { CarteLien } from "./CarteLien";
+import { EnTetePersonne } from "./EnTetePersonne";
 import { FormulaireAnecdote } from "./FormulaireAnecdote";
 
-/** L'album d'une personne et ses anecdotes, tous événements confondus. */
+/** Une personne, tous événements confondus : où elle était, dans quels récaps, son album et ses anecdotes. */
 export function PagePersonne({ id }: { id: number }) {
   const [personne, setPersonne] = useState<PersonneOuverte>();
+  const [recaps, setRecaps] = useState<ResumeRecap[]>([]);
   const [erreur, setErreur] = useState("");
   const [ecrire, setEcrire] = useState(false);
 
   const charger = useCallback(async () => {
     try {
-      setPersonne(await api.personne(id));
+      const [p, r] = await Promise.all([api.personne(id), recits.avecPersonne(id)]);
+      setPersonne(p);
+      setRecaps(r);
+      setErreur("");
     } catch (e) {
       setErreur(raison(e));
     }
@@ -30,11 +37,24 @@ export function PagePersonne({ id }: { id: number }) {
       {erreur && <Alerte>{erreur}</Alerte>}
       {personne && (
         <>
-          <h2 className="mt-4 text-xl titre wrap-anywhere">{nomComplet(personne)}</h2>
-          <p className="text-sm text-on-surface-variant">
-            {compter(personne.album.length, "image")}
-            {personne.surnoms.length > 0 && ` · ${personne.surnoms.join(", ")}`}
-          </p>
+          <EnTetePersonne personne={personne} apres={charger} />
+
+          <div className="mt-8 grid gap-8 lg:grid-cols-2">
+            <section aria-labelledby="evenements">
+              <h3 id="evenements" className="text-lg titre">{t("Ses événements")}</h3>
+              {personne.evenements.length === 0 && <p className="mt-2 text-sm text-on-surface-variant">{t("Aucun événement pour l'instant.")}</p>}
+              <ul className="mt-3 space-y-2">
+                {personne.evenements.map((e) => <CarteLien key={e.id} vers={`evenements/${e.id}`} titre={e.nom} detail={`${periode(e)} · ${compter(e.nb_images, "image")}`} />)}
+              </ul>
+            </section>
+            <section aria-labelledby="recaps">
+              <h3 id="recaps" className="text-lg titre">{t("Ses récaps")}</h3>
+              {recaps.length === 0 && <p className="mt-2 text-sm text-on-surface-variant">{t("Aucun récap ne raconte encore cette personne.")}</p>}
+              <ul className="mt-3 space-y-2">
+                {recaps.map((r) => <CarteLien key={r.id} vers={`recaps/${r.id}`} titre={r.titre} detail={r.evenements} />)}
+              </ul>
+            </section>
+          </div>
 
           <section aria-labelledby="album" className="mt-8">
             <h3 id="album" className="text-lg titre">{t("Album")}</h3>

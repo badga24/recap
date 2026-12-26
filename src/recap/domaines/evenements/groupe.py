@@ -57,10 +57,10 @@ def personnes(c: sqlite3.Connection, evenement_id: int | None = None) -> list[di
     return [{**dict(p), "surnoms": surnoms.get(p["id"], [])} for p in lignes]
 
 
-def participants(c: sqlite3.Connection, evenement_id: int) -> list[dict]:
-    """Qui était là : reconnu sur les photos ou ajouté à la main, avec son nombre d'images ici et son visage le plus grand."""
-    images = dict(c.execute("SELECT personne_id, COUNT(*) FROM album WHERE evenement_id = ? GROUP BY 1", (evenement_id,)).fetchall())
-    # Un visage d'ici, sinon un d'un autre événement.
+def en_images(c: sqlite3.Connection, evenement_id: int | None = None) -> list[dict]:
+    """Tout le monde, ou les participants d'un événement, avec leur nombre d'images (là, si on dit où) et leur visage le plus grand."""
+    images = dict(c.execute("SELECT personne_id, COUNT(*) FROM album WHERE :e IS NULL OR evenement_id = :e GROUP BY 1", {"e": evenement_id}).fetchall())
+    # Un visage de cet événement, sinon un d'un autre.
     visages = dict(c.execute(
         """SELECT qui, id FROM (
              SELECT a.id, COALESCE(a.personne_id, g.personne_id) AS qui,
@@ -73,11 +73,21 @@ def participants(c: sqlite3.Connection, evenement_id: int) -> list[dict]:
     return [{**p, "nb_images": images.get(p["id"], 0), "visage": visages.get(p["id"])} for p in personnes(c, evenement_id)]
 
 
+def tout_le_monde(c: sqlite3.Connection) -> list[dict]:
+    evenements = dict(c.execute("SELECT personne_id, COUNT(*) FROM participation GROUP BY 1").fetchall())
+    return [{**p, "nb_evenements": evenements.get(p["id"], 0)} for p in en_images(c)]
+
+
 def fiche(c: sqlite3.Connection, id_: int) -> dict:
-    """La personne, son album et ses anecdotes, tous événements confondus."""
-    personne = next((p for p in personnes(c) if p["id"] == id_), None)
+    """La personne, ses événements, son album et ses anecdotes, tous événements confondus."""
+    personne = next((p for p in tout_le_monde(c) if p["id"] == id_), None)
     if not personne:
         raise Introuvable("Cette personne n'existe pas.")
+    evenements = c.execute(
+        """SELECT e.id, e.nom, e.debut, e.fin,
+                  (SELECT COUNT(*) FROM album a WHERE a.evenement_id = e.id AND a.personne_id = p.personne_id) AS nb_images
+           FROM participation p JOIN evenement e ON e.id = p.evenement_id
+           WHERE p.personne_id = ? ORDER BY e.debut DESC, e.id DESC""", (id_,))
     album = c.execute(
         """SELECT a.fichier_id AS id, a.evenement_id, a.mime_type, a.pris_le, a.premier_ms, f.nom_origine AS nom,
                   substr(f.empreinte, 1, 12) AS marque
@@ -87,7 +97,8 @@ def fiche(c: sqlite3.Connection, id_: int) -> dict:
         """SELECT a.id, a.texte, a.evenement_id, e.nom AS evenement FROM anecdote a
            JOIN anecdote_personne ap ON ap.anecdote_id = a.id LEFT JOIN evenement e ON e.id = a.evenement_id
            WHERE ap.personne_id = ? ORDER BY a.id DESC""", (id_,))
-    return {**personne, "album": [dict(f) for f in album], "anecdotes": [dict(a) for a in siennes]}
+    return {**personne, "evenements": [dict(e) for e in evenements], "album": [dict(f) for f in album],
+            "anecdotes": [dict(a) for a in siennes]}
 
 
 def creer_participant(c: sqlite3.Connection, evenement_id: int, p: FichePersonne) -> int:

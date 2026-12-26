@@ -46,6 +46,7 @@ export type DemandeHistoires = {
 export const recits = {
   lister: () => appeler<ResumeRecap[]>("recaps"),
   avecEvenement: (evenement: number) => appeler<ResumeRecap[]>(`recaps?evenement=${evenement}`),
+  avecPersonne: (personne: number) => appeler<ResumeRecap[]>(`recaps?personne=${personne}`),
   creer: (r: { titre: string; evenements: number[] }) => envoyer<{ id: number }>("recaps", r),
   modifier: (id: number, r: { titre: string; evenements: number[] }) => envoyer<void>(`recaps/${id}`, r, "PUT"),
   supprimer: (id: number) => appeler<void>(`recaps/${id}`, { method: "DELETE" }),

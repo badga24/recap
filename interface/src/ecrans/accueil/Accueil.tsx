@@ -9,18 +9,20 @@ import { t } from "@/langues";
 import { CarteEvenement } from "./CarteEvenement";
 import { NouvelEvenement } from "./NouvelEvenement";
 import { lireOptions, Options } from "./Options";
+import { Personnes } from "./Personnes";
 import { Recaps } from "./Recaps";
 import { SessionsEnCours } from "./SessionsEnCours";
 
 /** Avec la carte d'ajout, deux rangées de quatre : les récaps restent proches. */
 const MONTRES = 7;
 
-/** Des rangées sur toute la largeur : les options qui restent à remplir, les événements, puis les récaps. */
+/** Des rangées sur toute la largeur : les options qui restent à remplir, les événements, les récaps, puis les personnes. */
 export function Accueil() {
   const { donnees: evenements, erreur, recharger } = useDonnees(api.evenements);
   const options = useDonnees(lireOptions);
   // Lus ici, en même temps que le reste, et non quand leur rangée s'affiche : l'accueil arrive entier.
   const recaps = useDonnees(recits.lister);
+  const personnes = useDonnees(api.personnes);
   const sessions = useDonnees(travail.actives, (s) => s.some((x) => x.etat === "en_cours"));
   // On attend de savoir quelles options montrer : elles pousseraient le reste en arrivant. Sans réponse, l'accueil s'en passe.
   const pret = options.donnees || options.erreur;
@@ -47,6 +49,7 @@ export function Accueil() {
           </section>
           <Recaps evenements={evenements} recaps={recaps.donnees ?? []} />
           <SessionsEnCours suivi={sessions} />
+          <Personnes personnes={personnes.donnees ?? []} />
         </div>
       )}
     </main>

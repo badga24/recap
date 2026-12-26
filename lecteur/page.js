@@ -466,7 +466,7 @@ function brancher() {
     mesurer();
     aller(instant);
   }).observe(cadre);
-  // L'aperçu de l'app demande une scène précise.
+  // L'aperçu de l'app demande une scène précise. On lui dit quand elle est à l'écran.
   addEventListener("message", (e) => {
     if (e.source === parent && Number.isInteger(e.data?.scene) && scenes[e.data.scene]) {
       lancee = true;
@@ -475,9 +475,14 @@ function brancher() {
       const s = scenes[e.data.scene];
       aller(s.debut + s.duree * 0.75);
       avancerBarres();
+      direDessinee(e.data.scene);
     }
   });
 }
+
+/** Deux images plus tard, ce qu'on vient de placer est vraiment affiché. */
+const direDessinee = (scene) => parent !== window
+  && requestAnimationFrame(() => requestAnimationFrame(() => parent.postMessage({ dessinee: true, scene }, "*")));
 
 const pret = (async () => {
   for (const [nom, valeur] of Object.entries(D.marque.roles)) document.documentElement.style.setProperty(`--${nom.replaceAll("_", "-")}`, valeur);
@@ -491,6 +496,9 @@ const pret = (async () => {
   await Promise.all([...document.querySelectorAll("video")].map((v) => v.readyState >= 2 || new Promise((ok) => { v.onloadeddata = v.onerror = ok; v.load(); })));
   mesurer();
   aller(EXPORT ? 0 : Math.min(2500 * ALLURE, scenes[0].duree - 1));
-  if (!EXPORT) brancher();
+  if (!EXPORT) {
+    brancher();
+    direDessinee();
+  }
 })();
 globalThis.recap = { duree: DUREE, pret, aller: allerPrecisement };

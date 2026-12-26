@@ -32,8 +32,8 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
   const [m, setM] = useState(() => (depart.fourni ? { ...depart, nom: nomPropose } : depart));
   const [remplacement, setRemplacement] = useState<Remplacement>();
   const [questions, setQuestions] = useState<string[]>([]);
-  const [html, setHtml] = useState("");
   const [scene, setScene] = useState<{ rang: number }>();
+  const [apercu, setApercu] = useState<{ html: string; scene?: { rang: number } }>();
   const { message, setMessage, enCours, agir } = useAction();
   const { message: refus, enCours: enDemande, agir: demanderUneFois } = useAction();
   const actuelle = useRef(m);
@@ -46,11 +46,11 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
   useEffect(() => {
     let suivie = true;
     const minuteur = setTimeout(async () => {
-      const h = await studio.exemple(reglages, roles).catch(() => "");
-      if (suivie) setHtml(h);
-    }, 250);
+      const html = await studio.exemple(reglages, roles).catch(() => "");
+      if (suivie && html) setApercu({ html, scene }); // ensemble : la scène demandée est celle de la nouvelle page
+    }, 60); // juste de quoi regrouper les couleurs qui défilent dans le nuancier
     return () => { suivie = false; clearTimeout(minuteur); };
-  }, [reglages, roles]);
+  }, [reglages, roles, scene]);
 
   /** Une retouche. On ne peut plus annuler ce qui l'a précédée : ça l'effacerait. */
   const modifier = (x: Partial<Marque>) => {
@@ -172,7 +172,7 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
         <div className="order-1 md:order-2">
           {/* Sous la barre du haut, et jamais plus haut que la fenêtre : on le voit en entier. */}
           <div className="mx-auto md:sticky md:top-24 md:max-w-[calc((100dvh-7rem)*9/16)]">
-            {html && <Apercu titre="Aperçu de la signature" html={html} scene={scene} />}
+            {apercu && <Apercu titre="Aperçu de la signature" {...apercu} />}
           </div>
         </div>
       </div>

@@ -59,6 +59,7 @@ const MOTS = {
   "petit décor": ["aucun petit décor", "{n} petit décor", "{n} petits décors"],
   photo: ["aucune photo", "{n} photo", "{n} photos"],
   texte: ["aucun texte", "{n} texte", "{n} textes"],
+  "visage sans nom": ["aucun visage sans nom", "{n} visage sans nom", "{n} visages sans nom"],
   version: ["aucune version", "{n} version", "{n} versions"],
 } as const satisfies Record<string, readonly [Cle, Cle, Cle]>;
 

@@ -45,7 +45,7 @@ def test_participants(client):
     karim = ajouter(client, " Karim ", accord="masculin", surnoms=["Kim", "kim", "karim", "K"])
     assert [p["prenom"] for p in ouvrir(client)["participants"]] == ["Karim", "Paul"]
     assert ouvrir(client)["participants"][0] == {
-        "id": karim, "prenom": "Karim", "nom": None, "accord": "masculin", "surnoms": ["Kim", "K"]}
+        "id": karim, "prenom": "Karim", "nom": None, "accord": "masculin", "surnoms": ["Kim", "K"], "nb_images": 0, "visage": None}
     assert ouvrir(client, 2)["participants"] == []
 
 

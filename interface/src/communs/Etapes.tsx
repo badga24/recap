@@ -19,7 +19,7 @@ function finies({ familles, sessions, visages_sans_nom, a_relire }: Analyse) {
 
 /** Les étapes d'un événement, dans l'ordre où on les fait. */
 export function Etapes({ evenement, ici, analyse }: Props) {
-  const etapes = [["", t("Matière")], ["analyse", t("Analyse")], ["visages", t("Personnes")], ["relecture", t("Relecture")]] as const;
+  const etapes = [["", t("L'événement")], ["analyse", t("Analyse")], ["visages", t("Personnes")], ["relecture", t("Relecture")]] as const;
   const faites = analyse && finies(analyse);
   return (
     <nav aria-label={t("Étapes")} data-voyage="etapes" className="mt-4 mb-6 flex gap-1 overflow-x-auto border-b border-outline-variant">

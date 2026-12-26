@@ -57,6 +57,22 @@ def personnes(c: sqlite3.Connection, evenement_id: int | None = None) -> list[di
     return [{**dict(p), "surnoms": surnoms.get(p["id"], [])} for p in lignes]
 
 
+def participants(c: sqlite3.Connection, evenement_id: int) -> list[dict]:
+    """Qui était là : reconnu sur les photos ou ajouté à la main, avec son nombre d'images ici et son visage le plus grand."""
+    images = dict(c.execute("SELECT personne_id, COUNT(*) FROM album WHERE evenement_id = ? GROUP BY 1", (evenement_id,)).fetchall())
+    # Un visage d'ici, sinon un d'un autre événement.
+    visages = dict(c.execute(
+        """SELECT qui, id FROM (
+             SELECT a.id, COALESCE(a.personne_id, g.personne_id) AS qui,
+                    ROW_NUMBER() OVER (PARTITION BY COALESCE(a.personne_id, g.personne_id)
+                                       ORDER BY f.evenement_id = ? DESC, a.largeur * a.hauteur DESC, a.id) AS rang
+             FROM apparition a JOIN extrait e ON e.id = a.extrait_id JOIN fichier f ON f.id = e.fichier_id
+             LEFT JOIN grappe g ON g.id = a.grappe_id LEFT JOIN session s ON s.id = a.session_id
+             WHERE a.x IS NOT NULL AND IFNULL(s.ecartee, 0) = 0)
+           WHERE rang = 1 AND qui IS NOT NULL""", (evenement_id,)).fetchall())
+    return [{**p, "nb_images": images.get(p["id"], 0), "visage": visages.get(p["id"])} for p in personnes(c, evenement_id)]
+
+
 def fiche(c: sqlite3.Connection, id_: int) -> dict:
     """La personne, son album et ses anecdotes, tous événements confondus."""
     personne = next((p for p in personnes(c) if p["id"] == id_), None)

@@ -123,6 +123,14 @@ def test_pas_assez_de_matiere(client, recap):
     assert not h["assez"] and h["matiere"] == 0
 
 
+def test_les_recaps_d_un_evenement(client, recap):
+    client.post("/api/evenements", json={"nom": "Fête"})
+    annee = client.post("/api/recaps", json={"titre": "L'année", "evenements": [1, 2]}).json()["id"]
+    de = lambda e: [r["id"] for r in client.get(f"/api/recaps?evenement={e}").json()]
+    assert de(1) == [annee, recap] and de(2) == [annee] and de(9) == []
+    assert client.get("/api/recaps?evenement=2").json()[0]["evenements"] == "Sortie, Fête"
+
+
 def test_recap_modifie_puis_supprime(client, recap):
     assert client.put(f"/api/recaps/{recap}", json={"titre": "Bilan", "evenements": [1]}).status_code == 204
     assert client.get("/api/recaps").json() == [{"id": recap, "titre": "Bilan", "evenements": "Sortie"}]

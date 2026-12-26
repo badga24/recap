@@ -93,6 +93,23 @@ def test_nommer_puis_relire(client, photos, modele):
     assert client.get("/api/evenements/1/visages").json()[-1]["ignoree"]
 
 
+def test_qui_etait_la(client, photos, modele, bdd):
+    """Reconnue ou ajoutée à la main, chaque personne est dans la même liste, avec ses images de cet événement."""
+    lancer(client, ["visages"], VISAGES)
+    karim, lea = (client.post("/api/evenements/1/participants", json={"prenom": p}).json()["id"] for p in ("Karim", "Léa"))
+    groupe = client.get("/api/evenements/1/visages").json()[0]
+    client.put(f"/api/visages/{groupe['id']}/nom", json={"personne_id": karim})
+    grand = groupe["visages"][-1]["id"]
+    bdd.execute("UPDATE apparition SET largeur = 0.3 WHERE id = ?", (grand,))
+    la = lambda e: {p["id"]: (p["nb_images"], p["visage"]) for p in client.get(f"/api/evenements/{e}").json()["participants"]}
+    assert la(1) == {karim: (4, grand), lea: (0, None)}
+    client.post("/api/evenements", json={"nom": "Fête"})
+    client.put(f"/api/evenements/2/participants/{karim}")
+    assert la(2) == {karim: (0, grand)}  # pas encore vu ici : son visage vient d'un autre événement
+    bdd.execute("UPDATE session SET ecartee = 1")
+    assert la(1) == {karim: (0, None), lea: (0, None)}
+
+
 def test_separer_et_fusionner(client, photos, modele):
     lancer(client, ["visages"], VISAGES)
     g = client.get("/api/evenements/1/visages").json()[0]

@@ -89,20 +89,33 @@ Ils se montrent dans les écrans, au bon moment, plutôt que dans un long discou
 | Vanille | `#FFE09A` | une touche rare : l'œil qui cligne sur fond mûre, une mise en avant |
 | Contour | `#9A7A91` | le bord des champs |
 
+En mode sombre, le lilas devient la couleur des boutons, et ces couleurs s'ajoutent :
+
+| Nom | Code | Sert à |
+|---|---|---|
+| Nuit | `#1F1019` | le fond des écrans |
+| Nuit voile | `#2F1B29` | zones douces |
+| Nuit douce | `#3D2636` | boutons secondaires |
+| Encre | `#0F060C` | étiquettes sur une photo, voile derrière une fenêtre |
+| Prune | `#5F3454` | grands aplats, ce qui est sélectionné, bord des cartes |
+| Mauve | `#CBAEC2` | texte secondaire |
+| Orchidée claire | `#F0A6CF` | les liens |
+| Vanille sombre | `#5A4310` | le fond d'une mise en avant, avec un texte vanille |
+
 Les messages ont leurs propres couleurs, jamais utilisées pour décorer :
 
-| Message | Texte | Fond |
-|---|---|---|
-| Erreur | `#B3261E` | `#FDE7E4` |
-| Réussite | `#2C6B4A` | `#E2F2E8` |
-| Attention | `#7A4F00` | `#FFF0CC` |
+| Message | Texte | Fond | Texte, en sombre | Fond, en sombre |
+|---|---|---|---|---|
+| Erreur | `#B3261E` | `#FDE7E4` | `#FFB4A9` | `#5C1A15` |
+| Réussite | `#2C6B4A` | `#E2F2E8` | `#9BD8B5` | `#1C4630` |
+| Attention | `#7A4F00` | `#FFF0CC` | `#F5C86A` | `#4D3500` |
 
 **Sur le lilas, le texte est toujours en mûre.** L'orchidée et la mûre claire n'y sont pas assez lisibles (3,9 et 3,8). À l'inverse, le lilas ne sert jamais de couleur de texte, et un bouton lilas sur papier se voit trop peu.
 
 #### Dans le code
 `interface/src/bibliotheque/theme.css` donne un rôle à chaque couleur, avec les noms de Material 3. Un écran n'utilise que des rôles (`bg-primary-container`), jamais un code couleur. `on-x` est la couleur du texte posé sur `x`.
 
-| Rôle | Couleur | Pour |
+| Rôle | Couleur, en clair | Pour |
 |---|---|---|
 | `primary`, `on-primary` | mûre, blanc | le bouton principal, l'onglet ouvert, une barre d'avancement |
 | `primary-container`, `on-primary-container` | lilas rosé, mûre | ce qui est sélectionné, un grand aplat |
@@ -118,7 +131,7 @@ Les messages ont leurs propres couleurs, jamais utilisées pour décorer :
 
 `primary` est la mûre et non le lilas : un bouton lilas se verrait trop peu. Ce qui est sélectionné a aussi un bord en mûre, pour ne pas compter sur la seule teinte.
 
-L'app est claire pour l'instant. Un mode sombre demandera sa propre palette : les mêmes rôles, avec d'autres couleurs.
+L'app est claire, sombre, ou suit l'ordinateur : cela se choisit dans les Réglages. Chaque rôle donne ses deux couleurs, `light-dark(en clair, en sombre)`, et un écran n'a donc rien à prévoir pour le mode sombre. Un nouveau rôle a toujours les deux, avec un contraste de 4,5 au moins pour le texte.
 
 ### Les polices et les formes
 - Titres en **Fredoka**, graisse 600 ; texte en **Nunito**, 400 à 700. Les deux sont sous SIL Open Font License
@@ -139,6 +152,7 @@ L'app est claire pour l'instant. Un mode sombre demandera sa propre palette : le
 | `icone.svg`, `icone-512.png` | l'icône du programme |
 | `icone-petite.svg` | l'icône de l'onglet |
 
+- Dans l'app, `app/Logo.tsx` prend `logo.svg` et `signe.svg`, et leur donne les couleurs du mode
 - Laisser autour un vide d'au moins la largeur de l'œil ouvert
 - Seul l'œil qui cligne peut prendre une autre couleur
 - Ne pas l'incliner, l'étirer, l'entourer d'un contour ou le poser sur une photo

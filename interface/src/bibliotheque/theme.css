@@ -41,52 +41,73 @@
   --marque-vanille: #ffe09a;
   --marque-contour: #9a7a91;
   --marque-blanc: #ffffff;
+  /* Pour le mode sombre */
+  --marque-encre: #0f060c;
+  --marque-nuit: #1f1019;
+  --marque-nuit-voile: #2f1b29;
+  --marque-nuit-douce: #3d2636;
+  --marque-prune: #5f3454;
+  --marque-mauve: #cbaec2;
+  --marque-orchidee-claire: #f0a6cf;
+  --marque-vanille-sombre: #5a4310;
+}
+
+/* Clair, sombre, ou comme l'ordinateur si rien n'est choisi (apparence.ts). light-dark() suit color-scheme, et les champs du navigateur aussi. */
+:root {
+  color-scheme: light dark;
+}
+:root[data-apparence="clair"] {
+  color-scheme: light;
+}
+:root[data-apparence="sombre"] {
+  color-scheme: dark;
 }
 
 /* Les rôles, nommés comme dans Material 3 : « on-x » est la couleur du texte posé sur « x ».
+   Chaque rôle a deux couleurs : light-dark(en clair, en sombre).
    Les écrans n'utilisent que des rôles. Les couleurs de Tailwind sont retirées : bg-red-500 ou text-white ne donnent rien. */
 @theme {
   --color-*: initial;
 
   /* L'action principale */
-  --color-primary: var(--marque-mure);
-  --color-on-primary: var(--marque-blanc);
+  --color-primary: light-dark(var(--marque-mure), var(--marque-lilas));
+  --color-on-primary: light-dark(var(--marque-blanc), var(--marque-mure));
   /* La couleur de la marque : ce qui est sélectionné, les grands aplats */
-  --color-primary-container: var(--marque-lilas);
-  --color-on-primary-container: var(--marque-mure);
+  --color-primary-container: light-dark(var(--marque-lilas), var(--marque-prune));
+  --color-on-primary-container: light-dark(var(--marque-mure), var(--marque-voile));
   /* Les boutons secondaires */
-  --color-secondary-container: var(--marque-voile);
-  --color-on-secondary-container: var(--marque-mure);
+  --color-secondary-container: light-dark(var(--marque-voile), var(--marque-nuit-douce));
+  --color-on-secondary-container: light-dark(var(--marque-mure), var(--marque-voile));
   /* Les liens */
-  --color-tertiary: var(--marque-orchidee);
-  --color-on-tertiary: var(--marque-blanc);
+  --color-tertiary: light-dark(var(--marque-orchidee), var(--marque-orchidee-claire));
+  --color-on-tertiary: light-dark(var(--marque-blanc), var(--marque-mure));
   /* La touche rare, pour une mise en avant */
-  --color-tertiary-container: var(--marque-vanille);
-  --color-on-tertiary-container: var(--marque-mure);
+  --color-tertiary-container: light-dark(var(--marque-vanille), var(--marque-vanille-sombre));
+  --color-on-tertiary-container: light-dark(var(--marque-mure), var(--marque-vanille));
 
   /* Le fond des écrans et des cartes, le texte, le texte secondaire */
-  --color-surface: var(--marque-papier);
-  --color-on-surface: var(--marque-mure);
-  --color-on-surface-variant: var(--marque-mure-claire);
+  --color-surface: light-dark(var(--marque-papier), var(--marque-nuit));
+  --color-on-surface: light-dark(var(--marque-mure), var(--marque-voile));
+  --color-on-surface-variant: light-dark(var(--marque-mure-claire), var(--marque-mauve));
   /* Les zones douces */
-  --color-surface-container: var(--marque-voile);
-  /* Ce qui se pose sur une photo */
-  --color-inverse-surface: var(--marque-mure);
-  --color-inverse-on-surface: var(--marque-papier);
+  --color-surface-container: light-dark(var(--marque-voile), var(--marque-nuit-voile));
+  /* Ce qui se pose sur une photo, et le voile derrière une fenêtre : sombre dans les deux modes */
+  --color-inverse-surface: light-dark(var(--marque-mure), var(--marque-encre));
+  --color-inverse-on-surface: light-dark(var(--marque-papier), var(--marque-voile));
   /* Le bord des champs, puis les séparations et le bord des cartes */
   --color-outline: var(--marque-contour);
-  --color-outline-variant: var(--marque-lilas);
+  --color-outline-variant: light-dark(var(--marque-lilas), var(--marque-prune));
 
   /* Les messages, jamais pour décorer. Material 3 n'a que l'erreur : les deux autres suivent la même forme. */
-  --color-error: #b3261e;
-  --color-error-container: #fde7e4;
-  --color-on-error-container: #b3261e;
-  --color-success: #2c6b4a;
-  --color-success-container: #e2f2e8;
-  --color-on-success-container: #2c6b4a;
-  --color-warning: #7a4f00;
-  --color-warning-container: #fff0cc;
-  --color-on-warning-container: #7a4f00;
+  --color-error: light-dark(#b3261e, #ffb4a9);
+  --color-error-container: light-dark(#fde7e4, #5c1a15);
+  --color-on-error-container: light-dark(#b3261e, #ffb4a9);
+  --color-success: light-dark(#2c6b4a, #9bd8b5);
+  --color-success-container: light-dark(#e2f2e8, #1c4630);
+  --color-on-success-container: light-dark(#2c6b4a, #9bd8b5);
+  --color-warning: light-dark(#7a4f00, #f5c86a);
+  --color-warning-container: light-dark(#fff0cc, #4d3500);
+  --color-on-warning-container: light-dark(#7a4f00, #f5c86a);
 
   --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
   --font-titre: "Fredoka", var(--font-sans);
@@ -95,6 +116,12 @@
   --radius-*: initial;
   --radius-lg: 16px;
   --radius-xl: 24px;
+}
+
+/* Le logo (app/Logo.tsx) : son trait, et l'œil qui cligne. */
+:root {
+  --logo-trait: light-dark(var(--marque-mure), var(--marque-blanc));
+  --logo-clin: light-dark(var(--marque-orchidee), var(--marque-vanille));
 }
 
 /* Un titre, quelle que soit sa taille. */

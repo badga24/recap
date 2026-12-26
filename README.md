@@ -48,6 +48,7 @@ Sans aucune IA, on peut relever les liens à la main, et la mise en images se fa
 
 ## Pour aller plus loin
 - **Repérer autre chose** : dans les **Réglages**, décris avec tes mots ce que l'IA doit chercher en plus, par exemple qui porte un déguisement. Lance-le ensuite depuis l'analyse d'un événement.
+- **L'apparence**, claire, sombre ou comme ton ordinateur, se choisit aussi dans les **Réglages**. Ton navigateur la retient.
 - **La langue**, français ou anglais, se choisit en bas des **Réglages**. Elle vaut pour l'app et pour les prochaines histoires ; celles déjà écrites ne changent pas.
 - **La vidéo** demande Chrome, Chromium, Edge ou Brave sur l'ordinateur. Compte quelques minutes pour une minute de film.
 - **L'adresse en ligne** sert aux liens de partage et aux IA en ligne. Elle demande [cloudflared](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/), ou une adresse à toi qui mène au port 8757. Elle est fermée tant que tu ne l'ouvres pas.

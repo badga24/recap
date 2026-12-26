@@ -9,6 +9,7 @@ export const SECTIONS = {
   tons: t("Tons"),
   reperer: t("Repérer autre chose"),
   modeles: t("Reconnaître les visages"),
+  apparence: t("Apparence"),
   langue: t("Langue"),
 };
 

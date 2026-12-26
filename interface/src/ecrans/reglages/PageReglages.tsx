@@ -9,6 +9,7 @@ import { Alerte } from "@/bibliotheque/Alerte";
 import { Carte } from "@/bibliotheque/Carte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { t } from "@/langues";
+import { ChoixApparence } from "./ChoixApparence";
 import { ChoixLangue } from "./ChoixLangue";
 import { LigneMoteur } from "./LigneMoteur";
 import { allerA, MenuReglages } from "./MenuReglages";
@@ -68,6 +69,7 @@ export function PageReglages({ section }: { section?: string }) {
                   .map((m) => <LigneMoteur key={m.id} moteur={m} evenements={machine.donnees!.evenements} apres={machine.recharger} />)}
               </ul>
             </Section>
+            <ChoixApparence />
             <ChoixLangue />
           </div>
         </div>

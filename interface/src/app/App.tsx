@@ -1,6 +1,4 @@
 import { useEffect, useState, type ReactNode } from "react";
-import logo from "../../../docs/logo/logo.svg";
-import signe from "../../../docs/logo/signe.svg";
 import { programme, type Etat } from "@/api/programme";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { IconeCouper, IconeReglages } from "@/bibliotheque/Icones";
@@ -20,6 +18,7 @@ import { PageReglages } from "@/ecrans/reglages/PageReglages";
 import { PageVisuel } from "@/ecrans/visuels/PageVisuel";
 import { phrase, t } from "@/langues";
 import { CouperApp } from "./CouperApp";
+import { Logo } from "./Logo";
 
 type Numeros = [number, number];
 
@@ -71,7 +70,7 @@ export function App() {
   if (coupee) {
     return (
       <main className="mx-auto max-w-2xl px-5 py-24 text-center">
-        <img src={signe} alt="" className="mx-auto mb-4 size-24" />
+        <div aria-hidden="true"><Logo genre="signe" className="mx-auto mb-4 size-24" /></div>
         <h1 className="text-2xl titre">{t("Recap est coupé")}</h1>
         <p className="mt-2 text-on-surface-variant">{t("Tu peux fermer cet onglet. Pour revenir, relance le programme.")}</p>
       </main>
@@ -81,7 +80,7 @@ export function App() {
   return (
     <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8">
       <header className="flex items-center justify-between">
-        <h1><a href="#/"><img src={logo} alt="Recap" className="-ml-[7px] h-12" /></a></h1>
+        <h1><a href="#/"><Logo className="-ml-[7px] h-12" /></a></h1>
         <div className="flex items-center gap-1">
           <Bouton en="a" href="#/reglages" aria-label={t("Réglages")} title={t("Réglages")} genre="icone"><IconeReglages /></Bouton>
           <Bouton onClick={() => setDemande(true)} aria-haspopup="dialog" genre="discret" className="flex items-center gap-2"><IconeCouper className="size-5" />{t("Couper l'app")}</Bouton>

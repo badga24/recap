@@ -28,7 +28,7 @@ export function PageMarque({ id }: { id: number }) {
   const depart = donnees?.marques.find((m) => m.id === id) ?? donnees?.marques[0];
   return (
     <main className="mt-6">
-      <LienTexte href="#/" genre="retour">← Accueil</LienTexte>
+      <LienTexte href="#/reglages/signature" genre="retour">← Réglages</LienTexte>
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {depart && donnees && (
         <>

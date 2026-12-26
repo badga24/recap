@@ -5,7 +5,7 @@ import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Case, Etiquette, Liste, Saisie, Zone } from "@/bibliotheque/Champs";
 import { Copier } from "@/bibliotheque/Copier";
-import { IconeBulle, IconeCocher, IconeCouper, IconeEtincelle, IconePlume, IconePlus, IconeReglages, IconeVisage } from "@/bibliotheque/Icones";
+import { IconeBulle, IconeCouper, IconeEtincelle, IconePlume, IconePlus, IconeReglages, IconeVisage } from "@/bibliotheque/Icones";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Pastille } from "@/bibliotheque/Pastille";
 import { AdresseEnLigne } from "@/communs/AdresseEnLigne";
@@ -61,7 +61,7 @@ const BIBLIOTHEQUE = [
     ["nom, texte", <Copier nom="À dire à ton IA" texte="Continue la session 12 de Recap" />],
   ]}>Un texte à emporter ailleurs.</Fiche>,
   <Fiche fichier="bibliotheque/Icones" exemples={[
-    ["IconeReglages, IconePlus, IconeCouper, IconeCocher", <Rangee><IconeReglages /><IconePlus /><IconeCouper /><IconeCocher /></Rangee>],
+    ["IconeReglages, IconePlus, IconeCouper", <Rangee><IconeReglages /><IconePlus /><IconeCouper /></Rangee>],
     ["IconeEtincelle, IconePlume, IconeVisage, IconeBulle", <Rangee><IconeEtincelle /><IconePlume /><IconeVisage /><IconeBulle /></Rangee>],
     ['className="size-10"', <IconePlus className="size-10" />],
   ]}>Dessinées au trait, de la couleur du texte autour.</Fiche>,

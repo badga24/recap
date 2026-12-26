@@ -18,7 +18,7 @@ vitrine        la page qui montre bibliotheque et communs aux contributeurs
 
 | Dossier de `ecrans/` | Ce qu'on y fait | Données |
 |---|---|---|
-| `accueil` | retrouver ses événements, ses récaps et sa signature | toutes |
+| `accueil` | retrouver ses événements et ses récaps, voir ce qui reste à régler | toutes |
 | `evenements` | déposer la matière : fichiers, participants, anecdotes, consignes, fiche d'une personne | `evenements` |
 | `liens` | relever les liens à la main | `evenements` |
 | `analyse` | lancer les modèles, nommer les visages, relire | `analyse` |

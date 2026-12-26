@@ -98,7 +98,7 @@ export function PageAnalyse({ id }: { id: number }) {
             })}
           </ul>
           <p className="mt-3 text-sm text-on-surface-variant">
-            Un modèle manque ? <LienTexte href="#/reglages">Installe-le ou relie un service dans les réglages.</LienTexte>
+            Un modèle manque ? <LienTexte href="#/reglages/modeles">Installe-le ou relie un service dans les réglages.</LienTexte>
           </p>
 
           {enLigne.map(([m, ids]) => (

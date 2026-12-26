@@ -4,6 +4,7 @@ import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Case, Etiquette, Saisie } from "@/bibliotheque/Champs";
+import { Section } from "./Section";
 
 /** Des réglages de départ. L'adresse et le modèle restent modifiables. */
 const MODELES = {
@@ -39,9 +40,7 @@ export function NouveauService({ apres }: { apres: () => Promise<void> }) {
   };
 
   return (
-    <section aria-labelledby="service">
-      <h3 id="service" className="text-lg titre">Relier un autre modèle</h3>
-      <p className="mt-1 text-sm text-on-surface-variant">Avec ta clé, ou un modèle déjà lancé sur ton ordinateur. La clé est gardée dans le trousseau du système, jamais avec tes données.</p>
+    <Section id="service" explication="Avec ta clé, ou un modèle déjà lancé sur ton ordinateur. La clé est gardée dans le trousseau du système, jamais avec tes données.">
       <div className="mt-3 flex flex-wrap gap-2">
         {(Object.keys(MODELES) as (keyof typeof MODELES)[]).map((c) => (
           <Bouton key={c} aria-pressed={choix === c} onClick={() => choisir(choix === c ? "" : c)} genre="cadre" choisi={choix === c}>{MODELES[c].titre}</Bouton>
@@ -62,6 +61,6 @@ export function NouveauService({ apres }: { apres: () => Promise<void> }) {
           <p role="status" className="text-sm text-error">{message}</p>
         </Carte>
       )}
-    </section>
+    </Section>
   );
 }

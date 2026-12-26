@@ -100,8 +100,8 @@ Dans les réglages : ce que le créateur veut faire chercher en plus de `liens.m
 
 - **Deux façons de créer**, avec une bascule. **Avec l'IA** : le créateur écrit ce qu'il veut, elle répond avec une fiche, et il précise en lui répondant. Le choix de l'IA est sous le champ. **Moi-même** : seulement les champs de la fiche. Ce qui est rempli reste en passant de l'un à l'autre
 - **Tester**, au bout de la ligne du titre, dès qu'une demande existe : on coche les demandes, on ajoute des photos ou un texte, et ce que l'IA trouve s'affiche sous chacun, demande par demande. Rien n'est gardé
-- **La règle** : quand le noter, et quand ne pas le noter. Elle part telle quelle vers le modèle, noms masqués
-- Où chercher (photos ou textes), au sujet de qui, ce qu'il faut préciser. Ces choix sont figés dès que la demande a servi
+- **La règle** : quand le noter, quand ne pas le noter, et ce qu'il faut préciser (« dis lequel », « dis avec qui »). Elle part telle quelle vers le modèle, noms masqués
+- Où chercher (photos ou textes), au sujet d'une personne ou du tout. Ces choix sont figés dès que la demande a servi
 - Quelques mots pour le dire, lus après un prénom dans la relecture et les histoires
 - À confirmer dans la relecture, sauf choix contraire
 

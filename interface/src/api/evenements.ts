@@ -72,7 +72,7 @@ export type TypeLien = {
 export type Famille = { id: string; nom: string; type_extrait: "image" | "texte"; types: TypeLien[] };
 
 /** Un lien ajouté par le créateur : ce qu'il veut faire repérer, avec ses mots. */
-export type FicheSurMesure = Pick<TypeLien, "libelle" | "concerne" | "precise"> & {
+export type FicheSurMesure = Pick<TypeLien, "libelle" | "concerne"> & {
   regle: string;
   source: Famille["type_extrait"];
   confiance: boolean; // utilisé sans attendre la relecture
@@ -128,7 +128,7 @@ export const api = {
   familles: () => appeler<Famille[]>("familles"),
   liensSurMesure: () => appeler<LienSurMesure[]>("liens-sur-mesure"),
   ajouterSurMesure: (l: FicheSurMesure) => envoyer<{ id: string }>("liens-sur-mesure", l),
-  /** « fiche » : celle du moment, retouches comprises. « fige » : où chercher et quoi préciser ne changent plus. */
+  /** « fiche » : celle du moment, retouches comprises. « fige » : où chercher et au sujet de quoi ne changent plus. */
   proposerSurMesure: (d: { echange: MessageSurMesure[]; fiche?: FicheSurMesure; fige: boolean; moteur_id: number }) =>
     envoyer<Omit<FicheSurMesure, "confiance"> & { reponse: string }>("liens-sur-mesure/proposition", d),
   modifierSurMesure: (id: string, l: FicheSurMesure) => envoyer<void>(`liens-sur-mesure/${id}`, l, "PUT"),

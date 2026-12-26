@@ -36,9 +36,8 @@ TEXTES = {
     "Une citation doit être dans l'anecdote, mot pour mot.": "A quote must appear in the anecdote, word for word.",
     "Un lien porte déjà ce nom.": "A tag already has this name.",
     "Choisis un modèle que l'app peut appeler elle-même.": "Choose a model that the app can call itself.",
-    "Sans personne, ce lien ne peut pas dire avec qui.": "Without a person, this tag can't say who with.",
-    "Ce lien a déjà servi : on ne peut plus changer où il se cherche, ni ce qu'il précise. Crée-en un autre.":
-        "This tag has already been used: where it's looked for and what it specifies can no longer change. Create another one.",
+    "Ce lien a déjà servi : on ne peut plus changer où il se cherche, ni ce dont il parle. Crée-en un autre.":
+        "This tag has already been used: you can't change where it's searched, or what it's about. Create another one.",
 
     # Les fichiers
     "Format non pris en charge. Dépose des JPEG, PNG, WebP, HEIC, MP4, MOV, WebM, PDF ou TXT.":

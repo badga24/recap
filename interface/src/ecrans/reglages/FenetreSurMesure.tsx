@@ -112,7 +112,6 @@ function Resume({ fiche: f, modifier }: { fiche: FicheSurMesure; modifier: () =>
   const details = [
     f.source === "image" ? t("Sur les photos") : t("Dans les textes"),
     f.concerne === "personne" ? t("Une personne") : f.source === "image" ? t("La photo entière") : t("Le texte entier"),
-    f.precise === "texte" ? t("Quoi exactement") : f.precise === "personne" && t("Avec qui"),
   ];
   return (
     <div className="rounded-xl border border-outline-variant p-4">
@@ -121,7 +120,7 @@ function Resume({ fiche: f, modifier }: { fiche: FicheSurMesure; modifier: () =>
         <Bouton type="button" onClick={modifier} genre="discret" className="-my-2 -mr-2 shrink-0">{t("Modifier à la main")}</Bouton>
       </div>
       <p className="mt-1 text-sm wrap-anywhere">{f.regle}</p>
-      <p className="mt-1 text-sm text-on-surface-variant">{details.filter(Boolean).join(" · ")}</p>
+      <p className="mt-1 text-sm text-on-surface-variant">{details.join(" · ")}</p>
     </div>
   );
 }

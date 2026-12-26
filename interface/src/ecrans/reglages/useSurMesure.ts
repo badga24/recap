@@ -4,9 +4,9 @@ import { api, type FicheSurMesure, type LienSurMesure, type MessageSurMesure } f
 import { useAction } from "@/api/useAction";
 import { parDefaut } from "@/communs/ChoixModele";
 
-const VIDE: FicheSurMesure = { libelle: "", regle: "", source: "image", concerne: "personne", precise: "rien", confiance: false };
+const VIDE: FicheSurMesure = { libelle: "", regle: "", source: "image", concerne: "personne", confiance: false };
 
-const enFiche = ({ libelle, regle, source, concerne, precise, confiance }: FicheSurMesure): FicheSurMesure => ({ libelle, regle, source, concerne, precise, confiance });
+const enFiche = ({ libelle, regle, source, concerne, confiance }: FicheSurMesure): FicheSurMesure => ({ libelle, regle, source, concerne, confiance });
 
 /** Une conversation avec l'IA, et la fiche qui en sort. Chaque réponse remplace la fiche, à partir de celle du moment. */
 export function useSurMesure(lien: LienSurMesure | undefined, moteurs: Moteur[]) {

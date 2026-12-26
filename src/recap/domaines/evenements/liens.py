@@ -136,7 +136,7 @@ def a_relire(c: sqlite3.Connection, evenement_id: int) -> list[dict]:
            JOIN extrait e ON e.id = r.extrait_id LEFT JOIN apparition a ON a.id = l.apparition_id
            LEFT JOIN fichier f ON f.id = e.fichier_id LEFT JOIN anecdote n ON n.id = e.anecdote_id
            WHERE :e IN (f.evenement_id, n.evenement_id) AND (t.concerne = 'extrait' OR r.personne_id IS NOT NULL)
-             AND (t.precise <> 'personne' OR r.autre_personne_id IS NOT NULL)
+             AND (l.autre_apparition_id IS NULL OR r.autre_personne_id IS NOT NULL)
              AND (t.reciproque = 0 OR r.personne_id < r.autre_personne_id)
            ORDER BY r.nb_sessions DESC, r.extrait_id, r.personne_id, r.id""", {"e": evenement_id})]
 

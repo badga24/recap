@@ -130,6 +130,14 @@ En une seule fois :
 
 Si un de ces liens est corrigé plus tard, l'histoire est signalée « à revoir ».
 
+Le contenu note aussi ce que l'histoire a **lu** : ses événements, et quand. L'app en déduit ce qui est arrivé depuis, « 12 photos et 1 anecdote depuis ce récap » (`nouveautes.py`) :
+- une anecdote ou un document compte dès son ajout, une photo ou une vidéo dès son premier lien utilisable : avant, réécrire ne changerait rien
+- un événement ajouté au récap après coup compte en entier
+- l'histoire d'une personne ne compte que ce qui la concerne
+- modifier un texte ou refaire une scène ne remet pas le compte à zéro : le reste de l'histoire n'a rien lu de plus
+
+L'histoire reste juste, elle est seulement incomplète. Rien n'est refait d'office.
+
 ## 7. La relecture
 
 | Geste du créateur | Effet |

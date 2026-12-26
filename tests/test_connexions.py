@@ -190,6 +190,17 @@ def test_croiser_reste_d_un_appel_a_l_autre(client, recap):
     assert ia("rendre_histoire", **h)["accepte"]
 
 
+def test_ce_qui_arrive_avant_la_reponse_reste_nouveau(client, recap, bdd):
+    """Le dossier est rebâti à chaque appel, mais l'IA n'a lu que celui qu'on lui a donné."""
+    ia, moteur, _ = relier(client)
+    d = ia("commencer_histoire", session=ecrire(client, recap, moteur))
+    client.post("/api/evenements", json={"nom": "Fête"})
+    client.post("/api/evenements/2/anecdotes", json={"texte": "Karim a dansé.", "personnes": []})
+    client.put(f"/api/recaps/{recap}", json={"titre": "2026", "evenements": [1, 2]})
+    assert ia("rendre_histoire", **{k: v for k, v in histoire(d).items() if k != "croiser"})["accepte"]
+    assert client.get(f"/api/recaps/{recap}").json()["nouveau"] == {"anecdote": 1}
+
+
 def test_histoire_refusee_trois_fois(client, recap):
     ia, moteur, _ = relier(client)
     d = ia("commencer_histoire", session=ecrire(client, recap, moteur))

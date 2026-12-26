@@ -10,7 +10,7 @@ from recap.communs.extraits import couvertures
 from recap.communs.masque import Masque, montrer, prenoms
 from recap.communs.sessions import SUITE, Contexte, SessionRefusee
 from recap.communs.signalements import signaler
-from recap.domaines.recaps import raconter
+from recap.domaines.recaps import nouveautes, raconter
 from recap.domaines.recaps.calculs import Matiere
 from recap.moteurs import Appel
 from recap.socle.base import en_une_fois
@@ -25,8 +25,9 @@ def _recap(c: sqlite3.Connection, id_: int) -> sqlite3.Row:
 
 
 def lister(c: sqlite3.Connection, evenement_id: int | None = None, personne_id: int | None = None) -> list[dict]:
-    """Tous les récaps, ou ceux qui racontent cet événement, ou cette personne. Leur couverture : l'image de leur premier événement qui en a une."""
-    vues = couvertures(c)
+    """Tous les récaps, ou ceux qui racontent cet événement, ou cette personne. Leur couverture : l'image de leur premier événement qui en a une.
+    « nouveau » : ce que leurs histoires n'ont pas lu. Avec un événement, seulement ce qui vient de lui."""
+    vues, nouveaux = couvertures(c), nouveautes.par_histoire(c, evenement=evenement_id)
     racontes: dict[int, list[sqlite3.Row]] = {}
     for e in c.execute("""SELECT x.recap_id, e.id, e.nom FROM recap_evenement x JOIN evenement e ON e.id = x.evenement_id
                           ORDER BY e.debut IS NULL, e.debut, e.id"""):
@@ -44,7 +45,8 @@ def lister(c: sqlite3.Connection, evenement_id: int | None = None, personne_id: 
                UNION SELECT recap_id FROM creation WHERE personne_id = :p AND partie IS NULL))
            ORDER BY r.id DESC""", {"e": evenement_id, "p": personne_id, "h": HISTOIRE}).fetchall()
     return [{**dict(r), "evenements": ", ".join(e["nom"] for e in siens), "nb_evenements": len(siens),
-             "couverture": next((vues[e["id"]] for e in siens if e["id"] in vues), None)}
+             "couverture": next((vues[e["id"]] for e in siens if e["id"] in vues), None),
+             "nouveau": nouveautes.compter(set().union(*nouveaux.get(r["id"], {}).values()))}
             for r in lus for siens in [racontes.get(r["id"], [])]]
 
 
@@ -74,6 +76,7 @@ def ouvrir(c: sqlite3.Connection, id_: int) -> dict:
         "SELECT e.id, e.nom FROM evenement e JOIN recap_evenement x ON x.evenement_id = e.id WHERE x.recap_id = ? ORDER BY e.debut, e.id", (id_,))]
     atelier = raconter.Atelier(c, id_)
     a_revoir = {x["id"] for x in c.execute("SELECT id FROM creation_a_revoir WHERE recap_id = ?", (id_,))}
+    nouveaux = nouveautes.par_histoire(c, id_).get(id_, {})
     noms = prenoms(c)
     versions: dict[tuple, list] = {}
     for v in c.execute(
@@ -87,9 +90,9 @@ def ouvrir(c: sqlite3.Connection, id_: int) -> dict:
     # Quelqu'un retiré de l'événement garde les histoires déjà écrites.
     cibles = [None, *sorted({*atelier.participants, *(p for _, p in versions if p is not None)}, key=lambda p: noms.get(p, ""))]
     faits = {p: atelier.quantite(p) for p in cibles}
-    return {"id": r["id"], "titre": r["titre"], "evenements": evenements, "histoires": [
+    return {"id": r["id"], "titre": r["titre"], "evenements": evenements, "nouveau": nouveautes.compter(set().union(*nouveaux.values())), "histoires": [
         {"personne_id": p, "nom": "Le groupe" if p is None else noms[p], "matiere": faits[p],
-         "assez": faits[p] >= raconter.MATIERE_MIN, "versions": versions.get((HISTOIRE, p), []),
+         "assez": faits[p] >= raconter.MATIERE_MIN, "nouveau": nouveautes.compter(nouveaux.get(p, ())), "versions": versions.get((HISTOIRE, p), []),
          "visuels": versions.get((VISUEL, p), [])} for p in cibles]}
 
 
@@ -133,6 +136,8 @@ def dossier_pour(c: sqlite3.Connection, session: sqlite3.Row, creation: sqlite3.
     atelier = raconter.Atelier(c, creation["recap_id"])
     dossier = atelier.dossier(creation, session["guide_texte"], session["indications"], avant, reglages.get("a_refaire"))
     dossier.langue = reglages.get("langue", FRANCAIS)
+    if reglages.get("a_refaire"):  # les autres scènes n'ont rien lu de plus
+        dossier.lu = nouveautes.lecture(c, reglages["depuis"])
     return atelier, dossier
 
 
@@ -204,7 +209,8 @@ def modifier_histoire(c: sqlite3.Connection, creation_id: int, titre: str, texte
             scenes.append({**s, "id": f"s{len(scenes) + 1}", "texte": masque.cacher(textes[s["id"]]), "images": vues})
     if not scenes:
         raise SessionRefusee("Il faut garder au moins une scène.")
-    contenu |= {"titre": masque.cacher(titre), "scenes": scenes, "images_citees": list(dict.fromkeys(i for s in scenes for i in s["images"]))}
+    contenu |= {"titre": masque.cacher(titre), "lu": nouveautes.lecture(c, creation_id), "scenes": scenes,
+                "images_citees": list(dict.fromkeys(i for s in scenes for i in s["images"]))}
     with en_une_fois(c):
         id_ = creations.nouvelle(c, v["recap_id"], HISTOIRE, v["personne_id"])
         liens = {li["lien_id"]: li["cle"] for li in c.execute("SELECT lien_id, cle FROM creation_lien WHERE creation_id = ?", (creation_id,))}

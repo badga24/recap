@@ -10,8 +10,10 @@ import { Coche } from "@/bibliotheque/Coche";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { animer } from "@/bibliotheque/mouvement";
 import { CarteSession } from "@/communs/CarteSession";
+import { DepuisCeRecap } from "@/communs/DepuisCeRecap";
 import { FormulaireRecap } from "@/communs/FormulaireRecap";
 import { useRireSiMonte } from "@/communs/rire";
+import { direNouveau } from "@/communs/textes";
 import { compter, t } from "@/langues";
 import { FormulaireRaconter } from "./FormulaireRaconter";
 
@@ -75,6 +77,8 @@ function EnTete({ recap, apres }: { recap: RecapOuvert; apres: () => Promise<voi
       <div>
         <h2 data-voyage={`recaps/${recap.id}`} className="w-fit text-xl titre wrap-anywhere">{recap.titre}</h2>
         <p className="text-sm text-on-surface-variant wrap-anywhere">{recap.evenements.map((e) => e.nom).join(", ")}</p>
+        <DepuisCeRecap nouveau={recap.nouveau} />
+        {direNouveau(recap.nouveau) && <p className="text-sm text-on-surface-variant">{t("Tes histoires restent justes. Pour en tenir compte, écris une nouvelle version.")}</p>}
       </div>
       <Bouton onClick={() => animer(() => setOuvert(true))} genre="discret">{t("Modifier")}</Bouton>
     </div>
@@ -84,6 +88,7 @@ function EnTete({ recap, apres }: { recap: RecapOuvert; apres: () => Promise<voi
 function LigneHistoire({ cible: h, recap, evenement, enCours }: { cible: Cible; recap: number; evenement?: number; enCours: boolean }) {
   const choisie = h.versions.find((v) => v.choisie);
   const derniere = h.versions[0];
+  const pasLu = direNouveau(h.nouveau);
   const nouvelle = derniere?.faite && derniere !== choisie;
   return (
     <Carte en="li">
@@ -105,6 +110,7 @@ function LigneHistoire({ cible: h, recap, evenement, enCours }: { cible: Cible; 
       </p>
       {h.visuels.some((v) => v.choisie && v.a_revoir) && <p className="mt-1 text-sm text-warning">{t("Les images ne suivent plus l'histoire choisie.")}</p>}
       {choisie?.a_revoir && <p className="mt-1 text-sm text-warning">{t("À revoir : des faits utilisés ont été corrigés depuis.")}</p>}
+      {pasLu && <p className="mt-1 text-sm text-primary">{t("Pas encore dans cette histoire : {nouveau}", { nouveau: pasLu })}</p>}
       {derniere?.echec && <p className="mt-1 text-sm text-error wrap-anywhere">{derniere.echec}</p>}
     </Carte>
   );

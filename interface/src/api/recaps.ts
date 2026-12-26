@@ -1,6 +1,9 @@
 import { appeler, envoyer } from "./client";
 import type { Evenement } from "./evenements";
 
+/** Ce qui peut servir à une histoire et qu'elle n'a pas lu. Vide : elle a tout lu. */
+export type Nouveau = Partial<Record<"photo" | "video" | "document" | "anecdote", number>>;
+
 export type ResumeRecap = {
   id: number;
   titre: string;
@@ -9,6 +12,7 @@ export type ResumeRecap = {
   couverture: Evenement["couverture"]; // celle de son premier événement qui en a une
   histoires: number; // le groupe et chacun
   histoires_faites: number;
+  nouveau: Nouveau; // depuis ses histoires ; avec avecEvenement, seulement ce qui vient de lui
 };
 
 export type Version = {
@@ -23,9 +27,9 @@ export type Version = {
   a_revoir: boolean;
 };
 
-export type Cible = { personne_id: number | null; nom: string; matiere: number; assez: boolean; versions: Version[]; visuels: Version[] };
+export type Cible = { personne_id: number | null; nom: string; matiere: number; assez: boolean; nouveau: Nouveau; versions: Version[]; visuels: Version[] };
 
-export type RecapOuvert = { id: number; titre: string; evenements: { id: number; nom: string }[]; histoires: Cible[] };
+export type RecapOuvert = { id: number; titre: string; evenements: { id: number; nom: string }[]; nouveau: Nouveau; histoires: Cible[] };
 
 export type Scene = { id: string; role: string; texte: string; images: number[]; sources: string[]; signalements: string[] };
 

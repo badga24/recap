@@ -49,6 +49,8 @@ export function phrase<C extends Cle>(cle: C, balises: Record<string, (contenu: 
 }
 
 const MOTS = {
+  anecdote: ["aucune anecdote", "{n} anecdote", "{n} anecdotes"],
+  document: ["aucun document", "{n} document", "{n} documents"],
   échec: ["aucun échec", "{n} échec", "{n} échecs"],
   événement: ["aucun événement", "{n} événement", "{n} événements"],
   fait: ["aucun fait", "{n} fait", "{n} faits"],
@@ -60,6 +62,7 @@ const MOTS = {
   "petit décor": ["aucun petit décor", "{n} petit décor", "{n} petits décors"],
   photo: ["aucune photo", "{n} photo", "{n} photos"],
   texte: ["aucun texte", "{n} texte", "{n} textes"],
+  vidéo: ["aucune vidéo", "{n} vidéo", "{n} vidéos"],
   "visage sans nom": ["aucun visage sans nom", "{n} visage sans nom", "{n} visages sans nom"],
   version: ["aucune version", "{n} version", "{n} versions"],
 } as const satisfies Record<string, readonly [Cle, Cle, Cle]>;

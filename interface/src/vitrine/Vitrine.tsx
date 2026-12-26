@@ -19,6 +19,7 @@ import { Apercu } from "@/communs/Apercu";
 import { CartePersonne, CartesPersonnes, Portrait } from "@/communs/CartePersonne";
 import { CarteSession } from "@/communs/CarteSession";
 import { ChoixModele } from "@/communs/ChoixModele";
+import { DepuisCeRecap } from "@/communs/DepuisCeRecap";
 import { Etapes } from "@/communs/Etapes";
 import { FormulaireRecap } from "@/communs/FormulaireRecap";
 import { Couleurs } from "./Couleurs";
@@ -136,6 +137,9 @@ const COMMUNS = [
     ["CartesPersonnes", <CartesPersonnes personnes={PERSONNES} />],
     ["Portrait", <Portrait personne={PERSONNES[0]!} className="size-20" />],
   ]}>Quelqu'un, tous événements confondus. La carte mène à sa fiche.</Fiche>,
+  <Fiche fichier="communs/DepuisCeRecap" exemples={[
+    ["nouveau", <DepuisCeRecap nouveau={{ photo: 12, video: 1, anecdote: 1 }} />],
+  ]}>Ce qui est arrivé depuis que les histoires d'un récap ont été écrites. S'il n'y a rien, rien ne s'affiche.</Fiche>,
   <Fiche fichier="communs/FormulaireRecap" exemples={[
     ["evenements", <div inert><FormulaireRecap evenements={EVENEMENTS} valider={attendre} annuler={rien} /></div>],
   ]}>Créer un récap ou le modifier.</Fiche>,

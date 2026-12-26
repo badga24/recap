@@ -67,6 +67,7 @@ Sur chaque photo, on peut aussi voir et corriger tous les liens.
 - Une colonne par histoire : le groupe et chaque personne. Celles qui manquent de matière demandent une anecdote
 - Pour chaque scène : le texte, ses sources, ses photos, les signalements
 - Garder, modifier, refaire une scène ou tout, comparer deux versions
+- Ce qui est arrivé depuis : « 12 photos et 1 anecdote depuis ce récap », aussi sur sa carte et sur la page de l'événement. Ce n'est pas « à revoir » : rien n'est faux, et le créateur décide
 
 ## 7. Récap : le visuel
 - Marque, modèle, décors dessinés ou non, musique

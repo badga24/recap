@@ -6,9 +6,7 @@ export const SECTIONS = {
   ia: "Relier ton IA",
   signature: "Ta signature",
   tons: "Tons",
-  modeles: "Sur cet ordinateur",
-  "en-ligne": "Modèles en ligne",
-  service: "Relier un autre modèle",
+  modeles: "Reconnaître les visages",
 };
 
 /** Amène à une section, et y place la lecture au clavier. */

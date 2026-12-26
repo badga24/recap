@@ -27,3 +27,17 @@ export const IconeVisage = ({ className = "size-6" }: Props) => (
 export const IconeBulle = ({ className = "size-6" }: Props) => <svg {...trait} className={className}><path d="M4 5h16v11h-8l-4.5 4v-4H4zM8 9.5h8M8 12.5h5" /></svg>;
 
 export const IconeCouper = ({ className = "size-6" }: Props) => <svg {...trait} className={className}><path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0" /></svg>;
+
+/** Une app de cet ordinateur. */
+export const IconeOrdinateur = ({ className = "size-6" }: Props) => <svg {...trait} className={className}><path d="M5 5h14v10H5zM2.5 19h19" /></svg>;
+
+export const IconeCle = ({ className = "size-6" }: Props) => <svg {...trait} className={className}><circle cx="8" cy="15.5" r="4" /><path d="M11 12.5L19.5 4M15.5 8l3 3" /></svg>;
+
+/** Une adresse en ligne. */
+export const IconeLien = ({ className = "size-6" }: Props) => (
+  <svg {...trait} className={className}><path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7L12 6.3M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7l1.1-1.1" /></svg>
+);
+
+export const IconeRetour = ({ className = "size-6" }: Props) => <svg {...trait} className={className}><path d="M19 12H5M11 6l-6 6 6 6" /></svg>;
+
+export const IconeFermer = ({ className = "size-6" }: Props) => <svg {...trait} className={className}><path d="M6 6l12 12M18 6L6 18" /></svg>;

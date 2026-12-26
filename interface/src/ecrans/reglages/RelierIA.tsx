@@ -1,0 +1,70 @@
+import { useState } from "react";
+import type { Moteur } from "@/api/analyse";
+import type { Accueil } from "@/api/connexions";
+import type { Evenement } from "@/api/evenements";
+import type { useDonnees } from "@/api/useDonnees";
+import { Alerte } from "@/bibliotheque/Alerte";
+import { Tuile } from "@/bibliotheque/Tuile";
+import { AdresseEnLigne } from "@/communs/AdresseEnLigne";
+import { LigneAcces, type AccesCree } from "./AccesMCP";
+import { FenetreRelier, VOIES, type Etape, type Voie } from "./FenetreRelier";
+import { LigneMoteur } from "./LigneMoteur";
+import { Section } from "./Section";
+
+type Props = {
+  connexions: ReturnType<typeof useDonnees<Accueil>>;
+  machine: { donnees?: { moteurs: Moteur[]; evenements: Evenement[] }; erreur: string; recharger: () => Promise<void> };
+};
+
+/** Tout ce qui relie une IA est ici : celles qui le sont déjà, puis les façons d'en ajouter une, chacune dans sa fenêtre. */
+export function RelierIA({ connexions, machine }: Props) {
+  const [etape, setEtape] = useState<Etape>();
+  // Le code d'un accès n'est donné qu'une fois : gardé ici, il peut être relu tant que la page reste ouverte.
+  const [crees, setCrees] = useState<AccesCree[]>([]);
+  const recharger = async () => void (await Promise.all([connexions.recharger(), machine.recharger()]));
+  const accueil = connexions.donnees;
+  // Les modèles locaux ont leur section, les accès MCP leur propre ligne. Une app absente de l'ordinateur n'est pas reliée.
+  const moteurs = machine.donnees?.moteurs.filter((m) => m.genre === "api" || (m.genre === "commande" && m.pret)) ?? [];
+  const reliees = moteurs.length + (accueil?.connexions.length ?? 0);
+
+  return (
+    <Section id="ia" explication="Elle regarde les photos et écrit les histoires. Les prénoms sont toujours remplacés par des numéros.">
+      <Alerte reessayer={recharger}>{connexions.erreur || machine.erreur}</Alerte>
+      {reliees > 0 && (
+        <ul aria-label="IA reliées" className="mt-3 space-y-2">
+          {moteurs.map((m) => <LigneMoteur key={m.id} moteur={m} evenements={machine.donnees!.evenements} apres={machine.recharger} />)}
+          {accueil?.connexions.map((x) => {
+            const acces = crees.find((a) => a.id === x.id);
+            return <LigneAcces key={x.id} connexion={x} apres={recharger} revoir={acces && (() => setEtape({ acces }))} />;
+          })}
+        </ul>
+      )}
+      {accueil && (
+        <>
+          <h4 className="mt-6 font-medium">{reliees > 0 ? "En relier une autre" : "Comment la relier ?"}</h4>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+            {(Object.keys(VOIES) as Voie[]).map((voie) => (
+              <li key={voie}>
+                <Tuile genre="debout" Icone={VOIES[voie].Icone} titre={VOIES[voie].titre} detail={VOIES[voie].detail} aria-haspopup="dialog" onClick={() => setEtape({ voie })} />
+              </li>
+            ))}
+          </ul>
+          {/* Ouverte, elle reste en vue : on doit toujours pouvoir la fermer. */}
+          {accueil.exterieur.ouverte && <div className="mt-3"><AdresseEnLigne exterieur={accueil.exterieur} apres={connexions.recharger} /></div>}
+          {etape && (
+            <FenetreRelier
+              etape={etape}
+              aller={setEtape}
+              accueil={accueil}
+              recharger={recharger}
+              cree={(acces) => {
+                setCrees([...crees, acces]);
+                setEtape({ acces });
+              }}
+            />
+          )}
+        </>
+      )}
+    </Section>
+  );
+}

@@ -11,8 +11,6 @@ export const IconeReglages = ({ className = "size-6" }: Props) => (
 
 export const IconePlus = ({ className = "size-6" }: Props) => <svg {...trait} className={className}><path d="M12 5v14M5 12h14" /></svg>;
 
-export const IconeCocher = ({ className = "size-6" }: Props) => <svg {...trait} className={className}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
-
 /** Une IA. */
 export const IconeEtincelle = ({ className = "size-6" }: Props) => (
   <svg {...trait} className={className}><path d="M11 4l1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9zM19 16v5M16.5 18.5h5" /></svg>

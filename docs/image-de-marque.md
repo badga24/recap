@@ -67,7 +67,7 @@ Ils se montrent dans les écrans, au bon moment, plutôt que dans un long discou
 - **Pas de vert** comme couleur de marque : il veut dire « c'est bon » dans une interface, et ne sert qu'à ça
 - Les photos sont l'élément le plus grand et le plus coloré de l'écran
 - Des aplats, pas de dégradé violet : c'est devenu l'uniforme des outils d'IA
-- **Aucune trace de l'app** dans un récap partagé : ni logo, ni « fait avec Recap ». La seule signature est celle du créateur, qu'il compose depuis l'accueil
+- **Aucune trace de l'app** dans un récap partagé : ni logo, ni « fait avec Recap ». La seule signature est celle du créateur, qu'il compose depuis les réglages
 
 **Toujours vrai**
 - Contraste de 4,5 au moins pour le texte

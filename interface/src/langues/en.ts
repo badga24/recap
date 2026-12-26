@@ -253,6 +253,7 @@ export const EN = {
   "Mettre en images": "Make the visuals",
   "L'histoire, le format des photos et ce qu'on y voit. Aucune photo.": "The story, the format of the photos and what can be seen in them. No photos.",
   "Régler ta signature": "Setting up your signature",
+  "Ta conversation avec elle et la fiche. Si tu essaies : trois photos ou trois textes, comme pour une analyse.": "Your conversation with it and the form. If you try it: three photos or three texts, as for an analysis.",
   "Le texte où tu la décris, et tes couleurs.": "The text where you describe it, and your colors.",
   "Avant d'envoyer une analyse, « Voir un exemple exact » te montre une vraie demande, telle qu'elle partira.": "Before you send an analysis, “See an exact example” shows you a real request, just as it will go out.",
   "Les noms deviennent des numéros": "Names become numbers",

@@ -4,7 +4,7 @@ Ce que Recap doit inspirer, comment il parle et à quoi il ressemble. À lire av
 
 À ne pas confondre avec les **marques des récaps** (`marques/`, `conception/marque.md`) : celles-là habillent une création, au choix du créateur. Ici, il s'agit de l'app elle-même.
 
-**État :** les couleurs, les polices, les formes et le logo sont appliqués. Reste la voix.
+**État :** les couleurs, les polices, les formes, le logo et le mouvement sont appliqués. Reste la voix.
 
 ## 1. La promesse
 > Un ami qui a tout noté raconte l'année du groupe, et tout le monde dit : « Ça, c'est bien vrai. »
@@ -149,16 +149,54 @@ L'app est claire, sombre, ou suit l'ordinateur : cela se choisit dans les Régla
 | `signe-petit.svg` | à 40 pixels et moins : traits plus épais |
 | `logo-fond-sombre.svg`, `signe-fond-sombre.svg`, `signe-petit-fond-sombre.svg` | sur mûre |
 | `signe-une-couleur.svg` | quand une seule couleur est possible |
+| `signe-qui-rit.svg` | le rire, animé, sur papier, voile ou lilas |
+| `signe-rire.svg` | le rire, là où rien ne peut bouger |
 | `icone.svg`, `icone-512.png` | l'icône du programme |
 | `icone-petite.svg` | l'icône de l'onglet |
 
-- Dans l'app, `app/Logo.tsx` prend `logo.svg` et `signe.svg`, et leur donne les couleurs du mode
+- Dans l'app, `app/Logo.tsx` prend `logo.svg`, `signe.svg` et `signe-qui-rit.svg`, et leur donne les couleurs du mode
 - Laisser autour un vide d'au moins la largeur de l'œil ouvert
-- Seul l'œil qui cligne peut prendre une autre couleur
-- Ne pas l'incliner, l'étirer, l'entourer d'un contour ou le poser sur une photo
+- Seuls l'œil qui cligne et les « hi hi hi » peuvent prendre une autre couleur
+- Au repos, ne pas l'incliner, l'étirer, l'entourer d'un contour ou le poser sur une photo
 - Dans l'app, il peut introduire une phrase d'un récap ou cligner pendant une attente. Un seul signe animé par écran
 
+#### Le rire
+<img src="logo/signe-qui-rit.svg" alt="Le signe rit, trois « hi » s'envolent" width="220">
+
+L'ami complice repense à l'année, et il pouffe. Les deux yeux se plissent, la bouche s'ouvre, la tête sursaute trois fois, et chaque sursaut lâche un « hi », plus grand que le précédent. Puis il reprend son clin d'œil.
+
+- **Quand il rit :** l'app s'ouvre, la souris passe sur lui, ou une étape est franchie : un événement ou un récap créé, l'analyse finie, la dernière question relue, une histoire ou des images prêtes
+- **Quand il ne rit jamais :** une erreur, un envoi à une IA, une suppression, une attente. Rire là, ce serait se moquer
+- **Une fois à la fois.** Dans l'app, il ne rit pas en boucle : un rire qui dure lasse
+- **C'est toujours « hi hi hi »** : un rire qu'on essaie de retenir, pas un éclat. En anglais, « hee hee hee », car « hi » s'y lit « salut »
+- Les lettres sont en Fredoka, comme le nom, dans la couleur de l'œil qui cligne
+- Le mouvement est écrit dans `signe-qui-rit.svg` : le changer là le change dans l'app. Pour le déclencher : `faireRire()`, dans `interface/src/communs/rire.ts`
+
 Les lettres du logo sont des tracés issus de Fredoka : rien à installer pour l'afficher.
+
+### Le mouvement
+Un mouvement dit quelque chose, ou il n'existe pas. Ensemble, ils répètent la même idée sans l'écrire : **tu avances, c'est par là.**
+
+| Mouvement | Ce qu'il dit | Où |
+|---|---|---|
+| L'écran arrive de la droite | tu avances | vers un écran plus loin de l'accueil |
+| L'écran arrive de la gauche | tu reviens, rien n'est perdu | vers un écran plus proche. Il se rouvre à la hauteur où on l'a laissé |
+| Le titre voyage | c'est bien ce que tu as choisi | d'une carte à sa page. Le nom qu'on vient d'écrire devient le titre de l'événement ou du récap |
+| Le trait glisse d'une étape à l'autre | tu es ici, dans une suite | les étapes d'un événement |
+| Une coche se dessine | c'est bon | un champ rempli, une étape finie, une personne nommée, une histoire écrite |
+| Une carte lilas monte | la suite est là | quand l'étape d'après devient possible, une seule à la fois |
+| Un petit rebond | c'est arrivé | une photo, une personne, une anecdote qu'on vient d'ajouter |
+| Le bouton s'enfonce | je t'ai entendu | tout ce qui se clique |
+| Le logo rit | étape franchie | [le rire](#le-rire) |
+
+**Les règles**
+- **On n'attend jamais une animation.** Un quart de seconde pour changer d'écran, et on peut déjà cliquer pendant ce temps
+- Une coche ou un rebond ne se joue que si la chose vient d'arriver. En rouvrant l'écran, elle est simplement là
+- Une erreur s'affiche sans mouvement
+- Rien ne tourne en boucle
+- Si le système demande de réduire les animations, rien ne bouge, et rien ne manque : la coche, l'étape et la suite sont toujours là
+
+**Dans le code**, tout existe déjà : `animer` et `useNaissances` (`bibliotheque/mouvement.ts`), `Coche`, `Suite`, et les classes `nait` et `arrive` de `theme.css`. Un écran n'écrit pas ses propres animations.
 
 ## 8. Le nom
 « Recap » est un nom de départ. Il est clair, mais courant, donc difficile à retrouver en ligne. Il peut changer : le signe ne dépend pas de la lettre R, seul `logo.svg` et sa version sombre seraient à refaire.

@@ -4,12 +4,14 @@ import { Avancement } from "@/bibliotheque/Avancement";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Case, Etiquette, Liste, Saisie, Zone } from "@/bibliotheque/Champs";
+import { Coche } from "@/bibliotheque/Coche";
 import { Copier } from "@/bibliotheque/Copier";
 import { Fenetre } from "@/bibliotheque/Fenetre";
 import { IconeAide, IconeBulle, IconeCle, IconeCouper, IconeEtincelle, IconeFermer, IconeLien, IconeOrdinateur, IconePlume, IconePlus, IconeReglages, IconeRetour, IconeVisage } from "@/bibliotheque/Icones";
 import { Infobulle } from "@/bibliotheque/Infobulle";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Pastille } from "@/bibliotheque/Pastille";
+import { Suite } from "@/bibliotheque/Suite";
 import { Tuile } from "@/bibliotheque/Tuile";
 import { AdresseEnLigne } from "@/communs/AdresseEnLigne";
 import { Apercu } from "@/communs/Apercu";
@@ -18,12 +20,17 @@ import { ChoixModele } from "@/communs/ChoixModele";
 import { Etapes } from "@/communs/Etapes";
 import { FormulaireRecap } from "@/communs/FormulaireRecap";
 import { Couleurs } from "./Couleurs";
-import { MOTEURS, SESSION } from "./donneesFictives";
+import { ANALYSE, MOTEURS, SESSION } from "./donneesFictives";
 import { ancre, Fiche } from "./Fiche";
 
 const rien = () => undefined;
 const attendre = async () => undefined;
 const Rangee = ({ children }: { children: ReactNode }) => <div className="flex flex-wrap items-center gap-2">{children}</div>;
+
+function ExempleCoche() {
+  const [faite, setFaite] = useState(false);
+  return <Rangee><Bouton genre="cadre" onClick={() => setFaite(!faite)}>Changer</Bouton><span>Nom <Coche faite={faite} /></span></Rangee>;
+}
 
 function ExempleFenetre() {
   const [etape, setEtape] = useState(0);
@@ -85,6 +92,12 @@ const BIBLIOTHEQUE = [
     ["part={0.4}", <Avancement part={0.4} nom="Photos relevées" />],
     ["part={1}", <Avancement part={1} nom="Photos relevées" />],
   ]}>Un travail qui dure. <code>part</code> va de 0 à 1, et <code>nom</code> est lu par les lecteurs d'écran.</Fiche>,
+  <Fiche fichier="bibliotheque/Coche" exemples={[
+    ["faite", <ExempleCoche />],
+  ]}>« C'est bon ». Elle se dessine quand quelque chose vient d'être fini ou bien rempli. <code>nom</code> : si rien d'autre à l'écran ne le dit.</Fiche>,
+  <Fiche fichier="bibliotheque/Suite" exemples={[
+    ["href", <Suite href="#bibliotheque-Suite">Donner un nom aux visages (3)</Suite>],
+  ]}>L'étape d'après, quand elle devient possible. Une seule par écran.</Fiche>,
   <Fiche fichier="bibliotheque/Copier" exemples={[
     ["nom, texte", <Copier nom="À dire à ton IA" texte="Continue la session 12 de Recap" />],
   ]}>Un texte à emporter ailleurs.</Fiche>,
@@ -98,7 +111,10 @@ const BIBLIOTHEQUE = [
 
 // « inert » : un formulaire qui prend le focus en s'ouvrant ferait défiler la page.
 const COMMUNS = [
-  <Fiche fichier="communs/Etapes" exemples={[['ici="analyse"', <Etapes evenement={1} ici="analyse" />]]}>Les étapes d'un événement, en haut de ses écrans.</Fiche>,
+  <Fiche fichier="communs/Etapes" exemples={[
+    ['ici="analyse"', <Etapes evenement={1} ici="analyse" />],
+    ["analyse", <Etapes evenement={1} ici="visages" analyse={ANALYSE} />],
+  ]}>Les étapes d'un événement, en haut de ses écrans. Celles qui sont finies sont cochées.</Fiche>,
   <Fiche fichier="communs/ChoixModele" exemples={[
     ["moteurs", <ChoixModele moteurs={MOTEURS} valeur={1} changer={rien} />],
     ["sans", <ChoixModele moteurs={MOTEURS} valeur={0} changer={rien} sans="L'app, sans modèle" />],

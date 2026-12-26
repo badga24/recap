@@ -13,11 +13,11 @@ export const SECTIONS = {
   langue: t("Langue"),
 };
 
-/** Amène à une section, et y place la lecture au clavier. */
-export function allerA(section: string) {
+/** Amène à une section, et y place la lecture au clavier. « direct » : en ouvrant l'écran, qui arrive déjà au bon endroit. */
+export function allerA(section: string, direct = false) {
   const cible = document.getElementById(section);
   const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  cible?.scrollIntoView({ behavior: calme ? "auto" : "smooth" });
+  cible?.scrollIntoView({ behavior: calme || direct ? "auto" : "smooth" });
   cible?.focus({ preventScroll: true });
 }
 

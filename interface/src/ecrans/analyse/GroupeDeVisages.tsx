@@ -5,6 +5,7 @@ import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Etiquette, Liste } from "@/bibliotheque/Champs";
+import { Coche } from "@/bibliotheque/Coche";
 import { nomComplet } from "@/communs/textes";
 import { compter, t } from "@/langues";
 
@@ -42,7 +43,7 @@ export function GroupeDeVisages({ evenement, groupe: g, autres, participants, pe
   return (
     <Carte en="li">
       <p className="font-medium">
-        {nom ?? (g.ignoree ? t("Ignoré") : t("Qui est-ce ?"))}
+        {nom ?? (g.ignoree ? t("Ignoré") : t("Qui est-ce ?"))} <Coche faite={g.personne_id !== null} />
         <span className="ml-2 text-sm font-normal text-on-surface-variant">{compter(g.nb_fichiers, "fichier")}</span>
       </p>
       <div className="mt-3 flex flex-wrap gap-2">

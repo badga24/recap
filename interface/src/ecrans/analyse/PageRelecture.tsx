@@ -4,10 +4,13 @@ import { adresseImage, api } from "@/api/evenements";
 import { useAction } from "@/api/useAction";
 import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
+import { Avancement } from "@/bibliotheque/Avancement";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
+import { Suite } from "@/bibliotheque/Suite";
 import { Etapes } from "@/communs/Etapes";
+import { useRireSiMonte } from "@/communs/rire";
 import { nomComplet } from "@/communs/textes";
 import { t } from "@/langues";
 
@@ -17,13 +20,21 @@ const TOUCHES = { oui: t("o|touche du clavier"), non: t("n|touche du clavier"), 
 /** Une question à la fois. On peut s'arrêter quand on veut : ce qui n'est pas relu n'est pas utilisé. */
 export function PageRelecture({ id }: { id: number }) {
   const { donnees, erreur, recharger } = useDonnees(async () => {
-    const [evenement, liens, personnes] = await Promise.all([api.evenement(id), travail.aRelire(id), api.personnes()]);
-    return { evenement, liens, noms: new Map(personnes.map((p) => [p.id, nomComplet(p)])) };
+    const [evenement, liens, personnes, analyse] = await Promise.all([api.evenement(id), travail.aRelire(id), api.personnes(), travail.analyse(id)]);
+    return { evenement, liens, analyse, noms: new Map(personnes.map((p) => [p.id, nomComplet(p)])) };
   });
   const [rang, setRang] = useState(0);
+  const [passees, setPassees] = useState(0); // elles restent à relire
   const { message, enCours, agir } = useAction();
   const lien = donnees?.liens[rang];
   const reste = (donnees?.liens.length ?? 0) - rang;
+
+  const passer = () => {
+    setRang(rang + 1);
+    setPassees(passees + 1);
+  };
+  const fini = donnees !== undefined && rang > 0 && !lien;
+  useRireSiMonte(donnees && Number(fini && passees === 0));
 
   const repondre = (oui: boolean) => lien && agir(async () => {
     await (oui ? travail.confirmer(lien.id) : api.retirerLien(lien.id));
@@ -35,7 +46,7 @@ export function PageRelecture({ id }: { id: number }) {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === TOUCHES.oui) void repondre(true);
       if (e.key === TOUCHES.non) void repondre(false);
-      if (e.key === TOUCHES.passer && lien) setRang(rang + 1);
+      if (e.key === TOUCHES.passer && lien) passer();
     };
     addEventListener("keydown", clavier);
     return () => removeEventListener("keydown", clavier);
@@ -44,19 +55,23 @@ export function PageRelecture({ id }: { id: number }) {
   return (
     <main className="mt-6">
       <LienTexte href="#/" genre="retour">{t("← Tes événements")}</LienTexte>
-      <h2 className="mt-4 text-xl titre wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
-      <Etapes evenement={id} ici="relecture" />
+      <h2 data-voyage={`evenements/${id}`} className="mt-4 w-fit text-xl titre wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
+      <Etapes evenement={id} ici="relecture" analyse={donnees && { ...donnees.analyse, a_relire: reste + passees }} />
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {donnees && !lien && (
-        <p className="text-on-surface-variant">
-          {rang > 0 ? t("C'est fini.") : t("Rien à relire.")}{" "}
-          {t("Les liens incertains arrivent ici une fois les photos analysées et les visages nommés.")}
-        </p>
+        <>
+          <p className="text-on-surface-variant">
+            {fini ? t("C'est fini.") : t("Rien à relire.")}{" "}
+            {t("Les liens incertains arrivent ici une fois les photos analysées et les visages nommés.")}
+          </p>
+          {fini && <Suite href="#/" className="mt-4">{t("Tout est prêt : crée un récap depuis l'accueil")}</Suite>}
+        </>
       )}
       {donnees && lien && (
         <section aria-live="polite">
+          {donnees.liens.length > 1 && <div className="mb-4"><Avancement part={rang / donnees.liens.length} nom={t("Relecture")} /></div>}
           <Preuve key={lien.extrait_id} lien={lien} />
-          <h3 className="mt-5 text-center text-2xl titre wrap-anywhere">{question(lien, donnees.noms)}</h3>
+          <h3 key={`question-${lien.id}`} className="arrive mt-5 text-center text-2xl titre wrap-anywhere">{question(lien, donnees.noms)}</h3>
           <p className="mt-1 text-center text-sm text-on-surface-variant">
             {lien.nb_sessions > 1 && `${t("Vu par {n} modèles", { n: lien.nb_sessions })} · `}{reste > 1 ? t("Encore {n}", { n: reste }) : t("La dernière")}
           </p>
@@ -66,7 +81,7 @@ export function PageRelecture({ id }: { id: number }) {
           </div>
           <div className="mt-2 flex justify-center gap-2">
             <Bouton en="a" href={`#/evenements/${id}/liens/${lien.extrait_id}`} genre="discret">{t("Corriger")}</Bouton>
-            <Bouton onClick={() => setRang(rang + 1)} aria-keyshortcuts={TOUCHES.passer} genre="discret">{t("Passer")}</Bouton>
+            <Bouton onClick={passer} aria-keyshortcuts={TOUCHES.passer} genre="discret">{t("Passer")}</Bouton>
           </div>
           <p className="mt-3 text-center text-xs text-on-surface-variant">{t("Au clavier : {touches}", { touches: Object.values(TOUCHES).join(", ").toUpperCase() })}</p>
           <p role="status" className="text-center text-sm text-error">{message}</p>

@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { travail } from "@/api/analyse";
 import { api } from "@/api/evenements";
+import { recits } from "@/api/recaps";
 import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
@@ -17,6 +19,9 @@ const MONTRES = 7;
 export function Accueil() {
   const { donnees: evenements, erreur, recharger } = useDonnees(api.evenements);
   const options = useDonnees(lireOptions);
+  // Lus ici, en même temps que le reste, et non quand leur rangée s'affiche : l'accueil arrive entier.
+  const recaps = useDonnees(recits.lister);
+  const sessions = useDonnees(travail.actives, (s) => s.some((x) => x.etat === "en_cours"));
   // On attend de savoir quelles options montrer : elles pousseraient le reste en arrivant. Sans réponse, l'accueil s'en passe.
   const pret = options.donnees || options.erreur;
   const [tous, setTous] = useState(false);
@@ -40,8 +45,8 @@ export function Accueil() {
               <NouvelEvenement premier={evenements.length === 0} />
             </ul>
           </section>
-          <SessionsEnCours />
-          <Recaps evenements={evenements} />
+          <SessionsEnCours suivi={sessions} />
+          <Recaps evenements={evenements} recaps={recaps.donnees ?? []} />
         </div>
       )}
     </main>

@@ -40,7 +40,7 @@ export function PageHistoire({ id }: { id: number }) {
 
   return (
     <main className="mt-6">
-      <LienTexte href={`#/recaps/${recap.id}`} genre="retour">← {recap.titre}</LienTexte>
+      <LienTexte href={`#/recaps/${recap.id}`} data-voyage={`recaps/${recap.id}`} genre="retour">← {recap.titre}</LienTexte>
       <p className="mt-4 text-sm text-on-surface-variant">{cible.nom}</p>
       <h2 className="text-2xl titre wrap-anywhere">{h.titre}</h2>
       <Alerte>{erreur}</Alerte>

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { travail } from "@/api/analyse";
 import { portes } from "@/api/connexions";
 import { api } from "@/api/evenements";
@@ -34,8 +34,11 @@ export function PageReglages({ section }: { section?: string }) {
   // Tout s'affiche d'un coup : une section qui arriverait après décalerait celle où l'on va.
   const pret = [machine, connexions, marques, tons, surMesure].every((x) => x.donnees || x.erreur);
 
+  const ouverte = useRef(false);
   useEffect(() => {
-    if (pret && section) allerA(section);
+    if (!pret) return;
+    if (section) allerA(section, !ouverte.current);
+    ouverte.current = true;
   }, [pret, section]);
 
   const a = machine.donnees?.appareil;

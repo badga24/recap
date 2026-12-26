@@ -18,5 +18,5 @@ type Propres = {
 /** Un choix court parmi plusieurs. L'état se dit aussi : aria-pressed, aria-expanded ou aria-current. */
 export function Pastille<T extends ElementType = "button">({ en, etat = "libre", className, ...reste }: En<T, Propres>) {
   const Balise: ElementType = en ?? "button";
-  return <Balise {...reste} className={classes("rounded-full border px-3 py-1.5 text-sm wrap-anywhere hover:border-primary", ETATS[etat], className)} />;
+  return <Balise {...reste} className={classes("rounded-full border transition duration-150 motion-safe:not-disabled:active:scale-95 px-3 py-1.5 text-sm wrap-anywhere hover:border-primary", ETATS[etat], className)} />;
 }

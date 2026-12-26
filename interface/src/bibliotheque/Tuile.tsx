@@ -19,7 +19,7 @@ type Propres = {
 export function Tuile<T extends ElementType = "button">({ en, Icone, titre, detail, genre = "couchee", className, ...reste }: En<T, Propres>) {
   const Balise: ElementType = en ?? "button";
   return (
-    <Balise {...reste} className={classes("h-full w-full rounded-xl border border-outline-variant bg-surface text-left hover:border-primary", GENRES[genre], className)}>
+    <Balise {...reste} className={classes("h-full w-full rounded-xl border border-outline-variant bg-surface text-left transition duration-150 hover:border-primary motion-safe:active:scale-98", GENRES[genre], className)}>
       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-container text-on-primary-container"><Icone className="size-5" /></span>
       <span className="min-w-0">
         <span className="block font-medium">{titre}</span>

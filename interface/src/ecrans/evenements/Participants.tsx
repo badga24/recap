@@ -3,6 +3,7 @@ import { api, type Personne } from "@/api/evenements";
 import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Etiquette, Saisie } from "@/bibliotheque/Champs";
+import { useNaissances } from "@/bibliotheque/mouvement";
 import { Pastille } from "@/bibliotheque/Pastille";
 import { nomComplet } from "@/communs/textes";
 import { t } from "@/langues";
@@ -22,6 +23,7 @@ export function Participants({ evenement, participants, apres }: Props) {
   const recharger = async () => void (await Promise.all([apres(), chargerConnues()]));
 
   const ailleurs = connues.filter((c) => !participants.some((p) => p.id === c.id));
+  const naissance = useNaissances(participants.map((p) => p.id));
   const choisie = participants.find((p) => p.id === ouverte);
 
   const ajouter = async (evt: FormEvent) => {
@@ -43,7 +45,7 @@ export function Participants({ evenement, participants, apres }: Props) {
       {participants.length > 0 ? (
         <ul className="mt-3 flex flex-wrap gap-2">
           {participants.map((p) => (
-            <li key={p.id}>
+            <li key={p.id} {...naissance(p.id)}>
               <Pastille
                 onClick={() => setOuverte(p.id === ouverte ? undefined : p.id)}
                 aria-expanded={p.id === ouverte}

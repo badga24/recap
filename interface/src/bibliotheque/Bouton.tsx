@@ -22,5 +22,5 @@ type Propres = {
 /** Dans un formulaire, un bouton l'envoie : ajouter type="button" à ceux qui font autre chose. */
 export function Bouton<T extends ElementType = "button">({ en, genre = "principal", choisi = false, className, ...reste }: En<T, Propres & { className?: string }>) {
   const Balise: ElementType = en ?? "button";
-  return <Balise {...reste} className={classes("rounded-full", GENRES[genre], genre === "cadre" && (choisi ? CHOISI : CADRE), className)} />;
+  return <Balise {...reste} className={classes("rounded-full transition duration-150 motion-safe:not-disabled:active:scale-95", GENRES[genre], genre === "cadre" && (choisi ? CHOISI : CADRE), className)} />;
 }

@@ -1,14 +1,16 @@
 import { adresseFichier, adresseImage, adresseVignette, type Fichier } from "@/api/evenements";
+import { classes } from "@/bibliotheque/en";
+import type { useNaissances } from "@/bibliotheque/mouvement";
 import { duree, moment, relever } from "@/communs/textes";
 import { t } from "@/langues";
 
 const genre = (mime: string) => (mime.startsWith("video/") ? t("Vidéo") : mime === "application/pdf" ? "PDF" : t("Texte"));
 
-type Props = { evenement: number; fichier: Fichier; supprimer: () => void };
+type Props = { evenement: number; fichier: Fichier; supprimer: () => void; naissance: ReturnType<ReturnType<typeof useNaissances>> };
 
-export function CarteFichier({ evenement, fichier: f, supprimer }: Props) {
+export function CarteFichier({ evenement, fichier: f, supprimer, naissance }: Props) {
   return (
-    <li className="overflow-hidden rounded-lg border border-outline-variant bg-surface">
+    <li style={naissance.style} className={classes("overflow-hidden rounded-lg border border-outline-variant bg-surface", naissance.className)}>
       <a href={f.mime_type === "image/heic" ? adresseImage(f.extraits[0]!, 2400, f.marque) : adresseFichier(f)} target="_blank" rel="noreferrer" aria-label={t("Ouvrir {nom}", { nom: f.nom })} className="block aspect-square bg-surface-container">
         {f.mime_type.startsWith("image/") || (f.mime_type.startsWith("video/") && f.extraits.length > 0) ? (
           <span className="relative block size-full">

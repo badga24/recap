@@ -3,6 +3,7 @@ import { api } from "@/api/evenements";
 import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
+import { Suite } from "@/bibliotheque/Suite";
 import { Etapes } from "@/communs/Etapes";
 import { t } from "@/langues";
 import { GroupeDeVisages } from "./GroupeDeVisages";
@@ -10,8 +11,8 @@ import { GroupeDeVisages } from "./GroupeDeVisages";
 /** Les visages regroupés par ressemblance : on nomme un groupe, et toutes ses photos sont rangées. */
 export function PageVisages({ id }: { id: number }) {
   const { donnees, erreur, recharger } = useDonnees(async () => {
-    const [evenement, groupes, personnes] = await Promise.all([api.evenement(id), travail.visages(id), api.personnes()]);
-    return { evenement, groupes, personnes };
+    const [evenement, groupes, personnes, analyse] = await Promise.all([api.evenement(id), travail.visages(id), api.personnes(), travail.analyse(id)]);
+    return { evenement, groupes, personnes, analyse };
   });
   const groupes = donnees?.groupes ?? [];
   const [vus, ignores] = [groupes.filter((g) => !g.ignoree), groupes.filter((g) => g.ignoree)];
@@ -26,8 +27,11 @@ export function PageVisages({ id }: { id: number }) {
   return (
     <main className="mt-6">
       <LienTexte href="#/" genre="retour">{t("← Tes événements")}</LienTexte>
-      <h2 className="mt-4 text-xl titre wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
-      <Etapes evenement={id} ici="visages" />
+      <h2 data-voyage={`evenements/${id}`} className="mt-4 w-fit text-xl titre wrap-anywhere">{donnees?.evenement.nom ?? "…"}</h2>
+      <Etapes evenement={id} ici="visages" analyse={donnees?.analyse} />
+      {donnees && donnees.analyse.visages_sans_nom === 0 && donnees.analyse.a_relire > 0 && (
+        <Suite href={`#/evenements/${id}/relecture`} className="mb-6">{t("Relire les liens incertains ({n})", { n: donnees.analyse.a_relire })}</Suite>
+      )}
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {donnees && groupes.length === 0 && (
         <p className="text-on-surface-variant">

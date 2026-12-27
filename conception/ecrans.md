@@ -86,9 +86,10 @@ Sur chaque photo, on peut aussi voir et corriger tous les liens, et dire qui y e
 - Ce qui est arrivé depuis : « 12 photos et 1 anecdote depuis ce récap », aussi sur sa carte et sur la page de l'événement. Ce n'est pas « à revoir » : rien n'est faux, et le créateur décide
 
 ## 7. Récap : le visuel
-- Marque, modèle, décors dessinés ou non, musique
-- Aperçu de la page, scène par scène
-- Changer une photo, un modèle de scène ou une durée à la main
+- **La première fois**, trois questions : quelle allure, quelle musique, qui met en scène. Chaque signature est montrée par une vraie page de récap en petit, et chaque morceau s'écoute sans être choisi. L'app met en scène aussitôt ; une IA le fait en quelques minutes
+- **Ensuite, l'aperçu reste à l'écran** pendant qu'on règle le reste. Juste dessous, ce qu'on emporte : la vidéo d'abord, puis la page
+- **Les scènes** : en toucher une la montre dans l'aperçu. On change sur place sa présentation, ses photos, sa durée et son arrivée, puis on applique
+- **L'allure et la musique** se changent sans toucher aux scènes. Refaire toute la mise en scène et partager par un lien sont repliés, plus bas
 - Les créations « à revoir » sont marquées, avec la raison
 
 ## 8. Partage

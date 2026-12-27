@@ -14,10 +14,12 @@ Réglages : IA reliées, signature, tons, repérer autre chose, reconnaissance d
 ```
 
 ## 1. Accueil
-Pensé d'abord pour un ordinateur portable : des rangées sur toute la largeur, l'une sous l'autre.
+Pensé d'abord pour un ordinateur portable.
 
-- **Les événements d'abord**, chacun avec sa première photo, puis une carte à plat pour en **ajouter** un. Les récaps et les sessions en cours viennent ensuite. Au-delà de sept événements, les autres s'affichent à la demande
-- **Les personnes**, après les récaps : une rangée avec celles qu'on voit le plus, et un lien vers tout le monde (écran 4)
+- **Les récaps en premier**, tous sur une seule ligne qui défile de gauche à droite, le dernier créé d'abord
+- **Les événements** en dessous, tous dans une grille qui descend aussi loin qu'il faut, chacun avec sa première photo. La carte à plat pour en **ajouter** un ouvre la grille : on la trouve sans descendre
+- **Entre les deux**, seulement ce qui ne reste pas : les sessions en cours, et les options de l'app encore à remplir
+- **Les personnes**, après les événements : une rangée avec celles qu'on voit le plus, et un lien vers tout le monde (écran 4)
 - **En dernier** : **ta signature** (écran 11), avec son aperçu à côté du texte. Elle ne sert qu'au moment de faire un récap. Tant qu'il n'y en a pas, on essaie les modèles livrés et on part de l'un d'eux
 - En haut : les réglages, en icône
 

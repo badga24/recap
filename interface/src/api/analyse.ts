@@ -4,7 +4,7 @@ export type FamilleSuivie = { id: string; nom: string; type_extrait: "image" | "
 
 export type Session = {
   id: number;
-  type: "lier" | "raconter" | "mettre_en_scene" | "deduire_marque" | "decorer" | "dessiner_motifs" | "decrire_lien" | "essayer_photos" | "essayer_textes";
+  type: "lier" | "raconter" | "mettre_en_scene" | "deduire_marque" | "decorer" | "dessiner_motifs" | "ecrire_scene" | "decrire_lien" | "essayer_photos" | "essayer_textes";
   etat: "en_cours" | "pause" | "arretee" | "terminee";
   erreur: string | null;
   ecartee: boolean;
@@ -19,6 +19,7 @@ export type Session = {
   familles: string[];
   evenement_id: number | null;
   recap_id: number | null;
+  scene_id: number | null; // la scène qu'on retouche
   guide_id: number | null; // le ton d'une histoire, ou la signature dont on dessine les motifs
 };
 

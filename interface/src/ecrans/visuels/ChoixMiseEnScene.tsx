@@ -32,7 +32,7 @@ export function ChoixMiseEnScene({ modeles, parIA, changer, choisi, choisir }: P
           <Etiquette>{t("Indications, si tu en as")}<Saisie name="indications" maxLength={1000} placeholder={t("Plus de photos, moins de texte…")} /></Etiquette>
         </div>
       )}
-      {parIA && choisi?.en_ligne && <p className="mt-3 text-sm text-on-surface-variant">{t("Partent vers {nom} : l'histoire avec des numéros à la place des noms, le format des photos et ce qu'on y voit. Aucune photo.", { nom: choisi.moteur.nom })}</p>}
+      {parIA && choisi?.en_ligne && <p className="mt-3 text-sm text-on-surface-variant">{t("Partent vers {nom} : l'histoire avec des numéros à la place des noms, le format des photos et ce qu'on y voit, et la description de tes scènes. Aucune photo.", { nom: choisi.moteur.nom })}</p>}
     </fieldset>
   );
 }

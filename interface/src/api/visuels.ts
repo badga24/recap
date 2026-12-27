@@ -55,6 +55,7 @@ export type Visuel = {
   images: number[];
   scenes: SceneVisuelle[];
   bornes: Record<string, [number, number]>;
+  sur_mesure: Record<string, string>; // les scènes du créateur qu'il peut montrer, et leur nom
   film: Film;
 };
 
@@ -103,6 +104,9 @@ export const MODELES: Record<string, string> = {
   titre: t("Grand titre"), photo: t("Photo"), mosaique: t("Mosaïque"), chiffre: t("Grand chiffre"), comparaison: t("Deux photos l'une après l'autre"), duo: t("Duo"),
   citation: t("Citation"), extrait_video: t("Extrait de vidéo"), diplome: t("Diplôme"), final: t("Photo de fin"),
 };
+
+/** Le nom d'une présentation : celle de l'app, ou une scène du créateur. */
+export const nomModele = (v: Visuel, modele: string) => MODELES[modele] ?? v.sur_mesure[modele];
 
 export const ENTREES: Record<string, string> = { fondu: t("Fondu"), glisser: t("Glisse"), poser: t("Se pose"), zoom: t("Grandit"), volet: t("Volet"), eclat: t("Éclat") };
 

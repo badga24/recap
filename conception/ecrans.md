@@ -10,7 +10,7 @@ Accueil ─► Événement ─► Récap ─► Partage
    │           │           └── histoire, visuel
    │           └── fichiers, étapes à faire, personnes, relecture, anecdotes
    └── Signature
-Réglages : IA reliées, signature, tons, repérer autre chose, reconnaissance des visages, sur un autre appareil, apparence, langue ─► Tes données et les IA
+Réglages : IA reliées, signature, scènes, tons, repérer autre chose, reconnaissance des visages, sur un autre appareil, apparence, langue ─► Tes données et les IA
 ```
 
 ## 1. Accueil
@@ -91,7 +91,7 @@ Sur chaque photo, on peut aussi voir et corriger tous les liens, et dire qui y e
 ## 7. Récap : le visuel
 - **La première fois**, trois questions : quelle allure, quelle musique, qui met en scène. Chaque signature est montrée par une vraie page de récap en petit, et chaque morceau s'écoute sans être choisi. L'app met en scène aussitôt ; une IA le fait en quelques minutes
 - **Ensuite, l'aperçu reste à l'écran** pendant qu'on règle le reste. Juste dessous, ce qu'on emporte : la vidéo d'abord, puis la page
-- **Les scènes** : en toucher une la montre dans l'aperçu. On change sur place sa présentation, ses photos, sa durée et son arrivée, puis on applique
+- **Les scènes** : en toucher une la montre dans l'aperçu. On change sur place sa présentation, ses photos, sa durée et son arrivée, puis on applique. Les scènes que le créateur a gardées (écran 13) sont parmi les présentations
 - **L'allure et la musique** se changent sans toucher aux scènes. Refaire toute la mise en scène et partager par un lien sont repliés, plus bas
 - Les créations « à revoir » sont marquées, avec la raison
 
@@ -148,6 +148,15 @@ Ce qu'il fait chercher en plus, avec ses mots. Une demande sert à tous ses év�
 - Où chercher (photos ou textes), au sujet d'une personne ou du tout. Ces choix sont figés dès que la demande a servi
 - **Son nom**, en premier : quelques mots lus après un prénom dans la relecture et les histoires. L'exemple dessous montre la phrase pendant qu'on écrit. S'il est déjà pris, l'app dit par quoi
 - À confirmer dans la relecture, sauf choix contraire
+
+## 13. Tes scènes
+Des moments animés à soi, écrits par une IA. On y va depuis les réglages, ou depuis les scènes d'un visuel.
+
+- **Demander** : dire ce qu'on veut voir, avec trois idées pour commencer, et choisir le modèle. La scène s'ouvre dès qu'elle est prête
+- **La regarder** : elle joue avec ses photos, un passage de ses histoires et les couleurs de sa signature. Un bouton en montre d'autres. Si l'essai a laissé un doute, l'écran le dit
+- **La retoucher** : « plus lent », « plus grand », ou ses mots. Chaque retouche est une version de plus, et on peut revenir à une ancienne
+- **Garder pour mes récaps** : une seule version à la fois. Tant qu'elle ne l'est pas, aucun récap ne la propose
+- **Supprimer** : avec toutes ses versions. Les récaps qui la montrent la gardent
 
 ## Choisir un modèle
 Partout où une IA doit travailler, on choisit un modèle, rangé sous son fournisseur. **Le dernier utilisé pour ce travail** est proposé d'avance. À défaut, un modèle spécialisé de l'app, puis le dernier utilisé pour un travail voisin, puis un modèle qui reste sur l'ordinateur. Une IA qui n'a jamais reçu de photos n'est pas proposée pour en recevoir : la première fois, c'est toujours un choix. La règle est dans `sessions.par_defaut`.

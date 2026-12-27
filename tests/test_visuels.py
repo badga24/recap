@@ -251,7 +251,8 @@ def test_mise_en_scene_par_un_modele(client, raconte, conteur):
 
 
 def test_dessin_glisse_dans_la_mise_en_scene_ignore():
-    d = {"creation": 1, "scenes": [{"id": "s1", "texte": "Tu souris 6 fois sur 12."}], "images": [{"id": "e1"}], "decors_permis": True}
+    d = {"creation": 1, "scenes": [{"id": "s1", "texte": "Tu souris 6 fois sur 12."}], "images": [{"id": "e1"}], "decors_permis": True,
+         "modeles": [{"id": "photo", "images": [1, 1], "champs": ["texte"]}]}
     [s] = contrat.verifier(d, {"contrat": "mettre_en_scene/1", "creation": 1, "scenes": [scene(dessin="<script>")]}, MARQUE["reglages"])
     assert "dessin" not in s
 

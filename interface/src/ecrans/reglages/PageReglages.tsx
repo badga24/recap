@@ -4,6 +4,7 @@ import { portes } from "@/api/connexions";
 import { api } from "@/api/evenements";
 import { aDistance } from "@/api/programme";
 import { recits } from "@/api/recaps";
+import { scenes } from "@/api/scenes";
 import { useDonnees } from "@/api/useDonnees";
 import { studio } from "@/api/visuels";
 import { wifi, type AccesWifi } from "@/api/wifi";
@@ -18,6 +19,7 @@ import { LigneMoteur } from "./LigneMoteur";
 import { allerA, MenuReglages } from "./MenuReglages";
 import { RelierIA } from "./RelierIA";
 import { Reperes } from "./Reperes";
+import { Scenes } from "./Scenes";
 import { Section } from "./Section";
 import { Signatures } from "./Signatures";
 import { Tons } from "./Tons";
@@ -34,6 +36,7 @@ export function PageReglages({ section }: { section?: string }) {
     (d) => d.moteurs.some((m) => typeof m.installation?.etat === "number"), 700);
   const connexions = useDonnees(portes.lister);
   const marques = useDonnees(studio.marques);
+  const siennes = useDonnees(scenes.lister);
   const tons = useDonnees(recits.tons);
   const reperes = useDonnees(async () => {
     const [groupes, siens] = await Promise.all([api.listeDesLiens(), api.liensSurMesure()]);
@@ -42,7 +45,7 @@ export function PageReglages({ section }: { section?: string }) {
   // Ouvert, il est relu : un appareil qui entre s'affiche, et le code qui a servi est remplacé.
   const autreAppareil = useDonnees(async () => (aDistance() ? FERME : wifi.lire()), (d) => d.ouvert, 2000);
   // Tout s'affiche d'un coup : une section qui arriverait après décalerait celle où l'on va.
-  const pret = [machine, connexions, marques, tons, reperes, autreAppareil].every((x) => x.donnees || x.erreur);
+  const pret = [machine, connexions, marques, siennes, tons, reperes, autreAppareil].every((x) => x.donnees || x.erreur);
 
   const ouverte = useRef(false);
   useEffect(() => {
@@ -63,6 +66,7 @@ export function PageReglages({ section }: { section?: string }) {
           <div className="min-w-0 space-y-10">
             <RelierIA connexions={connexions} machine={machine} />
             <Signatures suivi={marques} />
+            <Scenes suivi={siennes} />
             <Tons suivi={tons} />
             <Reperes suivi={reperes} moteurs={machine.donnees?.moteurs ?? []} relireMoteurs={machine.recharger} />
             <Section

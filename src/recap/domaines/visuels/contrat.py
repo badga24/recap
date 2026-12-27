@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 
 from recap.communs.contrat import ENTIER, TEXTE, ReponseRefusee, choix, liste, objet, ou_vide, verifier_entete
 from recap.communs.signalements import nombres
-from recap.domaines.visuels.mise_en_scene import MODELES, completer, permises, texte_intact
+from recap.domaines.visuels.mise_en_scene import MODELES, Modeles, completer, permises, texte_intact
 
 CONTRAT = "mettre_en_scene/1"
 CONTRAT_DECOR = "decor/1"
@@ -15,7 +15,8 @@ CONSIGNES = """Mets en scène cette histoire en une suite d'écrans animés, reg
 2. Pour chacune, choisis un modèle de « modeles », avec le bon nombre d'images.
 3. Le texte ne change pas : recopie-le mot pour mot, réparti entre les champs du modèle. « nombre » doit figurer dans le texte, et s'écrit en chiffres.
 4. Prends de préférence les images de la scène. Une autre image de la liste convient si elle montre la bonne personne.
-5. Varie les modèles, et garde le plus fort pour la chute. Les photos sont les vedettes.
+5. Varie les modèles, et garde le plus fort pour la chute. Les photos sont les vedettes. Un modèle avec « montre » est une scène que le créateur a \
+fait faire pour ses récaps : prends-la là où ce qu'elle montre va bien avec le texte, une seule fois.
 6. « entree » est dans « entrees_permises ». « duree_ms » laisse le temps de lire.
 7. « decor » décrit en une phrase un petit dessin d'objets ou de lieux lié à la scène, sans personne ni texte. Laisse vide si « decors_permis » est faux, \
 ou si le dessin n'apporte rien.
@@ -33,16 +34,22 @@ CONSIGNES_DECOR = """Dessine les petits décors demandés, en SVG.
 
 Réponds uniquement avec le JSON demandé."""
 
-SCHEMA = objet(contrat=choix(CONTRAT), creation=ENTIER, scenes=liste(objet(
-    id=TEXTE, modele=choix(*MODELES), images=liste(TEXTE), duree_ms=ENTIER, entree=TEXTE, decor=ou_vide(TEXTE),
-    champs=objet(**{n: ou_vide(TEXTE) for n in ("texte", "nombre", "gauche", "droite", "citation")}))))
+
+def schema(modele: dict) -> dict:
+    return objet(contrat=choix(CONTRAT), creation=ENTIER, scenes=liste(objet(
+        id=TEXTE, modele=modele, images=liste(TEXTE), duree_ms=ENTIER, entree=TEXTE, decor=ou_vide(TEXTE),
+        champs=objet(**{n: ou_vide(TEXTE) for n in ("texte", "nombre", "gauche", "droite", "citation")}))))
+
+
+SCHEMA = schema(TEXTE)  # pour une IA reliée, la même liste d'outils sert à toutes les demandes : ses modèles sont dans la demande
 SCHEMA_DECOR = objet(contrat=choix(CONTRAT_DECOR), creation=ENTIER, dessins=liste(objet(scene=TEXTE, svg=TEXTE)))
 
 
 def demande(creation: int, scenes: list[dict], images: list[dict], marque: dict, indications: str | None, precedente: list[dict] | None,
-            a_refaire: list[str] | None) -> dict:
+            a_refaire: list[str] | None, sur_mesure: list[dict] = ()) -> dict:
+    """sur_mesure : les scènes du créateur, dans la même forme que les modèles de l'app, avec ce qu'elles montrent."""
     return {"contrat": CONTRAT, "creation": creation, "scenes": [{k: s[k] for k in ("id", "role", "texte", "images")} for s in scenes],
-            "images": images, "modeles": [{"id": n, "images": [mini, maxi], "champs": list(champs)} for n, (mini, maxi, champs) in MODELES.items()],
+            "images": images, "modeles": [{"id": n, "images": [mini, maxi], "champs": list(champs)} for n, (mini, maxi, champs) in MODELES.items()] + list(sur_mesure),
             "decors_permis": marque["reglages"]["decors"] == "dessins",
             "marque": {"univers": marque["univers"], "reglages": {n: marque["reglages"][n] for n in ("mouvement", "rythme", "espace")},
                        "interdits": marque["interdits"], "entrees_permises": permises(marque["reglages"]["mouvement"])},
@@ -62,8 +69,9 @@ def verifier(d: dict, reponse: object, reglages: dict) -> list[dict]:
     if [s.get("id") for s in rendues] != [s["id"] for s in d["scenes"]]:
         raise ReponseRefusee("Il faut toutes les scènes, dans le même ordre : " + ", ".join(s["id"] for s in d["scenes"]) + ".")
     connues, raisons, propres = {i["id"] for i in d["images"]}, [], []
+    modeles = {m["id"]: (*m["images"], tuple(m["champs"])) for m in d["modeles"]}
     for s, origine in zip(rendues, d["scenes"]):
-        probleme, propre = verifier_scene(s, origine["texte"], connues, reglages)
+        probleme, propre = verifier_scene(s, origine["texte"], connues, reglages, modeles)
         raisons += [f"Dans la scène {origine['id']} : {p}" for p in probleme]
         propres.append(propre)
     if raisons:
@@ -73,12 +81,12 @@ def verifier(d: dict, reponse: object, reglages: dict) -> list[dict]:
     return propres
 
 
-def verifier_scene(s: dict, texte: str, images: set[str], reglages: dict) -> tuple[list[str], dict]:
+def verifier_scene(s: dict, texte: str, images: set[str], reglages: dict, modeles: Modeles = MODELES) -> tuple[list[str], dict]:
     """Sert aussi aux changements faits à la main."""
     modele = s.get("modele")
-    if modele not in MODELES:
+    if modele not in modeles:
         return [f"le modèle « {modele} » n'existe pas."], {}
-    mini, maxi, permis = MODELES[modele]
+    mini, maxi, permis = modeles[modele]
     siennes = [str(i) for i in s.get("images") or []]
     champs = {n: " ".join(str(v).split()) for n, v in (s.get("champs") or {}).items() if v is not None and str(v).strip()}
     raisons = [f"l'image {i} n'existe pas." for i in siennes if i not in images]

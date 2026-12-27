@@ -1,6 +1,8 @@
 # Scènes sur mesure
 
-Une scène écrite par l'IA du créateur, en HTML, CSS et JavaScript, au lieu d'un modèle fourni par l'app. **À l'essai** : le lecteur sait les jouer, mais l'app n'en demande pas encore. Pour essayer :
+Une scène écrite par l'IA du créateur, en HTML, CSS et JavaScript, au lieu d'un modèle fourni par l'app. Il la décrit avec ses mots, la regarde avec ses photos, la fait retoucher, et la garde pour ses récaps.
+
+Pour en essayer une sans l'app :
 
 ```bash
 .venv/bin/python scripts/essayer_scenes.py SORTIE --video        # les exemples de lecteur/scenes/
@@ -65,7 +67,34 @@ Un mot est lisible si effacer son encre change l'image, avec assez de contraste 
 
 Sans navigateur sur l'ordinateur, l'outil le dit, et l'IA peut quand même donner sa scène.
 
-## Ce qui reste, si l'essai convainc
-1. Une demande `scene/1`, qui repasse par le même essai avant d'accepter ce que l'IA rend
-2. Un catalogue du créateur, et une copie de la scène dans chaque visuel
-3. Un écran pour décrire, voir et retoucher
+## La demander : `scene/1`
+`ecriture.py`. Une session `ecrire_scene` par demande, pour une nouvelle scène ou une retouche.
+
+```json
+{
+  "contrat": "scene/1",
+  "session": 12,
+  "voulue": "Mes photos tournent sur une boule à facettes",
+  "scene_a_retoucher": "<!-- ... -->",
+  "retouche": "plus lent",
+  "remarques": ["Avec un texte long et 6 photo(s) : Trop pâle..."]
+}
+```
+Les trois derniers champs ne sont là que pour une retouche. Les noms sont masqués ; aucune photo ni aucun texte des récaps ne part. Le modèle rend `{"contrat", "session", "scene"}` : le fichier entier.
+
+**L'app joue la scène avant de l'accepter** :
+- une erreur la refuse. Le modèle reçoit sa propre réponse et les raisons, trois essais en tout
+- une remarque peut se tromper : la scène est corrigée une fois, puis acceptée. L'écran dit alors qu'il reste un doute, et la prochaine retouche reçoit les remarques
+- si la correction échoue, on garde la scène d'avant, qui se jouait
+
+Une IA reliée a déjà essayé la sienne et vu les images : une remarque ne la fait pas refuser.
+
+## La garder
+Table `scene`, une ligne par version (`scenes.py`). Une seule version de chaque scène est gardée, et c'est elle que les récaps proposent.
+
+- **La mise en scène par une IA** la reçoit parmi les modèles, avec ce qu'elle montre (`montre`), jamais son code. La consigne est de s'en servir une fois au plus par récap
+- **À la main**, elle est dans les présentations de chaque scène du visuel
+- **La mise en scène faite par l'app** ne la choisit pas : sans lire le texte, elle mettrait un générique de film n'importe où
+- **Chaque visuel copie celles qu'il montre** (`sur_mesure`). Leur nom vient de leur code (`scene-` et son empreinte) : retoucher ou supprimer une scène ne change rien aux récaps déjà faits
+
+L'aperçu prend un vrai passage d'une histoire choisie, avec ses photos et les couleurs de la signature. Sans histoire qui convienne, il prend les dernières photos, et des personnes dessinées s'il en manque.

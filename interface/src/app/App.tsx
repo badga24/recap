@@ -17,6 +17,8 @@ import { PageHistoire } from "@/ecrans/recaps/PageHistoire";
 import { PageNouveauRecap } from "@/ecrans/recaps/PageNouveauRecap";
 import { PageRecap } from "@/ecrans/recaps/PageRecap";
 import { PageReglages } from "@/ecrans/reglages/PageReglages";
+import { PageScene } from "@/ecrans/scenes/PageScene";
+import { PageScenes } from "@/ecrans/scenes/PageScenes";
 import { PageVisuel } from "@/ecrans/visuels/PageVisuel";
 import { phrase, t } from "@/langues";
 import { CouperApp } from "./CouperApp";
@@ -35,6 +37,8 @@ const ECRANS: [RegExp, number, (n: Numeros, mot?: string) => ReactElement][] = [
   [/^recaps\/(\d+)$/, 3, ([r]) => <PageRecap key={r} id={r} />],
   [/^recaps\/(\d+)\/visuel\/(\d+)$/, 5, ([r, p]) => <PageVisuel key={`${r}-${p}`} recap={r} personne={p || null} />],
   [/^marques\/(\d+)$/, 2, ([m]) => <PageMarque id={m} />],
+  [/^scenes$/, 2, () => <PageScenes />],
+  [/^scenes\/(\d+)$/, 3, ([s]) => <PageScene key={s} id={s} />],
   [/^histoires\/(\d+)$/, 4, ([h]) => <PageHistoire id={h} />],
   [/^reglages(?:\/([a-z-]+))?$/, 1, (_, section) => <PageReglages section={section} />],
   [/^confidentialite$/, 2, () => <PageConfidentialite />],

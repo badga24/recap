@@ -5,12 +5,12 @@ from pathlib import Path
 
 from recap import moteurs
 from recap.communs import creations, sessions
-from recap.communs.contrat import ReponseRefusee
+from recap.communs.contrat import ReponseRefusee, choix
 from recap.communs.creations import HISTOIRE, VISUEL
 from recap.communs.erreurs import Introuvable
 from recap.communs.masque import Masque, montrer, prenoms
 from recap.communs.sessions import SUITE, Contexte, SessionRefusee
-from recap.domaines.visuels import contrat, marques, musiques, page
+from recap.domaines.visuels import contrat, marques, musiques, page, scenes
 from recap.domaines.visuels.mise_en_scene import MODELES, mettre_en_scene, permises, repartir
 from recap.moteurs import Appel
 from recap.socle import langues
@@ -61,13 +61,15 @@ def ouvrir(c: sqlite3.Connection, donnees: Path, id_: int) -> dict:
     contenu, noms = json.loads(v["contenu"]), prenoms(c)
     histoire = json.loads(creations.lire(c, contenu["histoire"])["contenu"])
     textes = {s["id"]: s["texte"] for s in histoire["scenes"]}
+    siennes = scenes.offertes(c, contenu.get("sur_mesure", {}))
     return {"id": id_, "recap_id": v["recap_id"], "personne_id": v["personne_id"], "version": v["version"], "choisie": bool(v["choisie"]),
             "titre": montrer(contenu["titre"], noms), "marque": contenu["marque"], "musique": contenu.get("musique"),
             "entrees": permises(contenu["marque"]["reglages"]["mouvement"]), "images": [int(i[1:]) for i in _images(c, donnees, histoire)],
             "scenes": [{"id": s["id"], "texte": montrer(textes[s["id"]], noms), "modele": s["modele"], "images": [int(i[1:]) for i in s["images"]],
                         "duree_ms": s["duree_ms"], "entree": s["entree"], "decor": s["decor"], "dessine": bool(s.get("dessin")),
-                        "modeles": [m for m in MODELES if repartir(m, textes[s["id"]])]} for s in contenu["scenes"]],
-            "bornes": {m: [mini, maxi] for m, (mini, maxi, _) in MODELES.items()}}
+                        "modeles": [*(m for m in MODELES if repartir(m, textes[s["id"]])), *siennes]} for s in contenu["scenes"]],
+            "sur_mesure": {m: s["nom"] for m, s in siennes.items()},
+            "bornes": {m: [mini, maxi] for m, (mini, maxi, _) in scenes.avec_celles_de_l_app(siennes).items()}}
 
 
 def corriger(c: sqlite3.Connection, donnees: Path, id_: int, changements: list[dict]) -> int:
@@ -76,20 +78,22 @@ def corriger(c: sqlite3.Connection, donnees: Path, id_: int, changements: list[d
     contenu = json.loads(v["contenu"])
     histoire = json.loads(creations.lire(c, contenu["histoire"])["contenu"])
     textes, voulus = {s["id"]: s["texte"] for s in histoire["scenes"]}, {x["id"]: x for x in changements}
-    presentes, scenes = set(_images(c, donnees, histoire)), []
+    siennes = scenes.offertes(c, contenu.get("sur_mesure", {}))
+    modeles = scenes.avec_celles_de_l_app(siennes)
+    presentes, corrigees = set(_images(c, donnees, histoire)), []
     for s in contenu["scenes"]:
         if x := voulus.get(s["id"]):
-            champs = s["champs"] if x["modele"] == s["modele"] else repartir(x["modele"], textes[s["id"]]) if x["modele"] in MODELES else None
+            champs = s["champs"] if x["modele"] == s["modele"] else repartir(x["modele"], textes[s["id"]]) if x["modele"] in modeles else None
             if champs is None:
                 raise SessionRefusee("Le texte de cette scène ne convient pas à ce modèle.")
             raisons, propre = contrat.verifier_scene(
                 {**s, **{k: x[k] for k in ("modele", "duree_ms", "entree")}, "images": [f"e{i}" for i in x["images"]], "champs": champs,
-                 "dessin": s.get("dessin") if x["dessin"] else None}, textes[s["id"]], presentes, contenu["marque"]["reglages"])
+                 "dessin": s.get("dessin") if x["dessin"] else None}, textes[s["id"]], presentes, contenu["marque"]["reglages"], modeles)
             if raisons:
                 raise SessionRefusee("Cette scène ne va pas : " + raisons[0])
             s = propre
-        scenes.append(s)
-    return _ajouter(c, v["recap_id"], v["personne_id"], {**contenu, "scenes": scenes})
+        corrigees.append(s)
+    return _ajouter(c, v["recap_id"], v["personne_id"], {**contenu, **scenes.copier(siennes, corrigees)})
 
 
 def en_page(c: sqlite3.Connection, donnees: Path, id_: int, export: bool = False) -> tuple[str, str]:
@@ -166,12 +170,13 @@ def preparer(c: sqlite3.Connection, donnees: Path, session: sqlite3.Row, creatio
     masque = Masque(c)
     # La version précédente ne sert que si elle raconte la même histoire.
     precedente = avant["scenes"] if avant and avant["histoire"] == histoire_id else None
+    siennes = scenes.offertes(c, avant.get("sur_mesure", {}) if precedente else {})
     demande = contrat.demande(creation["id"], histoire["scenes"], images, {
         **marque, "univers": masque.cacher(marque["univers"]), "interdits": [masque.cacher(x) for x in marque["interdits"]]},
         session["indications"] and masque.cacher(session["indications"]), precedente and [{k: v for k, v in s.items() if k != "dessin"} for s in precedente],
-        reglages.get("a_refaire") if precedente else None)
+        reglages.get("a_refaire") if precedente else None, scenes.en_modeles(siennes, masque))
     return demande, {"histoire": histoire_id, "titre": histoire["titre"], "marque": marque, "musique": reglages["musique"],
-                     "scenes": precedente or []}
+                     "scenes": precedente or [], "sur_mesure": siennes}
 
 
 def completer(demande: dict, contenu: dict, reponse: object) -> dict:
@@ -179,10 +184,10 @@ def completer(demande: dict, contenu: dict, reponse: object) -> dict:
     if demande["contrat"] == contrat.CONTRAT_DECOR:
         dessins = contrat.verifier_decor(demande, reponse)
         return {**contenu, "scenes": [{**s, "dessin": dessins.get(s["id"], s.get("dessin"))} for s in contenu["scenes"]]}
-    scenes = contrat.verifier(demande, reponse, contenu["marque"]["reglages"])
+    rendues = contrat.verifier(demande, reponse, contenu["marque"]["reglages"])
     dessines = {s["id"]: s for s in contenu["scenes"] if s.get("dessin")}  # un dessin reste tant que sa description ne change pas
-    return {**contenu, "scenes": [{**s, "dessin": dessines[s["id"]]["dessin"]} if s["id"] in dessines and dessines[s["id"]]["decor"] == s["decor"] else s
-                                  for s in scenes]}
+    return {**contenu, **scenes.copier(contenu["sur_mesure"], [
+        {**s, "dessin": dessines[s["id"]]["dessin"]} if s["id"] in dessines and dessines[s["id"]]["decor"] == s["decor"] else s for s in rendues])}
 
 
 def enregistrer(c: sqlite3.Connection, creation_id: int, contenu: dict) -> bool:
@@ -199,7 +204,8 @@ def _pas(x: Contexte) -> str:
         return creation
     try:
         demande, contenu = preparer(x.c, x.donnees, x.session, creation)
-        consignes, schema = ((contrat.CONSIGNES_DECOR, contrat.SCHEMA_DECOR) if x.session["type"] == "decorer" else (contrat.CONSIGNES, contrat.SCHEMA))
+        consignes, schema = ((contrat.CONSIGNES_DECOR, contrat.SCHEMA_DECOR) if x.session["type"] == "decorer" else
+                             (contrat.CONSIGNES, contrat.schema(choix(*(m["id"] for m in demande["modeles"])))))
         enregistrer(x.c, creation["id"], x.demander(Appel(consignes, demande, schema), lambda r: completer(demande, contenu, r)))
     except ReponseRefusee as e:
         creations.noter(x.c, creation, "echecs", "Le modèle n'a pas respecté le format : " + " ".join(e.raisons)[:500])

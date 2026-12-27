@@ -58,15 +58,15 @@ def _visages(c: sqlite3.Connection, extrait: int) -> list[list[float]]:
            WHERE a.extrait_id = ? AND a.x IS NOT NULL AND (IFNULL(g.ignoree, 0) = 0 OR a.personne_id IS NOT NULL)""", (extrait,))]
 
 
-def _photo(c: sqlite3.Connection, donnees: Path, nom: str, cote: int, animee: bool) -> dict:
+def photo(c: sqlite3.Connection, donnees: Path, nom: str, cote: int, animee: bool = False) -> dict:
     """Une copie réduite et sans métadonnées, avec la place des visages pour bien la recadrer."""
     extrait = int(nom[1:])
     im = images.lire(chemin_image(c, donnees, extrait), cote)
     fixe = en_ligne(images.en_jpeg(im, 82), "image/jpeg")
-    photo = {"src": fixe, "l": im.width, "h": im.height, "visages": _visages(c, extrait)}
+    vue = {"src": fixe, "l": im.width, "h": im.height, "visages": _visages(c, extrait)}
     if animee and (extrait_video := _extrait_video(c, donnees, extrait)):
-        photo |= {"src": en_ligne(extrait_video, "video/mp4"), "affiche": fixe, "video": True}
-    return photo
+        vue |= {"src": en_ligne(extrait_video, "video/mp4"), "affiche": fixe, "video": True}
+    return vue
 
 
 def _extrait_video(c: sqlite3.Connection, donnees: Path, extrait: int) -> bytes | None:
@@ -93,9 +93,9 @@ def en_ligne(contenu: bytes, type_: str) -> str:
 def assembler(c: sqlite3.Connection, donnees: Path, visuel: dict, noms: dict[int, str], pour: str, sous_titre: str,
               langue: str = FRANCAIS, export: bool = False) -> str:
     """visuel : le contenu d'une création, avec des variables à la place des noms."""
-    marque = visuel["marque"]
+    marque, siennes = visuel["marque"], visuel.get("sur_mesure", {})
     presentes = infos(c, donnees, sorted({int(i[1:]) for s in visuel["scenes"] for i in s["images"]}))
-    scenes = [_reparer(s, presentes, marque["reglages"]) for s in visuel["scenes"]]
+    scenes = [_reparer(s, presentes, marque["reglages"], siennes) for s in visuel["scenes"]]
     ouverture = {"modele": "ouverture", "champs": {"titre": visuel["titre"], "pour": pour, "sousTitre": sous_titre}, "images": [],
                  "duree_ms": {"lent": 4500, "rapide": 3000}.get(marque["reglages"]["rythme"], 3600), "entree": "fondu"}
     donnees_page = {
@@ -104,10 +104,23 @@ def assembler(c: sqlite3.Connection, donnees: Path, visuel: dict, noms: dict[int
         "tempo": musiques.tempo(visuel.get("musique")),
         "musique": None if export or not visuel.get("musique") else _musique(donnees, visuel["musique"]),
         "scenes": [{"modele": s["modele"], "duree": s["duree_ms"], "entree": s["entree"], "dessin": s.get("dessin"),
-                    "champs": {n: _espacer(montrer(v, noms)) for n, v in s["champs"].items()} | ({"pour": pour} if s["modele"] == "diplome" else {}),
-                    "images": [_photo(c, donnees, i, COTE_PETITE if len(s["images"]) > 2 else COTE_FILM if export else COTE_PHOTO, s["modele"] == "extrait_video") for i in s["images"]]}
+                    "champs": _champs(s, noms) | ({"pour": pour} if s["modele"] == "diplome" else {}),
+                    **(_sur_mesure(s, siennes[s["modele"]]["code"], marque["reglages"], noms) if s["modele"] in siennes else {}),
+                    "images": [photo(c, donnees, i, COTE_PETITE if len(s["images"]) > 2 else COTE_FILM if export else COTE_PHOTO, s["modele"] == "extrait_video") for i in s["images"]]}
                    for s in [ouverture, *scenes]]}
     return monter(donnees_page, montrer(visuel["titre"], noms), langue)
+
+
+def _champs(s: dict, noms: dict[int, str]) -> dict[str, str]:
+    return {n: _espacer(montrer(v, noms)) for n, v in s["champs"].items()}
+
+
+def _sur_mesure(s: dict, code: str, reglages: dict, noms: dict[int, str]) -> dict:
+    """Ce qui change pour une scène écrite par une IA : son code, et le modèle de l'app qui prend sa place, avec les mêmes photos, si elle échoue."""
+    texte = {"id": s["id"], "role": "", "texte": s["champs"]["texte"], "images": s["images"]}
+    formats = dict.fromkeys(s["images"], {"format": "portrait"})  # d'une vidéo, elle n'a que l'image fixe
+    repli = mettre_en_scene([texte, texte], formats, reglages)[0]  # deux : la dernière d'une histoire est toujours un final
+    return {"modele": "sur_mesure", "code": lire_scene(code), "repli": {"modele": repli["modele"], "champs": _champs(repli, noms)}}
 
 
 def _allure(marque: dict) -> dict:
@@ -127,10 +140,11 @@ def _musique(donnees: Path, nom: str) -> str | None:
         return None
 
 
-def _reparer(s: dict, presentes: dict, reglages: dict) -> dict:
+def _reparer(s: dict, presentes: dict, reglages: dict, siennes: dict) -> dict:
     """Si une photo a été supprimée depuis, la scène se contente de ce qui reste."""
     restantes = [i for i in s["images"] if i in presentes]
-    if len(restantes) == len(s["images"]) or len(restantes) >= MODELES[s["modele"]][0]:
+    mini = siennes[s["modele"]]["photos"][0] if s["modele"] in siennes else MODELES[s["modele"]][0]
+    if len(restantes) == len(s["images"]) or len(restantes) >= mini:
         return {**s, "images": restantes}
     texte = " ".join(v for n, v in s["champs"].items() if n != "nombre")
     [autre] = mettre_en_scene([{"id": s["id"], "role": "", "texte": texte, "images": restantes}], presentes, reglages)

@@ -190,11 +190,28 @@ CREATE TABLE guide (
   UNIQUE (type, nom)
 );
 
+-- Les scènes sur mesure : écrites par une IA avec les mots du créateur (voir scenes-sur-mesure.md). Une ligne par version.
+-- Celle qu'il garde peut servir dans ses récaps, qui en font chacun une copie : la changer ou la supprimer ne les abîme pas.
+CREATE TABLE IF NOT EXISTS scene (
+  id         INTEGER PRIMARY KEY,
+  famille_id INTEGER REFERENCES scene(id) ON DELETE CASCADE, -- sa première version ; vide = c'est elle
+  nom        TEXT NOT NULL,
+  phrase     TEXT NOT NULL,       -- ce qu'on y voit : c'est d'après elle qu'une mise en scène la choisit
+  photos_min INTEGER NOT NULL,
+  photos_max INTEGER NOT NULL,
+  code       TEXT NOT NULL,       -- le fichier entier, tel que l'IA l'a écrit
+  voulue     TEXT NOT NULL,       -- ce que le créateur a demandé : la scène, ou ce qu'il fallait y changer
+  remarques  TEXT NOT NULL DEFAULT '[]', -- JSON : ce que l'essai a remarqué, à corriger à la prochaine retouche
+  gardee     INTEGER NOT NULL DEFAULT 0, -- une seule version par scène
+  cree_le    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CHECK (photos_min BETWEEN 0 AND photos_max)
+);
+
 -- Un passage avec un modèle. Changer de modèle en route = ouvrir une autre session
 -- et lui confier ce qui reste.
 CREATE TABLE session (
   id          INTEGER PRIMARY KEY,
-  type        TEXT NOT NULL,      -- [code] 'preparer', 'lier', 'raconter', 'deduire_marque', 'mettre_en_scene', 'decorer', 'dessiner_motifs', 'decrire_lien', 'essayer_photos', 'essayer_textes'
+  type        TEXT NOT NULL,      -- [code] 'preparer', 'lier', 'raconter', 'deduire_marque', 'mettre_en_scene', 'decorer', 'dessiner_motifs', 'ecrire_scene', 'decrire_lien', 'essayer_photos', 'essayer_textes'
   moteur_id   INTEGER NOT NULL REFERENCES moteur(id),
   modele      TEXT,               -- celui que le créateur a choisi, ou celui que le moteur annonce
   guide_id    INTEGER REFERENCES guide(id) ON DELETE SET NULL,

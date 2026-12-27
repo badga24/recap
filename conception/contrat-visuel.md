@@ -79,6 +79,8 @@ La marque vient de `marque.md`. `entrees_permises` dépend de son réglage `mouv
 
 Ajouter un modèle de scène ne change ni la base ni le contrat : il apparaît dans `modeles`.
 
+Les scènes que le créateur a gardées y sont aussi : `{"id": "scene-3f2a...", "images": [3, 6], "champs": ["texte"], "montre": "Manège. Les photos tournent en cercle."}`. Comment il les demande : [scènes sur mesure](scenes-sur-mesure.md).
+
 ### Ce que l'app vérifie
 - toutes les scènes sont là, dans le même ordre
 - le modèle et les images existent, l'entrée est permise, et le nombre d'images convient

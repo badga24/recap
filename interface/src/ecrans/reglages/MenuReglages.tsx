@@ -7,6 +7,7 @@ import { t } from "@/langues";
 export const SECTIONS = {
   ia: t("Relier ton IA"),
   signature: t("Ta signature"),
+  scenes: t("Tes scènes"),
   tons: t("Tons"),
   reperer: t("Ce que l'app repère"),
   modeles: t("Reconnaître les visages"),

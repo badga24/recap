@@ -16,8 +16,10 @@ const DESSINS: Record<string, ReactNode> = {
   diplome: <><rect x="3" y="7" width="18" height="24" rx="2" fill="none" stroke="currentColor" strokeWidth="1.2" />{ligne(12, 10)}{ligne(16, 7)}<circle cx="12" cy="24.5" r="3" {...photo} /></>,
   final: <><rect x="3" y="5" width="18" height="20" rx="3" {...photo} />{ligne(29, 14)}{ligne(33, 9)}</>,
 };
+/** Une scène du créateur : tout peut y arriver. */
+const SUR_MESURE = <><path d="M12 6l2.2 6.3 6.3 2.2-6.3 2.2L12 23l-2.2-6.3-6.3-2.2 6.3-2.2z" fill="currentColor" />{ligne(29, 14)}{ligne(33, 9)}</>;
 
 /** Une présentation de scène en quelques traits : on la choisit sans avoir à la connaître par son nom. */
 export const Schema = ({ modele }: { modele: string }) => (
-  <svg viewBox="0 0 24 40" aria-hidden="true" className="h-16 overflow-hidden rounded border border-current">{DESSINS[modele]}</svg>
+  <svg viewBox="0 0 24 40" aria-hidden="true" className="h-16 overflow-hidden rounded border border-current">{DESSINS[modele] ?? SUR_MESURE}</svg>
 );

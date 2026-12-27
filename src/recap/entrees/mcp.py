@@ -18,7 +18,7 @@ from recap.communs.sessions import ATTENDRE, ESSAIS, FINI, SessionRefusee
 from recap.domaines.analyse import lier, releve
 from recap.domaines.recaps import raconter, recaps
 from recap.domaines.visuels import contrat as contrat_visuel
-from recap.domaines.visuels import essai, exemples, motifs, visuels
+from recap.domaines.visuels import ecriture, essai, exemples, motifs, visuels
 from recap.socle import langues
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
@@ -79,6 +79,7 @@ _COMMENT = {
     "mettre_en_scene": "Appelle commencer_visuel, puis rendre_mise_en_scene.",
     "decorer": "Appelle commencer_visuel, puis rendre_decors.",
     motifs.TYPE: "Appelle commencer_motifs, puis rendre_motifs.",
+    ecriture.TYPE: "Appelle commencer_scene, puis voir_exemples et lire_exemple, puis essayer_scene jusqu'à ce que la tienne soit réussie, et enfin rendre_scene.",
 }
 
 
@@ -287,16 +288,36 @@ def _rendre_motifs(x: Acces, a: dict) -> dict:
         if not motifs.enregistrer(x.c, s, motifs.verifier(s["id"], a)):
             raise _Refus("Trop tard : cette session est arrêtée.")
     except ReponseRefusee as e:
-        refus = x.c.execute("""UPDATE session SET reglages = json_set(reglages, '$.dossiers.refus', 1 + IFNULL(json_extract(reglages, '$.dossiers.refus'), 0))
-                               WHERE id = ? RETURNING json_extract(reglages, '$.dossiers.refus')""", (s["id"],)).fetchone()[0]
-        if refus >= ESSAIS:
-            sessions.mettre_en_pause(x.c, s["id"], "Aucun motif n'est utilisable. Reprends, ou choisis un autre modèle.")
-            return {"refuse": e.raisons[:20], "abandonnee": "Trop d'essais. La session est en pause : dis-le à l'utilisateur."}
-        return {"refuse": e.raisons[:20], "que_faire": "Corrige et rends le tout à nouveau."}
+        return _refuser(x, s, e, "Aucun motif n'est utilisable. Reprends, ou choisis un autre modèle.")
     return {"accepte": True, "suite": _TERMINEE}
 
 
+def _refuser(x: Acces, s: sqlite3.Row, e: ReponseRefusee, abandon: str) -> dict:
+    """Pour une session qui n'attend qu'une réponse : après trop d'essais, elle se met en pause."""
+    refus = x.c.execute("""UPDATE session SET reglages = json_set(reglages, '$.dossiers.refus', 1 + IFNULL(json_extract(reglages, '$.dossiers.refus'), 0))
+                           WHERE id = ? RETURNING json_extract(reglages, '$.dossiers.refus')""", (s["id"],)).fetchone()[0]
+    if refus >= ESSAIS:
+        sessions.mettre_en_pause(x.c, s["id"], abandon)
+        return {"refuse": e.raisons[:20], "abandonnee": "Trop d'essais. La session est en pause : dis-le à l'utilisateur."}
+    return {"refuse": e.raisons[:20], "que_faire": "Corrige et rends le tout à nouveau."}
+
+
 # ---- Les scènes sur mesure ----
+
+def _commencer_scene(x: Acces, a: dict) -> list[dict]:
+    s = x.session(a, ecriture.TYPE)
+    return [{"type": "text", "text": ecriture.consignes(reliee=True)}, _texte(ecriture.preparer(x.c, s))]
+
+
+def _rendre_scene(x: Acces, a: dict) -> dict:
+    s = x.session(a, ecriture.TYPE)
+    try:
+        if not ecriture.enregistrer(x.c, s, ecriture.verifier(s["id"], a)):
+            raise _Refus("Trop tard : cette session est arrêtée.")
+    except ReponseRefusee as e:
+        return _refuser(x, s, e, ecriture.RATEE)
+    return {"accepte": True, "suite": _TERMINEE}
+
 
 def _voir_exemples(_x: Acces, _a: dict) -> dict:
     return {"exemples": [{n: e[n] for n in ("id", "nom", "phrase", "technique", "photos")} for e in exemples.lister()],
@@ -351,6 +372,8 @@ OUTILS = {
     "rendre_decors": _Outil("Rend les dessins en SVG. Contrat decor/1.", contrat_visuel.SCHEMA_DECOR, _rendre_visuel("decorer")),
     "commencer_motifs": _Outil("Les motifs à dessiner pour la signature du créateur, avec les consignes.", _DE_SESSION, _commencer_motifs),
     "rendre_motifs": _Outil("Rend les motifs en SVG. Contrat motifs/1.", motifs.SCHEMA, _rendre_motifs),
+    "commencer_scene": _Outil("La scène animée que le créateur demande, ou ce qu'il veut changer à la sienne, avec les consignes.", _DE_SESSION, _commencer_scene),
+    "rendre_scene": _Outil("Rend la scène de cette session, une fois réussie. L'app la joue encore une fois avant de l'accepter. Contrat scene/1.", ecriture.SCHEMA, _rendre_scene),
     "voir_exemples": _Outil("Des scènes animées pour un récap : ce qu'on y voit, leur technique, et le nombre de photos (au moins, au plus). Pour en écrire une nouvelle.",
                             {"type": "object", "properties": {}}, _voir_exemples),
     "lire_exemple": _Outil("Le code complet d'une ou plusieurs scènes, avec le mode d'emploi pour écrire la tienne.",

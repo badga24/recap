@@ -12,7 +12,8 @@ const ENVOIS = [
   [t("Analyser tes photos"), t("Une copie réduite de chaque photo, sans le lieu ni la date enregistrés par l'appareil. Les visages y sont visibles, avec un numéro. D'une vidéo, seulement quelques images, jamais le son. Et ce que tu fais repérer en plus, avec tes mots.")],
   [t("Lire tes textes"), t("Tes anecdotes et le texte de tes documents. Et ce que tu fais repérer en plus, avec tes mots.")],
   [t("Écrire une histoire"), t("Les faits relevés, tes textes, tes consignes, ce que tu fais repérer en plus, le ton choisi, le nom et la date des événements, et s'il faut écrire « il » ou « elle ». Aucune photo.")],
-  [t("Mettre en images"), t("L'histoire, le format des photos et ce qu'on y voit. Aucune photo.")],
+  [t("Mettre en images"), t("L'histoire, le format des photos et ce qu'on y voit, et la description de tes scènes. Aucune photo.")],
+  [t("Écrire une scène"), t("Ce que tu veux voir, avec tes mots, et la scène à retoucher. Aucune photo, aucun texte de tes récaps.")],
   [t("Ce que l'app repère"), t("Ta conversation avec elle et la fiche. Si tu lances un test : les photos ou le texte que tu y mets, comme pour une analyse.")],
   [t("Régler ta signature"), t("Le texte où tu la décris, et tes couleurs. Pour tes motifs : ce que tu veux voir, l'univers, ce qu'on dessine autour et ce qu'il faut éviter.")],
 ] as const;

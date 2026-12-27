@@ -13,12 +13,12 @@ from pathlib import Path
 import pytest
 from PIL import Image, ImageChops
 
-from recap.domaines.visuels import films, page
+from recap.domaines.visuels import exemples, films, page
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import essayer_scenes as essai
 
-EXEMPLES = sorted((Path(essai.__file__).parent / "scenes").glob("*.html"))
+EXEMPLES = sorted(essai.EXEMPLES.glob("*.html"))
 
 
 def test_lire_une_scene():
@@ -235,3 +235,20 @@ def test_sauter_ou_avancer_donne_la_meme_image(ouvrir, exemple):
     b.calculer(f"recap.aller({debut + 2000})")
     x, y = (Image.open(io.BytesIO(o.image())).convert("RGB") for o in (a, b))
     assert max(m for _, m in ImageChops.difference(x, y).getextrema()) <= 8 and len(x.getcolors(1 << 24)) > 500
+
+
+LONG = ("Cette année, 14 personnes ont essayé de t'apprendre à faire un nœud de cabestan, avec une patience admirable et un résultat discutable. "
+        "Tu as fini par attacher le bateau avec une écharpe. Il est toujours là, contre toute attente, et l'écharpe aussi.")
+
+
+CAS = [(lequel, combien) for lequel in (0, 1) for combien in sorted({e["photos"][lequel] for e in exemples.lister()})]
+
+
+@pytest.mark.parametrize(("lequel", "combien"), CAS, ids=[f"{('peu', 'beaucoup')[q]}-{n}" for q, n in CAS])
+def test_un_exemple_tient_avec_peu_ou_beaucoup(ouvrir, lequel, combien):
+    """Le minimum de photos et trois mots, puis le maximum et un long texte."""
+    siens = [essai.EXEMPLES / f"{e['id']}.html" for e in exemples.lister() if e["photos"][lequel] == combien]
+    o = ouvrir(essai.composer(siens, essai.photos(None), export=True, combien=combien, texte=("Quel 1er mai !", LONG)[lequel]))
+    for rang in range(1, len(siens) + 1):
+        o.calculer(f"recap.aller(scenes[{rang}].debut + 3000)")
+    assert o.calculer("recap.remplacees") == []

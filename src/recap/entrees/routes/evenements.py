@@ -60,18 +60,20 @@ def evenement_ou_404(c: sqlite3.Connection, id_: int) -> sqlite3.Row:
 
 
 @routes.get("/evenements/{id_}")
-def evenement(id_: int, c: Base):
+def evenement(id_: int, c: Base, donnees: Donnees):
+    """« forme » : la largeur d'une photo ou d'une vidéo sur sa hauteur. Vide pour un document."""
     fichiers = c.execute(
         """SELECT f.id, f.nom_origine AS nom, f.mime_type, f.taille, f.pris_le, f.duree_ms,
-                  substr(f.empreinte, 1, 12) AS marque, group_concat(e.id) AS extraits
+                  substr(f.empreinte, 1, 12) AS marque, group_concat(e.id) AS extraits,
+                  (SELECT COALESCE(i.chemin, f.chemin) FROM extrait i WHERE i.fichier_id = f.id AND i.type = 'image' ORDER BY i.ordre LIMIT 1) AS image
            FROM fichier f LEFT JOIN extrait e ON e.fichier_id = f.id
            WHERE f.evenement_id = ? GROUP BY f.id ORDER BY f.pris_le IS NULL, f.pris_le, f.id""", (id_,)).fetchall()
     nb = liens.compter(c, id_)
-    lus = [{**dict(f), "extraits": sorted(map(int, f["extraits"].split(","))) if f["extraits"] else []} for f in fichiers]
+    lus = [{**{k: f[k] for k in f.keys() if k != "image"}, "forme": f["image"] and matiere.forme(donnees / f["image"], f["marque"]),
+            "extraits": sorted(map(int, f["extraits"].split(","))) if f["extraits"] else []} for f in fichiers]
     return {**evenement_ou_404(c, id_),
             "fichiers": [{**f, "nb_liens": sum(nb.get(e, 0) for e in f["extraits"])} for f in lus],
             "participants": groupe.en_images(c, id_),
-            "consignes": groupe.consignes(c, id_),
             "anecdotes": [{**a, "nb_liens": nb.get(a["extrait_id"], 0)} for a in groupe.anecdotes(c, id_)]}
 
 
@@ -100,17 +102,6 @@ def perte(id_: int, c: Base):
 def supprimer_evenement(id_: int, c: Base, donnees: Donnees):
     if not matiere.supprimer_evenement(c, donnees, id_):
         raise HTTPException(404, "Cet événement n'existe pas.")
-
-
-@routes.post("/evenements/{id_}/consignes", status_code=201)
-def creer_consigne(id_: int, f: groupe.FicheConsigne, c: Base):
-    evenement_ou_404(c, id_)
-    return {"id": groupe.creer_consigne(c, id_, f)}
-
-
-@routes.delete("/consignes/{id_}", status_code=204)
-def supprimer_consigne(id_: int, c: Base):
-    groupe.supprimer_consigne(c, id_)
 
 
 # ---- Personnes ----

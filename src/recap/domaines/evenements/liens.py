@@ -5,7 +5,7 @@ from typing import Annotated
 from pydantic import BaseModel, StringConstraints
 
 from recap.communs.erreurs import Introuvable
-from recap.communs.extraits import CITATION_MAX, TEXTE_MAX, verifier_personnes
+from recap.communs.extraits import CITATION_MAX, TEXTE_MAX, quitter_sans_image, verifier_personnes
 from recap.socle.base import en_une_fois
 
 
@@ -92,17 +92,28 @@ def ouvrir(c: sqlite3.Connection, extrait_id: int) -> dict:
 
 
 def placer(c: sqlite3.Connection, extrait_id: int, personne_id: int) -> None:
+    """Sur une image, la personne entre aussi dans l'événement."""
     with en_une_fois(c):
         _extrait(c, extrait_id)
         verifier_personnes(c, {personne_id})
         _apparition(c, extrait_id, personne_id)
+        c.executemany("INSERT OR IGNORE INTO participation(evenement_id, personne_id) VALUES (?, ?)",
+                      [(e, personne_id) for e in _evenement_de_l_image(c, extrait_id)])
+
+
+def _evenement_de_l_image(c: sqlite3.Connection, extrait_id: int) -> set[int]:
+    """Vide pour un texte."""
+    return {e["evenement_id"] for e in c.execute(
+        "SELECT f.evenement_id FROM extrait e JOIN fichier f ON f.id = e.fichier_id WHERE e.id = ? AND e.type = 'image'", (extrait_id,))}
 
 
 def enlever(c: sqlite3.Connection, extrait_id: int, personne_id: int) -> None:
     """Seulement ce que le créateur a placé. Ses liens partent avec."""
-    if not c.execute("DELETE FROM apparition WHERE extrait_id = ? AND personne_id = ? AND session_id IS NULL",
-                     (extrait_id, personne_id)).rowcount:
-        raise Introuvable("Cette personne n'est pas ici.")
+    with en_une_fois(c):
+        if not c.execute("DELETE FROM apparition WHERE extrait_id = ? AND personne_id = ? AND session_id IS NULL",
+                         (extrait_id, personne_id)).rowcount:
+            raise Introuvable("Cette personne n'est pas ici.")
+        quitter_sans_image(c, personne_id, _evenement_de_l_image(c, extrait_id))
 
 
 def creer(c: sqlite3.Connection, extrait_id: int, f: FicheLien) -> int:

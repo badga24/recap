@@ -7,12 +7,12 @@ import { CartePhoto } from "@/bibliotheque/CartePhoto";
 import { Case, Etiquette, Liste, Saisie, Zone } from "@/bibliotheque/Champs";
 import { Coche } from "@/bibliotheque/Coche";
 import { Copier } from "@/bibliotheque/Copier";
+import { Defilement } from "@/bibliotheque/Defilement";
 import { Fenetre } from "@/bibliotheque/Fenetre";
-import { IconeAide, IconeBulle, IconeCle, IconeCouper, IconeEtincelle, IconeFermer, IconeLien, IconeOrdinateur, IconePlume, IconePlus, IconeReglages, IconeRetour, IconeVisage } from "@/bibliotheque/Icones";
+import { IconeAide, IconeBulle, IconeCle, IconeCouper, IconeCrayon, IconeDocument, IconeEtincelle, IconeFermer, IconeLien, IconeOrdinateur, IconePlume, IconePlus, IconeReglages, IconeRetour, IconeSuite, IconeVisage } from "@/bibliotheque/Icones";
 import { Infobulle } from "@/bibliotheque/Infobulle";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Pastille } from "@/bibliotheque/Pastille";
-import { Suite } from "@/bibliotheque/Suite";
 import { Tuile } from "@/bibliotheque/Tuile";
 import { AdresseEnLigne } from "@/communs/AdresseEnLigne";
 import { Apercu } from "@/communs/Apercu";
@@ -20,10 +20,9 @@ import { CartePersonne, CartesPersonnes, Portrait } from "@/communs/CartePersonn
 import { CarteSession } from "@/communs/CarteSession";
 import { ChoixModele } from "@/communs/ChoixModele";
 import { DepuisCeRecap } from "@/communs/DepuisCeRecap";
-import { Etapes } from "@/communs/Etapes";
 import { FormulaireRecap } from "@/communs/FormulaireRecap";
 import { Couleurs } from "./Couleurs";
-import { ANALYSE, EVENEMENTS, MOTEURS, PERSONNES, SESSION } from "./donneesFictives";
+import { EVENEMENTS, MOTEURS, PERSONNES, SESSION } from "./donneesFictives";
 import { ancre, Fiche } from "./Fiche";
 
 const rien = () => undefined;
@@ -55,6 +54,7 @@ const BIBLIOTHEQUE = [
     ['genre="cadre", choisi', <Rangee><Bouton genre="cadre">Modifier</Bouton><Bouton genre="cadre" choisi>Choisi</Bouton></Rangee>],
     ['genre="discret"', <Rangee><Bouton genre="discret">Annuler</Bouton><Bouton genre="discret" disabled>Annuler</Bouton></Rangee>],
     ['genre="icone"', <Bouton genre="icone" aria-label="Réglages"><IconeReglages /></Bouton>],
+    ['genre="pose"', <Bouton genre="pose" aria-label="Ajouter"><IconePlus className="size-5" /></Bouton>],
     ['en="a"', <Rangee><Bouton en="a" href="#bibliotheque-Bouton">Mettre en images</Bouton></Rangee>],
   ]}>Une action. « Principal » pour celle de l'écran, une seule à la fois, « cadre » pour les autres, « discret » pour annuler ou retirer.</Fiche>,
   <Fiche fichier="bibliotheque/Pastille" exemples={[
@@ -69,6 +69,7 @@ const BIBLIOTHEQUE = [
     ["Etiquette, Liste", <Etiquette>Ton<Liste><option>Humour</option><option>Chaleureux</option></Liste></Etiquette>],
     ["Etiquette, Zone", <Etiquette>Anecdote<Zone rows={3} placeholder="Karim devait garder les clés." /></Etiquette>],
     ["Case", <Case defaultChecked>Garder le dessin</Case>],
+    ['Saisie genre="petite", genre="discrete"', <div className="w-36 space-y-2"><Saisie genre="petite" aria-label="Nom" placeholder="Qui est-ce ?" /><Saisie genre="discrete" aria-label="Nom" defaultValue="Karim" /></div>],
     ['Liste genre="petite"', <Liste genre="petite" aria-label="Modèle"><option>Pas maintenant</option></Liste>],
     ['Liste genre="discrete"', <Liste genre="discrete" aria-label="Relais"><option>Confier le reste à…</option></Liste>],
   ]}>Les champs d'un formulaire. L'étiquette entoure le champ : cliquer sur son nom y amène.</Fiche>,
@@ -88,6 +89,9 @@ const BIBLIOTHEQUE = [
   <Fiche fichier="bibliotheque/Fenetre" exemples={[
     ["titre, fermer, retour", <ExempleFenetre />],
   ]}>Une question, ou quelques étapes, sans quitter l'écran. <code>large</code> : pour un formulaire. <code>quitter</code> : pour demander avant de perdre un texte.</Fiche>,
+  <Fiche fichier="bibliotheque/Defilement" exemples={[
+    ["children", <Defilement><ul className="flex gap-3">{Array.from({ length: 14 }, (_, n) => <li key={n} className="grid h-24 w-36 place-items-center rounded-lg bg-surface-container">{n + 1}</li>)}</ul></Defilement>],
+  ]}>Une rangée qui défile de gauche à droite. <code>cle</code> : pour la retrouver où on l'a laissée.</Fiche>,
   <Fiche fichier="bibliotheque/Infobulle" exemples={[
     ["sujet", <div className="relative flex items-center gap-1"><p className="text-lg titre">Tons</p><Infobulle sujet="Tons">Un ton est un texte que l'IA suit pour écrire.</Infobulle></div>],
   ]}>Le détail qu'on veut lire une fois, à côté d'un titre. Une phrase courte dit l'essentiel à l'écran, et ce qu'il faut savoir avant d'agir n'y est jamais caché.</Fiche>,
@@ -102,9 +106,6 @@ const BIBLIOTHEQUE = [
   <Fiche fichier="bibliotheque/Coche" exemples={[
     ["faite", <ExempleCoche />],
   ]}>« C'est bon ». Elle se dessine quand quelque chose vient d'être fini ou bien rempli. <code>nom</code> : si rien d'autre à l'écran ne le dit.</Fiche>,
-  <Fiche fichier="bibliotheque/Suite" exemples={[
-    ["href", <Suite href="#bibliotheque-Suite">Donner un nom aux visages (3)</Suite>],
-  ]}>L'étape d'après, quand elle devient possible. Une seule par écran.</Fiche>,
   <Fiche fichier="bibliotheque/Copier" exemples={[
     ["nom, texte", <Copier nom="À dire à ton IA" texte="Continue la session 12 de Recap" />],
   ]}>Un texte à emporter ailleurs.</Fiche>,
@@ -112,16 +113,13 @@ const BIBLIOTHEQUE = [
     ["IconeReglages, IconePlus, IconeCouper", <Rangee><IconeReglages /><IconePlus /><IconeCouper /></Rangee>],
     ["IconeEtincelle, IconePlume, IconeVisage, IconeBulle", <Rangee><IconeEtincelle /><IconePlume /><IconeVisage /><IconeBulle /></Rangee>],
     ["IconeOrdinateur, IconeCle, IconeLien, IconeRetour, IconeFermer, IconeAide", <Rangee><IconeOrdinateur /><IconeCle /><IconeLien /><IconeRetour /><IconeFermer /><IconeAide /></Rangee>],
+    ["IconeCrayon, IconeDocument, IconeSuite", <Rangee><IconeCrayon /><IconeDocument /><IconeSuite /></Rangee>],
     ['className="size-10"', <IconePlus className="size-10" />],
   ]}>Dessinées au trait, de la couleur du texte autour.</Fiche>,
 ];
 
 // « inert » : un formulaire qui prend le focus en s'ouvrant ferait défiler la page.
 const COMMUNS = [
-  <Fiche fichier="communs/Etapes" exemples={[
-    ['ici="analyse"', <Etapes evenement={1} ici="analyse" />],
-    ["analyse", <Etapes evenement={1} ici="visages" analyse={ANALYSE} />],
-  ]}>Les étapes d'un événement, en haut de ses écrans. Celles qui sont finies sont cochées.</Fiche>,
   <Fiche fichier="communs/ChoixModele" exemples={[
     ["moteurs", <ChoixModele moteurs={MOTEURS} valeur={1} changer={rien} />],
     ["sans", <ChoixModele moteurs={MOTEURS} valeur={0} changer={rien} sans="L'app, sans modèle" />],

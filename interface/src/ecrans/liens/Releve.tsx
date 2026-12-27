@@ -1,19 +1,20 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { raison } from "@/api/client";
 import { api, type Extrait, type Famille, type FicheLien, type Lien, type Personne } from "@/api/evenements";
 import { useAction } from "@/api/useAction";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
+import { Saisie } from "@/bibliotheque/Champs";
 import { Pastille } from "@/bibliotheque/Pastille";
-import { nomComplet } from "@/communs/textes";
+import { dejaConnue, lireNom, nomComplet } from "@/communs/textes";
 import { t } from "@/langues";
 import { ChoixLiens } from "./ChoixLiens";
 
-type Props = { id: number; participants: Personne[]; familles: Famille[] };
+type Props = { id: number; evenement: number; participants: Personne[]; connues: Personne[]; familles: Famille[]; apres: () => Promise<void> };
 
 /** Qui est là, puis ce qu'on voit ou lit sur chacun. */
-export function Releve({ id, participants, familles }: Props) {
+export function Releve({ id, evenement, participants, connues, familles, apres }: Props) {
   const [extrait, setExtrait] = useState<Extrait>();
   const [erreur, setErreur] = useState("");
   const [choisi, setChoisi] = useState<number | "source">();
@@ -46,10 +47,29 @@ export function Releve({ id, participants, familles }: Props) {
   const placer = async (p: Personne) => {
     if (await faire(() => api.placer(id, p.id))) setChoisi(p.id);
   };
+  /** Quelqu'un que l'app n'a pas vu. Un nom déjà dans Recap est cette personne-là. */
+  const ajouterQuelquUn = async (evt: FormEvent<HTMLFormElement>) => {
+    evt.preventDefault();
+    const champ = evt.currentTarget;
+    const nom = String(new FormData(champ).get("nom") ?? "").trim();
+    if (!nom) return;
+    let qui = dejaConnue(nom, [...participants, ...connues])?.id;
+    if (await faire(async () => {
+      qui ??= (await api.creerParticipant(evenement, { ...lireNom(nom), accord: null, surnoms: [] })).id;
+      await api.placer(id, qui);
+      await apres();
+    })) {
+      setChoisi(qui);
+      champ.reset();
+    }
+  };
   const enlever = (p: { id: number; prenom: string; nom: string | null }) => {
     const relies = liens.some((l) => l.personne === p.id || l.autre === p.id);
     if (relies && !confirm(t("Enlever {nom} d'ici ? Ses liens seront perdus.", { nom: nomComplet(p) }))) return;
-    void faire(() => api.enlever(id, p.id));
+    void faire(async () => {
+      await api.enlever(id, p.id);
+      await apres();
+    });
   };
 
   return (
@@ -59,7 +79,7 @@ export function Releve({ id, participants, familles }: Props) {
       <section aria-labelledby="qui" className="mt-6">
         <h2 id="qui" className="text-lg titre">{image ? t("Qui est sur l'image") : t("De qui parle ce texte")}</h2>
         {participants.length === 0 && personnes.length === 0 && (
-          <p className="mt-2 text-sm text-on-surface-variant">{t("Ajoute d'abord les participants sur la page de l'événement.")}</p>
+          <p className="mt-2 text-sm text-on-surface-variant">{image ? t("Personne n'a encore de nom ici. Écris qui tu vois.") : t("Donne d'abord un nom aux personnes que tu vois sur les photos.")}</p>
         )}
         <div className="mt-3 flex flex-wrap gap-2">
           {personnes.map((p) => (
@@ -82,6 +102,13 @@ export function Releve({ id, participants, familles }: Props) {
             </Pastille>
           ))}
         </div>
+        {image && (
+          <form onSubmit={ajouterQuelquUn} className="mt-3 flex max-w-sm gap-2">
+            <datalist id="connues">{connues.map((p) => <option key={p.id} value={nomComplet(p)} />)}</datalist>
+            <Saisie genre="petite" name="nom" list="connues" autoComplete="off" maxLength={80} placeholder={t("Quelqu'un d'autre")} aria-label={t("Nom d'une autre personne sur l'image")} />
+            <Bouton disabled={enCours} genre="cadre">{t("Ajouter")}</Bouton>
+          </form>
+        )}
       </section>
 
       <p role="status" className="mt-3 min-h-5 text-sm text-error">{message}</p>

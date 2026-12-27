@@ -50,7 +50,7 @@ def lister(c: sqlite3.Connection, evenement_id: int | None = None, personne_id: 
             for r in lus for siens in [racontes.get(r["id"], [])]]
 
 
-def ecrire(c: sqlite3.Connection, id_: int | None, titre: str, evenements: list[int]) -> int:
+def ecrire(c: sqlite3.Connection, id_: int | None, titre: str, evenements: list[int], a_taire: list[str] | None = None) -> int:
     with en_une_fois(c):
         if id_ is None:
             id_ = c.execute("INSERT INTO recap(titre) VALUES (?)", (titre,)).lastrowid
@@ -61,6 +61,9 @@ def ecrire(c: sqlite3.Connection, id_: int | None, titre: str, evenements: list[
         if c.execute(f"INSERT INTO recap_evenement SELECT ?, id FROM evenement WHERE id IN ({','.join('?' * len(evenements))})",
                      (id_, *evenements)).rowcount != len(evenements):
             raise Introuvable("Un de ces événements n'existe plus.")
+        if a_taire is not None:
+            c.execute("DELETE FROM a_taire WHERE recap_id = ?", (id_,))
+            c.executemany("INSERT INTO a_taire(recap_id, texte) VALUES (?, ?)", [(id_, x) for x in a_taire])
     return id_
 
 
@@ -90,7 +93,7 @@ def ouvrir(c: sqlite3.Connection, id_: int) -> dict:
     # Quelqu'un retiré de l'événement garde les histoires déjà écrites.
     cibles = [None, *sorted({*atelier.participants, *(p for _, p in versions if p is not None)}, key=lambda p: noms.get(p, ""))]
     faits = {p: atelier.quantite(p) for p in cibles}
-    return {"id": r["id"], "titre": r["titre"], "evenements": evenements, "nouveau": nouveautes.compter(set().union(*nouveaux.values())), "histoires": [
+    return {"id": r["id"], "titre": r["titre"], "evenements": evenements, "a_taire": raconter.a_taire(c, id_), "nouveau": nouveautes.compter(set().union(*nouveaux.values())), "histoires": [
         {"personne_id": p, "nom": "Le groupe" if p is None else noms[p], "matiere": faits[p],
          "assez": faits[p] >= raconter.MATIERE_MIN, "nouveau": nouveautes.compter(nouveaux.get(p, ())), "versions": versions.get((HISTOIRE, p), []),
          "visuels": versions.get((VISUEL, p), [])} for p in cibles]}
@@ -182,7 +185,7 @@ def lire_histoire(c: sqlite3.Connection, creation_id: int, langue: str = FRANCAI
     if not v["contenu"]:
         raise Introuvable("Cette histoire n'est pas encore écrite.")
     contenu, noms = json.loads(v["contenu"]), prenoms(c)
-    eviter = [k["texte"] for k in raconter.consignes_du_recap(c, v["recap_id"]) if k["type"] == "eviter"]
+    eviter = raconter.a_taire(c, v["recap_id"])
     libelles = {t["id"]: traduire(t["libelle"], langue) for t in c.execute("SELECT id, libelle FROM type_lien")}
     existe = {f"e{e['id']}" for e in c.execute("SELECT id FROM extrait")}
     ev = {f"ev{e['id']}": e["nom"] for e in c.execute("SELECT id, nom FROM evenement")}

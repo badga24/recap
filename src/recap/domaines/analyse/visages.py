@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from recap.communs.erreurs import Introuvable
-from recap.communs.extraits import chemin_image, verifier_personnes
+from recap.communs.extraits import chemin_image, quitter_sans_image, verifier_personnes
 from recap.socle import images
 from recap.socle.base import en_une_fois
 
@@ -119,24 +119,34 @@ def _grappe(c: sqlite3.Connection, id_: int) -> sqlite3.Row:
     return g
 
 
+def _evenements(c: sqlite3.Connection, grappe_id: int) -> set[int]:
+    return {e["evenement_id"] for e in c.execute(
+        """SELECT DISTINCT f.evenement_id FROM apparition a JOIN extrait e ON e.id = a.extrait_id
+           JOIN fichier f ON f.id = e.fichier_id WHERE a.grappe_id = ?""", (grappe_id,))}
+
+
 def nommer(c: sqlite3.Connection, id_: int, personne_id: int | None) -> None:
-    """Nommer un groupe nomme tous ses visages, et inscrit la personne aux événements où on la voit."""
+    """Nommer un groupe nomme tous ses visages, et inscrit la personne aux événements où on la voit. Celle d'avant quitte ceux où on ne la voit plus."""
     with en_une_fois(c):
-        _grappe(c, id_)
+        avant = _grappe(c, id_)["personne_id"]
         verifier_personnes(c, set() if personne_id is None else {personne_id})
         c.execute("UPDATE grappe SET personne_id = ?, ignoree = 0 WHERE id = ?", (personne_id, id_))
         if personne_id is not None:
             c.execute("""INSERT OR IGNORE INTO participation(evenement_id, personne_id)
                          SELECT DISTINCT f.evenement_id, ? FROM apparition a JOIN extrait e ON e.id = a.extrait_id
                          JOIN fichier f ON f.id = e.fichier_id WHERE a.grappe_id = ? AND a.personne_id IS NULL""", (personne_id, id_))
+        if avant not in (None, personne_id):
+            quitter_sans_image(c, avant, _evenements(c, id_))
 
 
 def ignorer(c: sqlite3.Connection, id_: int, ignoree: bool) -> None:
     """Un passant : ni compté, ni montré aux modèles."""
     with en_une_fois(c):
-        _grappe(c, id_)
+        avant = _grappe(c, id_)["personne_id"]
         c.execute("UPDATE grappe SET ignoree = ?, personne_id = CASE WHEN ? THEN NULL ELSE personne_id END WHERE id = ?",
                   (ignoree, ignoree, id_))
+        if ignoree and avant is not None:
+            quitter_sans_image(c, avant, _evenements(c, id_))
 
 
 def fusionner(c: sqlite3.Connection, garde: int, absorbe: int) -> None:
@@ -154,10 +164,14 @@ def separer(c: sqlite3.Connection, apparitions: list[int]) -> int:
     with en_une_fois(c):
         nouvelle = c.execute("INSERT INTO grappe DEFAULT VALUES").lastrowid
         marques = ",".join("?" * len(apparitions))
+        avant = {g["personne_id"] for g in c.execute(
+            f"SELECT g.personne_id FROM grappe g JOIN apparition a ON a.grappe_id = g.id WHERE a.id IN ({marques}) AND g.personne_id IS NOT NULL", apparitions)}
         if c.execute(f"UPDATE apparition SET grappe_id = ? WHERE id IN ({marques}) AND vecteur IS NOT NULL",
                      (nouvelle, *apparitions)).rowcount != len(set(apparitions)):
             raise Introuvable("Un de ces visages n'existe plus. Recharge la page.")
         c.execute("DELETE FROM grappe WHERE id NOT IN (SELECT grappe_id FROM apparition WHERE grappe_id IS NOT NULL)")
+        for personne in avant:
+            quitter_sans_image(c, personne, _evenements(c, nouvelle))
     return nouvelle
 
 

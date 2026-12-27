@@ -89,7 +89,6 @@ export const travail = {
   visages: (evenement: number) => appeler<GroupeVisages[]>(`evenements/${evenement}/visages`),
   nommer: (groupe: number, personne_id: number | null) => envoyer<void>(`visages/${groupe}/nom`, { personne_id }, "PUT"),
   ignorer: (groupe: number, oui: boolean) => geste(`visages/${groupe}/ignore`, oui ? "PUT" : "DELETE"),
-  fusionner: (groupe: number, autre: number) => geste(`visages/${groupe}/avec/${autre}`),
   separer: (apparitions: number[]) => envoyer<{ id: number }>("visages/separes", { apparitions }),
 
   aRelire: (evenement: number) => appeler<LienARelire[]>(`evenements/${evenement}/relecture`),

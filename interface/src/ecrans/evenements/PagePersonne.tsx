@@ -10,7 +10,7 @@ import { periode } from "@/communs/textes";
 import { compter, t } from "@/langues";
 import { CarteLien } from "./CarteLien";
 import { EnTetePersonne } from "./EnTetePersonne";
-import { FormulaireAnecdote } from "./FormulaireAnecdote";
+import { FenetreAnecdote } from "./FenetreAnecdote";
 
 /** Une personne, tous événements confondus : où elle était, dans quels récaps, son album et ses anecdotes. */
 export function PagePersonne({ id }: { id: number }) {
@@ -80,18 +80,17 @@ export function PagePersonne({ id }: { id: number }) {
                 </Carte>
               ))}
             </ul>
-            {ecrire ? (
-              <FormulaireAnecdote
+            <Bouton onClick={() => setEcrire(true)} genre="discret" className="mt-2">{t("+ Une anecdote qui ne tient à aucun événement")}</Bouton>
+            {ecrire && (
+              <FenetreAnecdote
+                personne={id}
                 participants={[personne]}
                 fermer={() => setEcrire(false)}
                 enregistrer={async (fiche) => {
                   await api.creerAnecdoteSur(id, fiche);
                   await charger();
-                  setEcrire(false);
                 }}
               />
-            ) : (
-              <Bouton onClick={() => setEcrire(true)} genre="discret" className="mt-2">{t("+ Une anecdote qui ne tient à aucun événement")}</Bouton>
             )}
           </section>
         </>

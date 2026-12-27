@@ -9,7 +9,7 @@ TEXTES = {
     "Cette personne n'existe pas.": "This person doesn't exist.",
     "Cette personne n'est pas ici.": "This person isn't here.",
     "Cette anecdote n'existe pas.": "This anecdote doesn't exist.",
-    "Cette consigne n'existe plus.": "This instruction no longer exists.",
+    "Un de ces fichiers n'existe plus. Recharge la page.": "One of these files no longer exists. Reload the page.",
     "Cette photo ou cette anecdote n'existe plus.": "This photo or anecdote no longer exists.",
     "Cet événement n'existe pas.": "This event doesn't exist.",
     "Un de ces événements n'existe plus.": "One of these events no longer exists.",

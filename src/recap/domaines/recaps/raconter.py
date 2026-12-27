@@ -122,7 +122,7 @@ class Atelier:
                            for e in self.evenements],
             "constats": constats + [self._masquer(k.en_json()) for k in numerotes],
             "textes": [{"id": f"e{t['id']}", "texte": t["texte"]} for t in self.textes(cible)],
-            "images": [], "a_respecter": self._a_respecter(cible), "guide": self._masque.cacher(guide)},
+            "images": [], "a_respecter": [f"À éviter : {self._masque.cacher(x)}" for x in a_taire(self._c, self._recap)], "guide": self._masque.cacher(guide)},
             {**preuves, **{k.id: self._preuves(k.liens) for k in numerotes}})
         d.demande["images"] = self._images(cible, numerotes, d.preuves, (precedente or {}).get("images_citees", []))
         for t in d.demande["textes"]:
@@ -166,11 +166,6 @@ class Atelier:
         vues = set(self.participants) | set(variables(json.dumps(demande, ensure_ascii=False)))
         return [{"id": f"p{p['id']}", **({"accord": p["accord"]} if p["accord"] else {})}
                 for p in self._c.execute("SELECT id, accord FROM personne ORDER BY id") if p["id"] in vues]
-
-    def _a_respecter(self, cible: int | None) -> list[str]:
-        debut = {"eviter": "À éviter : ", "habitude": "Habitude : ", "info": "À savoir : "}
-        return [debut[k["type"]] + self._masque.cacher(k["texte"], [k["personne_id"]] if k["personne_id"] else ()) + (
-                    f" (concerne {{p{k['personne_id']}}})" if k["personne_id"] else "") for k in consignes_du_recap(self._c, self._recap)]
 
     def _images(self, cible: int | None, constats: list[Constat], preuves: dict, imposees: list[str]) -> list[dict]:
         """Les photos derrière les constats, décrites par leurs liens. Les floues en dernier."""
@@ -276,9 +271,9 @@ def enregistrer(c: sqlite3.Connection, creation_id: int, contenu: dict, histoire
         return creations.terminer(c, creation_id, contenu, liens, histoires)
 
 
-def consignes_du_recap(c: sqlite3.Connection, recap: int) -> list[sqlite3.Row]:
-    return c.execute("""SELECT id, type, texte, personne_id FROM consigne WHERE evenement_id IS NULL
-                        OR evenement_id IN (SELECT evenement_id FROM recap_evenement WHERE recap_id = ?) ORDER BY id""", (recap,)).fetchall()
+def a_taire(c: sqlite3.Connection, recap: int) -> list[str]:
+    """Ce que ce récap ne doit pas dire."""
+    return [x["texte"] for x in c.execute("SELECT texte FROM a_taire WHERE recap_id = ? ORDER BY id", (recap,))]
 
 
 def _signature(k: dict) -> str:

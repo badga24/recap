@@ -30,17 +30,12 @@ class FicheAnecdote(BaseModel):
     texte: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=10_000)]
     auteur_id: int | None = None  # vide = le créateur
     personnes: list[int] = []
+    fichiers: list[int] = []  # la photo, la vidéo ou le document qu'elle raconte
 
-    @field_validator("personnes")
+    @field_validator("personnes", "fichiers")
     @classmethod
     def chacun_une_fois(cls, v: list[int]) -> list[int]:
         return sorted(set(v))
-
-
-class FicheConsigne(BaseModel):
-    type: Literal["eviter", "habitude", "info"]
-    texte: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
-    personne_id: int | None = None  # vide = tout le monde
 
 
 # ---- Personnes ----
@@ -58,19 +53,25 @@ def personnes(c: sqlite3.Connection, evenement_id: int | None = None) -> list[di
 
 
 def en_images(c: sqlite3.Connection, evenement_id: int | None = None) -> list[dict]:
-    """Tout le monde, ou les participants d'un événement, avec leur nombre d'images (là, si on dit où) et leur visage le plus grand."""
+    """Tout le monde, ou les participants d'un événement, avec leur nombre d'images et leur visage le plus grand.
+    Avec un événement, tout vient de lui. Si aucun visage n'y est repéré, « photo » : une de ses photos où on a placé la personne."""
     images = dict(c.execute("SELECT personne_id, COUNT(*) FROM album WHERE :e IS NULL OR evenement_id = :e GROUP BY 1", {"e": evenement_id}).fetchall())
-    # Un visage de cet événement, sinon un d'un autre.
     visages = dict(c.execute(
         """SELECT qui, id FROM (
              SELECT a.id, COALESCE(a.personne_id, g.personne_id) AS qui,
                     ROW_NUMBER() OVER (PARTITION BY COALESCE(a.personne_id, g.personne_id)
-                                       ORDER BY f.evenement_id = ? DESC, a.largeur * a.hauteur DESC, a.id) AS rang
+                                       ORDER BY a.largeur * a.hauteur DESC, a.id) AS rang
              FROM apparition a JOIN extrait e ON e.id = a.extrait_id JOIN fichier f ON f.id = e.fichier_id
              LEFT JOIN grappe g ON g.id = a.grappe_id LEFT JOIN session s ON s.id = a.session_id
-             WHERE a.x IS NOT NULL AND IFNULL(s.ecartee, 0) = 0)
-           WHERE rang = 1 AND qui IS NOT NULL""", (evenement_id,)).fetchall())
-    return [{**p, "nb_images": images.get(p["id"], 0), "visage": visages.get(p["id"])} for p in personnes(c, evenement_id)]
+             WHERE a.x IS NOT NULL AND IFNULL(s.ecartee, 0) = 0 AND (:e IS NULL OR f.evenement_id = :e))
+           WHERE rang = 1 AND qui IS NOT NULL""", {"e": evenement_id}).fetchall())
+    siens = [{**p, "nb_images": images.get(p["id"], 0), "visage": visages.get(p["id"])} for p in personnes(c, evenement_id)]
+    if evenement_id is None:
+        return siens
+    photos = {f["personne_id"]: {"id": f["id"], "marque": f["marque"]} for f in c.execute(
+        """SELECT a.personne_id, MIN(f.id) AS id, substr(f.empreinte, 1, 12) AS marque FROM album a JOIN fichier f ON f.id = a.fichier_id
+           WHERE a.evenement_id = ? GROUP BY 1""", (evenement_id,))}
+    return [{**p, "photo": photos.get(p["id"]) if p["visage"] is None else None} for p in siens]
 
 
 def tout_le_monde(c: sqlite3.Connection) -> list[dict]:
@@ -152,8 +153,11 @@ def anecdotes(c: sqlite3.Connection, evenement_id: int) -> list[dict]:
                FROM anecdote a JOIN anecdote_personne ap ON ap.anecdote_id = a.id JOIN personne p ON p.id = ap.personne_id
                WHERE a.evenement_id = ? ORDER BY p.prenom COLLATE NOCASE, p.id""", (evenement_id,)):
         concernees.setdefault(p["anecdote_id"], []).append({k: p[k] for k in ("id", "prenom", "nom")})
+    racontes: dict[int, list[int]] = {}
+    for f in c.execute("SELECT * FROM anecdote_fichier ORDER BY fichier_id"):
+        racontes.setdefault(f["anecdote_id"], []).append(f["fichier_id"])
     return [
-        {"id": a["id"], "texte": a["texte"], "extrait_id": a["extrait_id"], "personnes": concernees.get(a["id"], []),
+        {"id": a["id"], "texte": a["texte"], "extrait_id": a["extrait_id"], "personnes": concernees.get(a["id"], []), "fichiers": racontes.get(a["id"], []),
          "auteur": a["auteur_id"] and {"id": a["auteur_id"], "prenom": a["prenom"], "nom": a["nom"]}}
         for a in c.execute(
             """SELECT a.id, a.texte, a.auteur_id, p.prenom, p.nom, e.id AS extrait_id
@@ -167,13 +171,14 @@ def creer_anecdote(c: sqlite3.Connection, evenement_id: int | None, a: FicheAnec
         id_ = c.execute("INSERT INTO anecdote(evenement_id, texte, auteur_id) VALUES (?, ?, ?)",
                         (evenement_id, a.texte, a.auteur_id)).lastrowid
         _ecrire_concernees(c, id_, a.personnes)
+        _ecrire_racontes(c, id_, evenement_id, a.fichiers)
         _ecrire_extrait(c, id_, a.texte)
     return id_
 
 
 def modifier_anecdote(c: sqlite3.Connection, id_: int, a: FicheAnecdote) -> None:
     with en_une_fois(c):
-        avant = c.execute("SELECT texte FROM anecdote WHERE id = ?", (id_,)).fetchone()
+        avant = c.execute("SELECT texte, evenement_id FROM anecdote WHERE id = ?", (id_,)).fetchone()
         if not avant:
             raise Introuvable("Cette anecdote n'existe pas.")
         verifier_personnes(c, _citees(a))
@@ -184,6 +189,8 @@ def modifier_anecdote(c: sqlite3.Connection, id_: int, a: FicheAnecdote) -> None
             if p["personne_id"] not in a.personnes:
                 c.execute("DELETE FROM anecdote_personne WHERE anecdote_id = ? AND personne_id = ?",
                           (id_, p["personne_id"]))
+        c.execute("DELETE FROM anecdote_fichier WHERE anecdote_id = ?", (id_,))
+        _ecrire_racontes(c, id_, avant["evenement_id"], a.fichiers)
         if avant["texte"] != a.texte:  # les liens relevés sur l'ancien texte ne valent plus
             c.execute("DELETE FROM extrait WHERE anecdote_id = ?", (id_,))
             _ecrire_extrait(c, id_, a.texte)
@@ -194,27 +201,6 @@ def supprimer_anecdote(c: sqlite3.Connection, id_: int) -> None:
         raise Introuvable("Cette anecdote n'existe pas.")
 
 
-# ---- Consignes : ce que le modèle doit savoir ou éviter ----
-
-def consignes(c: sqlite3.Connection, evenement_id: int) -> list[dict]:
-    """Celles de l'événement, et celles qui valent toujours."""
-    return [dict(x) for x in c.execute(
-        """SELECT id, type, texte, personne_id FROM consigne
-           WHERE evenement_id = ? OR evenement_id IS NULL ORDER BY id""", (evenement_id,))]
-
-
-def creer_consigne(c: sqlite3.Connection, evenement_id: int, f: FicheConsigne) -> int:
-    with en_une_fois(c):
-        verifier_personnes(c, set() if f.personne_id is None else {f.personne_id})
-        return c.execute("INSERT INTO consigne(evenement_id, personne_id, type, texte) VALUES (?, ?, ?, ?)",
-                         (evenement_id, f.personne_id, f.type, f.texte)).lastrowid
-
-
-def supprimer_consigne(c: sqlite3.Connection, id_: int) -> None:
-    if not c.execute("DELETE FROM consigne WHERE id = ?", (id_,)).rowcount:
-        raise Introuvable("Cette consigne n'existe plus.")
-
-
 def _citees(a: FicheAnecdote) -> set[int]:
     return {*a.personnes, *([] if a.auteur_id is None else [a.auteur_id])}
 
@@ -222,6 +208,13 @@ def _citees(a: FicheAnecdote) -> set[int]:
 def _ecrire_concernees(c: sqlite3.Connection, id_: int, ids: list[int]) -> None:
     c.executemany("INSERT OR IGNORE INTO anecdote_personne(anecdote_id, personne_id) VALUES (?, ?)",
                   [(id_, p) for p in ids])
+
+
+def _ecrire_racontes(c: sqlite3.Connection, id_: int, evenement_id: int | None, fichiers: list[int]) -> None:
+    """Des fichiers du même événement qu'elle."""
+    for f in fichiers:
+        if not c.execute("INSERT INTO anecdote_fichier SELECT ?, id FROM fichier WHERE id = ? AND evenement_id = ?", (id_, f, evenement_id)).rowcount:
+            raise Introuvable("Un de ces fichiers n'existe plus. Recharge la page.")
 
 
 def _ecrire_extrait(c: sqlite3.Connection, id_: int, texte: str) -> None:

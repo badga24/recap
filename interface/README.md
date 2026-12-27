@@ -20,9 +20,8 @@ vitrine        la page qui montre bibliotheque et communs aux contributeurs
 | Dossier de `ecrans/` | Ce qu'on y fait | Données |
 |---|---|---|
 | `accueil` | retrouver ses événements, ses récaps et les personnes, voir ce qui reste à régler | toutes |
-| `evenements` | voir un événement et ses récaps, déposer la matière : fichiers, participants, anecdotes, consignes. Tout le monde, et la fiche d'une personne | `evenements`, `recaps` |
-| `liens` | relever les liens à la main | `evenements` |
-| `analyse` | lancer les modèles, nommer les visages, relire | `analyse` |
+| `evenements` | voir un événement et ses récaps, déposer sa matière, lancer les modèles, nommer les visages, relire, raconter une anecdote. Tout le monde, et la fiche d'une personne | `evenements`, `analyse`, `recaps` |
+| `liens` | une photo en grand : dire qui y est, relever les liens à la main | `evenements` |
 | `recaps` | composer un récap, écrire et corriger les histoires | `recaps` |
 | `visuels` | mettre une histoire en images, filmer, partager | `visuels`, `connexions` |
 | `marques` | régler une signature | `visuels` |
@@ -56,7 +55,7 @@ Pour ajouter un composant à `bibliotheque/` ou à `communs/` :
 Ce que chaque mouvement veut dire est dans [l'image de marque](../docs/image-de-marque.md#le-mouvement). Pour un nouvel écran :
 - Son adresse, dans `ECRANS` (`app/App.tsx`), porte un nombre : sa distance à l'accueil. C'est lui qui dit de quel côté l'écran arrive
 - `data-voyage="evenements/3"` sur son titre et sur la carte qui y mène : le titre passe de l'une à l'autre
-- `useNaissances` pour une liste où l'on ajoute, `animer` pour un formulaire qui s'ouvre sur place, `Coche` et `Suite` pour ce qui est fini et ce qui vient après
+- `useNaissances` pour une liste où l'on ajoute, `animer` pour un formulaire qui s'ouvre sur place, `Coche` pour ce qui est fini
 - `faireRire()` (`communs/rire.ts`) quand une étape est franchie, rarement
 
 ## Les textes et les langues

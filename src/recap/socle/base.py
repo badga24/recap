@@ -1,5 +1,6 @@
 """Ouverture et mise à jour de la base SQLite."""
 import json
+import re
 import sqlite3
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
@@ -10,6 +11,7 @@ from recap.socle import catalogue
 from recap.socle.chemins import ressource
 
 VERSION = 1
+_AJOUTEES = re.compile(r"^CREATE TABLE IF NOT EXISTS .*?^\);", re.M | re.S)
 
 
 def connecter(chemin: Path) -> sqlite3.Connection:
@@ -39,10 +41,12 @@ def preparer(chemin: Path) -> None:
         version = c.execute("PRAGMA user_version").fetchone()[0]
         if version > VERSION:
             raise RuntimeError("Cette base vient d'une version plus récente de Recap.")
+        schema = ressource("conception/schema.sql").read_text(encoding="utf-8")
         if version == 0:
-            schema = ressource("conception/schema.sql").read_text(encoding="utf-8")
             c.executescript(f"BEGIN;\n{schema}\nPRAGMA user_version = {VERSION};\nCOMMIT;")
         c.execute("BEGIN")
+        for table in _AJOUTEES.findall(schema):  # une base plus ancienne ne les a pas encore
+            c.execute(table)
         _charger_catalogue(c)
         _charger_guides(c)
         _charger_moteurs(c)

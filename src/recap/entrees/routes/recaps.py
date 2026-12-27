@@ -18,6 +18,7 @@ Texte = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, ma
 class FicheRecap(BaseModel):
     titre: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
     evenements: Annotated[list[int], Field(min_length=1)]
+    a_taire: Annotated[list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]], Field(max_length=30)] | None = None  # vide = ne rien y changer
 
 
 class Raconter(BaseModel):
@@ -43,7 +44,7 @@ def lister(c: Base, evenement: int | None = None, personne: int | None = None):
 
 @routes.post("/recaps", status_code=201)
 def creer(r: FicheRecap, c: Base):
-    return {"id": recaps.ecrire(c, None, r.titre, sorted(set(r.evenements)))}
+    return {"id": recaps.ecrire(c, None, r.titre, sorted(set(r.evenements)), r.a_taire)}
 
 
 @routes.get("/recaps/{id_}")
@@ -56,7 +57,7 @@ def ouvrir(id_: int, c: Base, langue: Langue):
 
 @routes.put("/recaps/{id_}", status_code=204)
 def modifier(id_: int, r: FicheRecap, c: Base):
-    recaps.ecrire(c, id_, r.titre, sorted(set(r.evenements)))
+    recaps.ecrire(c, id_, r.titre, sorted(set(r.evenements)), r.a_taire)
 
 
 @routes.delete("/recaps/{id_}", status_code=204)

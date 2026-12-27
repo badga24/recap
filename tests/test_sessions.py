@@ -105,12 +105,32 @@ def test_qui_etait_la(client, photos, modele, bdd):
     assert la(1) == {karim: (4, grand), lea: (0, None)}
     client.post("/api/evenements", json={"nom": "Fête"})
     client.put(f"/api/evenements/2/participants/{karim}")
-    assert la(2) == {karim: (0, grand)}  # pas encore vu ici : son visage vient d'un autre événement
+    assert la(2) == {karim: (0, None)}  # pas vu ici : on ne montre pas une photo d'un autre événement
     partout = {p["id"]: (p["nb_evenements"], p["nb_images"], p["visage"]) for p in client.get("/api/personnes").json()}
     assert partout == {karim: (2, 4, grand), lea: (1, 0, None)}
     assert {e["id"]: e["nb_images"] for e in client.get(f"/api/personnes/{karim}").json()["evenements"]} == {1: 4, 2: 0}
     bdd.execute("UPDATE session SET ecartee = 1")
     assert la(1) == {karim: (0, None), lea: (0, None)}
+
+
+def test_corriger_un_nom_retire_celui_d_avant(client, photos, modele):
+    """On est dans un événement parce qu'on y est vu."""
+    lancer(client, ["visages"], VISAGES)
+    a, b = (g["id"] for g in client.get("/api/evenements/1/visages").json())
+    karim, lea, paul = (client.post("/api/evenements/1/participants", json={"prenom": p}).json()["id"] for p in ("Karim", "Léa", "Paul"))
+    ici = lambda: [p["id"] for p in client.get("/api/evenements/1").json()["participants"]]
+    nommer = lambda g, p: client.put(f"/api/visages/{g}/nom", json={"personne_id": p})
+    nommer(a, karim)
+    nommer(a, lea)
+    assert ici() == [lea, paul]  # Paul, ajouté sans photo, n'est pas concerné
+    nommer(b, lea)
+    client.put(f"/api/visages/{b}/ignore")
+    assert ici() == [lea, paul]  # encore vue dans l'autre groupe
+    tous = [v["id"] for g in client.get("/api/evenements/1/visages").json() if g["id"] == a for v in g["visages"]]
+    client.post("/api/visages/separes", json={"apparitions": tous[:1]})
+    assert ici() == [lea, paul]
+    client.post("/api/visages/separes", json={"apparitions": tous[1:]})
+    assert ici() == [paul]
 
 
 def test_separer_et_fusionner(client, photos, modele):

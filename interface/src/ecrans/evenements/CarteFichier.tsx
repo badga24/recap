@@ -1,15 +1,14 @@
 import { adresseFichier, adresseVignette, type Fichier } from "@/api/evenements";
 import { Bouton } from "@/bibliotheque/Bouton";
-import { IconeBulle, IconeDocument, IconeFermer, IconePlus } from "@/bibliotheque/Icones";
+import { IconeDocument, IconeFermer } from "@/bibliotheque/Icones";
 import { duree, moment } from "@/communs/textes";
-import { compter, t } from "@/langues";
+import { t } from "@/langues";
+import { BoutonsAnecdote, type AvecAnecdotes } from "./BoutonsAnecdote";
 
-type Props = { evenement: number; fichier: Fichier; anecdotes: number; raconter: () => void; supprimer: () => void };
-
-const ETIQUETTE = "pointer-events-none absolute bottom-2 left-2 flex gap-1 text-xs text-inverse-on-surface *:flex *:items-center *:gap-1 *:rounded-full *:bg-inverse-surface/80 *:px-2 *:py-0.5";
+type Props = { evenement: number; fichier: Fichier; anecdotes: AvecAnecdotes; supprimer: () => void };
 
 /** Une photo, une vidéo ou un document, à la taille que la galerie lui donne. L'ouvrir : le voir en grand, et dire qui y est. */
-export function CarteFichier({ evenement, fichier: f, anecdotes, raconter, supprimer }: Props) {
+export function CarteFichier({ evenement, fichier: f, anecdotes, supprimer }: Props) {
   const image = f.forme !== null;
   // Un document sans texte lisible n'a rien à relever : on ouvre le fichier lui-même.
   const lien = f.extraits[0] !== undefined ? { href: `#/evenements/${evenement}/liens/${f.extraits[0]}` } : { href: adresseFichier(f), target: "_blank", rel: "noreferrer" };
@@ -26,15 +25,12 @@ export function CarteFichier({ evenement, fichier: f, anecdotes, raconter, suppr
             </span>
           )}
       </a>
-      <span className={ETIQUETTE}>
-        {f.duree_ms !== null && <span>▶ {duree(f.duree_ms)}</span>}
-        {anecdotes > 0 && <span title={compter(anecdotes, "anecdote")}><IconeBulle className="size-3.5" />{anecdotes}</span>}
-      </span>
-      <Bouton genre="pose" onClick={raconter} aria-label={t("Ajouter une anecdote sur {nom}", { nom: f.nom })} title={t("Ajouter une anecdote")} className="absolute right-2 bottom-2"><IconePlus className="size-5" /></Bouton>
+      {f.duree_ms !== null && <span className="pointer-events-none absolute bottom-2 left-2 rounded-full bg-inverse-surface/80 px-2 py-0.5 text-xs text-inverse-on-surface">▶ {duree(f.duree_ms)}</span>}
+      <BoutonsAnecdote nom={f.nom} {...anecdotes} />
       {/* À la souris, elle attend le survol : une croix sur chaque photo gênerait la lecture. Au doigt, il n'y a pas de survol. */}
       <Bouton
         genre="pose" onClick={supprimer} aria-label={t("Supprimer {nom}", { nom: f.nom })} title={t("Supprimer")}
-        className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+        className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
       >
         <IconeFermer className="size-4" />
       </Bouton>

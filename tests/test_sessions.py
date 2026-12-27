@@ -281,3 +281,63 @@ def test_une_ia_reliee_n_est_pas_proposee_quand_on_attend_sa_reponse(client, pre
     pretes(relie, "raconter")
     p = proposes(client)
     assert p["raconter"] == "Mon IA" and "deduire_marque" not in p
+
+
+# ---- La détection automatique ----
+
+def detecter(client):
+    ouvertes = client.post("/api/evenements/1/detection").json()["sessions"]
+    for s in ouvertes:
+        client.app.state.ouvriers.attendre(s, 20)
+    return ouvertes
+
+
+def silence(appel):
+    return {"contrat": "lier/1", "tache": appel.demande["tache"], "liens": []}
+
+
+def test_detection_automatique(client, photos, modele):
+    modele._repondre = silence
+    assert analyse(client)[1]["a_detecter"]
+    assert len(detecter(client)) == 4  # visages, positions, expressions, postures
+    faits, a = analyse(client)
+    assert {f: n for f, (n, _) in faits.items() if n} == {"visages": 4, "positions": 4, "expressions": 4, "postures": 4}
+    assert not a["a_detecter"] and all(s["auto"] and s["etat"] == "terminee" for s in a["sessions"])
+    assert detecter(client) == []
+    client.post("/api/evenements/1/fichiers?nom=neuve.png", content=png((9, 9, 9), (200, 100)))
+    assert analyse(client)[1]["a_detecter"] and len(detecter(client)) == 4  # seulement la nouvelle
+    assert analyse(client)[0]["expressions"] == (5, 5)
+
+
+def test_detection_sans_modele(client, photos, modele, monkeypatch):
+    modele._repondre = silence
+    manque = {"Visages", "MediaPipe posture"}
+    monkeypatch.setattr(moteurs, "etat", lambda m, d: (m["nom"] not in manque, "À installer"))
+    assert not analyse(client)[1]["a_detecter"] and detecter(client) == []  # sans les visages, rien n'est possible
+    manque.remove("Visages")
+    assert len(detecter(client)) == 3
+    manque.clear()
+    assert analyse(client)[1]["a_detecter"] and len(detecter(client)) == 1  # installé plus tard : on rattrape
+
+
+def test_detection_ne_recommence_pas_ce_qui_a_echoue(client, photos, modele, bdd, tmp_path):
+    modele._repondre = silence
+    abimee = tmp_path / bdd.execute("SELECT chemin FROM fichier ORDER BY id").fetchone()[0]
+    abimee.write_bytes(abimee.read_bytes()[:60])
+    detecter(client)
+    faits, a = analyse(client)
+    assert faits["visages"] == faits["postures"] == (3, 4)
+    assert {(s["etat"], s["echouees"]) for s in a["sessions"]} == {("terminee", 1)} and not a["a_detecter"]
+
+
+def test_detection_reprend_seule_apres_un_arret(client, photos, modele, bdd, tmp_path):
+    bdd.execute("""INSERT INTO session(id, type, moteur_id, reglages) VALUES (9, 'lier', 2, '{"evenement": 1, "auto": true}')""")
+    bdd.execute("INSERT INTO tache(session_id, extrait_id, famille_id, etat) VALUES (9, 1, 'visages', 'en_cours')")
+    sessions.Ouvriers(tmp_path / "recap.db", tmp_path).attendre(9, 20)
+    assert bdd.execute("SELECT etat FROM session WHERE id = 9").fetchone()[0] == "terminee"
+
+
+def test_detection_en_pause_attend(client, photos, modele, bdd):
+    bdd.execute("""INSERT INTO session(id, type, moteur_id, etat, reglages) VALUES (9, 'lier', 2, 'pause', '{"evenement": 1, "auto": true}')""")
+    bdd.execute("INSERT INTO tache(session_id, extrait_id, famille_id) VALUES (9, 1, 'visages')")
+    assert not analyse(client)[1]["a_detecter"] and detecter(client) == []

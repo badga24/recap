@@ -16,7 +16,7 @@ from recap.communs import sessions
 from recap.communs.erreurs import Introuvable
 from recap.communs.extraits import chemin_image
 from recap.communs.sessions import SessionRefusee
-from recap.domaines.analyse import essai, lier, releve, visages
+from recap.domaines.analyse import detection, essai, lier, releve, visages
 from recap.domaines.connexions import connexions
 from recap.domaines.evenements import liens, matiere
 from recap.entrees.routes.commun import ICI, Base, Donnees, Langue
@@ -39,8 +39,8 @@ class Analyse(BaseModel):
 
 
 @routes.get("/evenements/{id_}/analyse")
-def analyse(id_: int, c: Base, langue: Langue):
-    """Une ligne par famille : où on en est, et combien de liens attendent une relecture."""
+def analyse(id_: int, c: Base, donnees: Donnees, langue: Langue):
+    """Une ligne par famille : où on en est, et si la détection automatique a de quoi travailler."""
     evenement_ou_404(c, id_)
     lignes = c.execute(
         """SELECT fa.id, fa.nom, fa.type_extrait, fa.prerequis_id, fa.perso, COUNT(e.id) AS total,
@@ -52,8 +52,7 @@ def analyse(id_: int, c: Base, langue: Langue):
            WHERE fa.actif = 1 GROUP BY fa.id ORDER BY fa.rowid""", {"e": id_})
     return {"familles": [{**dict(f), "nom": f["nom"] if f["perso"] else traduire(f["nom"], langue), "perso": bool(f["perso"]), "faits": f["faits"] or 0} for f in lignes],
             "sessions": _sessions(c, langue, id_),
-            "a_relire": len(liens.a_relire(c, id_)),
-            "visages_sans_nom": sum(1 for g in visages.grappes(c, id_) if g["personne_id"] is None and not g["ignoree"])}
+            "a_detecter": bool(detection.a_faire(c, donnees, id_))}
 
 
 def _sessions(c: sqlite3.Connection, langue: str, evenement: int | None = None, actives: bool = False) -> list[dict]:
@@ -65,6 +64,16 @@ def _sessions(c: sqlite3.Connection, langue: str, evenement: int | None = None, 
 def lancer(id_: int, a: Analyse, requete: Request, c: Base, donnees: Donnees):
     evenement_ou_404(c, id_)
     ouvertes = releve.lancer(c, donnees, id_, a.familles, a.moteur_id, a.modele)
+    for s in ouvertes:
+        requete.app.state.ouvriers.demarrer(s)
+    return {"sessions": ouvertes}
+
+
+@routes.post("/evenements/{id_}/detection", status_code=201)
+def detecter(id_: int, requete: Request, c: Base, donnees: Donnees):
+    """La détection automatique. L'écran la demande dès qu'il y a de quoi : la redemander ne fait rien."""
+    evenement_ou_404(c, id_)
+    ouvertes = detection.lancer(c, donnees, id_)
     for s in ouvertes:
         requete.app.state.ouvriers.demarrer(s)
     return {"sessions": ouvertes}

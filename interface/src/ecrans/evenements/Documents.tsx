@@ -7,12 +7,13 @@ import { classes } from "@/bibliotheque/en";
 import { IconePlus } from "@/bibliotheque/Icones";
 import { t } from "@/langues";
 import { BilanDepot } from "./BilanDepot";
+import type { AvecAnecdotes } from "./BoutonsAnecdote";
 import { Galerie } from "./Galerie";
 import { useDepot } from "./useDepot";
 
 const ACCEPTES = ".jpg,.jpeg,.png,.webp,.heic,.heif,.mp4,.m4v,.mov,.webm,.pdf,.txt,.md";
 
-type Props = { evenement: EvenementOuvert; raconter: (fichier: number) => void; apres: () => Promise<void> };
+type Props = { evenement: EvenementOuvert; raconter: (fichier: number) => AvecAnecdotes; apres: () => Promise<void> };
 
 /** Les photos, les vidéos et les documents. On en dépose n'importe où dans la section. */
 export function Documents({ evenement: e, raconter, apres }: Props) {

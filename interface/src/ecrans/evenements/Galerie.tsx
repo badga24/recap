@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { EvenementOuvert, Fichier } from "@/api/evenements";
 import { Defilement } from "@/bibliotheque/Defilement";
 import { useNaissances } from "@/bibliotheque/mouvement";
+import type { AvecAnecdotes } from "./BoutonsAnecdote";
 import { CarteFichier } from "./CarteFichier";
 
 /** Un document n'a pas d'image à montrer : une feuille, un peu élargie pour son nom. */
@@ -26,10 +27,10 @@ function placer(formes: number[]) {
 
 const abscisse = ({ formes, rang }: { formes: number; rang: number }) => `calc(${formes} * var(--h) + ${rang} * var(--e))`;
 
-type Props = { evenement: EvenementOuvert; raconter: (fichier: number) => void; supprimer: (f: Fichier) => void };
+type Props = { evenement: EvenementOuvert; raconter: (fichier: number) => AvecAnecdotes; supprimer: (f: Fichier) => void };
 
 /** Deux lignes qui défilent. Toutes les cartes ont la même hauteur, et chacune la largeur de sa photo : rien n'est coupé. */
-export function Galerie({ evenement: { id, fichiers, anecdotes }, raconter, supprimer }: Props) {
+export function Galerie({ evenement: { id, fichiers }, raconter, supprimer }: Props) {
   const naissance = useNaissances(fichiers.map((f) => f.id));
   const formes = fichiers.map((f) => f.forme ?? FEUILLE);
   const { places, lignes } = placer(formes);
@@ -49,7 +50,7 @@ export function Galerie({ evenement: { id, fichiers, anecdotes }, raconter, supp
               className={className}
               style={{ ...style, position: "absolute", left: abscisse(debut), top: ligne ? "calc(var(--h) + var(--e))" : 0, height: "var(--h)", width: `calc(${formes[n]} * var(--h))` }}
             >
-              <CarteFichier evenement={id} fichier={f} anecdotes={anecdotes.filter((a) => a.fichiers.includes(f.id)).length} raconter={() => raconter(f.id)} supprimer={() => supprimer(f)} />
+              <CarteFichier evenement={id} fichier={f} anecdotes={raconter(f.id)} supprimer={() => supprimer(f)} />
             </li>
           );
         })}

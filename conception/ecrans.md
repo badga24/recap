@@ -8,7 +8,7 @@ Tous les écrans ont la même largeur, celle de l'accueil. Elle se règle à un 
 Accueil ─► Événement ─► Récap ─► Partage
    │           │           │
    │           │           └── histoire, visuel
-   │           └── fichiers, analyse, personnes, relecture, anecdotes
+   │           └── fichiers, étapes à faire, personnes, relecture, anecdotes
    └── Signature
 Réglages : IA reliées, signature, tons, repérer autre chose, reconnaissance des visages, sur un autre appareil, apparence, langue ─► Tes données et les IA
 ```
@@ -30,28 +30,29 @@ Tout tient sur **un seul écran**, sans onglets, dans l'ordre où on s'en sert.
 
 - **En haut** : son nom, ses dates, un crayon pour les corriger. Au même niveau, le bouton principal de l'écran : **Faire un récap**. L'événement y est déjà coché, et son nom proposé comme titre
 - **Les photos, vidéos et documents** : deux lignes qui défilent de gauche à droite, dans l'ordre du temps. Toutes les cartes ont la même hauteur, et chacune la largeur de sa photo : rien n'est coupé. On en dépose n'importe où dans la section, les doublons sont signalés. Toucher une carte ouvre la photo en grand, avec tous ses liens (écran 5)
-- **L'analyse**, juste dessous : ce qui reste à analyser, ou le travail en cours (écran 3)
-- **Qui était là** : une ligne qui défile (écran 4)
+- **Préparer le récap**, juste dessous : ce qui reste à faire, en boîtes sur une ligne (écran 3)
+- **Qui était là** : une ligne qui défile (écran 4). Absente tant que personne n'a été trouvé
 - **À confirmer** : ce dont les modèles ne sont pas sûrs (écran 5). La section disparaît quand il n'y a plus de question
-- **Anecdotes** : celles déjà écrites. On en ajoute avec le **« + »** d'une photo, d'un document ou d'une personne, qui est alors liée d'office. On peut ajouter d'autres personnes concernées, et dire qui la raconte
 - **Dans ces récaps** : ceux qui racontent cet événement
+
+**Les anecdotes n'ont pas de section** : chacune reste attachée à ce qu'elle raconte. Un **« + »** sur chaque photo, document et personne sert à en écrire une. Dès qu'il y en a, leur nombre est juste sous le « + ». Au survol, les deux boutons se rangent côte à côte, et le nombre ouvre les anecdotes. On peut ajouter d'autres personnes concernées, et dire qui la raconte. Une anecdote qui a perdu sa photo et ses personnes reste accessible sous le titre.
 
 Une vidéo donne des images, un document des passages : on les relève comme une photo ou une anecdote. Une anecdote sans événement s'ajoute depuis la fiche d'une personne.
 
-## 3. Analyse
-Une fenêtre de l'écran de l'événement : ses choix ne servent qu'au moment de lancer. Une ligne par famille de liens :
+## 3. Préparer le récap
+Une ligne de boîtes sur l'écran de l'événement, sans fenêtre. Chacune dit à quoi elle sert, où elle en est, et porte son bouton. Toutes sont conseillées : elles donnent de quoi raconter.
 
-| Famille | Avancement | Modèle |
-|---|---|---|
-| Expressions | 84 sur 120, environ 1 min | MediaPipe |
-| Activités | 0 sur 120 | à choisir |
+**Détection automatique**, la première. Elle trouve les personnes, leurs positions, leurs expressions, leurs postures et leurs gestes, avec les petits modèles de l'app. Rien ne quitte l'ordinateur.
+- Elle se lance **toute seule** dès qu'il y a des photos, et pour celles qu'on ajoute ensuite. Coupée avec l'app, elle reprend seule
+- S'il manque un modèle, la boîte le dit et propose de le **télécharger** sur place, avec sa taille
+- On peut la mettre en pause. Une photo illisible est laissée de côté
 
-- Choisir le modèle par famille, et par type de matière : photos, vidéos, textes
-- Les liens ajoutés par le créateur viennent en dernier, marqués « sur mesure »
-- Avant tout envoi en ligne : ce qui part, vers qui, et un aperçu masqué
-- Écarter une session dont les résultats sont mauvais
-
-Une fois lancé, le travail se suit sur l'écran de l'événement, sous les photos : mettre en pause, arrêter, **confier le reste à un autre modèle**.
+**Les autres étapes** demandent une IA : activités, relations, scène, textes, puis ce que le créateur a demandé de repérer.
+- **Une seule IA à choisir** pour toutes, au-dessus des boîtes
+- Lancer une étape, ou **toutes à la fois** : chaque photo n'est alors envoyée qu'une fois
+- Avant tout envoi en ligne : ce qui part, vers qui, et un exemple exact
+- Le travail lancé se suit sous les boîtes : mettre en pause, arrêter, **confier le reste à un autre modèle**
+- Écarter une session dont les résultats sont mauvais, dans « Déjà fait »
 
 ## 4. Personnes
 **Dans un événement**, une seule ligne, **ceux qui n'ont pas de nom en premier**. Le nom s'écrit directement sous le visage, et « Entrée » passe au suivant.

@@ -4,9 +4,9 @@ import { adresseVignette, api, type EvenementOuvert, type Participant, type Pers
 import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Saisie } from "@/bibliotheque/Champs";
-import { IconePlus } from "@/bibliotheque/Icones";
 import { dejaConnue, lireNom, nomComplet } from "@/communs/textes";
 import { compter, t } from "@/langues";
+import { BoutonsAnecdote, type AvecAnecdotes } from "./BoutonsAnecdote";
 
 /** Quelqu'un dans cet événement : ses groupes de visages, et qui c'est quand on le sait. « cle » : son numéro, ou celui de son groupe en négatif. */
 export type Presence = { cle: number; personne?: Participant; groupes: GroupeVisages[] };
@@ -16,13 +16,13 @@ type Props = {
   presence: Presence;
   connues: PersonneConnue[];
   ouvrir: () => void;
-  raconter: (personne: number) => void;
+  anecdotes?: AvecAnecdotes;
   suivant: () => void;
   apres: () => Promise<void>;
 };
 
 /** Son visage dans cet événement, et son nom juste dessous, à écrire ou à corriger sur place. */
-export function CarteVisage({ evenement, presence: { personne: p, groupes }, connues, ouvrir, raconter, suivant, apres }: Props) {
+export function CarteVisage({ evenement, presence: { personne: p, groupes }, connues, ouvrir, anecdotes, suivant, apres }: Props) {
   const actuel = p ? nomComplet(p) : "";
   const [nom, setNom] = useState(actuel);
   const [autre, setAutre] = useState<string>(); // un nom inconnu, écrit à la place de quelqu'un qu'on voit aussi ailleurs
@@ -76,7 +76,7 @@ export function CarteVisage({ evenement, presence: { personne: p, groupes }, con
             ? <img src={visage !== null ? adresseVisage(visage) : adresseVignette(p!.photo!)} alt="" loading="lazy" className="size-36 bg-surface-container object-cover" />
             : <span aria-hidden="true" className="grid size-36 place-items-center bg-surface-container text-4xl titre">{[...actuel][0]?.toUpperCase()}</span>}
         </button>
-        {p && <Bouton genre="pose" onClick={() => raconter(p.id)} aria-label={t("Ajouter une anecdote sur {nom}", { nom: actuel })} title={t("Ajouter une anecdote")} className="absolute right-2 bottom-2"><IconePlus className="size-5" /></Bouton>}
+        {anecdotes && <BoutonsAnecdote nom={actuel} {...anecdotes} />}
       </div>
       {ignoree ? (
         <Bouton disabled={enCours} onClick={() => faire(() => travail.ignorer(groupes[0]!.id, false))} genre="discret" className="mt-1 w-full">{t("Ne plus ignorer")}</Bouton>

@@ -52,6 +52,9 @@ export const direNouveau = (n: Nouveau) =>
   enListe(([["photo", n.photo], ["vidéo", n.video], ["document", n.document], ["anecdote", n.anecdote]] as const)
     .flatMap(([mot, combien]) => (combien ? [compter(combien, mot)] : [])));
 
+/** La taille d'un téléchargement. */
+export const mo = (octets: number) => t("{n} Mo", { n: Math.max(1, Math.round(octets / 1e6)) });
+
 /** Un temps d'attente, arrondi : une estimation à la seconde serait trompeuse. */
 export const environ = (ms: number) => {
   const s = ms / 1000;

@@ -16,10 +16,12 @@ type Props = {
   participants: Nomme[];
   enregistrer: (fiche: FicheAnecdote) => Promise<void>;
   fermer: () => void;
+  /** Pour revenir à la liste d'où on l'a ouverte, aussi une fois l'anecdote enregistrée. */
+  retour?: () => void;
 };
 
 /** Raconter quelque chose sur une photo, un document ou quelqu'un. */
-export function FenetreAnecdote({ anecdote, fichier, personne, fichiers = [], participants, enregistrer, fermer }: Props) {
+export function FenetreAnecdote({ anecdote, fichier, personne, fichiers = [], participants, enregistrer, fermer, retour }: Props) {
   const { message, setMessage, enCours, agir } = useAction();
   const texte = useRef<HTMLTextAreaElement>(null);
   const racontes = anecdote?.fichiers ?? (fichier === undefined ? [] : [fichier]);
@@ -43,12 +45,12 @@ export function FenetreAnecdote({ anecdote, fichier, personne, fichiers = [], pa
       auteur_id: Number(lu.get("auteur")) || null,
       personnes: lu.getAll("personnes").map(Number),
       fichiers: racontes,
-    }))) fermer();
+    }))) (retour ?? fermer)();
   };
   const quitter = () => texte.current!.value.trim() === (anecdote?.texte ?? "") || confirm(t("Fermer sans enregistrer cette anecdote ?"));
 
   return (
-    <Fenetre large titre={anecdote ? t("Modifier l'anecdote") : sur ? t("Une anecdote sur {nom}", { nom: nomComplet(sur) }) : t("Une anecdote")} fermer={fermer} quitter={quitter}>
+    <Fenetre large titre={anecdote ? t("Modifier l'anecdote") : sur ? t("Une anecdote sur {nom}", { nom: nomComplet(sur) }) : t("Une anecdote")} fermer={fermer} quitter={quitter} retour={retour && (() => { if (quitter()) retour(); })}>
       <form onSubmit={envoyer} noValidate className="mt-4">
         {racontes.length > 0 && (
           <ul className="mb-4 flex flex-wrap gap-2">

@@ -148,6 +148,9 @@ class Ouvriers:
         self.avancement: dict[int, float] = {}  # création -> de 0 à 1
         with closing(base.connecter(chemin_base)) as c:
             _reprendre_apres_arret(c)
+            automatiques = [s["id"] for s in c.execute("SELECT id FROM session WHERE etat = 'en_cours' AND json_extract(reglages, '$.auto') ORDER BY id")]
+        for s in automatiques:  # personne ne les a demandées : personne n'a à les reprendre
+            self.demarrer(s)
 
     def demarrer(self, session_id: int) -> None:
         with closing(base.connecter(self._base)) as c:
@@ -228,7 +231,7 @@ def _mettre_en_pause(c: sqlite3.Connection, session_id: int, erreur: str | None)
 
 
 def _reprendre_apres_arret(c: sqlite3.Connection) -> None:
-    c.execute("""UPDATE session SET etat = 'pause' WHERE etat = 'en_cours'
+    c.execute("""UPDATE session SET etat = 'pause' WHERE etat = 'en_cours' AND json_extract(reglages, '$.auto') IS NULL
                  AND moteur_id IN (SELECT id FROM moteur WHERE genre <> 'mcp')""")
     c.execute("UPDATE tache SET etat = 'attente' WHERE etat = 'en_cours'")
     creations.relancer_file(c)
@@ -283,7 +286,7 @@ def resumer(c: sqlite3.Connection, evenement_id: int | None = None, actives: boo
             comptes = ({"total": s["total"], "faites": s["faites"] or 0, "echouees": s["echouees"] or 0} if s["type"] == "lier" else
                        {"total": s["creations"], "faites": s["creees"], "echouees": len(reglages.get("echecs", {}))})
             rendus.append({**{k: s[k] for k in ("id", "type", "etat", "erreur", "debut", "modele", "moteur", "genre")}, **comptes,
-                           "ecartee": bool(s["ecartee"]),
+                           "ecartee": bool(s["ecartee"]), "auto": bool(reglages.get("auto")),
                            "familles": s["familles"].split(",") if s["familles"] else [],
                            "evenement_id": reglages.get("evenement"), "recap_id": reglages.get("recap")})
     return rendus

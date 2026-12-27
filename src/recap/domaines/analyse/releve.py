@@ -16,16 +16,16 @@ from recap.socle.base import en_une_fois
 
 # ---- Lancer ----
 
-def restantes(c: sqlite3.Connection, evenement_id: int, famille: str) -> list[int]:
-    """Les extraits où cette famille n'a pas été cherchée, et ne l'est pas en ce moment."""
+def restantes(c: sqlite3.Connection, evenement_id: int, famille: str, auto: bool = False) -> list[int]:
+    """Les extraits où cette famille n'a pas été cherchée, et ne l'est pas en ce moment. « auto » : ni là où elle a échoué, sinon l'app recommencerait sans fin."""
     return [e["id"] for e in c.execute(
         """SELECT e.id FROM extrait e JOIN famille fa ON fa.id = :f AND fa.type_extrait = e.type
            LEFT JOIN fichier f ON f.id = e.fichier_id LEFT JOIN anecdote a ON a.id = e.anecdote_id
            WHERE :e IN (f.evenement_id, a.evenement_id) AND NOT EXISTS (
              SELECT 1 FROM tache t JOIN session s ON s.id = t.session_id
              WHERE t.extrait_id = e.id AND t.famille_id = :f AND s.ecartee = 0
-               AND (t.etat = 'terminee' OR (t.etat IN ('attente', 'en_cours') AND s.etat IN ('en_cours', 'pause'))))
-           ORDER BY f.pris_le IS NULL, f.pris_le, e.id""", {"e": evenement_id, "f": famille})]
+               AND (t.etat = 'terminee' OR (:auto AND t.etat = 'echouee') OR (t.etat IN ('attente', 'en_cours') AND s.etat IN ('en_cours', 'pause'))))
+           ORDER BY f.pris_le IS NULL, f.pris_le, e.id""", {"e": evenement_id, "f": famille, "auto": auto})]
 
 
 def lancer(c: sqlite3.Connection, donnees: Path, evenement_id: int, familles: list[str], moteur_id: int, modele: str | None) -> list[int]:
@@ -45,19 +45,20 @@ def lancer(c: sqlite3.Connection, donnees: Path, evenement_id: int, familles: li
                 sessions.moteur_ou_erreur(c, donnees, m["id"], avant)
             except SessionRefusee:
                 raise SessionRefusee("Il faut d'abord trouver les visages. Installe le modèle « Visages » dans les réglages.") from None
-            ouvertes.append(_ouvrir_liens(c, evenement_id, [avant], m["id"], None))
-    ouvertes.append(_ouvrir_liens(c, evenement_id, familles, moteur_id, modele))
+            ouvertes.append(ouvrir_liens(c, evenement_id, [avant], m["id"], None))
+    ouvertes.append(ouvrir_liens(c, evenement_id, familles, moteur_id, modele))
     if not any(ouvertes):
         raise SessionRefusee("Tout a déjà été analysé.")
     return [s for s in ouvertes if s]
 
 
-def _ouvrir_liens(c: sqlite3.Connection, evenement_id: int, familles: list[str], moteur_id: int, modele: str | None) -> int | None:
+def ouvrir_liens(c: sqlite3.Connection, evenement_id: int, familles: list[str], moteur_id: int, modele: str | None, auto: bool = False) -> int | None:
+    """« auto » : une détection que l'app lance d'elle-même (detection.py)."""
     with en_une_fois(c):
-        a_faire = [(x, f) for f in familles for x in restantes(c, evenement_id, f)]
+        a_faire = [(x, f) for f in familles for x in restantes(c, evenement_id, f, auto)]
         if not a_faire:
             return None
-        s = sessions.ouvrir(c, "lier", moteur_id, modele, reglages=json.dumps({"evenement": evenement_id}))
+        s = sessions.ouvrir(c, "lier", moteur_id, modele, reglages=json.dumps({"evenement": evenement_id, **({"auto": True} if auto else {})}))
         c.executemany("INSERT INTO tache(session_id, extrait_id, famille_id) VALUES (?, ?, ?)", [(s, x, f) for x, f in a_faire])
     return s
 
@@ -92,6 +93,8 @@ def prendre(c: sqlite3.Connection, session_id: int, ensemble: bool) -> Lot | str
                 return ATTENDRE
             premier = c.execute(f"SELECT t.extrait_id {_EN_ATTENTE} AND {_PRETE} ORDER BY t.id LIMIT 1", (session_id,)).fetchone()
             if not premier:
+                if _sans_visages(c, session_id):
+                    return FINI
                 raise SessionRefusee("La recherche des visages n'est pas finie. Reprends-la d'abord.")
         siennes = c.execute(f"SELECT t.id, t.famille_id {_EN_ATTENTE} AND {_PRETE} AND t.extrait_id = ? ORDER BY t.id LIMIT ?",
                             (session_id, premier["extrait_id"], -1 if ensemble else 1)).fetchall()
@@ -102,6 +105,16 @@ def prendre(c: sqlite3.Connection, session_id: int, ensemble: bool) -> Lot | str
 def _visages_en_route(c: sqlite3.Connection) -> bool:
     return bool(c.execute("""SELECT 1 FROM session s JOIN tache t ON t.session_id = s.id WHERE s.etat = 'en_cours'
                              AND t.famille_id = ? AND t.etat IN ('attente', 'en_cours')""", (visages.FAMILLE,)).fetchone())
+
+
+def _sans_visages(c: sqlite3.Connection, session_id: int) -> bool:
+    """Une photo où la recherche des visages a échoué ne donnera rien de plus : on la laisse, et la session finit. Faux si cette recherche est en pause."""
+    if c.execute(
+            """SELECT 1 FROM tache t JOIN tache p ON p.extrait_id = t.extrait_id AND p.famille_id = ? JOIN session s ON s.id = p.session_id
+               WHERE t.session_id = ? AND t.etat = 'attente' AND p.etat = 'attente' AND s.etat = 'pause'""", (visages.FAMILLE, session_id)).fetchone():
+        return False
+    c.execute("UPDATE tache SET etat = 'echouee', erreur = 'Les visages n''ont pas pu être cherchés.' WHERE session_id = ? AND etat = 'attente'", (session_id,))
+    return True
 
 
 def reposer(c: sqlite3.Connection, taches: list[int], erreur: str | None = None, echec: bool = False) -> None:

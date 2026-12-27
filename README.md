@@ -6,7 +6,7 @@ On dépose des photos, des vidéos et des anecdotes. Recap relève ce qui s'y pa
 
 ## Ce que ça fait
 1. **Déposer** : photos, vidéos, documents et anecdotes d'un événement, avec les personnes présentes.
-2. **Relever** : un modèle trouve les visages, les expressions, les postures, les activités. Tu donnes les prénoms, une fois par visage, et tu relis ce qui est douteux.
+2. **Relever** : l'app trouve seule les visages, les expressions et les postures, sur ton ordinateur. Une IA de ton choix relève le reste, comme les activités. Tu donnes les prénoms, une fois par visage, et tu relis ce qui est douteux.
 3. **Raconter** : l'app compte, puis une IA écrit une histoire par personne et une pour le groupe, dans le ton choisi. Chaque phrase garde ses sources.
 4. **Mettre en images** : une page animée et une vidéo verticale, avec une identité visuelle et de la musique.
 5. **Partager** : envoyer la vidéo ou la page, ou créer un lien valable quelques jours.
@@ -38,7 +38,7 @@ Tout se règle dans **Réglages** : les visages dans **Reconnaître les visages*
 
 | Modèle | Ce qu'il fait | Ce qu'il faut |
 |---|---|---|
-| Visages, MediaPipe | visages, expressions et postures, sans rien envoyer | un clic sur **Installer** (52 Mo en tout) |
+| Visages, MediaPipe | visages, expressions et postures, sans rien envoyer | un clic sur **Télécharger**, dans un événement (52 Mo en tout). Ensuite, tout se fait seul |
 | Claude Code, Codex | tout | l'app installée et connectée à ton compte |
 | Ollama, LM Studio | selon le modèle | le logiciel ouvert sur ton ordinateur |
 | Claude, OpenAI, Mistral ou un service compatible | selon le modèle | ta clé, gardée dans le trousseau du système |

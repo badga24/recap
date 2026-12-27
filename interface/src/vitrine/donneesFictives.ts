@@ -13,7 +13,7 @@ export const MOTEURS: Moteur[] = [
 ];
 
 export const SESSION: Session = {
-  id: 12, type: "lier", etat: "en_cours", erreur: null, ecartee: false, debut: "2026-07-04T10:00:00", moteur: "MediaPipe", modele: null, genre: "local",
+  id: 12, type: "lier", etat: "en_cours", erreur: null, ecartee: false, auto: false, debut: "2026-07-04T10:00:00", moteur: "MediaPipe", modele: null, genre: "local",
   total: 120, faites: 84, echouees: 0, familles: ["expressions"], evenement_id: 1, recap_id: null,
 };
 

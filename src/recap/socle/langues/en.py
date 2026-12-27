@@ -64,6 +64,7 @@ TEXTES = {
     "Tout a déjà été analysé.": "Everything has already been analyzed.",
     "Il n'y a plus rien à confier.": "There's nothing left to hand over.",
     "Cette famille n'existe pas.": "This category doesn't exist.",
+    "Cette photo n'a pas pu être lue.": "This photo couldn't be read.",
     "La recherche des visages n'est pas finie. Reprends-la d'abord.": "The search for faces isn't finished. Resume it first.",
     "Il faut d'abord trouver les visages. Installe le modèle « Visages » dans les réglages.":
         "Faces have to be found first. Install the “Faces” model in the settings.",

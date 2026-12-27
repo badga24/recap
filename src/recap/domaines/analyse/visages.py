@@ -17,7 +17,11 @@ PEUT_ETRE = 0.28  # assez pour demander « Est-ce Karim ? »
 
 
 def chercher(c: sqlite3.Connection, donnees: Path, moteur, session_id: int, tache_id: int, extrait_id: int) -> bool:
-    trouves = moteur.chercher(images.lire(chemin_image(c, donnees, extrait_id), COTE))
+    try:
+        image = images.lire(chemin_image(c, donnees, extrait_id), COTE)
+    except (OSError, ValueError, SyntaxError) as e:  # une photo coupée en route : les autres continuent
+        raise Introuvable("Cette photo n'a pas pu être lue.") from e
+    trouves = moteur.chercher(image)
     with en_une_fois(c):
         if not c.execute("""UPDATE tache SET etat = 'terminee' WHERE id = ? AND etat = 'en_cours'
                             AND session_id IN (SELECT id FROM session WHERE etat IN ('en_cours', 'pause'))""", (tache_id,)).rowcount:

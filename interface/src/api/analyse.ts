@@ -8,6 +8,7 @@ export type Session = {
   etat: "en_cours" | "pause" | "arretee" | "terminee";
   erreur: string | null;
   ecartee: boolean;
+  auto: boolean; // lancée par l'app elle-même : la détection automatique
   debut: string;
   moteur: string;
   modele: string | null;
@@ -20,7 +21,8 @@ export type Session = {
   recap_id: number | null;
 };
 
-export type Analyse = { familles: FamilleSuivie[]; sessions: Session[]; a_relire: number; visages_sans_nom: number };
+/** « a_detecter » : la détection automatique a de quoi travailler, et ses modèles sont là. */
+export type Analyse = { familles: FamilleSuivie[]; sessions: Session[]; a_detecter: boolean };
 
 export type Moteur = {
   id: number;
@@ -79,6 +81,7 @@ export const travail = {
   analyse: (evenement: number) => appeler<Analyse>(`evenements/${evenement}/analyse`),
   lancer: (evenement: number, a: { familles: string[]; moteur_id: number; modele: string | null }) =>
     envoyer<{ sessions: number[] }>(`evenements/${evenement}/analyses`, a),
+  detecter: (evenement: number) => envoyer<{ sessions: number[] }>(`evenements/${evenement}/detection`, {}),
   apercu: (evenement: number, familles: string[]) =>
     appeler<{ extrait_id: number; demande: { extrait: { type: string } }; consignes: string }>(
       `evenements/${evenement}/apercu?${familles.map((f) => `familles=${f}`).join("&")}`),

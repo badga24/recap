@@ -107,11 +107,11 @@ def _attend_une_valeur(avant: str) -> bool:
 
 
 def _garde(js: str, ferme: dict, fin: int) -> list[tuple[int, str]]:
-    # Un retour à la ligne avant la parenthèse : la condition peut finir par un commentaire.
+    """Jamais de retour à la ligne : une erreur garde sa ligne."""
     if ferme.get("boucle") == "while":
-        return [(ferme["debut"], "__tour()&&("), (fin, "\n)")]
+        return [(ferme["debut"], "__tour()&&("), (fin, ")")]
     if ferme.get("boucle") == "for" and len(ferme["coupes"]) == 2:  # « for (x of liste) » a toujours une fin
         debut, fin = ferme["coupes"][0] + 1, ferme["coupes"][1]
         vide = not _ESPACE.sub("", js[debut:fin])
-        return [(debut, "__tour()" if vide else "__tour()&&("), *([] if vide else [(fin, "\n)")])]
+        return [(debut, "__tour()" if vide else "__tour()&&("), *([] if vide else [(fin, ")")])]
     return []

@@ -60,7 +60,7 @@ function EnTete({ recap, apres }: { recap: RecapOuvert; apres: () => Promise<voi
       <div className="mt-4 mb-6">
         <FormulaireRecap
           evenements={evenements}
-          depart={{ titre: recap.titre, evenements: recap.evenements.map((e) => e.id) }}
+          depart={{ titre: recap.titre, evenements: recap.evenements.map((e) => e.id), a_taire: recap.a_taire }}
           annuler={() => animer(() => setOuvert(false))}
           valider={async (r) => {
             await recits.modifier(recap.id, r);
@@ -77,6 +77,7 @@ function EnTete({ recap, apres }: { recap: RecapOuvert; apres: () => Promise<voi
       <div>
         <h2 data-voyage={`recaps/${recap.id}`} className="w-fit text-xl titre wrap-anywhere">{recap.titre}</h2>
         <p className="text-sm text-on-surface-variant wrap-anywhere">{recap.evenements.map((e) => e.nom).join(", ")}</p>
+        {recap.a_taire.length > 0 && <p className="text-sm text-on-surface-variant wrap-anywhere">{t("À ne pas dire : {sujets}", { sujets: recap.a_taire.join(" · ") })}</p>}
         <DepuisCeRecap nouveau={recap.nouveau} />
         {direNouveau(recap.nouveau) && <p className="text-sm text-on-surface-variant">{t("Tes histoires restent justes. Pour en tenir compte, écris une nouvelle version.")}</p>}
       </div>

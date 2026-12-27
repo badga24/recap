@@ -7,9 +7,6 @@ import { IconeCouper, IconeReglages } from "@/bibliotheque/Icones";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { animer } from "@/bibliotheque/mouvement";
 import { Accueil } from "@/ecrans/accueil/Accueil";
-import { PageAnalyse } from "@/ecrans/analyse/PageAnalyse";
-import { PageRelecture } from "@/ecrans/analyse/PageRelecture";
-import { PageVisages } from "@/ecrans/analyse/PageVisages";
 import { PageConfidentialite } from "@/ecrans/confidentialite/PageConfidentialite";
 import { PageEvenement } from "@/ecrans/evenements/PageEvenement";
 import { PagePersonne } from "@/ecrans/evenements/PagePersonne";
@@ -33,9 +30,6 @@ type Numeros = [number, number];
 const ECRANS: [RegExp, number, (n: Numeros, mot?: string) => ReactElement][] = [
   [/^evenements\/(\d+)$/, 1, ([e]) => <PageEvenement key={e} id={e} />],
   [/^evenements\/(\d+)\/liens\/(\d+)$/, 5, ([e, x]) => <PageLiens key={e} evenement={e} extrait={x} />],
-  [/^evenements\/(\d+)\/analyse$/, 2, ([e]) => <PageAnalyse key={e} id={e} />],
-  [/^evenements\/(\d+)\/visages$/, 3, ([e]) => <PageVisages key={e} id={e} />],
-  [/^evenements\/(\d+)\/relecture$/, 4, ([e]) => <PageRelecture key={e} id={e} />],
   [/^recaps\/(\d+)$/, 1, ([r]) => <PageRecap key={r} id={r} />],
   [/^recaps\/(\d+)\/visuel\/(\d+)$/, 3, ([r, p]) => <PageVisuel key={`${r}-${p}`} recap={r} personne={p || null} />],
   [/^marques\/(\d+)$/, 2, ([m]) => <PageMarque id={m} />],
@@ -56,7 +50,7 @@ const ecran = (adresse: string) => {
   return { rang: 0, ouvert: null };
 };
 
-/** Ce dont parle un écran : « evenements/3 » pour toutes ses étapes. Son titre passe de l'un à l'autre (data-voyage). */
+/** Ce dont parle un écran : « evenements/3 » pour lui et ses photos. Son titre passe de l'un à l'autre (data-voyage). */
 const sujet = (adresse: string) => adresse.split("/").slice(0, 2).join("/");
 
 /** Rend à un écran la hauteur où on l'a laissé. S'il est encore trop court, ce qu'il lit est en route : on réessaie un peu. */

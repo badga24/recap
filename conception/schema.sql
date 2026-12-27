@@ -18,6 +18,7 @@
 --
 -- À chaque connexion : PRAGMA foreign_keys = ON;
 -- Dates en texte ISO 8601, UTC. Réglages et contenus structurés en JSON.
+-- CREATE TABLE IF NOT EXISTS : une table arrivée après coup. L'app l'ajoute aux bases déjà créées.
 
 -- ============ 1. Événements et personnes ============
 
@@ -48,15 +49,6 @@ CREATE TABLE participation (
   evenement_id INTEGER NOT NULL REFERENCES evenement(id) ON DELETE CASCADE,
   personne_id  INTEGER NOT NULL REFERENCES personne(id) ON DELETE CASCADE,
   PRIMARY KEY (evenement_id, personne_id)
-);
-
--- Habitudes du groupe, sujets à éviter. Passe avant le guide.
-CREATE TABLE consigne (
-  id           INTEGER PRIMARY KEY,
-  evenement_id INTEGER REFERENCES evenement(id) ON DELETE CASCADE, -- vide = toujours valable
-  personne_id  INTEGER REFERENCES personne(id) ON DELETE CASCADE,  -- vide = tout le monde
-  type         TEXT NOT NULL,     -- [code] 'eviter', 'habitude', 'info'
-  texte        TEXT NOT NULL
 );
 
 -- ============ 2. Fichiers, anecdotes et extraits ============
@@ -91,6 +83,13 @@ CREATE TABLE anecdote_personne (
   anecdote_id INTEGER NOT NULL REFERENCES anecdote(id) ON DELETE CASCADE,
   personne_id INTEGER NOT NULL REFERENCES personne(id) ON DELETE CASCADE,
   PRIMARY KEY (anecdote_id, personne_id)
+);
+
+-- Les photos, vidéos ou documents qu'elle raconte.
+CREATE TABLE IF NOT EXISTS anecdote_fichier (
+  anecdote_id INTEGER NOT NULL REFERENCES anecdote(id) ON DELETE CASCADE,
+  fichier_id  INTEGER NOT NULL REFERENCES fichier(id) ON DELETE CASCADE,
+  PRIMARY KEY (anecdote_id, fichier_id)
 );
 
 -- Événement supprimé : l'anecdote reste si elle concerne quelqu'un, sinon elle part avec.
@@ -376,6 +375,13 @@ CREATE TABLE recap_evenement (
   recap_id     INTEGER NOT NULL REFERENCES recap(id) ON DELETE CASCADE,
   evenement_id INTEGER NOT NULL REFERENCES evenement(id) ON DELETE CASCADE,
   PRIMARY KEY (recap_id, evenement_id)
+);
+
+-- Ce qu'un récap ne doit pas dire. Passe avant le guide.
+CREATE TABLE IF NOT EXISTS a_taire (
+  id       INTEGER PRIMARY KEY,
+  recap_id INTEGER NOT NULL REFERENCES recap(id) ON DELETE CASCADE,
+  texte    TEXT NOT NULL
 );
 
 -- La matière d'un récap : les extraits de ses événements, plus les anecdotes sans

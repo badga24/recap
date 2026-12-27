@@ -5,9 +5,10 @@ Une seule personne utilise l'app : le créateur, sur son ordinateur ou sur un au
 Tous les écrans ont la même largeur, celle de l'accueil. Elle se règle à un seul endroit : `interface/src/app/App.tsx`.
 
 ```
-Accueil ─► Événement ─► Analyse ─► Personnes ─► Relecture ─► Récap ─► Partage
-   │           │                                               │
-   │           └── fichiers, anecdotes                         └── histoire, visuel
+Accueil ─► Événement ─► Récap ─► Partage
+   │           │           │
+   │           │           └── histoire, visuel
+   │           └── fichiers, étapes à faire, personnes, relecture, anecdotes
    └── Signature
 Réglages : IA reliées, signature, tons, repérer autre chose, reconnaissance des visages, sur un autre appareil, apparence, langue ─► Tes données et les IA
 ```
@@ -25,45 +26,55 @@ Au premier lancement, l'app teste l'appareil (écran 9), puis propose de créer 
 **Un événement est la matière, un récap est un résultat.** Un événement vit : on y ajoute des fichiers et des anecdotes quand on veut. Un récap se fait à partir d'un ou plusieurs événements, et un événement peut servir à plusieurs récaps.
 
 ## 2. Événement
-D'abord ce qu'on veut savoir de lui, puis sa matière :
+Tout tient sur **un seul écran**, sans onglets, dans l'ordre où on s'en sert.
 
-- Nom, dates
-- **Qui était là** : une seule liste, avec le visage de chacun et son nombre d'images ici. Les personnes reconnues sur les photos et celles ajoutées à la main y sont ensemble. S'il reste des visages sans nom, un lien y mène
-- **Dans ces récaps** : ceux qui racontent cet événement, et **Faire un récap**, où il est déjà coché
-- Zone de dépôt : photos, vidéos, documents. Les doublons sont signalés
-- Anecdotes : un texte, les personnes concernées, qui la raconte
-- Sujets à éviter, habitudes et choses à savoir : ils passent avant le ton
-- Une vidéo donne des images, un document des passages : on les relève comme une photo ou une anecdote
+- **En haut** : son nom, ses dates, un crayon pour les corriger. Au même niveau, le bouton principal de l'écran : **Faire un récap**. L'événement y est déjà coché, et son nom proposé comme titre
+- **Les photos, vidéos et documents** : deux lignes qui défilent de gauche à droite, dans l'ordre du temps. Toutes les cartes ont la même hauteur, et chacune la largeur de sa photo : rien n'est coupé. On en dépose n'importe où dans la section, les doublons sont signalés. Toucher une carte ouvre la photo en grand, avec tous ses liens (écran 5)
+- **Préparer le récap**, juste dessous : ce qui reste à faire, en boîtes sur une ligne (écran 3)
+- **Qui était là** : une ligne qui défile (écran 4). Absente tant que personne n'a été trouvé
+- **À confirmer** : ce dont les modèles ne sont pas sûrs (écran 5). La section disparaît quand il n'y a plus de question
+- **Dans ces récaps** : ceux qui racontent cet événement
 
-Une anecdote sans événement s'ajoute depuis la fiche d'une personne.
+**Les anecdotes n'ont pas de section** : chacune reste attachée à ce qu'elle raconte. Un **« + »** sur chaque photo, document et personne sert à en écrire une. Dès qu'il y en a, leur nombre est juste sous le « + ». Au survol, les deux boutons se rangent côte à côte, et le nombre ouvre les anecdotes. On peut ajouter d'autres personnes concernées, et dire qui la raconte. Une anecdote qui a perdu sa photo et ses personnes reste accessible sous le titre.
 
-## 3. Analyse
-Le tableau de bord du travail. Une ligne par famille de liens :
+Une vidéo donne des images, un document des passages : on les relève comme une photo ou une anecdote. Une anecdote sans événement s'ajoute depuis la fiche d'une personne.
 
-| Famille | Avancement | Modèle | |
-|---|---|---|---|
-| Expressions | 84 sur 120 | MediaPipe, environ 1 min | Pause |
-| Activités | 0 sur 120 | à choisir | Lancer |
+## 3. Préparer le récap
+Une ligne de boîtes sur l'écran de l'événement, sans fenêtre. Chacune dit à quoi elle sert, où elle en est, et porte son bouton. Toutes sont conseillées : elles donnent de quoi raconter.
 
-- Choisir le modèle par famille, et par type de matière : photos, vidéos, textes
-- Les liens ajoutés par le créateur viennent en dernier, marqués « sur mesure »
-- Mettre en pause, arrêter, **confier le reste à un autre modèle**
-- Écarter une session dont les résultats sont mauvais
-- Avant tout envoi en ligne : ce qui part, vers qui, et un aperçu masqué
+**Détection automatique**, la première. Elle trouve les personnes, leurs positions, leurs expressions, leurs postures et leurs gestes, avec les petits modèles de l'app. Rien ne quitte l'ordinateur.
+- Elle se lance **toute seule** dès qu'il y a des photos, et pour celles qu'on ajoute ensuite. Coupée avec l'app, elle reprend seule
+- S'il manque un modèle, la boîte le dit et propose de le **télécharger** sur place, avec sa taille
+- On peut la mettre en pause. Une photo illisible est laissée de côté
+
+**Les autres étapes** demandent une IA : activités, relations, scène, textes, puis ce que le créateur a demandé de repérer.
+- **Une seule IA à choisir** pour toutes, au-dessus des boîtes
+- Lancer une étape, ou **toutes à la fois** : chaque photo n'est alors envoyée qu'une fois
+- Avant tout envoi en ligne : ce qui part, vers qui, et un exemple exact
+- Le travail lancé se suit sous les boîtes : mettre en pause, arrêter, **confier le reste à un autre modèle**
+- Écarter une session dont les résultats sont mauvais, dans « Déjà fait »
 
 ## 4. Personnes
-- Les visages regroupés : nommer, fusionner deux groupes, en séparer un, ignorer un inconnu
-- **Tout le monde**, depuis l'accueil : visage, nom, nombre d'événements et d'images
-- La fiche d'une personne : ses événements, ses récaps, son **album** et ses anecdotes. Prénom, surnoms et accord se modifient sur place, sans passer par un événement
-- Ajouter quelqu'un à la main sur une photo
+**Dans un événement**, une seule ligne, **ceux qui n'ont pas de nom en premier**. Le nom s'écrit directement sous le visage, et « Entrée » passe au suivant.
+
+- **Personne n'est ajouté sans photo.** Quelqu'un que l'app n'a pas vu s'ajoute en ouvrant une photo où on le voit
+- La photo montrée vient toujours de cet événement, même si la personne est aussi dans d'autres
+- Un nom déjà dans Recap est cette personne-là : on ne crée pas de double. L'app propose aussi « C'est Karim » quand un visage lui ressemble
+- Écrire le même nom sous deux visages les réunit. Toucher un visage montre tous les siens : on en sépare ceux qui sont à quelqu'un d'autre
+- Corriger le nom de quelqu'un qu'on voit aussi ailleurs : l'app demande s'il faut le corriger partout, ou si c'est quelqu'un d'autre
+- Celui qu'on ne voit plus sur aucune photo après une correction quitte l'événement
+- Ignorer un inconnu, et revenir dessus
+
+**Tout le monde**, depuis l'accueil : visage, nom, nombre d'événements et d'images. La fiche d'une personne : ses événements, ses récaps, son **album** et ses anecdotes. Prénom, surnoms et accord se modifient sur place, sans passer par un événement.
 
 ## 5. Relecture
-Une question à la fois, au clavier ou au doigt : « Karim danse ? » **Oui, non, corriger, passer.** Les liens trouvés par plusieurs modèles d'abord. On peut s'arrêter quand on veut.
+Une rangée de l'écran de l'événement, une question par carte : « Karim danse ? » **Oui, non, corriger.** La photo est là, avec un cadre sur la personne. Les liens trouvés par plusieurs modèles d'abord. On peut s'arrêter quand on veut : ce qui n'est pas confirmé n'est pas utilisé.
 
-Sur chaque photo, on peut aussi voir et corriger tous les liens.
+Sur chaque photo, on peut aussi voir et corriger tous les liens, et dire qui y est.
 
 ## 6. Récap : l'histoire
 - Titre, événements couverts, ton, modèle
+- **Ce qu'il ne faut pas dire** : demandé en créant le récap, un sujet par ligne. Seulement ce qu'on veut taire ; ce qu'on veut voir raconté est une anecdote. Il passe avant le ton, et une histoire qui en parle quand même est signalée
 - Une colonne par histoire : le groupe et chaque personne. Celles qui manquent de matière demandent une anecdote
 - Pour chaque scène : le texte, ses sources, ses photos, les signalements
 - Garder, modifier, refaire une scène ou tout, comparer deux versions

@@ -77,8 +77,7 @@ def recap(client, conteur):
             lien(type="est_a_cote_de", personne=KARIM, autre=ANNA)
         lien(type="sourit" if n < 6 else "a_le_visage_neutre", personne=KARIM)
     client.post("/api/evenements/1/anecdotes", json={"texte": "Karim devait garder les clés. Anna les a retrouvées dans le frigo.", "personnes": []})
-    client.post("/api/evenements/1/consignes", json={"type": "eviter", "texte": "Le retard d'Anna", "personne_id": ANNA})
-    return client.post("/api/recaps", json={"titre": "2026", "evenements": [1]}).json()["id"]
+    return client.post("/api/recaps", json={"titre": "2026", "evenements": [1], "a_taire": ["Le retard d'Anna"]}).json()["id"]
 
 
 def raconter(client, recap, cibles=(KARIM,), **reste):

@@ -8,6 +8,7 @@ import tempfile
 from collections.abc import AsyncIterator, Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from functools import lru_cache
 from pathlib import Path
 from typing import BinaryIO
 
@@ -225,6 +226,20 @@ def supprimer_evenement(c: sqlite3.Connection, donnees: Path, evenement_id: int)
     for f in fichiers:
         shutil.rmtree(donnees / "extraits" / str(f), ignore_errors=True)
     return True
+
+
+def forme(chemin: Path, empreinte: str) -> float | None:
+    """Largeur sur hauteur, pour montrer l'image en entier sans attendre qu'elle soit lue."""
+    try:
+        return _forme(chemin, empreinte)
+    except (OSError, ValueError, SyntaxError):  # disparue ou abîmée : elle garde une forme par défaut
+        return None
+
+
+@lru_cache(maxsize=20_000)
+def _forme(chemin: Path, empreinte: str) -> float:  # l'empreinte : un numéro, donc un chemin, peut resservir
+    largeur, hauteur = images.dimensions(chemin)
+    return round(largeur / hauteur, 4)
 
 
 def vignette(chemin: Path) -> bytes:

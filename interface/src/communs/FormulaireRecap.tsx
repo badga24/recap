@@ -1,22 +1,25 @@
 import { useState, type FormEvent } from "react";
 import { adresseVignette, type Evenement } from "@/api/evenements";
+import type { FicheRecap } from "@/api/recaps";
 import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { CartePhoto } from "@/bibliotheque/CartePhoto";
-import { Etiquette, Saisie } from "@/bibliotheque/Champs";
+import { Etiquette, Saisie, Zone } from "@/bibliotheque/Champs";
 import { Coche } from "@/bibliotheque/Coche";
 import { t } from "@/langues";
 import { dateCourte, periode } from "./textes";
 
 type Props = {
   evenements: Evenement[];
-  depart?: { titre: string; evenements: number[] };
-  valider: (r: { titre: string; evenements: number[] }) => Promise<unknown>;
+  depart?: FicheRecap;
+  valider: (r: FicheRecap) => Promise<unknown>;
   annuler: () => void;
 };
 
-/** Un titre et les événements couverts : une seule soirée, ou toute l'année. */
+const SUJETS_MAX = 30;
+
+/** Un titre, les événements couverts (une seule soirée, ou toute l'année), et ce que les histoires doivent taire. */
 export function FormulaireRecap({ evenements, depart, valider, annuler }: Props) {
   const [choisis, setChoisis] = useState(depart?.evenements ?? (evenements.length === 1 ? [evenements[0]!.id] : []));
   const [titre, setTitre] = useState(depart?.titre ?? "");
@@ -29,7 +32,9 @@ export function FormulaireRecap({ evenements, depart, valider, annuler }: Props)
     evt.preventDefault();
     if (!titre.trim()) return setMessage(t("Donne un titre au récap."));
     if (choisis.length === 0) return setMessage(t("Choisis au moins un événement."));
-    void agir(() => valider({ titre: titre.trim(), evenements: choisis }));
+    const a_taire = String(new FormData(evt.currentTarget).get("a_taire") ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
+    if (a_taire.length > SUJETS_MAX) return setMessage(t("{n} sujets à taire au plus.", { n: SUJETS_MAX }));
+    void agir(() => valider({ titre: titre.trim(), evenements: choisis, a_taire }));
   };
 
   return (
@@ -58,6 +63,11 @@ export function FormulaireRecap({ evenements, depart, valider, annuler }: Props)
           <p role="status" className="mt-2 text-sm text-warning">{t("Un événement pas encore analysé donne peu de choses à raconter. Tu peux créer le récap maintenant et l'analyser ensuite.")}</p>
         )}
       </fieldset>
+      <Etiquette className="mt-3">
+        {t("Ce qu'il ne faut pas dire (facultatif)")}
+        <Zone name="a_taire" rows={2} maxLength={500} defaultValue={depart?.a_taire.join("\n")} placeholder={t("Le retard de Karim")} aria-describedby="a-taire" />
+      </Etiquette>
+      <p id="a-taire" className="mt-1 text-xs text-on-surface-variant">{t("Un sujet par ligne. Les histoires de ce récap l'éviteront, quel que soit le ton choisi.")}</p>
       <div className="mt-3 flex items-center gap-2">
         <Bouton disabled={enCours}>{t("Enregistrer")}</Bouton>
         <Bouton type="button" onClick={annuler} genre="discret">{t("Annuler")}</Bouton>

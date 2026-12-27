@@ -18,6 +18,7 @@ export type Fichier = {
   pris_le: string | null;
   duree_ms: number | null;
   marque: string;
+  forme: number | null; // largeur sur hauteur ; vide pour un document
   extraits: number[]; // ce qu'on peut relever dessus : une photo, des images de vidéo, des passages de texte
   nb_liens: number;
 };
@@ -33,23 +34,24 @@ export type FichePersonne = {
 
 export type Personne = FichePersonne & { id: number };
 
-/** Quelqu'un qui était là. « nb_images » : 0 s'il n'est reconnu sur aucune photo de l'événement. « visage » : une apparition à montrer. */
-export type Participant = Personne & { nb_images: number; visage: number | null };
+/** « visage » : une apparition à montrer. */
+type Vue = Personne & { nb_images: number; visage: number | null };
+
+/** Quelqu'un qui était là, tel qu'on le voit dans cet événement. « photo » : une de ses photos, si aucun visage n'y est repéré. */
+export type Participant = Vue & { photo: Evenement["couverture"] };
 
 /** Quelqu'un, tous événements confondus. */
-export type PersonneConnue = Participant & { nb_evenements: number };
+export type PersonneConnue = Vue & { nb_evenements: number };
 
-export type FicheAnecdote = { texte: string; auteur_id: number | null; personnes: number[] };
+/** « fichiers » : la photo, la vidéo ou le document qu'elle raconte. */
+export type FicheAnecdote = { texte: string; auteur_id: number | null; personnes: number[]; fichiers: number[] };
 
-export type Anecdote = { id: number; texte: string; auteur: Nomme | null; personnes: Nomme[]; extrait_id: number; nb_liens: number };
-
-export type Consigne = { id: number; type: "eviter" | "habitude" | "info"; texte: string; personne_id: number | null };
+export type Anecdote = { id: number; texte: string; auteur: Nomme | null; personnes: Nomme[]; fichiers: number[]; extrait_id: number; nb_liens: number };
 
 export type EvenementOuvert = Omit<Evenement, "nb_fichiers" | "couverture" | "analyse"> & {
   fichiers: Fichier[];
   participants: Participant[];
   anecdotes: Anecdote[];
-  consignes: Consigne[];
 };
 
 export type PersonneOuverte = PersonneConnue & {
@@ -111,8 +113,6 @@ export const api = {
     envoyer<void>(`evenements/${id}`, e, "PUT"),
   perteEvenement: (id: number) => appeler<{ fichiers: number; liens: number; histoires: number }>(`evenements/${id}/perte`),
   supprimerEvenement: (id: number) => appeler<void>(`evenements/${id}`, { method: "DELETE" }),
-  creerConsigne: (evenement: number, c: Omit<Consigne, "id">) => envoyer<{ id: number }>(`evenements/${evenement}/consignes`, c),
-  supprimerConsigne: (id: number) => appeler<void>(`consignes/${id}`, { method: "DELETE" }),
   personne: (id: number) => appeler<PersonneOuverte>(`personnes/${id}`),
   creerAnecdoteSur: (personne: number, a: FicheAnecdote) => envoyer<{ id: number }>(`personnes/${personne}/anecdotes`, a),
   sources: (evenement: number) => appeler<Source[]>(`evenements/${evenement}/extraits`),

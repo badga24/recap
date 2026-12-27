@@ -29,6 +29,16 @@ export const duree = (ms: number) => {
 
 export const nomComplet = ({ prenom, nom }: { prenom: string; nom: string | null }) => (nom ? `${prenom} ${nom}` : prenom);
 
+/** « Karim Benali » : le premier mot est le prénom. Ça se corrige sur la fiche de la personne. */
+export const lireNom = (saisi: string) => {
+  const [prenom = "", ...nom] = saisi.trim().split(/\s+/);
+  return { prenom, nom: nom.join(" ") || null };
+};
+
+/** Quelqu'un qui porte déjà ce nom, sans regarder les accents ni les majuscules. */
+export const dejaConnue = <P extends { prenom: string; nom: string | null }>(saisi: string, personnes: P[]) =>
+  personnes.find((p) => nomComplet(p).localeCompare(saisi.trim().replace(/\s+/g, " "), locale(), { sensitivity: "base" }) === 0);
+
 /** Une IA dans une liste de choix. Claude Code ou Codex sont installés ici : « en ligne » ferait croire le contraire. Ce qu'ils reçoivent est écrit dans « Tes données ». */
 export const nomDuMoteur = (m: Moteur) => {
   const nom = m.en_ligne && m.genre !== "commande" ? t("{nom} (en ligne)", { nom: m.nom }) : m.nom;
@@ -41,6 +51,9 @@ export const enListe = (mots: string[]) => new Intl.ListFormat(locale()).format(
 export const direNouveau = (n: Nouveau) =>
   enListe(([["photo", n.photo], ["vidéo", n.video], ["document", n.document], ["anecdote", n.anecdote]] as const)
     .flatMap(([mot, combien]) => (combien ? [compter(combien, mot)] : [])));
+
+/** La taille d'un téléchargement. */
+export const mo = (octets: number) => t("{n} Mo", { n: Math.max(1, Math.round(octets / 1e6)) });
 
 /** Un temps d'attente, arrondi : une estimation à la seconde serait trompeuse. */
 export const environ = (ms: number) => {

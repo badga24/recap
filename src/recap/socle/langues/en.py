@@ -9,7 +9,7 @@ TEXTES = {
     "Cette personne n'existe pas.": "This person doesn't exist.",
     "Cette personne n'est pas ici.": "This person isn't here.",
     "Cette anecdote n'existe pas.": "This anecdote doesn't exist.",
-    "Cette consigne n'existe plus.": "This instruction no longer exists.",
+    "Un de ces fichiers n'existe plus. Recharge la page.": "One of these files no longer exists. Reload the page.",
     "Cette photo ou cette anecdote n'existe plus.": "This photo or anecdote no longer exists.",
     "Cet événement n'existe pas.": "This event doesn't exist.",
     "Un de ces événements n'existe plus.": "One of these events no longer exists.",
@@ -64,6 +64,7 @@ TEXTES = {
     "Tout a déjà été analysé.": "Everything has already been analyzed.",
     "Il n'y a plus rien à confier.": "There's nothing left to hand over.",
     "Cette famille n'existe pas.": "This category doesn't exist.",
+    "Cette photo n'a pas pu être lue.": "This photo couldn't be read.",
     "La recherche des visages n'est pas finie. Reprends-la d'abord.": "The search for faces isn't finished. Resume it first.",
     "Il faut d'abord trouver les visages. Installe le modèle « Visages » dans les réglages.":
         "Faces have to be found first. Install the “Faces” model in the settings.",

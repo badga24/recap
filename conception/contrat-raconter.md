@@ -40,15 +40,15 @@ Ce que l'app envoie à un modèle pour écrire l'histoire d'une personne ou du g
   "images": [
     {"id": "e12", "constats": ["c1"], "liens": ["{p1} sourit", "{p1} est à côté de {p4}"]}
   ],
-  "a_respecter": ["Ne pas parler du retard de {p4}."],
+  "a_respecter": ["À éviter : Le retard de {p4}"],
   "guide": "<contenu du guide de ton>",
   "indications": "plus court que la dernière fois"
 }
 ```
 
-- **Aucun prénom et aucune image** ne partent : des variables, et une description par les liens. Les noms d'événements et les consignes sont masqués de la même façon.
+- **Aucun prénom et aucune image** ne partent : des variables, et une description par les liens. Les noms d'événements et ce qu'il ne faut pas dire sont masqués de la même façon.
 - `accord` vide : écrire avec des tournures neutres.
-- `a_respecter` : la fiche du groupe. Elle passe avant le guide.
+- `a_respecter` : ce que le créateur ne veut pas voir raconté dans ce récap. Il passe avant le guide.
 
 **Si des liens ajoutés par le créateur sont cités**, l'app ajoute `liens_sur_mesure` : `[{"id": "perso_1", "sens": "porte un déguisement", "regle": "..."}]`.
 

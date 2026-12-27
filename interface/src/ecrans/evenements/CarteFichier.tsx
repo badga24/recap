@@ -1,42 +1,39 @@
-import { adresseFichier, adresseImage, adresseVignette, type Fichier } from "@/api/evenements";
-import { classes } from "@/bibliotheque/en";
-import type { useNaissances } from "@/bibliotheque/mouvement";
-import { duree, moment, relever } from "@/communs/textes";
+import { adresseFichier, adresseVignette, type Fichier } from "@/api/evenements";
+import { Bouton } from "@/bibliotheque/Bouton";
+import { IconeDocument, IconeFermer } from "@/bibliotheque/Icones";
+import { duree, moment } from "@/communs/textes";
 import { t } from "@/langues";
+import { BoutonsAnecdote, type AvecAnecdotes } from "./BoutonsAnecdote";
 
-const genre = (mime: string) => (mime.startsWith("video/") ? t("Vidéo") : mime === "application/pdf" ? "PDF" : t("Texte"));
+type Props = { evenement: number; fichier: Fichier; anecdotes: AvecAnecdotes; supprimer: () => void };
 
-type Props = { evenement: number; fichier: Fichier; supprimer: () => void; naissance: ReturnType<ReturnType<typeof useNaissances>> };
-
-export function CarteFichier({ evenement, fichier: f, supprimer, naissance }: Props) {
+/** Une photo, une vidéo ou un document, à la taille que la galerie lui donne. L'ouvrir : le voir en grand, et dire qui y est. */
+export function CarteFichier({ evenement, fichier: f, anecdotes, supprimer }: Props) {
+  const image = f.forme !== null;
+  // Un document sans texte lisible n'a rien à relever : on ouvre le fichier lui-même.
+  const lien = f.extraits[0] !== undefined ? { href: `#/evenements/${evenement}/liens/${f.extraits[0]}` } : { href: adresseFichier(f), target: "_blank", rel: "noreferrer" };
+  const detail = `${f.nom} · ${f.pris_le ? moment(f.pris_le) : t("Sans date")}`;
   return (
-    <li style={naissance.style} className={classes("overflow-hidden rounded-lg border border-outline-variant bg-surface", naissance.className)}>
-      <a href={f.mime_type === "image/heic" ? adresseImage(f.extraits[0]!, 2400, f.marque) : adresseFichier(f)} target="_blank" rel="noreferrer" aria-label={t("Ouvrir {nom}", { nom: f.nom })} className="block aspect-square bg-surface-container">
-        {f.mime_type.startsWith("image/") || (f.mime_type.startsWith("video/") && f.extraits.length > 0) ? (
-          <span className="relative block size-full">
-            <img src={adresseVignette(f)} alt="" loading="lazy" className="size-full object-cover" />
-            {f.duree_ms !== null && <span className="absolute right-2 bottom-2 rounded-full bg-inverse-surface/80 px-2 text-xs text-inverse-on-surface">▶ {duree(f.duree_ms)}</span>}
-          </span>
-        ) : (
-          <span className="flex size-full items-center justify-center text-on-surface-variant">
-            {genre(f.mime_type)}{f.duree_ms !== null && ` · ${duree(f.duree_ms)}`}
-          </span>
-        )}
-      </a>
-      <div className="p-2 text-xs">
-        <p className="truncate" title={f.nom}>{f.nom}</p>
-        <p className="text-on-surface-variant">{f.pris_le ? moment(f.pris_le) : t("Sans date")}</p>
-        <div className="flex items-center justify-between gap-2 text-on-surface-variant">
-          {f.extraits[0] !== undefined && (
-            <a href={`#/evenements/${evenement}/liens/${f.extraits[0]}`} aria-label={t("{nom} : {etat}", { nom: relever(f.nb_liens), etat: f.nom })} className="py-1 font-medium text-tertiary hover:underline">
-              {relever(f.nb_liens)}
-            </a>
+    <div className="group relative size-full overflow-hidden rounded-lg bg-surface-container">
+      <a {...lien} title={detail} aria-label={t("Ouvrir {nom}", { nom: f.nom })} className="block size-full -outline-offset-4">
+        {image
+          ? <img src={adresseVignette(f)} alt="" loading="lazy" className="size-full object-cover" />
+          : (
+            <span className="flex size-full flex-col items-center justify-center gap-2 p-3 pb-10 text-center text-xs">
+              <IconeDocument className="size-8 shrink-0 text-on-surface-variant" />
+              <span className="line-clamp-3 wrap-anywhere">{f.nom}</span>
+            </span>
           )}
-          <button onClick={supprimer} aria-label={t("Supprimer {nom}", { nom: f.nom })} className="ml-auto rounded px-1 py-1 hover:text-on-surface hover:underline">
-            {t("Supprimer")}
-          </button>
-        </div>
-      </div>
-    </li>
+      </a>
+      {f.duree_ms !== null && <span className="pointer-events-none absolute bottom-2 left-2 rounded-full bg-inverse-surface/80 px-2 py-0.5 text-xs text-inverse-on-surface">▶ {duree(f.duree_ms)}</span>}
+      <BoutonsAnecdote nom={f.nom} {...anecdotes} />
+      {/* À la souris, elle attend le survol : une croix sur chaque photo gênerait la lecture. Au doigt, il n'y a pas de survol. */}
+      <Bouton
+        genre="pose" onClick={supprimer} aria-label={t("Supprimer {nom}", { nom: f.nom })} title={t("Supprimer")}
+        className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+      >
+        <IconeFermer className="size-4" />
+      </Bouton>
+    </div>
   );
 }

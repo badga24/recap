@@ -6,8 +6,16 @@ const CHAMP = "mt-1 w-full rounded-lg border border-outline bg-surface px-4 py-2
 /** Le nom d'un champ, avec le champ dedans : cliquer sur le nom y amène. Sans elle, donner un aria-label au champ. */
 export const Etiquette = ({ className, ...reste }: ComponentPropsWithRef<"label">) => <label {...reste} className={classes("block text-sm", className)} />;
 
-/** Une ligne de texte, une date, un nombre. */
-export const Saisie = ({ className, ...reste }: ComponentPropsWithRef<"input">) => <input {...reste} className={classes(CHAMP, className)} />;
+const SAISIES = {
+  champ: CHAMP,
+  petite: "w-full rounded-lg border border-outline bg-surface px-3 py-1.5 text-sm",
+  discrete: "w-full rounded-lg border border-transparent bg-transparent px-3 py-1.5 text-sm font-medium hover:border-outline focus:border-outline",
+};
+
+/** Une ligne de texte, une date, un nombre. petite : sous une photo, dans une rangée. discrete : un texte déjà écrit, qu'on corrige sur place. */
+export const Saisie = ({ genre = "champ", className, ...reste }: ComponentPropsWithRef<"input"> & { genre?: keyof typeof SAISIES }) => (
+  <input {...reste} className={classes(SAISIES[genre], className)} />
+);
 
 /** Un texte de plusieurs lignes. */
 export const Zone = ({ className, ...reste }: ComponentPropsWithRef<"textarea">) => <textarea {...reste} className={classes(CHAMP, className)} />;

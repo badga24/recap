@@ -65,6 +65,18 @@ def test_relancer_ne_perd_rien(tmp_path):
     c.close()
 
 
+def test_une_base_plus_ancienne_recoit_les_tables_ajoutees(tmp_path):
+    chemin = tmp_path / "recap.db"
+    base.preparer(chemin)
+    c = base.connecter(chemin)
+    lire = lambda: {n: sql for n, sql in c.execute("SELECT name, sql FROM sqlite_master WHERE type = 'table'")}
+    neuve = lire()
+    c.executescript("DROP TABLE a_taire; DROP TABLE anecdote_fichier;")
+    base.preparer(chemin)
+    assert lire() == neuve
+    c.close()
+
+
 def test_base_trop_recente_refusee(tmp_path):
     chemin = tmp_path / "recap.db"
     c = base.connecter(chemin)

@@ -9,8 +9,8 @@ type Options = {
   titres?: string[];
 };
 
-/** Ces éléments gardent leur nom d'un écran à l'autre : data-voyage="etapes". */
-const FIXES = ["entete", "etapes", "etape-ici", "formulaire"];
+/** Ces éléments gardent leur nom d'un écran à l'autre : data-voyage="formulaire". */
+const FIXES = ["entete", "formulaire"];
 
 let enCours: ViewTransition | undefined;
 let nommes: HTMLElement[] = [];

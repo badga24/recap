@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { raison } from "@/api/client";
-import { adresseFichier, adresseImage, api, type EvenementOuvert, type Famille, type Source } from "@/api/evenements";
+import { adresseFichier, adresseImage, api, type EvenementOuvert, type Famille, type PersonneConnue, type Source } from "@/api/evenements";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { LienTexte } from "@/bibliotheque/LienTexte";
@@ -15,23 +15,30 @@ export function PageLiens({ evenement: id, extrait }: Props) {
   const [evenement, setEvenement] = useState<EvenementOuvert>();
   const [sources, setSources] = useState<Source[]>([]);
   const [familles, setFamilles] = useState<Famille[]>([]);
+  const [connues, setConnues] = useState<PersonneConnue[]>([]);
   const [erreur, setErreur] = useState("");
 
+  /** Dire qui est sur une photo change aussi qui était à l'événement. */
+  const relirePersonnes = useCallback(async () => {
+    const [e, p] = await Promise.all([api.evenement(id), api.personnes()]);
+    setEvenement(e);
+    setConnues(p);
+  }, [id]);
   useEffect(() => {
-    Promise.all([api.evenement(id), api.familles(), api.sources(id)]).then(
-      ([e, f, s]) => {
-        setEvenement(e);
+    Promise.all([api.familles(), api.sources(id), relirePersonnes()]).then(
+      ([f, s]) => {
         setSources(s);
         setFamilles(f);
       },
       (e) => setErreur(raison(e)),
     );
-  }, [id]);
+  }, [id, relirePersonnes]);
 
   const rang = sources.findIndex((s) => s.id === extrait);
   const avant = rang > 0 ? sources[rang - 1]?.id : undefined;
   const apres = rang >= 0 ? sources[rang + 1]?.id : undefined;
   const source = sources[rang];
+  const video = evenement?.fichiers.find((f) => f.id === source?.fichier_id && f.duree_ms !== null);
   const adresse = (e: number) => `#/evenements/${id}/liens/${e}`;
 
   useEffect(() => {
@@ -49,7 +56,7 @@ export function PageLiens({ evenement: id, extrait }: Props) {
     <main className="mt-6">
       <LienTexte href={`#/evenements/${id}`} genre="retour">← {evenement?.nom ?? t("L'événement")}</LienTexte>
       {erreur && <Alerte>{erreur}</Alerte>}
-      {evenement && rang < 0 && (
+      {evenement && sources.length > 0 && rang < 0 && (
         <Alerte>{t("Cette source n'existe plus.")}</Alerte>
       )}
       {evenement && rang >= 0 && (
@@ -69,7 +76,8 @@ export function PageLiens({ evenement: id, extrait }: Props) {
               <img src={adresseImage(source.id, 1600, source.marque!)} alt={source.nom ?? ""} className="mt-3 max-h-[60vh] w-full rounded-xl bg-surface-container object-contain" />
             </a>
           )}
-          <Releve key={extrait} id={extrait} participants={evenement.participants} familles={familles} />
+          {video && <p className="mt-2 text-center"><LienTexte href={adresseFichier(video)} target="_blank" rel="noreferrer">{t("Voir la vidéo")}</LienTexte></p>}
+          <Releve key={extrait} id={extrait} evenement={id} participants={evenement.participants} connues={connues} familles={familles} apres={relirePersonnes} />
         </>
       )}
     </main>

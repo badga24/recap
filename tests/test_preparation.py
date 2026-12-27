@@ -37,6 +37,7 @@ def test_une_video_donne_des_images(client, bdd, tmp_path, video):
     id_ = deposer(client, "a.mp4", video)
     extraits = client.get("/api/evenements/1/extraits").json()
     assert [e["debut_ms"] for e in extraits] == [0, 2000, 4000]
+    assert client.get("/api/evenements/1").json()["fichiers"][0]["forme"] == 1.7778
     couleurs = []
     for e in extraits:
         with Image.open(io.BytesIO(client.get(f"/api/extraits/{e['id']}/image").content)) as im:
@@ -58,13 +59,13 @@ def test_un_texte_donne_des_passages(client):
 def test_un_pdf_illisible_reste_sans_extrait(client):
     deposer(client, "a.pdf", b"%PDF-1.7 abime")
     [f] = client.get("/api/evenements/1").json()["fichiers"]
-    assert f["extraits"] == [] and client.get("/api/evenements/1/extraits").json() == []
+    assert f["extraits"] == [] and f["forme"] is None and client.get("/api/evenements/1/extraits").json() == []
 
 
 def test_heic(client):
     id_ = deposer(client, "a.heic", base64.b64decode(ROUGE_HEIC))
     [f] = client.get("/api/evenements/1").json()["fichiers"]
-    assert f["mime_type"] == "image/heic"
+    assert f["mime_type"] == "image/heic" and f["forme"] == 1.3333
     with Image.open(io.BytesIO(client.get(f"/api/fichiers/{id_}/vignette").content)) as im:
         assert im.size == (64, 48) and im.getpixel((30, 20))[0] > 200
 
@@ -81,16 +82,16 @@ def test_supprimer_un_evenement(client, bdd, tmp_path):
     assert [a["texte"] for a in client.get(f"/api/personnes/{lea}").json()["anecdotes"]] == ["Sur Léa"]
 
 
-def test_consignes_et_album(client):
+def test_placer_quelqu_un_l_inscrit_et_l_album_suit(client):
     lea = client.post("/api/evenements/1/participants", json={"prenom": "Léa"}).json()["id"]
-    r = client.post("/api/evenements/1/consignes", json={"type": "eviter", "texte": "Son retard", "personne_id": lea})
-    assert r.status_code == 201
-    [x] = client.get("/api/evenements/1").json()["consignes"]
-    assert (x["texte"], x["personne_id"]) == ("Son retard", lea)
-    assert client.delete(f"/api/consignes/{x['id']}").status_code == 204
-    assert client.delete(f"/api/consignes/{x['id']}").status_code == 404
+    client.delete(f"/api/evenements/1/participants/{lea}")
     photo = deposer(client, "a.png", png())
     client.put(f"/api/extraits/1/personnes/{lea}")
     assert [f["id"] for f in client.get(f"/api/personnes/{lea}").json()["album"]] == [photo]
+    ouvert = client.get("/api/evenements/1").json()
+    [p] = ouvert["participants"]
+    assert (p["id"], p["visage"], p["photo"]) == (lea, None, {"id": photo, "marque": ouvert["fichiers"][0]["marque"]})
+    client.delete(f"/api/extraits/1/personnes/{lea}")
+    assert client.get("/api/evenements/1").json()["participants"] == []
     assert client.put("/api/evenements/1", json={"nom": "Autre", "debut": "2026-06-14"}).status_code == 204
     assert client.get("/api/evenements/1").json()["nom"] == "Autre"

@@ -17,7 +17,7 @@ def test_demande_sans_aucun_nom(client, recap, conteur):
     d = appel.demande
     assert not re.search("Karim|Anna|1.png", json.dumps(d, ensure_ascii=False)) and not appel.images
     assert d["cible"] == {"type": "personne", "id": "p1", "accord": "masculin"} and d["indications"] == "Plus court pour {p1}"
-    assert d["a_respecter"] == ["À éviter : Le retard d'{p2} (concerne {p2})"]
+    assert d["a_respecter"] == ["À éviter : Le retard d'{p2}"]
     [k] = [k for k in d["constats"] if k["type"] in ("duo", "association") and k["lien"] == "sourit"]
     assert k["dans"] == {"oui": 6, "total": 6} and k["contexte"] == {"lien": "est_a_cote_de", "autre": "p2"}
     assert "{p1} sourit" in d["images"][0]["liens"] and "sourit" in d["liens_a_croiser"]
@@ -170,6 +170,10 @@ def test_recap_modifie_puis_supprime(client, recap):
     assert client.put(f"/api/recaps/{recap}", json={"titre": "Bilan", "evenements": [1]}).status_code == 204
     [lu] = client.get("/api/recaps").json()
     assert (lu["id"], lu["titre"], lu["evenements"]) == (recap, "Bilan", "Sortie")
+    a_taire = lambda: client.get(f"/api/recaps/{recap}").json()["a_taire"]
+    assert a_taire() == ["Le retard d'Anna"]  # pas mentionné : pas touché
+    client.put(f"/api/recaps/{recap}", json={"titre": "Bilan", "evenements": [1], "a_taire": ["Les clés", " Le frigo "]})
+    assert a_taire() == ["Les clés", "Le frigo"]
     assert client.post("/api/recaps", json={"titre": "x", "evenements": [9]}).status_code == 404
     assert client.delete(f"/api/recaps/{recap}").status_code == 204 and client.get(f"/api/recaps/{recap}").status_code == 404
 

@@ -182,9 +182,7 @@ Un mouvement dit quelque chose, ou il n'existe pas. Ensemble, ils répètent la 
 | L'écran arrive de la droite | tu avances | vers un écran plus loin de l'accueil |
 | L'écran arrive de la gauche | tu reviens, rien n'est perdu | vers un écran plus proche. Il se rouvre à la hauteur où on l'a laissé |
 | Le titre voyage | c'est bien ce que tu as choisi | d'une carte à sa page. Le nom qu'on vient d'écrire devient le titre de l'événement ou du récap |
-| Le trait glisse d'une étape à l'autre | tu es ici, dans une suite | les étapes d'un événement |
 | Une coche se dessine | c'est bon | un champ rempli, une étape finie, une personne nommée, une histoire écrite |
-| Une carte lilas monte | la suite est là | quand l'étape d'après devient possible, une seule à la fois |
 | Un petit rebond | c'est arrivé | une photo, une personne, une anecdote qu'on vient d'ajouter |
 | Le bouton s'enfonce | je t'ai entendu | tout ce qui se clique |
 | Le logo rit | étape franchie | [le rire](#le-rire) |
@@ -194,9 +192,9 @@ Un mouvement dit quelque chose, ou il n'existe pas. Ensemble, ils répètent la 
 - Une coche ou un rebond ne se joue que si la chose vient d'arriver. En rouvrant l'écran, elle est simplement là
 - Une erreur s'affiche sans mouvement
 - Rien ne tourne en boucle
-- Si le système demande de réduire les animations, rien ne bouge, et rien ne manque : la coche, l'étape et la suite sont toujours là
+- Si le système demande de réduire les animations, rien ne bouge, et rien ne manque : la coche est toujours là
 
-**Dans le code**, tout existe déjà : `animer` et `useNaissances` (`bibliotheque/mouvement.ts`), `Coche`, `Suite`, et les classes `nait` et `arrive` de `theme.css`. Un écran n'écrit pas ses propres animations.
+**Dans le code**, tout existe déjà : `animer` et `useNaissances` (`bibliotheque/mouvement.ts`), `Coche`, et les classes `nait` et `arrive` de `theme.css`. Un écran n'écrit pas ses propres animations.
 
 ## 8. Le nom
 « Recap » est un nom de départ. Il est clair, mais courant, donc difficile à retrouver en ligne. Il peut changer : le signe ne dépend pas de la lettre R, seul `logo.svg` et sa version sombre seraient à refaire.

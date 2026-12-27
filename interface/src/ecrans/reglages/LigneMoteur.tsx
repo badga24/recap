@@ -6,9 +6,9 @@ import { useAction } from "@/api/useAction";
 import { Avancement } from "@/bibliotheque/Avancement";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
+import { mo } from "@/communs/textes";
 import { locale, t } from "@/langues";
 
-const mo = (octets: number) => t("{n} Mo", { n: Math.max(1, Math.round(octets / 1e6)) });
 const verdict = (ms: number) => (ms < 2500 ? t("rapide") : ms < 30_000 ? t("lent mais possible") : t("trop lourd"));
 const secondes = (ms: number) => `${(ms / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 })} s`;
 const SUR_IMAGE = ["visages", "expressions", "postures", "scene"];

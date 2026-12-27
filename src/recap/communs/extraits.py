@@ -27,6 +27,13 @@ def couvertures(c: sqlite3.Connection) -> dict[int, dict]:
            WHERE rang = 1""")}
 
 
+def quitter_sans_image(c: sqlite3.Connection, personne_id: int, evenements: set[int]) -> None:
+    """On est dans un événement parce qu'on y est vu : sans plus aucune image là, la personne n'en fait plus partie."""
+    c.executemany("""DELETE FROM participation WHERE personne_id = :p AND evenement_id = :e
+                     AND NOT EXISTS (SELECT 1 FROM album WHERE personne_id = :p AND evenement_id = :e)""",
+                  [{"p": personne_id, "e": e} for e in evenements])
+
+
 def verifier_personnes(c: sqlite3.Connection, ids: set[int]) -> None:
     if any(not c.execute("SELECT 1 FROM personne WHERE id = ?", (i,)).fetchone() for i in ids):
         raise Introuvable("Une de ces personnes n'existe plus. Recharge la page.")

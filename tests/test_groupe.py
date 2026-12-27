@@ -1,4 +1,5 @@
 import pytest
+from conftest import png
 from fastapi.testclient import TestClient
 
 from recap.entrees.serveur import creer_app
@@ -45,7 +46,7 @@ def test_participants(client):
     karim = ajouter(client, " Karim ", accord="masculin", surnoms=["Kim", "kim", "karim", "K"])
     assert [p["prenom"] for p in ouvrir(client)["participants"]] == ["Karim", "Paul"]
     assert ouvrir(client)["participants"][0] == {
-        "id": karim, "prenom": "Karim", "nom": None, "accord": "masculin", "surnoms": ["Kim", "K"], "nb_images": 0, "visage": None}
+        "id": karim, "prenom": "Karim", "nom": None, "accord": "masculin", "surnoms": ["Kim", "K"], "nb_images": 0, "visage": None, "photo": None}
     assert ouvrir(client, 2)["participants"] == []
 
 
@@ -91,8 +92,21 @@ def test_anecdote(client, lire):
     assert ouvrir(client)["anecdotes"] == [{
         "id": id_, "texte": "Karim a perdu les clés.", "extrait_id": 1, "nb_liens": 0,
         "auteur": {"id": lea, "prenom": "Léa", "nom": None},
-        "personnes": [{"id": karim, "prenom": "Karim", "nom": None}]}]
+        "personnes": [{"id": karim, "prenom": "Karim", "nom": None}], "fichiers": []}]
     assert lire("SELECT anecdote_id, type, texte FROM extrait") == [(id_, "texte", "Karim a perdu les clés.")]
+
+
+def test_anecdote_sur_une_photo(client):
+    photo, ailleurs = (client.post(f"/api/evenements/{e}/fichiers?nom=a.png", content=png()).json()["id"] for e in (1, 2))
+    id_ = raconter(client, fichiers=[photo, photo])
+    lue = lambda: ouvrir(client)["anecdotes"][0]["fichiers"]
+    assert lue() == [photo]
+    assert client.post("/api/evenements/1/anecdotes", json={"texte": "x", "fichiers": [ailleurs]}).status_code == 404
+    assert client.put(f"/api/anecdotes/{id_}", json={"texte": "Autre", "fichiers": []}).status_code == 204
+    assert lue() == []
+    client.put(f"/api/anecdotes/{id_}", json={"texte": "Autre", "fichiers": [photo]})
+    client.delete(f"/api/fichiers/{photo}")
+    assert lue() == []  # l'anecdote reste, sans sa photo
 
 
 def test_modifier_une_anecdote_refait_son_extrait(client, lire):

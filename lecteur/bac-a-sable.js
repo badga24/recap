@@ -24,6 +24,7 @@ const jouerScene = (() => {
     minuteries.set(++numero, { f, args, quand: maintenant + duree, tous: repete && duree });
     return numero;
   };
+  const [patienter, oublier] = [window.setTimeout.bind(window), window.clearTimeout.bind(window)]; // les vraies minuteries, pour nous seulement
   window.setTimeout = minuter(false);
   window.setInterval = minuter(true);
   window.clearTimeout = window.clearInterval = (n) => void minuteries.delete(n);
@@ -142,14 +143,31 @@ const jouerScene = (() => {
     };
   }
 
+  /** Il arrive à Chrome de ne jamais répondre à decode() dans un cadre isolé. La photo est là quand même : il la décodera en la dessinant. */
+  function decoder(image) {
+    let minuterie;
+    const chargee = new Promise((ok) => {
+      image.onload = () => {
+        minuterie = patienter(() => {
+          image.decoding = "sync";
+          ok();
+        }, 1000);
+      };
+    });
+    return Promise.race([image.decode().finally(() => {
+      image.onload = null;
+      oublier(minuterie);
+    }), chargee]);
+  }
+
   async function preparer(d) {
     Math.random = semer(d.graine);
     for (const [nom, valeur] of Object.entries(d.styles)) document.documentElement.style.setProperty(nom, valeur);
     await Promise.all([...document.fonts].map((f) => f.load().catch(() => {})));
-    for (const p of d.photos) {
+    await Promise.all(d.photos.map(async (p) => {
       p.image = Object.assign(new Image(), { src: p.affiche ?? p.src, alt: "" });
-      await p.image.decode();
-    }
+      await decoder(p.image);
+    }));
     const outils = boiteAOutils(d);
     document.documentElement.style.setProperty("--u", `${outils.u}px`);
     for (const e of document.querySelectorAll("[data-photo]")) outils.photo(Number(e.dataset.photo), e);

@@ -9,7 +9,7 @@ const DESSINS: Record<string, ReactNode> = {
   photo: <><rect x="0" y="0" width="24" height="40" {...photo} />{ligne(30, 16)}{ligne(34)}</>,
   mosaique: <>{[4, 13].flatMap((x) => [5, 14, 23].map((y) => <rect key={`${x}-${y}`} x={x} y={y} width="7.5" height="7.5" rx="1.5" {...photo} />))}{ligne(34)}</>,
   chiffre: <><text x="12" y="23" textAnchor="middle" fontSize="18" fontWeight="700" fill="currentColor">9</text>{ligne(29)}</>,
-  comparaison: <><rect x="3" y="4" width="18" height="10" rx="2" {...photo} />{ligne(16)}<rect x="3" y="21" width="18" height="10" rx="2" {...photo} />{ligne(33)}</>,
+  comparaison: <><rect x="4" y="4" width="13" height="16" rx="2" {...photo} /><rect x="8" y="12" width="13" height="16" rx="2" {...photo} />{ligne(33)}</>,
   duo: <><circle cx="8.5" cy="15" r="6" {...photo} /><circle cx="15.5" cy="15" r="6" {...photo} />{ligne(27, 14)}{ligne(31, 9)}</>,
   citation: <><text x="12" y="18" textAnchor="middle" fontSize="18" fontWeight="700" fill="currentColor">«</text>{ligne(22, 15)}{ligne(26)}{ligne(30, 8)}</>,
   extrait_video: <><rect x="0" y="0" width="24" height="40" {...photo} /><path d="M9.5 14l7 4.5-7 4.5z" fill="currentColor" />{ligne(33)}</>,

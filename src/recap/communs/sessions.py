@@ -299,5 +299,5 @@ def resumer(c: sqlite3.Connection, evenement_id: int | None = None, actives: boo
             rendus.append({**{k: s[k] for k in ("id", "type", "etat", "erreur", "debut", "modele", "guide_id", "moteur", "genre")}, **comptes,
                            "ecartee": bool(s["ecartee"]), "auto": bool(reglages.get("auto")),
                            "familles": s["familles"].split(",") if s["familles"] else [],
-                           "evenement_id": reglages.get("evenement"), "recap_id": reglages.get("recap")})
+                           "evenement_id": reglages.get("evenement"), "recap_id": reglages.get("recap"), "scene_id": reglages.get("scene")})
     return rendus

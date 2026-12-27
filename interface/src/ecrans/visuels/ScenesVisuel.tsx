@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { adresseImage } from "@/api/evenements";
 import { useAction } from "@/api/useAction";
-import { MODELES, studio, type Visuel } from "@/api/visuels";
+import { nomModele, studio, type Visuel } from "@/api/visuels";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
-import { t } from "@/langues";
+import { LienTexte } from "@/bibliotheque/LienTexte";
+import { phrase, t } from "@/langues";
 import { ReglagesScene, type Changee } from "./ReglagesScene";
 
 type Props = {
@@ -30,7 +31,7 @@ export function ScenesVisuel({ visuel: v, montree, montrer, apres }: Props) {
   return (
     <section aria-labelledby="scenes">
       <h3 id="scenes" className="text-lg titre">{t("Les scènes")}</h3>
-      <p className="text-sm text-on-surface-variant">{t("Touche une scène pour la voir dans l'aperçu.")}</p>
+      <p className="text-sm text-on-surface-variant">{t("Touche une scène pour la voir dans l'aperçu.")}{" "}{phrase("Il en manque une ? <a>Demande-la à une IA</a>.", { a: (x) => <LienTexte href="#/scenes">{x}</LienTexte> })}</p>
       <ol className="mt-3 space-y-2">
         {scenes.map((s, n) => (
           <Carte en="li" key={s.id} className={montree === n + 1 ? "outline-2 outline-primary" : ""}>
@@ -41,7 +42,7 @@ export function ScenesVisuel({ visuel: v, montree, montrer, apres }: Props) {
                   : <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center rounded-lg bg-surface-container text-2xl titre">{n + 1}</span>}
                 <span className="min-w-0">
                   <span className="block wrap-anywhere">{s.texte}</span>
-                  <span className="block text-sm text-on-surface-variant">{MODELES[s.modele]} · {Math.round(s.duree_ms / 1000)} s</span>
+                  <span className="block text-sm text-on-surface-variant">{nomModele(v, s.modele)} · {Math.round(s.duree_ms / 1000)} s</span>
                 </span>
               </button>
               <Bouton onClick={() => { setOuverte(ouverte === s.id ? undefined : s.id); if (ouverte !== s.id) montrer(n + 1); }} aria-expanded={ouverte === s.id} aria-label={ouverte === s.id ? t("Fermer la scène {n}", { n: n + 1 }) : t("Modifier la scène {n}", { n: n + 1 })} genre="cadre" className="ml-auto shrink-0">{ouverte === s.id ? t("Fermer") : t("Modifier")}</Bouton>

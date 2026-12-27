@@ -23,6 +23,7 @@ Navigateur ──► SERVEUR LOCAL (Python, FastAPI) ──► SQLite + dossier 
 | `calculs` | moments, constats, `croiser` |
 | `marques` | réglages déduits, vérification des contrastes ; la palette est calculée dans l'interface |
 | `mise_en_scene`, `visuels` | quelle scène montrer comment |
+| `ecriture`, `essai`, `scenes` | les [scènes sur mesure](scenes-sur-mesure.md) : les faire écrire, les essayer, les ranger |
 | `page`, `films` | la page HTML (`lecteur/`) et la vidéo |
 | `connexions` | les accès : IA reliées et liens de partage |
 | `mcp`, `pont` | les outils donnés à une IA reliée, et le petit programme pour celles qui ne savent parler qu'à un programme |
@@ -55,6 +56,7 @@ Pour `mcp`, l'app prépare la session et affiche une phrase à copier : « Conti
 | `commencer_visuel`, `rendre_mise_en_scene` | `mettre_en_scene/1` |
 | `commencer_visuel`, `rendre_decors` | `decor/1` |
 | `commencer_motifs`, `rendre_motifs` | `motifs/1` |
+| `commencer_scene`, `rendre_scene` | `scene/1` |
 | `voir_exemples`, `lire_exemple`, `essayer_scene` | aucun : des scènes de l'app, comment en écrire une, et ce que donne la sienne |
 
 Aucun outil ne donne accès aux fichiers, aux prénoms, aux réglages ou aux autres sessions. Déduire une marque se fait dans l'app, pendant que le créateur attend : une IA reliée ne le propose pas.

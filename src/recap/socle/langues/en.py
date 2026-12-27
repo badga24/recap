@@ -216,6 +216,12 @@ TEXTES = {
     "chrome": "chrome",
     "gris": "gray",
 
+    # Les scènes sur mesure
+    "Cette scène n'existe plus.": "This scene no longer exists.",
+    "Une retouche de cette scène est déjà en cours.": "This scene is already being changed.",
+    "L'IA n'a pas réussi cette scène. Reprends, ou choisis un autre modèle.": "The AI couldn't make this scene work. Resume, or choose another model.",
+    "Toujours en retard, jamais sans une bonne excuse. Et pourtant, on t'attend.": "Always late, never without a good excuse. And still, we wait for you.",
+
     # Les motifs d'une signature
     "Enregistre d'abord ta signature.": "Save your signature first.",
     "Des motifs sont déjà en cours pour cette signature.": "Motifs are already being drawn for this signature.",

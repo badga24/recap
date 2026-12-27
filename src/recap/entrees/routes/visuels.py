@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 from recap.communs import creations, guides
 from recap.communs.erreurs import Introuvable
-from recap.domaines.visuels import films, marques, motifs, musiques, page, visuels
+from recap.domaines.visuels import ecriture, films, marques, motifs, musiques, page, scenes, visuels
 from recap.entrees.routes.analyse import Modele
 from recap.entrees.routes.commun import Base, Donnees, Langue
 from recap.socle.langues import traduire
@@ -154,6 +154,66 @@ async def ajouter_musique(nom: str, requete: Request, donnees: Donnees):
 @routes.delete("/musiques/{id_}", status_code=204)
 def retirer_musique(id_: str, donnees: Donnees):
     musiques.retirer(donnees, id_)
+
+
+# ---- Scènes sur mesure ----
+
+Demande = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=1000)]
+
+
+class SceneVoulue(BaseModel):
+    voulue: Demande
+    moteur_id: int
+    modele: Modele = None
+
+
+class ApercuScene(BaseModel):
+    reglages: dict[str, str]
+    roles: Roles
+    tirage: Annotated[int, Field(ge=0, le=10_000)] = 0
+    lance: bool = False
+
+    @field_validator("roles")
+    @classmethod
+    def _lisibles(cls, r: Roles) -> Roles:
+        return marques.roles_lisibles(r)
+
+
+@routes.get("/scenes")
+def lister_scenes(c: Base):
+    return scenes.lister(c)
+
+
+@routes.post("/scenes", status_code=201)
+def demander_scene(x: SceneVoulue, requete: Request, c: Base, donnees: Donnees):
+    return _ecrire(x, requete, c, donnees)
+
+
+@routes.post("/scenes/{id_}/retouches", status_code=201)
+def retoucher_scene(id_: int, x: SceneVoulue, requete: Request, c: Base, donnees: Donnees):
+    return _ecrire(x, requete, c, donnees, id_)
+
+
+def _ecrire(x: SceneVoulue, requete: Request, c, donnees, depuis: int | None = None) -> dict:
+    s = ecriture.demander(c, donnees, x.voulue, x.moteur_id, x.modele, depuis)
+    requete.app.state.ouvriers.demarrer(s)
+    return {"session": s}
+
+
+@routes.post("/scenes/{id_}/apercu")
+def apercu_scene(id_: int, x: ApercuScene, c: Base, donnees: Donnees, langue: Langue):
+    marque = {"reglages": marques.completer({"reglages": x.reglages})["reglages"], "roles": x.roles}
+    return HTMLResponse(ecriture.apercu(c, donnees, id_, marque, x.tirage, x.lance, langue), headers={"Cache-Control": "no-store"})
+
+
+@routes.put("/scenes/{id_}/gardee", status_code=204)
+def garder_scene(id_: int, c: Base):
+    scenes.garder(c, id_)
+
+
+@routes.delete("/scenes/{id_}", status_code=204)
+def supprimer_scene(id_: int, c: Base):
+    scenes.supprimer(c, id_)
 
 
 # ---- Visuels ----

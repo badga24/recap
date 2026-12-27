@@ -10,6 +10,7 @@ MODELES = {  # images au moins, au plus, puis les champs où va le texte, dans l
     "comparaison": (2, 2, ("gauche", "droite")), "duo": (1, 2, ("texte",)), "citation": (0, 1, ("texte", "citation")),
     "extrait_video": (1, 1, ("texte",)), "diplome": (0, 1, ("texte",)), "final": (1, 1, ("texte",)),
 }
+Modeles = dict[str, tuple[int, int, tuple[str, ...]]]
 ENTREES = {"aucun": ["fondu"], "discret": ["fondu", "poser", "glisser"], "present": ["glisser", "poser", "zoom", "volet", "fondu"],
            "spectaculaire": ["eclat", "volet", "zoom", "glisser", "poser", "fondu"]}
 DUREE_MIN, DUREE_LECTURE_MAX, DUREE_MAX = 3000, 10_000, 15_000

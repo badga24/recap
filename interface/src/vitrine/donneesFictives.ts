@@ -18,7 +18,7 @@ export const MOTEURS: Moteur[] = [
 
 export const SESSION: Session = {
   id: 12, type: "lier", etat: "en_cours", erreur: null, ecartee: false, auto: false, debut: "2026-07-04T10:00:00", moteur: "MediaPipe", modele: null, genre: "local",
-  total: 120, faites: 84, echouees: 0, familles: ["expressions"], evenement_id: 1, recap_id: null, guide_id: null,
+  total: 120, faites: 84, echouees: 0, familles: ["expressions"], evenement_id: 1, recap_id: null, scene_id: null, guide_id: null,
 };
 
 export const TON: Ton = { id: 1, nom: "Humour", contenu: "**En une phrase :** un ami qui a tout vu.", fourni: 1 };

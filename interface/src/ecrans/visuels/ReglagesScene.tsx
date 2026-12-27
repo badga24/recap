@@ -1,5 +1,5 @@
 import { adresseImage } from "@/api/evenements";
-import { ENTREES, MODELES, type SceneVisuelle, type Visuel } from "@/api/visuels";
+import { ENTREES, nomModele, type SceneVisuelle, type Visuel } from "@/api/visuels";
 import { CarteChoix } from "@/bibliotheque/CarteChoix";
 import { Case } from "@/bibliotheque/Champs";
 import { Pastille } from "@/bibliotheque/Pastille";
@@ -28,7 +28,7 @@ export function ReglagesScene({ scene: s, visuel: v, changer }: Props) {
             <li key={m}>
               <CarteChoix marge="fine" type="radio" name={`presentation-${s.id}`} className="items-center gap-2 text-center" checked={m === s.modele} onChange={() => changer({ modele: m, images: s.images.slice(0, v.bornes[m]![1]) })}>
                 <Schema modele={m} />
-                <span className="text-xs">{MODELES[m]}</span>
+                <span className="text-xs wrap-anywhere">{nomModele(v, m)}</span>
               </CarteChoix>
             </li>
           ))}

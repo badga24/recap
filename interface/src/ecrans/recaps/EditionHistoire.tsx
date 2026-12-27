@@ -21,6 +21,7 @@ export function EditionHistoire({ histoire, annuler }: { histoire: Histoire; ann
       images: Object.fromEntries(scenes.map((s) => [s.id, s.images])),
     });
     location.hash = `#/histoires/${id}`;
+    scrollTo({ top: 0 });
   });
 
   return (

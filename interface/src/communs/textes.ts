@@ -1,4 +1,4 @@
-import type { Nouveau } from "@/api/recaps";
+import type { Nouveau, Version } from "@/api/recaps";
 import { compter, locale, t } from "@/langues";
 
 const enDate = (d: string) =>
@@ -39,6 +39,9 @@ export const dejaConnue = <P extends { prenom: string; nom: string | null }>(sai
   personnes.find((p) => nomComplet(p).localeCompare(saisi.trim().replace(/\s+/g, " "), locale(), { sensitivity: "base" }) === 0);
 
 export const enListe = (mots: string[]) => new Intl.ListFormat(locale()).format(mots);
+
+/** Son ton la distingue le mieux des autres. Elle n'en a plus s'il a été supprimé. */
+export const nomVersion = (v: Version) => v.ton ?? t("Version {n}", { n: v.version });
 
 /** « 12 photos et 1 anecdote ». Vide s'il n'y a rien de nouveau. */
 export const direNouveau = (n: Nouveau) =>

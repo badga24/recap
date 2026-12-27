@@ -14,8 +14,8 @@ import { CarteSession } from "@/communs/CarteSession";
 import { ChoixModele } from "@/communs/ChoixModele";
 import { aQui, enChoix, parDefaut, type Choix } from "@/communs/modeles";
 import { useRireSiMonte } from "@/communs/rire";
-import { moment } from "@/communs/textes";
-import { compter, t } from "@/langues";
+import { moment, nomVersion } from "@/communs/textes";
+import { compter, phrase, t } from "@/langues";
 import { FilmVisuel } from "./FilmVisuel";
 import { Habillage } from "./Habillage";
 import { Partage } from "./Partage";
@@ -58,7 +58,8 @@ export function PageVisuel({ recap: recapId, personne }: { recap: number; person
     // Sur un petit écran, l'aperçu est au-dessus : on y remonte. À côté, il se voit déjà et rien ne bouge.
     apercu.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   };
-  const ecrite = cible?.versions.some((x) => x.choisie);
+  const ecrite = cible?.versions.find((x) => x.choisie);
+  const plusieurs = (cible?.versions.filter((x) => x.faite).length ?? 0) > 1;
   const habillage = { recap: recap.id, personne, marques: donnees.marques, signature: donnees.signature, musiques: donnees.musiques, modeles: donnees.modeles, apres: ouvrir, recharger };
 
   return (
@@ -75,6 +76,10 @@ export function PageVisuel({ recap: recapId, personne }: { recap: number; person
           </div>
         )}
       </div>
+      {/* Un visuel plus ancien, ou à revoir, peut venir d'une autre version de l'histoire. */}
+      {ecrite && plusieurs && (!v || (v.choisie && !info?.a_revoir)) && (
+        <p className="text-sm text-on-surface-variant wrap-anywhere">{phrase("D'après la version choisie de l'histoire : <a>{nom}</a>", { a: (x) => <LienTexte href={`#/histoires/${ecrite.id}`}>{x}</LienTexte> }, { nom: nomVersion(ecrite) })}</p>
+      )}
       <Alerte>{erreur}</Alerte>
       {!ecrite && <Alerte genre="attention">{t("Il faut d'abord écrire une histoire.")}{" "}<a href={`#/recaps/${recap.id}`} className="underline">{t("Y aller")}</a></Alerte>}
       {info?.a_revoir && <Alerte genre="attention">{t("À revoir : l'histoire a changé depuis ce visuel. Refais-le pour qu'il la suive.")}</Alerte>}

@@ -4,10 +4,11 @@ import { classes, type En } from "./en";
 const GENRES = {
   texte: "text-tertiary underline",
   retour: "text-sm text-on-surface-variant hover:underline",
+  carte: "after:absolute after:inset-0 after:rounded-xl",
 };
 
 type Propres = {
-  /** texte : au milieu d'une phrase. retour : en haut d'un écran, vers celui d'avant. */
+  /** texte : au milieu d'une phrase. retour : en haut d'un écran, vers celui d'avant. carte : dans une Carte « cliquable », qu'il couvre en entier. */
   genre?: keyof typeof GENRES;
   className?: string;
 };

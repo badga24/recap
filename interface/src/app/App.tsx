@@ -35,7 +35,7 @@ const ECRANS: [RegExp, number, (n: Numeros, mot?: string) => ReactElement][] = [
   [/^recaps\/(\d+)$/, 3, ([r]) => <PageRecap key={r} id={r} />],
   [/^recaps\/(\d+)\/visuel\/(\d+)$/, 5, ([r, p]) => <PageVisuel key={`${r}-${p}`} recap={r} personne={p || null} />],
   [/^marques\/(\d+)$/, 2, ([m]) => <PageMarque id={m} />],
-  [/^histoires\/(\d+)$/, 4, ([h]) => <PageHistoire key={h} id={h} />],
+  [/^histoires\/(\d+)$/, 4, ([h]) => <PageHistoire id={h} />],
   [/^reglages(?:\/([a-z-]+))?$/, 1, (_, section) => <PageReglages section={section} />],
   [/^confidentialite$/, 2, () => <PageConfidentialite />],
   [/^personnes$/, 1, () => <PagePersonnes />],

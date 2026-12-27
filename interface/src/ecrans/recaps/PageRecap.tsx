@@ -7,12 +7,13 @@ import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Coche } from "@/bibliotheque/Coche";
+import { IconeSuite } from "@/bibliotheque/Icones";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { animer } from "@/bibliotheque/mouvement";
 import { CarteSession } from "@/communs/CarteSession";
 import { DepuisCeRecap } from "@/communs/DepuisCeRecap";
 import { useRireSiMonte } from "@/communs/rire";
-import { direNouveau } from "@/communs/textes";
+import { direNouveau, nomVersion } from "@/communs/textes";
 import { compter, t } from "@/langues";
 import { FormulaireRaconter } from "./FormulaireRaconter";
 import { FormulaireRecap } from "./FormulaireRecap";
@@ -106,22 +107,28 @@ function LigneHistoire({ cible: h, recap, evenement, enCours }: { cible: Cible; 
   const choisie = h.versions.find((v) => v.choisie);
   const derniere = h.versions[0];
   const pasLu = direNouveau(h.nouveau);
-  const nouvelle = derniere?.faite && derniere !== choisie;
+  const faites = h.versions.filter((v) => v.faite);
+  const aLire = faites[0]; // la plus récente : après une réécriture, c'est elle qu'on vient voir. Les autres sont dans ses onglets.
+  const situer = () => [
+    compter(faites.length, "version"),
+    ...(faites.length > 1 && choisie ? [t("choisie : {nom}", { nom: nomVersion(choisie) })] : []),
+    ...(aLire && choisie && aLire !== choisie ? [t("dernière : {nom}", { nom: nomVersion(aLire) })] : []),
+  ].join(" · ");
   return (
-    <Carte en="li">
+    <Carte en="li" cliquable={aLire !== undefined}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-medium wrap-anywhere">{h.nom} <Coche faite={choisie !== undefined} nom={t("Fait")} /></p>
-        <div className="flex flex-wrap gap-x-6 gap-y-1">
-          {choisie && <LienTexte href={`#/histoires/${nouvelle ? derniere.id : choisie.id}`}>{nouvelle ? t("Comparer la nouvelle version") : t("Lire l'histoire")}</LienTexte>}
-          {choisie && <LienTexte href={`#/recaps/${recap}/visuel/${h.personne_id ?? 0}`}>{h.visuels.some((v) => v.faite) ? t("Voir en images") : t("Mettre en images")}</LienTexte>}
+        <p className="font-medium wrap-anywhere">{aLire ? <LienTexte genre="carte" href={`#/histoires/${aLire.id}`}>{h.nom}</LienTexte> : h.nom} <Coche faite={choisie !== undefined} nom={t("Fait")} /></p>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+          {choisie && <LienTexte className="relative" href={`#/recaps/${recap}/visuel/${h.personne_id ?? 0}`}>{h.visuels.some((v) => v.faite) ? t("Voir en images") : t("Mettre en images")}</LienTexte>}
           {!choisie && !h.assez && (
             <LienTexte href={h.personne_id === null ? `#/evenements/${evenement}` : `#/personnes/${h.personne_id}`}>{t("Ajouter une anecdote")}</LienTexte>
           )}
+          {aLire && <IconeSuite className="size-5 text-on-surface-variant" />}
         </div>
       </div>
       <p className="text-sm text-on-surface-variant">
         {derniere && !derniere.faite && !derniere.echec && enCours ? t("Écriture en cours…")
-          : choisie ? compter(h.versions.filter((v) => v.faite).length, "version")
+          : choisie ? situer()
           : h.assez ? t("Prête à raconter : {faits}", { faits: compter(h.matiere, "fait") })
           : t("Pas assez de matière : {faits}", { faits: compter(h.matiere, "fait") })}
       </p>

@@ -115,6 +115,20 @@ def test_corriger_a_la_main(client, recap, conteur, bdd):
     assert client.post(f"/api/histoires/{v['id']}/corrections", json={"titre": "x", "textes": {}}).status_code == 409
 
 
+def test_chaque_version_dit_son_ton(client, recap, conteur):
+    tons = client.get("/api/tons").json()
+    mien = client.post("/api/tons", json={"nom": "Mamie", "contenu": "Une grand-mère raconte l'année."}).json()["id"]
+    raconter(client, recap)
+    raconter(client, recap, guide_id=mien)
+    derniere = versions(client, recap)[0]["id"]
+    for _ in range(2):  # corrigée à la main, puis encore : elle garde le ton d'origine
+        derniere = client.post(f"/api/histoires/{derniere}/corrections", json={"titre": "Karim", "textes": {"s1": "Les clés."}}).json()["id"]
+    assert [v["ton"] for v in versions(client, recap)] == ["Mamie", "Mamie", "Mamie", tons[0]["nom"]]
+    client.delete(f"/api/guides/{mien}")
+    client.post("/api/tons", json={"nom": "Papi", "contenu": "Un grand-père raconte l'année."})  # reprend le numéro libéré, pas les histoires
+    assert [v["ton"] for v in versions(client, recap)] == [None, None, None, tons[0]["nom"]]
+
+
 def test_pas_assez_de_matiere(client, recap):
     lea = client.post("/api/evenements/1/participants", json={"prenom": "Léa"}).json()["id"]
     r = raconter(client, recap, (KARIM, lea))

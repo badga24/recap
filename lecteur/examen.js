@@ -58,7 +58,7 @@
       return { mots, soucis, photos: photos.flatMap(({ image }, i) => (vues.has(image.src) ? [i + 1] : [])) };
     }
 
-    /** Efface l'encre, et rien d'autre : ce qui change à l'image est ce qu'on lisait. */
+    /** Efface l'encre, et rien d'autre : ce qui change à l'image est ce qu'on lisait. Répond une fois l'écran redessiné, sinon la photo montrerait encore l'ancien. */
     let effaces = [];
     function encre(visible) {
       for (const [e, avant] of effaces) e.setAttribute("style", avant);
@@ -69,7 +69,7 @@
         for (const quoi of ["-webkit-text-fill-color", "-webkit-text-stroke-color", "text-decoration-color"]) e.style.setProperty(quoi, "transparent", "important");
         if (e instanceof SVGElement) for (const quoi of ["fill", "stroke"]) e.style.setProperty(quoi, "transparent", "important");
       }
-      return true;
+      return new Promise((ok) => auProchainDessin(() => auProchainDessin(() => ok(true))));
     }
 
     return {

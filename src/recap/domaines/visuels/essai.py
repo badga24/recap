@@ -217,7 +217,8 @@ def _lire(texte: str, mots: list[dict], avec: Image.Image, sans: Image.Image, la
 
 
 def _etat(m: dict, avec: np.ndarray, sans: np.ndarray, largeur: int) -> str:
-    x0, y0, x1, y1 = (max(0, round(v * ECHELLE)) for v in (m["x"], m["y"], m["x"] + m["l"], m["y"] + m["h"]))
+    echelle = avec.shape[1] / largeur  # mesurée : selon les navigateurs, l'image n'a pas toujours la taille demandée
+    x0, y0, x1, y1 = (max(0, round(v * echelle)) for v in (m["x"], m["y"], m["x"] + m["l"], m["y"] + m["h"]))
     a, b = avec[y0:y1, x0:x1], sans[y0:y1, x0:x1]
     change = np.abs(a - b).max(axis=2) > ENCRE if a.size else np.zeros((0, 0), dtype=bool)
     if not a.size or change.mean() < 0.01:

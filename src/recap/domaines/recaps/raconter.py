@@ -61,20 +61,14 @@ def consignes(langue: str, outil: bool) -> str:
     return f"{CONSIGNES}\nÉcris en {NOMS[langue]}.\n\nRéponds uniquement avec le JSON demandé." + ("" if outil else _SANS_OUTIL)
 
 
-class Atelier:
-    """La matière d'un récap, masquée, prête à remplir un dossier par histoire."""
+class Reserve:
+    """Ce que des événements donnent à raconter, masqué : sur le groupe, et sur chacun."""
 
-    def __init__(self, c: sqlite3.Connection, recap: int):
-        self._c, self._recap = c, recap
-        lu_le = c.execute("SELECT CURRENT_TIMESTAMP").fetchone()[0]  # avant de lire : ce qui arrive pendant reste nouveau
-        self.evenements = c.execute("""SELECT e.id, e.nom, e.debut FROM evenement e JOIN recap_evenement r ON r.evenement_id = e.id
-                                       WHERE r.recap_id = ? ORDER BY e.debut IS NULL, e.debut, e.id""", (recap,)).fetchall()
-        self.lu = {"evenements": [e["id"] for e in self.evenements], "le": lu_le}
-        self.matiere = Matiere(c, self.lu["evenements"])
+    def __init__(self, c: sqlite3.Connection, evenements: list[int]):
+        self._c = c
+        self.matiere = Matiere(c, evenements)
         self.participants = self.matiere.participants
         self._masque = Masque(c, self.participants)
-        self._cles = {li["id"]: li["cle"] for li in c.execute(
-            "SELECT id, cle FROM lien_retenu WHERE extrait_id IN (SELECT extrait_id FROM recap_extrait WHERE recap_id = ?)", (recap,))}
         self._textes = self._lire_textes()
         self._constats: dict[int, list[Constat]] = {}
 
@@ -83,8 +77,7 @@ class Atelier:
         for a in self._c.execute("SELECT anecdote_id, personne_id FROM anecdote_personne"):
             concernees[a["anecdote_id"]].append(a["personne_id"])
         textes = []
-        for e in self._c.execute("""SELECT e.id, e.texte, e.anecdote_id FROM extrait e JOIN recap_extrait r ON r.extrait_id = e.id
-                                    WHERE r.recap_id = ? AND e.type = 'texte' ORDER BY e.anecdote_id IS NULL, e.id""", (self._recap,)):
+        for e in self.matiere.textes:
             texte = self._masque.cacher(e["texte"], concernees[e["anecdote_id"]])
             textes.append({"id": e["id"], "texte": texte, "qui": {*variables(texte), *concernees[e["anecdote_id"]]}})
         return textes
@@ -104,6 +97,24 @@ class Atelier:
         """Combien de faits à raconter. En dessous de MATIERE_MIN, il faut une anecdote. Un fait lu dans un texte ne compte qu'une fois."""
         textes = {t["id"] for t in self.textes(personne)}
         return len(textes) + sum(1 for k in self.constats(personne) if not set(k.extraits) <= textes)
+
+    def suffit(self) -> bool:
+        """Au moins une histoire peut s'écrire. Le groupe en dernier : il demande de compter pour tout le monde."""
+        return any(self.quantite(p) >= MATIERE_MIN for p in (*self.participants, None))
+
+
+class Atelier(Reserve):
+    """La matière d'un récap, prête à remplir un dossier par histoire."""
+
+    def __init__(self, c: sqlite3.Connection, recap: int):
+        self._recap = recap
+        lu_le = c.execute("SELECT CURRENT_TIMESTAMP").fetchone()[0]  # avant de lire : ce qui arrive pendant reste nouveau
+        self.evenements = c.execute("""SELECT e.id, e.nom, e.debut FROM evenement e JOIN recap_evenement r ON r.evenement_id = e.id
+                                       WHERE r.recap_id = ? ORDER BY e.debut IS NULL, e.debut, e.id""", (recap,)).fetchall()
+        self.lu = {"evenements": [e["id"] for e in self.evenements], "le": lu_le}
+        super().__init__(c, self.lu["evenements"])
+        self._cles = {li["id"]: li["cle"] for li in c.execute(
+            "SELECT id, cle FROM lien_retenu WHERE extrait_id IN (SELECT extrait_id FROM recap_extrait WHERE recap_id = ?)", (recap,))}
 
     def dossier(self, creation: sqlite3.Row, guide: str, indications: str | None, precedente: dict | None = None,
                 a_refaire: list[str] | None = None) -> Dossier:

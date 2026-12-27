@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { travail, type Analyse, type FamilleSuivie, type Moteur } from "@/api/analyse";
 import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
@@ -26,10 +26,17 @@ const VERS_REGLAGES = {
   autre: (x: string) => <LienTexte href="#/reglages/reperer">{x}</LienTexte>,
 };
 
-type Props = { evenement: number; analyse: Analyse; moteurs: Moteur[]; apres: () => Promise<void> };
+type Props = {
+  evenement: number;
+  analyse: Analyse;
+  moteurs: Moteur[];
+  apres: () => Promise<void>;
+  /** Ce qui reste à confirmer, juste avant ce qui est déjà fait. */
+  children?: ReactNode;
+};
 
 /** Les étapes à faire avant un récap, en boîtes sur une ligne. La détection se fait seule ; les autres demandent un modèle, le même pour toutes. */
-export function Preparation({ evenement, analyse, moteurs, apres }: Props) {
+export function Preparation({ evenement, analyse, moteurs, apres, children }: Props) {
   const { familles, sessions } = analyse;
   const [choix, setChoix] = useState<string>();
   const { message, enCours, agir } = useAction();
@@ -119,8 +126,9 @@ export function Preparation({ evenement, analyse, moteurs, apres }: Props) {
           <p className="mt-2 text-sm text-on-surface-variant">{t("Garde l'ordinateur allumé et sorti de veille. Si ça coupe, rien n'est perdu : le travail reprendra où il en était.")}</p>
         </>
       )}
+      {children}
       {passees.length > 0 && (
-        <details className="mt-2">
+        <details className="mt-4">
           <summary className="cursor-pointer text-sm text-on-surface-variant">{t("Déjà fait ({n})", { n: passees.length })}</summary>
           <ul className="mt-3 space-y-2">
             {passees.map((s) => <CarteSession key={s.id} session={s} noms={noms} moteurs={moteurs} apres={apres} />)}

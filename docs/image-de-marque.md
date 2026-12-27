@@ -165,7 +165,7 @@ L'app est claire, sombre, ou suit l'ordinateur : cela se choisit dans les Régla
 
 L'ami complice repense à l'année, et il pouffe. Les deux yeux se plissent, la bouche s'ouvre, la tête sursaute trois fois, et chaque sursaut lâche un « hi », plus grand que le précédent. Puis il reprend son clin d'œil.
 
-- **Quand il rit :** l'app s'ouvre, la souris passe sur lui, ou une étape est franchie : un événement ou un récap créé, l'analyse finie, la dernière question relue, une histoire ou des images prêtes
+- **Quand il rit :** l'app s'ouvre, la souris passe sur lui, ou une étape est franchie : un événement ou un récap créé, un événement qui a de quoi faire un récap, l'analyse finie, la dernière question relue, une histoire ou des images prêtes
 - **Quand il ne rit jamais :** une erreur, un envoi à une IA, une suppression, une attente. Rire là, ce serait se moquer
 - **Une fois à la fois.** Dans l'app, il ne rit pas en boucle : un rire qui dure lasse
 - **C'est toujours « hi hi hi »** : un rire qu'on essaie de retenir, pas un éclat. En anglais, « hee hee hee », car « hi » s'y lit « salut »
@@ -184,6 +184,8 @@ Un mouvement dit quelque chose, ou il n'existe pas. Ensemble, ils répètent la 
 | Le titre voyage | c'est bien ce que tu as choisi | d'une carte à sa page. Le nom qu'on vient d'écrire devient le titre de l'événement ou du récap |
 | Une coche se dessine | c'est bon | un champ rempli, une étape finie, une personne nommée, une histoire écrite |
 | Un petit rebond | c'est arrivé | une photo, une personne, une anecdote qu'on vient d'ajouter |
+| Un bloc se déplie, ses motifs jaillissent du milieu | maintenant, tu peux | la bannière « Faire un récap », quand l'événement a de quoi raconter. Si elle est hors de l'écran, un bouton y mène, et le mouvement attend d'être vu |
+| Les motifs dansent | c'est par ici | la même bannière, une fois en ouvrant l'écran, puis quand la souris passe dessus |
 | Le bouton s'enfonce | je t'ai entendu | tout ce qui se clique |
 | Le logo rit | étape franchie | [le rire](#le-rire) |
 
@@ -194,7 +196,7 @@ Un mouvement dit quelque chose, ou il n'existe pas. Ensemble, ils répètent la 
 - Rien ne tourne en boucle
 - Si le système demande de réduire les animations, rien ne bouge, et rien ne manque : la coche est toujours là
 
-**Dans le code**, tout existe déjà : `animer` et `useNaissances` (`bibliotheque/mouvement.ts`), `Coche`, et les classes `nait` et `arrive` de `theme.css`. Un écran n'écrit pas ses propres animations.
+**Dans le code**, tout existe déjà : `animer` et `useNaissances` (`bibliotheque/mouvement.ts`), `Coche`, et les classes `nait`, `arrive`, `deplie`, `jaillit` et `danse` de `theme.css`. Un écran n'écrit pas ses propres animations.
 
 ## 8. Le nom
 « Recap » est un nom de départ. Il est clair, mais courant, donc difficile à retrouver en ligne. Il peut changer : le signe ne dépend pas de la lettre R, seul `logo.svg` et sa version sombre seraient à refaire.

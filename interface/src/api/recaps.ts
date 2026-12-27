@@ -52,6 +52,8 @@ export type DemandeHistoires = AQui & {
 export const recits = {
   lister: () => appeler<ResumeRecap[]>("recaps"),
   avecEvenement: (evenement: number) => appeler<ResumeRecap[]>(`recaps?evenement=${evenement}`),
+  /** Un récap de ce seul événement aurait au moins une histoire à écrire. */
+  racontable: (evenement: number) => appeler<{ racontable: boolean }>(`evenements/${evenement}/racontable`),
   avecPersonne: (personne: number) => appeler<ResumeRecap[]>(`recaps?personne=${personne}`),
   creer: (r: FicheRecap) => envoyer<{ id: number }>("recaps", r),
   modifier: (id: number, r: FicheRecap) => envoyer<void>(`recaps/${id}`, r, "PUT"),

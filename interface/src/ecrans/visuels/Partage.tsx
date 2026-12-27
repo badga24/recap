@@ -28,7 +28,7 @@ export function Partage({ visuel }: { visuel: number }) {
     await recharger();
   });
   return (
-    <Carte en="details" className="mt-4">
+    <Carte en="details">
       <summary className="cursor-pointer titre">{t("Partager par un lien")}</summary>
       <p className="mt-2 mb-3 text-sm text-on-surface-variant">
         {t("Il ne montre que ce récap, et seulement quand ton ordinateur est allumé. Le plus simple reste d'envoyer la vidéo. Dans les deux cas, la personne qui le reçoit peut le transmettre.")}

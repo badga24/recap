@@ -11,7 +11,7 @@ import { Coche } from "@/bibliotheque/Coche";
 import { Copier } from "@/bibliotheque/Copier";
 import { Defilement } from "@/bibliotheque/Defilement";
 import { Fenetre } from "@/bibliotheque/Fenetre";
-import { IconeAide, IconeBulle, IconeCle, IconeCouper, IconeCrayon, IconeDocument, IconeEtincelle, IconeFermer, IconeLien, IconeOrdinateur, IconePlume, IconePlus, IconeReglages, IconeRetour, IconeSuite, IconeVisage } from "@/bibliotheque/Icones";
+import { IconeAide, IconeBulle, IconeCle, IconeCouper, IconeCrayon, IconeDocument, IconeEtincelle, IconeFermer, IconeLecture, IconeLien, IconeOrdinateur, IconePause, IconePlume, IconePlus, IconeReglages, IconeRetour, IconeSuite, IconeVisage } from "@/bibliotheque/Icones";
 import { Infobulle } from "@/bibliotheque/Infobulle";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Pastille } from "@/bibliotheque/Pastille";
@@ -99,6 +99,7 @@ const BIBLIOTHEQUE = [
   <Fiche fichier="bibliotheque/CarteChoix" exemples={[
     ['type="checkbox"', <div className="grid max-w-80 grid-cols-2 gap-3"><CarteChoix defaultChecked>Karim</CarteChoix><CarteChoix>Léa</CarteChoix></div>],
     ['type="radio", name', <div className="grid max-w-80 grid-cols-2 gap-3"><CarteChoix type="radio" name="vitrine-ton" defaultChecked>Humour</CarteChoix><CarteChoix type="radio" name="vitrine-ton">Chaleureux</CarteChoix></div>],
+    ['marge="fine"', <div className="max-w-28"><CarteChoix marge="fine" defaultChecked aria-label="Photo"><span className="aspect-square rounded-lg bg-surface-container" /></CarteChoix></div>],
   ]}>Un choix qu'on fait en le regardant : un visage, un ton. Toute la carte se coche. Pour une simple option, une <code>Case</code> suffit.</Fiche>,
   <Fiche fichier="bibliotheque/Tuile" exemples={[
     ['genre="couchee"', <Tuile Icone={IconePlume} titre="Ajouter ta signature" detail="Un récap qui te ressemble" />],
@@ -132,7 +133,7 @@ const BIBLIOTHEQUE = [
     ["IconeReglages, IconePlus, IconeCouper", <Rangee><IconeReglages /><IconePlus /><IconeCouper /></Rangee>],
     ["IconeEtincelle, IconePlume, IconeVisage, IconeBulle", <Rangee><IconeEtincelle /><IconePlume /><IconeVisage /><IconeBulle /></Rangee>],
     ["IconeOrdinateur, IconeCle, IconeLien, IconeRetour, IconeFermer, IconeAide", <Rangee><IconeOrdinateur /><IconeCle /><IconeLien /><IconeRetour /><IconeFermer /><IconeAide /></Rangee>],
-    ["IconeCrayon, IconeDocument, IconeSuite", <Rangee><IconeCrayon /><IconeDocument /><IconeSuite /></Rangee>],
+    ["IconeCrayon, IconeDocument, IconeSuite, IconeLecture, IconePause", <Rangee><IconeCrayon /><IconeDocument /><IconeSuite /><IconeLecture /><IconePause /></Rangee>],
     ['className="size-10"', <IconePlus className="size-10" />],
   ]}>Dessinées au trait, de la couleur du texte autour.</Fiche>,
 ];

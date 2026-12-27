@@ -44,7 +44,7 @@ export type Visuel = {
   version: number;
   choisie: boolean;
   titre: string;
-  marque: { id: number; nom: string; reglages: Record<string, string> };
+  marque: { id: number; nom: string; reglages: Record<string, string>; roles: Roles };
   musique: string | null;
   entrees: string[];
   images: number[];

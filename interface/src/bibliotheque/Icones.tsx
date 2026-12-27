@@ -55,4 +55,8 @@ export const IconeRetour = ({ className = "size-6" }: Props) => <svg {...trait} 
 
 export const IconeSuite = ({ className = "size-6" }: Props) => <svg {...trait} className={className}><path d="M9 5l7 7-7 7" /></svg>;
 
+export const IconeLecture = ({ className = "size-6" }: Props) => <svg {...trait} className={className}><path d="M8 5.5l10.5 6.5L8 18.5z" /></svg>;
+
+export const IconePause = ({ className = "size-6" }: Props) => <svg {...trait} className={className}><path d="M8.5 6v12M15.5 6v12" /></svg>;
+
 export const IconeFermer = ({ className = "size-6" }: Props) => <svg {...trait} className={className}><path d="M6 6l12 12M18 6L6 18" /></svg>;

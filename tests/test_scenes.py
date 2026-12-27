@@ -160,6 +160,18 @@ def test_scene_cassee_remplacee(ouvrir, tmp_path, cassee):
     o.calculer("recap.aller(5000)")
 
 
+def test_une_photo_que_chrome_ne_decode_pas_ne_bloque_pas_la_scene(ouvrir, tmp_path, monkeypatch):
+    """Il arrive à Chrome de ne jamais répondre à decode() dans un cadre isolé. Ici, il ne répond jamais."""
+    lire = page.lire_scene
+
+    def sourde(texte):
+        s = lire(texte)
+        return s | {"script": "HTMLImageElement.prototype.decode = () => new Promise(() => {});" + s["script"]}
+    monkeypatch.setattr(page, "lire_scene", sourde)
+    o = ouvrir(composer(tmp_path, "<div data-photo='1' style='position:absolute;inset:0'></div>"))
+    assert o.calculer("recap.remplacees") == [] and o.calculer("scenes[1].bac !== undefined")
+
+
 @pytest.mark.skipif(not sys.platform.startswith("linux"), reason="Ailleurs, Chrome trouve sa carte tout seul.")
 def test_sans_carte_graphique_les_scenes_se_dessinent(ouvrir, tmp_path, monkeypatch):
     """Les pilotes sont cachés à Chrome : l'app doit s'en apercevoir, et se passer de la carte."""

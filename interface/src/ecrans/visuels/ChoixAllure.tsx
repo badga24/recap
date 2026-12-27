@@ -1,10 +1,10 @@
-import type { Marque } from "@/api/visuels";
+import type { MarqueGardee } from "@/api/visuels";
 import { CarteChoix } from "@/bibliotheque/CarteChoix";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { phrase, t } from "@/langues";
 import { VignetteMarque } from "./VignetteMarque";
 
-type Props = { marques: Marque[]; signature: number | null; choisie: number; choisir: (id: number) => void };
+type Props = { marques: MarqueGardee[]; signature: number | null; choisie: number; choisir: (id: number) => void };
 
 /** La signature que portera le visuel, choisie en la voyant. Les siennes d'abord, puis les modèles de l'app. */
 export function ChoixAllure({ marques, signature, choisie, choisir }: Props) {

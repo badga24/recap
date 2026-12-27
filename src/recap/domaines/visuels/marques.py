@@ -3,8 +3,10 @@ import json
 import re
 import sqlite3
 
+from recap.communs import guides
 from recap.communs.contrat import TEXTE, choix, liste, objet, ou_vide, verifier_entete
 from recap.communs.erreurs import Introuvable
+from recap.socle.base import en_une_fois
 from recap.socle.langues import NOMS
 
 REGLAGES = {  # la première valeur est celle par défaut ; la liste est fermée : le lecteur sait afficher chacune
@@ -25,6 +27,7 @@ ROLES = ("fond", "texte", "accent", "sur_accent", "accent_doux", "sur_accent_dou
 _PAIRES = (("fond", "texte"), ("accent", "sur_accent"), ("accent_doux", "sur_accent_doux"), ("accent2", "sur_accent2"))
 CONTRASTE_MIN, CONTRASTE_GRAND = 4.5, 3.0
 HEXA = re.compile(r"#[0-9a-fA-F]{6}")
+MOTIFS_MAX = 8
 
 CONTRAT = "deduire_marque/1"
 CONSIGNES = """Déduis les réglages visuels d'un récap animé à partir du texte libre de son créateur.
@@ -66,7 +69,32 @@ def completer(m: dict) -> dict:
             "origines": {n: o for n, o in m.get("origines", {}).items() if n in REGLAGES},
             "verrouilles": [n for n in m.get("verrouilles", []) if n in REGLAGES],
             "univers": str(m.get("univers", ""))[:500], "consigne_decors": str(m.get("consigne_decors", ""))[:500],
-            "interdits": [str(x)[:100] for x in m.get("interdits", [])][:20]}
+            "interdits": [str(x)[:100] for x in m.get("interdits", [])][:20],
+            "motifs": m.get("motifs", [])[:MOTIFS_MAX], "motifs_voulus": m.get("motifs_voulus", "")}
+
+
+# ---- Ce que la page de la signature ne renvoie pas : ses motifs, et si c'est elle que portent les nouveaux récaps ----
+
+def ranger(c: sqlite3.Connection, id_: int, **valeurs: object) -> bool:
+    """Change ces réglages-là, et laisse les autres. Faux si la signature n'est plus là."""
+    champs = "".join(f", '$.{n}', json(?)" for n in valeurs)
+    return bool(c.execute(f"UPDATE guide SET reglages = json_set(reglages{champs}) WHERE id = ? AND type = 'marque' AND fourni = 0",
+                          (*(json.dumps(v, ensure_ascii=False) for v in valeurs.values()), id_)).rowcount)
+
+
+def modifier(c: sqlite3.Connection, id_: int, nom: str, texte: str, reglages: dict) -> None:
+    with en_une_fois(c):
+        guides.modifier(c, "marque", id_, nom, texte, {**reglages, **motifs_de(c, id_), "signature": int(signature(c) == id_)})
+
+
+def motifs_de(c: sqlite3.Connection, id_: int) -> dict:
+    m = lire(c, id_)
+    return {n: m[n] for n in ("motifs", "motifs_voulus")}
+
+
+def dessins(m: dict) -> list[str]:
+    """Ce qu'un visuel garde des motifs : une copie. Les changer ensuite ne l'abîme pas."""
+    return [x["svg"] for x in m["motifs"]]
 
 
 # ---- La signature : la marque que portent les nouveaux récaps ----

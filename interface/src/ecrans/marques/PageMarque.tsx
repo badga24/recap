@@ -12,8 +12,13 @@ import { Edition } from "./Edition";
 export function PageMarque({ id }: { id: number }) {
   const { donnees, erreur, recharger } = useDonnees(async () => {
     const [{ marques, signature, possibles }, moteurs] = await Promise.all([studio.marques(), travail.moteurs()]);
-    return { marques, signature, possibles, ias: enChoix(moteurs).filter((c) => c.travaux.includes("deduire_marque") && c.moteur.genre !== "mcp") };
-  });
+    const [ias, sessions] = [enChoix(moteurs), (await travail.actives()).filter((s) => s.type === "dessiner_motifs")];
+    return {
+      marques, signature, possibles, sessions,
+      ias: ias.filter((c) => c.travaux.includes("deduire_marque") && c.moteur.genre !== "mcp"),
+      dessinateurs: ias.filter((c) => c.travaux.includes("decorer")),
+    };
+  }, (d) => d.sessions.some((s) => s.etat === "en_cours"));
   const depart = donnees?.marques.find((m) => m.id === id) ?? donnees?.marques[0];
   const siennes = donnees?.marques.filter((m) => !m.fourni) ?? [];
   return (
@@ -36,6 +41,8 @@ export function PageMarque({ id }: { id: number }) {
             signature={donnees.signature}
             modeles={donnees.marques.filter((m) => m.fourni)}
             ias={donnees.ias}
+            dessinateurs={donnees.dessinateurs}
+            sessions={donnees.sessions.filter((s) => s.guide_id === depart.id)}
             possibles={donnees.possibles}
             recharger={recharger}
           />

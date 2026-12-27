@@ -192,10 +192,10 @@ class Ouvriers:
             try:
                 self._avancer(c, session_id)
             except (ErreurMoteur, SessionRefusee) as e:
-                _mettre_en_pause(c, session_id, str(e))
+                mettre_en_pause(c, session_id, str(e))
             except Exception:
                 logging.exception("Session %s interrompue", session_id)
-                _mettre_en_pause(c, session_id, "Une erreur inattendue a interrompu le travail. Le détail est dans recap.log.")
+                mettre_en_pause(c, session_id, "Une erreur inattendue a interrompu le travail. Le détail est dans recap.log.")
 
     def _avancer(self, c: sqlite3.Connection, session_id: int) -> None:
         session = c.execute("SELECT * FROM session WHERE id = ?", (session_id,)).fetchone()
@@ -237,7 +237,7 @@ def finir(c: sqlite3.Connection, session_id: int) -> None:
         APRES[type_](c, session_id)
 
 
-def _mettre_en_pause(c: sqlite3.Connection, session_id: int, erreur: str | None) -> None:
+def mettre_en_pause(c: sqlite3.Connection, session_id: int, erreur: str | None) -> None:
     c.execute("UPDATE session SET etat = 'pause', erreur = ? WHERE id = ? AND etat = 'en_cours'", (erreur, session_id))
 
 
@@ -283,7 +283,7 @@ def changer(c: sqlite3.Connection, id_: int, vers: str) -> None:
 def resumer(c: sqlite3.Connection, evenement_id: int | None = None, actives: bool = False) -> list[dict]:
     oublier_les_perdues(c)
     lignes = c.execute(
-        """SELECT s.id, s.type, s.etat, s.erreur, s.ecartee, s.debut, s.modele, s.reglages, m.nom AS moteur, m.genre,
+        """SELECT s.id, s.type, s.etat, s.erreur, s.ecartee, s.debut, s.modele, s.guide_id, s.reglages, m.nom AS moteur, m.genre,
                   COUNT(t.id) AS total, SUM(t.etat = 'terminee') AS faites, SUM(t.etat = 'echouee') AS echouees,
                   group_concat(DISTINCT t.famille_id) AS familles,
                   (SELECT COUNT(*) FROM creation x WHERE x.session_id = s.id) AS creations,
@@ -296,7 +296,7 @@ def resumer(c: sqlite3.Connection, evenement_id: int | None = None, actives: boo
         if evenement_id is None or (s["type"] == "lier" and reglages.get("evenement") == evenement_id):
             comptes = ({"total": s["total"], "faites": s["faites"] or 0, "echouees": s["echouees"] or 0} if s["type"] == "lier" else
                        {"total": s["creations"], "faites": s["creees"], "echouees": len(reglages.get("echecs", {}))})
-            rendus.append({**{k: s[k] for k in ("id", "type", "etat", "erreur", "debut", "modele", "moteur", "genre")}, **comptes,
+            rendus.append({**{k: s[k] for k in ("id", "type", "etat", "erreur", "debut", "modele", "guide_id", "moteur", "genre")}, **comptes,
                            "ecartee": bool(s["ecartee"]), "auto": bool(reglages.get("auto")),
                            "familles": s["familles"].split(",") if s["familles"] else [],
                            "evenement_id": reglages.get("evenement"), "recap_id": reglages.get("recap")})

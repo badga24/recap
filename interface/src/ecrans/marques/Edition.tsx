@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from "react";
+import type { Session } from "@/api/analyse";
 import { recits } from "@/api/recaps";
 import { useAction } from "@/api/useAction";
-import { REGLAGES, studio, type Marque } from "@/api/visuels";
+import { REGLAGES, studio, type Marque, type MarqueGardee } from "@/api/visuels";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Etiquette, Saisie } from "@/bibliotheque/Champs";
@@ -13,15 +14,18 @@ import { sansFondFixe } from "./choix";
 import { Couleurs } from "./Couleurs";
 import { FenetreModeles } from "./FenetreModeles";
 import { MiseEnScene } from "./MiseEnScene";
+import { Motifs } from "./Motifs";
 import { ReglagesMarque } from "./ReglagesMarque";
 import type { Remplacement } from "./Remplace";
 
 type Props = {
-  depart: Marque;
+  depart: MarqueGardee;
   nomPropose: string;
   signature: number | null;
   modeles: Marque[];
   ias: Choix[];
+  dessinateurs: Choix[];
+  sessions: Session[];
   possibles: Record<string, string[]>;
   recharger: () => Promise<void>;
 };
@@ -29,7 +33,7 @@ type Props = {
 const enumerer = (noms: string[]) => noms.map((n) => REGLAGES[n]![0].toLowerCase()).join(", ");
 
 /** Une seule page : d'où on part, puis ce qu'on retouche. Enregistrer reste à l'écran quand on descend. */
-export function Edition({ depart, nomPropose, signature, modeles, ias, possibles, recharger }: Props) {
+export function Edition({ depart: { motifs, motifs_voulus, ...depart }, nomPropose, signature, modeles, ias, dessinateurs, sessions, possibles, recharger }: Props) {
   const [m, setM] = useState(() => (depart.fourni ? { ...depart, nom: nomPropose } : depart));
   const [remplacement, setRemplacement] = useState<Remplacement>();
   const [choixModele, setChoixModele] = useState(false);
@@ -98,7 +102,7 @@ export function Edition({ depart, nomPropose, signature, modeles, ias, possibles
   const propre = (): Marque => ({ ...m, nom: m.nom.trim(), texte: m.texte.trim(), interdits: m.interdits.map((x) => x.trim()).filter(Boolean) });
   const ajouter = async (nom: string) => {
     const { id: _, fourni: __, ...contenu } = propre();
-    const { id } = await studio.ajouterMarque({ ...contenu, nom });
+    const { id } = await studio.ajouterMarque({ ...contenu, nom, motifs_de: depart.id });
     await recharger();
     location.hash = `#/marques/${id}`;
   };
@@ -151,7 +155,11 @@ export function Edition({ depart, nomPropose, signature, modeles, ias, possibles
         />
         <MiseEnScene marque={m} modifier={modifier} />
         <Couleurs marque={m} roles={roles} possibles={possibles} modifier={modifier} dire={setMessage} />
-        <ReglagesMarque marque={m} roles={roles} possibles={possibles} modifier={modifier} />
+        <Motifs
+          marque={m} id={depart.fourni ? null : depart.id} motifs={motifs} voulusAvant={motifs_voulus} roles={roles} ias={dessinateurs} sessions={sessions}
+          modifier={modifier} garder={async () => { if (changee) await garder(); }} recharger={recharger}
+        />
+        <ReglagesMarque marque={m} id={depart.id} motifs={motifs.map((x) => x.id).join()} roles={roles} possibles={possibles} modifier={modifier} />
         <Carte>
           <Etiquette>{t("Nom de la signature")}<Saisie value={m.nom} maxLength={60} onChange={(e) => modifier({ nom: e.target.value })} /></Etiquette>
           {!depart.fourni && (

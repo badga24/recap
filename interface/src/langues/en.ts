@@ -284,7 +284,7 @@ export const EN = {
   "Mettre en images": "Make the visuals",
   "L'histoire, le format des photos et ce qu'on y voit. Aucune photo.": "The story, the format of the photos and what can be seen in them. No photos.",
   "Régler ta signature": "Setting up your signature",
-  "Le texte où tu la décris, et tes couleurs.": "The text where you describe it, and your colors.",
+  "Le texte où tu la décris, et tes couleurs. Pour tes motifs : ce que tu veux voir, l'univers, ce qu'on dessine autour et ce qu'il faut éviter.": "The text where you describe it, and your colors. For your motifs: what you want to see, the world, what to draw around and what to avoid.",
   "Avant d'envoyer une analyse, « Voir un exemple exact » te montre une vraie demande, telle qu'elle partira.": "Before you send an analysis, “See an exact example” shows you a real request, just as it will go out.",
   "Les noms deviennent des numéros": "Names become numbers",
   "Tu écris": "You write",
@@ -796,6 +796,23 @@ export const EN = {
   "ton ordinateur": "your computer",
   "Pour en relier une ou en retirer une, va sur l'ordinateur où Recap est installé.": "To connect or remove one, go to the computer where Recap is installed.",
   "Ouvre d'abord l'adresse en ligne, sur l'ordinateur où Recap est installé.": "First open the online address, on the computer where Recap is installed.",
+
+  // Les motifs d'une signature
+  "Motifs": "Motifs",
+  "Tes motifs": "Your motifs",
+  "Ils décorent le fond de tous tes nouveaux récaps, à la place des formes de l'app. Ceux déjà faits ne changent pas.": "They decorate the background of all your new recaps, instead of the app's shapes. The ones already made don't change.",
+  "Retirer « {nom} »": "Remove “{nom}”",
+  "Ils ne se voient pas pour l'instant : « {decors} » est sur « {choix} ». <a>Les montrer</a>": "They don't show for now: “{decors}” is set to “{choix}”. <a>Show them</a>",
+  "Retirer tous tes motifs, et revenir aux formes de l'app ?": "Remove all your motifs, and go back to the app's shapes?",
+  "Revenir aux formes de l'app": "Go back to the app's shapes",
+  "Enregistre d'abord ta signature : tu pourras ensuite demander tes motifs.": "Save your signature first: then you can ask for your motifs.",
+  "Ce que tu veux voir": "What you want to see",
+  "Des feuilles de vigne et des boules de pétanque": "Vine leaves and pétanque balls",
+  "Modèle qui dessine": "Model that draws",
+  "Redessiner": "Redraw",
+  "Dessiner mes motifs": "Draw my motifs",
+  "Les nouveaux remplaceront tous ceux-ci.": "The new ones will replace all of these.",
+  "<a>Relie une IA</a> pour qu'elle les dessine.": "<a>Connect an AI</a> to have them drawn.",
 
   // Les visuels
   "{nom} en images": "{nom} in pictures",

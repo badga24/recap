@@ -18,7 +18,7 @@ from recap.communs.sessions import ATTENDRE, ESSAIS, FINI, SessionRefusee
 from recap.domaines.analyse import lier, releve
 from recap.domaines.recaps import raconter, recaps
 from recap.domaines.visuels import contrat as contrat_visuel
-from recap.domaines.visuels import visuels
+from recap.domaines.visuels import motifs, visuels
 from recap.socle import langues
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
@@ -77,6 +77,7 @@ _COMMENT = {
     "raconter": "Appelle commencer_histoire, au besoin croiser, puis rendre_histoire, et recommence jusqu'à ce qu'il ne reste rien.",
     "mettre_en_scene": "Appelle commencer_visuel, puis rendre_mise_en_scene.",
     "decorer": "Appelle commencer_visuel, puis rendre_decors.",
+    motifs.TYPE: "Appelle commencer_motifs, puis rendre_motifs.",
 }
 
 
@@ -179,12 +180,15 @@ def _rendre_liens(x: Acces, a: dict) -> dict:
     return {"bilan": bilan, "reste": reste, "suite": "Continue avec prochaines_taches." if reste else _suite(x, s)}
 
 
+_TERMINEE = "Tout est fait : la session est terminée. Dis-le à l'utilisateur, et invite-le à relire le résultat dans Recap."
+
+
 def _suite(x: Acces, s: sqlite3.Row) -> str:
     """Quand il n'y a rien à donner : fini, ou il faut patienter."""
     etat = releve.prendre(x.c, s["id"], ensemble=True) if s["type"] == "lier" else creations.prendre(x.c, s["id"])
     if etat == FINI:
         sessions.finir(x.c, s["id"])
-        return "Tout est fait : la session est terminée. Dis-le à l'utilisateur, et invite-le à relire le résultat dans Recap."
+        return _TERMINEE
     if etat == ATTENDRE and s["type"] == "lier":
         return "Rien n'est prêt pour l'instant : Recap cherche encore les visages. Réessaie dans une dizaine de secondes."
     # Du travail est arrivé entre-temps : il est rendu à la file, le prochain appel le donnera.
@@ -269,6 +273,28 @@ def _rendre(x: Acces, s: sqlite3.Row, creation: sqlite3.Row, note: dict, enregis
     return {"accepte": True, "suite": _suite(x, s)}
 
 
+# ---- Les motifs d'une signature ----
+
+def _commencer_motifs(x: Acces, a: dict) -> list[dict]:
+    s = x.session(a, motifs.TYPE)
+    return [{"type": "text", "text": motifs.CONSIGNES}, _texte(motifs.preparer(x.c, s))]
+
+
+def _rendre_motifs(x: Acces, a: dict) -> dict:
+    s = x.session(a, motifs.TYPE)
+    try:
+        if not motifs.enregistrer(x.c, s, motifs.verifier(s["id"], a)):
+            raise _Refus("Trop tard : cette session est arrêtée.")
+    except ReponseRefusee as e:
+        refus = x.c.execute("""UPDATE session SET reglages = json_set(reglages, '$.dossiers.refus', 1 + IFNULL(json_extract(reglages, '$.dossiers.refus'), 0))
+                               WHERE id = ? RETURNING json_extract(reglages, '$.dossiers.refus')""", (s["id"],)).fetchone()[0]
+        if refus >= ESSAIS:
+            sessions.mettre_en_pause(x.c, s["id"], "Aucun motif n'est utilisable. Reprends, ou choisis un autre modèle.")
+            return {"refuse": e.raisons[:20], "abandonnee": "Trop d'essais. La session est en pause : dis-le à l'utilisateur."}
+        return {"refuse": e.raisons[:20], "que_faire": "Corrige et rends le tout à nouveau."}
+    return {"accepte": True, "suite": _TERMINEE}
+
+
 # ---- Les outils ----
 
 def _texte(valeur: object) -> dict:
@@ -302,6 +328,8 @@ OUTILS = {
     "commencer_visuel": _Outil("Le prochain visuel à préparer : une mise en scène ou des petits dessins, avec les consignes.", _DE_SESSION, _commencer_visuel),
     "rendre_mise_en_scene": _Outil("Rend la mise en scène. Contrat mettre_en_scene/1.", contrat_visuel.SCHEMA, _rendre_visuel("mettre_en_scene")),
     "rendre_decors": _Outil("Rend les dessins en SVG. Contrat decor/1.", contrat_visuel.SCHEMA_DECOR, _rendre_visuel("decorer")),
+    "commencer_motifs": _Outil("Les motifs à dessiner pour la signature du créateur, avec les consignes.", _DE_SESSION, _commencer_motifs),
+    "rendre_motifs": _Outil("Rend les motifs en SVG. Contrat motifs/1.", motifs.SCHEMA, _rendre_motifs),
 }
 
 

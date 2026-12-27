@@ -56,6 +56,8 @@ Le créateur peut **imposer** le fond, par exemple crème : l'app en déduit s'i
 
 Trois champs restent en texte, pour le modèle qui met en scène et le générateur de décors : `univers`, `consigne_decors`, `interdits`.
 
+**Les motifs** (`motifs/1`, voir `contrat-visuel.md`) remplacent les formes de l'app au fond des récaps. Le créateur les décrit une fois, un modèle les dessine. `decors` garde son rôle : `aucun` les cache, `dessins` les montre petits, `formes` les montre en grand.
+
 Les listes sont fermées : l'app sait donc afficher toute combinaison. Ajouter une valeur, c'est ajouter son rendu dans le code.
 
 ## 3. Le contrat : `deduire_marque/1`
@@ -116,7 +118,7 @@ Tout se voit en direct sur quatre exemples, un par style : les titres, les photo
 | Dupliquer | une variante, sans toucher à l'original |
 
 ## 5. Dans la base
-Une marque est un `guide` de type `marque` : `contenu` garde le texte libre, `reglages` garde les couleurs choisies, les rôles imposés, les réglages, leur origine, ceux qu'il a choisis lui-même, et `signature` pour celle qui sert par défaut. La session copie le tout au moment de créer un visuel, donc modifier une marque ne change pas les récaps déjà faits.
+Une marque est un `guide` de type `marque` : `contenu` garde le texte libre, `reglages` garde les couleurs choisies, les rôles imposés, les réglages, leur origine, ceux qu'il a choisis lui-même, `signature` pour celle qui sert par défaut, `motifs` et `motifs_voulus` pour ce que le modèle a dessiné et les mots qui l'ont demandé. La session copie le tout au moment de créer un visuel, donc modifier une marque ne change pas les récaps déjà faits.
 
 La palette calculée est enregistrée avec la page produite, pour garder le même rendu si la bibliothèque évolue.
 

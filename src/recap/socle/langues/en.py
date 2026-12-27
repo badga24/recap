@@ -212,6 +212,11 @@ TEXTES = {
     "chrome": "chrome",
     "gris": "gray",
 
+    # Les motifs d'une signature
+    "Enregistre d'abord ta signature.": "Save your signature first.",
+    "Des motifs sont déjà en cours pour cette signature.": "Motifs are already being drawn for this signature.",
+    "Aucun motif n'est utilisable. Reprends, ou choisis un autre modèle.": "None of the motifs can be used. Resume, or choose another model.",
+
     # Les visuels et les vidéos
     "Il faut d'abord écrire et choisir une histoire.": "Write and choose a story first.",
     "Un visuel de cette histoire est déjà en cours.": "A visual for this story is already in progress.",

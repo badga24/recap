@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 from recap.communs import creations, guides
 from recap.communs.erreurs import Introuvable
-from recap.domaines.visuels import films, marques, musiques, page, visuels
+from recap.domaines.visuels import films, marques, motifs, musiques, page, visuels
 from recap.entrees.routes.analyse import Modele
 from recap.entrees.routes.commun import Base, Donnees, Langue
 from recap.socle.langues import traduire
@@ -37,9 +37,14 @@ class Marque(BaseModel):
         return marques.completer(self.model_dump(exclude={"nom", "texte"}))
 
 
+class NouvelleMarque(Marque):
+    motifs_de: int | None = None  # une copie garde les motifs de l'original
+
+
 class Exemple(BaseModel):
     style: Literal[page.STYLES]
     lance: bool = False
+    marque_id: int | None = None  # celle dont on montre les motifs
     reglages: dict[str, str]
     roles: Roles
 
@@ -47,6 +52,12 @@ class Exemple(BaseModel):
     @classmethod
     def _lisibles(cls, r: Roles) -> Roles:
         return marques.roles_lisibles(r)
+
+
+class Motifs(BaseModel):
+    voulus: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
+    moteur_id: int
+    modele: Modele = None
 
 
 class Deduire(BaseModel):
@@ -72,14 +83,14 @@ def lister_marques(c: Base, langue: Langue):
 
 
 @routes.post("/marques", status_code=201)
-def ajouter_marque(m: Marque, c: Base):
-    return {"id": guides.ajouter(c, "marque", m.nom, m.texte, m.en_reglages())}
+def ajouter_marque(m: NouvelleMarque, c: Base):
+    copies = {} if m.motifs_de is None else marques.motifs_de(c, m.motifs_de)
+    return {"id": guides.ajouter(c, "marque", m.nom, m.texte, m.en_reglages() | copies)}
 
 
 @routes.put("/marques/{id_}", status_code=204)
 def modifier_marque(id_: int, m: Marque, c: Base):
-    signee = marques.signature(c) == id_
-    guides.modifier(c, "marque", id_, m.nom, m.texte, m.en_reglages() | {"signature": int(signee)})
+    marques.modifier(c, id_, m.nom, m.texte, m.en_reglages())
 
 
 @routes.put("/marques/{id_}/signature", status_code=204)
@@ -88,8 +99,27 @@ def signer(id_: int, c: Base):
 
 
 @routes.post("/marques/exemple")
-def exemple(e: Exemple, langue: Langue):
-    return HTMLResponse(page.exemple({"reglages": marques.completer({"reglages": e.reglages})["reglages"], "roles": e.roles}, e.style, e.lance, langue))
+def exemple(e: Exemple, c: Base, langue: Langue):
+    marque = {"reglages": marques.completer({"reglages": e.reglages})["reglages"], "roles": e.roles,
+              "motifs": [] if e.marque_id is None else marques.dessins(marques.lire(c, e.marque_id))}
+    return HTMLResponse(page.exemple(marque, e.style, e.lance, langue))
+
+
+@routes.post("/marques/{id_}/motifs", status_code=201)
+def dessiner_motifs(id_: int, x: Motifs, requete: Request, c: Base, donnees: Donnees):
+    s = motifs.demander(c, donnees, id_, x.voulus, x.moteur_id, x.modele)
+    requete.app.state.ouvriers.demarrer(s)
+    return {"session": s}
+
+
+@routes.delete("/marques/{id_}/motifs", status_code=204)
+def retirer_motifs(id_: int, c: Base):
+    motifs.retirer(c, id_)
+
+
+@routes.delete("/marques/{id_}/motifs/{motif}", status_code=204)
+def retirer_motif(id_: int, motif: str, c: Base):
+    motifs.retirer(c, id_, motif)
 
 
 @routes.post("/marques/deduction")
@@ -141,7 +171,7 @@ class Habillage(BaseModel):
 
     def copier(self, c) -> dict:
         m = marques.lire(c, self.marque_id)
-        return {k: m[k] for k in ("id", "nom", "reglages", "univers", "consigne_decors", "interdits")} | {"roles": self.roles}
+        return {k: m[k] for k in ("id", "nom", "reglages", "univers", "consigne_decors", "interdits")} | {"roles": self.roles, "motifs": marques.dessins(m)}
 
 
 class NouveauVisuel(Habillage):

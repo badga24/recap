@@ -100,7 +100,7 @@ def assembler(c: sqlite3.Connection, donnees: Path, visuel: dict, noms: dict[int
                  "duree_ms": {"lent": 4500, "rapide": 3000}.get(marque["reglages"]["rythme"], 3600), "entree": "fondu"}
     donnees_page = {
         "graine": int(hashlib.sha256(visuel["titre"].encode()).hexdigest()[:8], 16), "export": export,
-        "marque": {"reglages": marque["reglages"], "roles": marque["roles"]},
+        "marque": _allure(marque),
         "tempo": musiques.tempo(visuel.get("musique")),
         "musique": None if export or not visuel.get("musique") else _musique(donnees, visuel["musique"]),
         "scenes": [{"modele": s["modele"], "duree": s["duree_ms"], "entree": s["entree"], "dessin": s.get("dessin"),
@@ -108,6 +108,11 @@ def assembler(c: sqlite3.Connection, donnees: Path, visuel: dict, noms: dict[int
                     "images": [_photo(c, donnees, i, COTE_PETITE if len(s["images"]) > 2 else COTE_FILM if export else COTE_PHOTO, s["modele"] == "extrait_video") for i in s["images"]]}
                    for s in [ouverture, *scenes]]}
     return monter(donnees_page, montrer(visuel["titre"], noms), langue)
+
+
+def _allure(marque: dict) -> dict:
+    """Ce que le lecteur sait de la marque. Un visuel d'avant les motifs n'en a pas : il garde les formes de l'app."""
+    return {"reglages": marque["reglages"], "roles": marque["roles"], "motifs": marque.get("motifs", [])}
 
 
 def _espacer(texte: str) -> str:
@@ -146,7 +151,7 @@ def exemple(marque: dict, style: str, lance: bool = False, langue: str = FRANCAI
         "formes": [("chiffre", chiffre, dessinee, "accent_doux")],
         "mouvement": [ouverture, ("chiffre", chiffre, [], None)]}[style]
     entrees = {"aucun": "fondu", "discret": "poser", "present": "glisser", "spectaculaire": "eclat"}
-    return monter({"graine": 7, "export": False, "fige": style != "mouvement", "lance": lance, "musique": None, "marque": {"reglages": marque["reglages"], "roles": marque["roles"]}, "scenes": [
+    return monter({"graine": 7, "export": False, "fige": style != "mouvement", "lance": lance, "musique": None, "marque": _allure(marque), "scenes": [
         {"modele": m, "champs": champs, "images": vues, "fond": fond, "duree": 4000 if len(scenes) == 1 else 2800, "entree": entrees[marque["reglages"]["mouvement"]], "dessin": None}
         for m, champs, vues, fond in scenes]}, dire("Exemple", langue), langue)
 

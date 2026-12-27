@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useAction } from "@/api/useAction";
-import { studio, type Marque, type Musique, type Visuel } from "@/api/visuels";
+import { studio, type MarqueGardee, type Musique, type Visuel } from "@/api/visuels";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Fenetre } from "@/bibliotheque/Fenetre";
@@ -17,7 +17,7 @@ type Props = {
   personne: number | null;
   /** Celui qu'on change. Sans lui, on crée le premier. */
   visuel?: Visuel;
-  marques: Marque[];
+  marques: MarqueGardee[];
   signature: number | null;
   musiques: Musique[];
   modeles: Choix[];

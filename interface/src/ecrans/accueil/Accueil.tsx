@@ -2,6 +2,7 @@ import { travail } from "@/api/analyse";
 import { api } from "@/api/evenements";
 import { recits } from "@/api/recaps";
 import { useDonnees } from "@/api/useDonnees";
+import { studio } from "@/api/visuels";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { t } from "@/langues";
 import { CarteEvenement } from "./CarteEvenement";
@@ -20,17 +21,19 @@ export function Accueil() {
   const options = useDonnees(lireOptions);
   // Lus ici, en même temps que le reste, et non quand leur rangée s'affiche : l'accueil arrive entier.
   const recaps = useDonnees(recits.lister);
+  const marques = useDonnees(studio.marques);
   const personnes = useDonnees(api.personnes);
   const sessions = useDonnees(travail.actives, (s) => s.some((x) => x.etat === "en_cours"));
-  // On attend les récaps et les options : ils pousseraient les événements en arrivant. Sans réponse, l'accueil s'en passe.
-  const pret = (options.donnees || options.erreur) && (recaps.donnees || recaps.erreur);
+  // On attend les récaps et les options : ils pousseraient les événements en arrivant. La signature aussi : les récaps changeraient de couleur. Sans réponse, l'accueil s'en passe.
+  const pret = [options, recaps, marques].every((x) => x.donnees || x.erreur);
+  const signature = marques.donnees?.marques.find((m) => m.id === marques.donnees?.signature);
 
   return (
     <main className="mt-8">
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {pret && evenements && (
         <div className="space-y-10">
-          <Recaps evenements={evenements} recaps={recaps.donnees ?? []} />
+          <Recaps evenements={evenements} recaps={recaps.donnees ?? []} signature={signature} />
           <SessionsEnCours suivi={sessions} />
           <Options options={options.donnees ?? []} />
           <section aria-labelledby="evenements">

@@ -1,5 +1,6 @@
 import type { Evenement } from "@/api/evenements";
 import type { ResumeRecap } from "@/api/recaps";
+import type { MarqueGardee } from "@/api/visuels";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Defilement } from "@/bibliotheque/Defilement";
 import { t } from "@/langues";
@@ -8,10 +9,10 @@ import { CarteRecap } from "./CarteRecap";
 /** Ce qui se voit de la ligne avant de la faire défiler. */
 const PREMIERS = 5;
 
-type Props = { evenements: Evenement[]; recaps: ResumeRecap[] };
+type Props = { evenements: Evenement[]; recaps: ResumeRecap[]; signature?: MarqueGardee };
 
 /** Tous les récaps sur une ligne, le dernier créé en premier. */
-export function Recaps({ evenements, recaps }: Props) {
+export function Recaps({ evenements, recaps, signature }: Props) {
   if (evenements.length === 0) return null;
 
   return (
@@ -25,7 +26,7 @@ export function Recaps({ evenements, recaps }: Props) {
         : (
           <Defilement cle="recaps" className="mt-4">
             <ul className="flex gap-4">
-              {recaps.map((r, i) => <li key={r.id} className="w-68 shrink-0"><CarteRecap recap={r} loin={i >= PREMIERS} /></li>)}
+              {recaps.map((r, i) => <li key={r.id} className="w-68 shrink-0"><CarteRecap recap={r} signature={signature} loin={i >= PREMIERS} /></li>)}
             </ul>
           </Defilement>
         )}

@@ -16,7 +16,8 @@ Réglages : IA reliées, signature, tons, repérer autre chose, reconnaissance d
 ## 1. Accueil
 Pensé d'abord pour un ordinateur portable.
 
-- **Les récaps en premier**, tous sur une seule ligne qui défile de gauche à droite, le dernier créé d'abord
+- **Les récaps en premier**, tous sur une seule ligne qui défile de gauche à droite, le dernier créé d'abord. Chacun a pour couverture jusqu'à quatre de ses photos, arrangées ensemble : d'abord celles que ses histoires racontent, et d'événements différents quand il y en a. On le distingue ainsi d'un événement, qui n'en montre qu'une
+- **La couverture porte la signature** : ses couleurs, ses coins, sa façon de montrer les photos. Celle du dernier visuel du récap, car changer de signature ne touche pas à ce qui est déjà fait ; sinon celle du moment ; sinon les couleurs de l'app
 - **Les événements** en dessous, tous dans une grille qui descend aussi loin qu'il faut, chacun avec sa première photo. La carte à plat pour en **ajouter** un ouvre la grille : on la trouve sans descendre
 - **Entre les deux**, seulement ce qui ne reste pas : les sessions en cours, et les options de l'app encore à remplir
 - **Les personnes**, après les événements : une rangée avec celles qu'on voit le plus, et un lien vers tout le monde (écran 4)

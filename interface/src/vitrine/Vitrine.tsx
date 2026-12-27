@@ -8,6 +8,7 @@ import { CarteChoix } from "@/bibliotheque/CarteChoix";
 import { CartePhoto } from "@/bibliotheque/CartePhoto";
 import { Case, CaseRonde, Etiquette, Liste, Saisie, Zone } from "@/bibliotheque/Champs";
 import { Coche } from "@/bibliotheque/Coche";
+import { Composition } from "@/bibliotheque/Composition";
 import { Copier } from "@/bibliotheque/Copier";
 import { Defilement } from "@/bibliotheque/Defilement";
 import { Fenetre } from "@/bibliotheque/Fenetre";
@@ -26,7 +27,7 @@ import { FenetreTon } from "@/communs/FenetreTon";
 import { enChoix } from "@/communs/modeles";
 import { DepuisCeRecap } from "@/communs/DepuisCeRecap";
 import { Couleurs } from "./Couleurs";
-import { MOTEURS, PERSONNES, SESSION, TON } from "./donneesFictives";
+import { MOTEURS, PERSONNES, SESSION, TON, VUES } from "./donneesFictives";
 import { ancre, Fiche } from "./Fiche";
 
 const rien = () => undefined;
@@ -112,6 +113,12 @@ const BIBLIOTHEQUE = [
     ['genre="grande"', <div className="max-w-60"><CartePhoto href="#bibliotheque-CartePhoto" sansPhoto="14 juin" titre="Sortie de juin">Un détail</CartePhoto></div>],
     ['genre="petite", en="label", choix', <div className="max-w-36"><CartePhoto en="label" genre="petite" sansPhoto="14 juin" titre="Sortie de juin" choix={<CaseRonde defaultChecked />}>Un détail</CartePhoto></div>],
   ]}>Ce qui se reconnaît à sa photo. Un lien, ou un choix quand on lui donne une case à cocher.</Fiche>,
+  <Fiche fichier="bibliotheque/Composition" exemples={[
+    ...[1, 2, 3, 4].map((n): [string, ReactNode] => [`photos : ${n}`, <Composition className="aspect-3/2 w-44" photos={VUES.slice(0, n)} />]),
+    ...["plein_cadre", "tirage", "decoupees"].map((g): [string, ReactNode] => [`genre="${g}"`, <Composition className="aspect-3/2 w-44" genre={g} photos={VUES} />]),
+    ...["anguleux", "arrondi", "pilule"].map((c): [string, ReactNode] => [`coins="${c}"`, <Composition className="aspect-3/2 w-44" coins={c} photos={VUES} />]),
+    ["couleurs", <Composition className="aspect-3/2 w-44" couleurs={{ fond: "#2f6f7e", bord: "#cfe8ee" }} photos={VUES} />],
+  ]}>Ce qui réunit plusieurs photos : la couverture d'un récap. Les genres et les coins sont ceux d'une signature.</Fiche>,
   <Fiche fichier="bibliotheque/CarteChoix" exemples={[
     ['type="checkbox"', <div className="grid max-w-80 grid-cols-2 gap-3"><CarteChoix defaultChecked>Karim</CarteChoix><CarteChoix>Léa</CarteChoix></div>],
     ['type="radio", name', <div className="grid max-w-80 grid-cols-2 gap-3"><CarteChoix type="radio" name="vitrine-ton" defaultChecked>Humour</CarteChoix><CarteChoix type="radio" name="vitrine-ton">Chaleureux</CarteChoix></div>],

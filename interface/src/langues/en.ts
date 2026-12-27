@@ -566,7 +566,6 @@ export const EN = {
   "Plus court, moins moqueur…": "Shorter, less teasing…",
   "Partent vers {nom} : les faits chiffrés, tes anecdotes et le guide de ton, avec des numéros à la place des noms. Aucune photo.": "Going to {nom}: the facts and figures, your anecdotes and the tone guide, with numbers instead of names. No photos.",
   "Écrire": "Write",
-  "Version choisie": "Chosen version",
   "Garder cette version": "Keep this version",
   "Tout refaire": "Redo everything",
   "Version": "Version",

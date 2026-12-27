@@ -75,6 +75,10 @@ body { display: grid; place-items: center; font-family: var(--police-texte), sys
 /* Les décors passent derrière, et les dessins ont leur propre place : jamais sur un visage. */
 .decor { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
 .decor svg { position: absolute; overflow: visible; }
+/* Un motif garde ses couleurs, sauf celles qui se perdraient dans le fond où il est posé. */
+.f-doux .motifs { --accent-doux: var(--fond); }
+.f-accent .motifs { --accent: var(--fond); --accent2: var(--accent-doux); }
+.f-accent2 .motifs { --accent2: var(--fond); --accent: var(--accent-doux); }
 .dessin { flex: 0 1 34cqh; min-height: 0; display: grid; place-items: center; color: var(--t); }
 .dessin svg { width: 100%; height: 100%; }
 .zone-texte .dessin { flex: 0 0 calc(20 * var(--u)); height: calc(20 * var(--u)); }

@@ -108,6 +108,26 @@ Le modèle rend un dessin par scène : `{"scene": "s1", "svg": "<svg ...>"}`. Le
 - Aucune photo et aucun prénom ne sont envoyés
 - Un décor raté n'empêche rien : la scène s'en passe, et l'app dessine ses propres formes
 
+### Les motifs de la signature : `motifs/1`
+Demandés une seule fois, dans la page de la signature, ils décorent le fond de tous ses nouveaux récaps à la place des formes de l'app.
+
+```json
+{
+  "contrat": "motifs/1",
+  "session": 12,
+  "motifs_voulus": "des feuilles de vigne et des boules de pétanque",
+  "genre": "aplats",
+  "univers": "Un cabanon au bord des vignes",
+  "consigne": "",
+  "interdits": ["néons"]
+}
+```
+Le modèle rend 4 à 8 motifs : `{"nom": "Feuille de vigne", "svg": "<svg ...>"}`. `genre` suit le réglage `decors` : `aplats` pour `formes`, `traits` pour `dessins`.
+
+- Même nettoyage et mêmes couleurs par rôle que les dessins. Un motif raté est laissé de côté ; s'ils le sont tous, rien ne change
+- Sur un fond coloré, le lecteur remplace les couleurs qui s'y perdraient
+- Chaque visuel garde sa copie : retirer ou redessiner un motif ne change pas les récaps déjà faits
+
 ## 3. Assembler, sans IA
 **La page**
 - applique la marque : couleurs par rôles, formes, polices, mouvement

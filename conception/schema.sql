@@ -194,7 +194,7 @@ CREATE TABLE guide (
 -- et lui confier ce qui reste.
 CREATE TABLE session (
   id          INTEGER PRIMARY KEY,
-  type        TEXT NOT NULL,      -- [code] 'preparer', 'lier', 'raconter', 'deduire_marque', 'mettre_en_scene', 'decorer', 'decrire_lien', 'essayer_photos', 'essayer_textes'
+  type        TEXT NOT NULL,      -- [code] 'preparer', 'lier', 'raconter', 'deduire_marque', 'mettre_en_scene', 'decorer', 'dessiner_motifs', 'decrire_lien', 'essayer_photos', 'essayer_textes'
   moteur_id   INTEGER NOT NULL REFERENCES moteur(id),
   modele      TEXT,               -- celui que le créateur a choisi, ou celui que le moteur annonce
   guide_id    INTEGER REFERENCES guide(id) ON DELETE SET NULL,

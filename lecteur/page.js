@@ -270,19 +270,24 @@ const CRAYON = [
   '<path d="M50 50c4-6 14-2 12 7-2 12-22 13-27-1-5-17 15-30 32-22 20 10 21 40 0 52" stroke="C" stroke-width="3"/>', '<path d="M12 82C30 40 52 28 86 22M66 12l21 9-13 19" stroke="C" stroke-width="3"/>',
   '<path d="M50 80C10 52 18 24 36 24c9 0 13 8 14 13 1-5 6-13 15-13 18 0 25 28-15 56z" stroke="C" stroke-width="3"/>'];
 
+/** Les motifs de la signature remplacent les formes de l'app. Chacun passe à son tour : on les voit tous. */
+const MOTIFS = D.marque.motifs ?? [];
+let tour = MOTIFS.length && Math.floor(hasard() * MOTIFS.length);
+
 function decorer(fond) {
-  const e = el("div", "decor");
+  const e = el("div", `decor${MOTIFS.length ? " motifs" : ""}`);
   if (R.decors === "aucun") return e;
   const formes = R.decors === "formes";
   const teintes = { "f-fond": ["var(--accent-doux)", "var(--accent2)", "var(--accent)"], "f-doux": ["var(--accent)", "var(--fond)"], "f-accent": ["var(--accent2)", "var(--accent-doux)"], "f-accent2": ["var(--accent)", "var(--accent-doux)"] }[fond];
   const combien = (formes ? 2 : 1) + (R.espace === "aere" ? 0 : 1) + (VIF === 3 ? 1 : 0);
   for (let n = 0; n < combien; n++) {
-    e.insertAdjacentHTML("beforeend", SVG(un(formes ? FORMES[R.formes] ?? FORMES.doux : CRAYON).replaceAll('"C"', `"${formes ? un(teintes) : "var(--t)"}"`)));
+    // Un motif est nettoyé par l'app avant d'arriver ici, comme un dessin.
+    e.insertAdjacentHTML("beforeend", MOTIFS[tour++ % MOTIFS.length] ?? SVG(un(formes ? FORMES[R.formes] ?? FORMES.doux : CRAYON).replaceAll('"C"', `"${formes ? un(teintes) : "var(--t)"}"`)));
     const s = e.lastElementChild;
     // Près des bords. La place exacte se choisit à la mesure, là où il n'y a pas de texte.
     const places = (formes ? [[-14, -8], [72, -10], [-18, 78], [70, 80], [82, 38], [-20, 40]] : [[4, 9], [78, 10], [4, 86], [78, 86], [80, 46], [3, 48]]).sort(() => hasard() - 0.5);
     enCours.decors.push({ s, places, taille: formes ? entre(34, 62) : entre(15, 22) });
-    Object.assign(s.style, { rotate: `${entre(-25, 25)}deg`, opacity: formes ? ".9" : ".38" });
+    Object.assign(s.style, { rotate: `${entre(-25, 25)}deg`, opacity: formes ? ".9" : MOTIFS.length ? ".7" : ".38" });
     if (VIF >= 2) animer(s, [{ translate: "0 0" }, { translate: `${entre(-9, 9)}% ${entre(-12, 12)}%` }], 0, enCours.duree + PASSAGE, "linear");
     if (VIF === 3 && formes) animer(s, [{ scale: "0" }, { scale: "1" }], entre(0, 350), 700 * ALLURE);
   }

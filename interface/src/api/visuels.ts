@@ -19,6 +19,11 @@ export type Marque = {
   interdits: string[];
 };
 
+export type Motif = { id: string; nom: string; svg: string };
+
+/** Une marque telle que l'app la garde. Ses motifs ont leurs propres appels : l'enregistrer ne les change pas. */
+export type MarqueGardee = Marque & { motifs: Motif[]; motifs_voulus: string };
+
 export type Deduction = Pick<Marque, "reglages" | "origines" | "univers" | "consigne_decors" | "interdits"> & { couleurs_suggerees: string[]; questions: string[] };
 
 export type Musique = { id: string; nom: string; fournie: boolean };
@@ -66,12 +71,15 @@ export type DemandeVisuel = {
 };
 
 export const studio = {
-  marques: () => appeler<{ marques: Marque[]; signature: number | null; possibles: Record<string, string[]> }>("marques"),
+  marques: () => appeler<{ marques: MarqueGardee[]; signature: number | null; possibles: Record<string, string[]> }>("marques"),
   signer: (id: number) => appeler<void>(`marques/${id}/signature`, { method: "PUT" }),
-  ajouterMarque: (m: Omit<Marque, "id" | "fourni">) => envoyer<{ id: number }>("marques", m),
+  ajouterMarque: (m: Omit<Marque, "id" | "fourni"> & { motifs_de?: number }) => envoyer<{ id: number }>("marques", m),
   modifierMarque: (id: number, m: Omit<Marque, "id" | "fourni">) => envoyer<void>(`marques/${id}`, m, "PUT"),
   deduire: (d: { texte: string; couleurs: string[]; verrouilles: Record<string, string> } & AQui) => envoyer<Deduction>("marques/deduction", d),
-  exemple: async (e: { style: string; reglages: Record<string, string>; roles: Roles; lance: boolean }) => {
+  dessinerMotifs: (id: number, d: { voulus: string } & AQui) => envoyer<{ session: number }>(`marques/${id}/motifs`, d),
+  retirerMotif: (id: number, motif: string) => appeler<void>(`marques/${id}/motifs/${motif}`, { method: "DELETE" }),
+  retirerMotifs: (id: number) => appeler<void>(`marques/${id}/motifs`, { method: "DELETE" }),
+  exemple: async (e: { style: string; marque_id: number; reglages: Record<string, string>; roles: Roles; lance: boolean }) => {
     const r = await fetch("/api/marques/exemple", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(e) });
     return r.ok ? r.text() : "";
   },

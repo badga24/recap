@@ -7,8 +7,8 @@ import { Carte } from "@/bibliotheque/Carte";
 import { CartePhoto } from "@/bibliotheque/CartePhoto";
 import { Etiquette, Saisie, Zone } from "@/bibliotheque/Champs";
 import { Coche } from "@/bibliotheque/Coche";
+import { dateCourte, periode } from "@/communs/textes";
 import { t } from "@/langues";
-import { dateCourte, periode } from "./textes";
 
 type Props = {
   evenements: Evenement[];

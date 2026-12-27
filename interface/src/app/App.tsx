@@ -14,6 +14,7 @@ import { PagePersonnes } from "@/ecrans/evenements/PagePersonnes";
 import { PageLiens } from "@/ecrans/liens/PageLiens";
 import { PageMarque } from "@/ecrans/marques/PageMarque";
 import { PageHistoire } from "@/ecrans/recaps/PageHistoire";
+import { PageNouveauRecap } from "@/ecrans/recaps/PageNouveauRecap";
 import { PageRecap } from "@/ecrans/recaps/PageRecap";
 import { PageReglages } from "@/ecrans/reglages/PageReglages";
 import { PageVisuel } from "@/ecrans/visuels/PageVisuel";
@@ -30,10 +31,11 @@ type Numeros = [number, number];
 const ECRANS: [RegExp, number, (n: Numeros, mot?: string) => ReactElement][] = [
   [/^evenements\/(\d+)$/, 1, ([e]) => <PageEvenement key={e} id={e} />],
   [/^evenements\/(\d+)\/liens\/(\d+)$/, 5, ([e, x]) => <PageLiens key={e} evenement={e} extrait={x} />],
-  [/^recaps\/(\d+)$/, 1, ([r]) => <PageRecap key={r} id={r} />],
-  [/^recaps\/(\d+)\/visuel\/(\d+)$/, 3, ([r, p]) => <PageVisuel key={`${r}-${p}`} recap={r} personne={p || null} />],
+  [/^recaps\/nouveau(?:\/(\d+))?$/, 2, ([e]) => <PageNouveauRecap key={e || 0} evenement={e || undefined} />],
+  [/^recaps\/(\d+)$/, 3, ([r]) => <PageRecap key={r} id={r} />],
+  [/^recaps\/(\d+)\/visuel\/(\d+)$/, 5, ([r, p]) => <PageVisuel key={`${r}-${p}`} recap={r} personne={p || null} />],
   [/^marques\/(\d+)$/, 2, ([m]) => <PageMarque id={m} />],
-  [/^histoires\/(\d+)$/, 2, ([h]) => <PageHistoire key={h} id={h} />],
+  [/^histoires\/(\d+)$/, 4, ([h]) => <PageHistoire key={h} id={h} />],
   [/^reglages(?:\/([a-z-]+))?$/, 1, (_, section) => <PageReglages section={section} />],
   [/^confidentialite$/, 2, () => <PageConfidentialite />],
   [/^personnes$/, 1, () => <PagePersonnes />],

@@ -11,11 +11,11 @@ import { LienTexte } from "@/bibliotheque/LienTexte";
 import { animer } from "@/bibliotheque/mouvement";
 import { CarteSession } from "@/communs/CarteSession";
 import { DepuisCeRecap } from "@/communs/DepuisCeRecap";
-import { FormulaireRecap } from "@/communs/FormulaireRecap";
 import { useRireSiMonte } from "@/communs/rire";
 import { direNouveau } from "@/communs/textes";
 import { compter, t } from "@/langues";
 import { FormulaireRaconter } from "./FormulaireRaconter";
+import { FormulaireRecap } from "./FormulaireRecap";
 
 /** L'histoire du groupe et celle de chacun : où elles en sont, et de quoi les écrire. */
 export function PageRecap({ id }: { id: number }) {

@@ -42,7 +42,7 @@ export function PageEvenement({ id }: { id: number }) {
         <>
           <EnTeteEvenement evenement={donnees.evenement} apres={recharger} />
           {seules.nombre > 0 && <Bouton onClick={seules.lire} genre="discret" className="-mx-3 -mt-4 mb-4">{t("Sans photo ni personne : {anecdotes}", { anecdotes: compter(seules.nombre, "anecdote") })}</Bouton>}
-          <BanniereRecap evenement={donnees.evenement} possible={donnees.possible} />
+          <BanniereRecap evenement={id} possible={donnees.possible} />
           <div className="space-y-10">
             <Documents evenement={donnees.evenement} raconter={(fichier) => raconter({ fichier })} apres={recharger} />
             <Preparation evenement={id} analyse={donnees.analyse} moteurs={donnees.moteurs} apres={recharger}>

@@ -10,6 +10,7 @@ from recap.socle.ffmpeg import ffmpeg
 
 _FOURNIES = "lecteur/musiques"
 _NOMS = {"coin-du-feu": "Coin du feu, à la guitare", "derniere-page": "Dernière page, au piano", "grande-tablee": "Grande tablée, au ukulélé"}
+_TEMPOS = {"coin-du-feu": 84, "derniere-page": 72, "grande-tablee": 116}  # ceux de scripts/composer.py
 TAILLE_MAX = 60 * 1024 * 1024
 
 
@@ -23,6 +24,12 @@ def lister(donnees: Path) -> list[dict]:
                 for p in sorted(ressource(_FOURNIES).glob("*.m4a"))]
     ajoutees = [{"id": f"moi:{p.stem[:12]}", "nom": p.stem[13:], "fournie": False} for p in sorted((donnees / "musiques").glob("*.m4a"))]
     return fournies + ajoutees
+
+
+def tempo(id_: str | None) -> int | None:
+    """Battements par minute d'un morceau fourni : les plans changent dessus. Inconnu pour un morceau ajouté."""
+    genre, _, nom = (id_ or "").partition(":")
+    return _TEMPOS.get(nom) if genre == "app" else None
 
 
 def chemin(donnees: Path, id_: str) -> Path:

@@ -21,6 +21,7 @@ from recap.socle.ffmpeg import ffmpeg
 from recap.socle.langues import FRANCAIS, dire
 
 COTE_PHOTO, COTE_PETITE = 1500, 900
+COTE_FILM = 2400  # la caméra s'approche : il faut de la matière, et un film n'a pas à rester léger
 EXTRAIT_VIDEO_S = 8
 _POLICES = {"empattements": "fraunces", "simple": "figtree", "arrondie": "nunito", "manuscrite": "caveat", "machine": "courier-prime"}
 
@@ -100,10 +101,11 @@ def assembler(c: sqlite3.Connection, donnees: Path, visuel: dict, noms: dict[int
     donnees_page = {
         "graine": int(hashlib.sha256(visuel["titre"].encode()).hexdigest()[:8], 16), "export": export,
         "marque": {"reglages": marque["reglages"], "roles": marque["roles"]},
+        "tempo": musiques.tempo(visuel.get("musique")),
         "musique": None if export or not visuel.get("musique") else _musique(donnees, visuel["musique"]),
         "scenes": [{"modele": s["modele"], "duree": s["duree_ms"], "entree": s["entree"], "dessin": s.get("dessin"),
                     "champs": {n: _espacer(montrer(v, noms)) for n, v in s["champs"].items()} | ({"pour": pour} if s["modele"] == "diplome" else {}),
-                    "images": [_photo(c, donnees, i, COTE_PETITE if len(s["images"]) > 2 else COTE_PHOTO, s["modele"] == "extrait_video") for i in s["images"]]}
+                    "images": [_photo(c, donnees, i, COTE_PETITE if len(s["images"]) > 2 else COTE_FILM if export else COTE_PHOTO, s["modele"] == "extrait_video") for i in s["images"]]}
                    for s in [ouverture, *scenes]]}
     return _monter(donnees_page, montrer(visuel["titre"], noms), langue)
 

@@ -113,6 +113,9 @@ Le modèle rend un dessin par scène : `{"scene": "s1", "svg": "<svg ...>"}`. Le
 - applique la marque : couleurs par rôles, formes, polices, mouvement
 - remplace les variables par les prénoms et corrige l'élision
 - recadre les photos à partir des cadres des visages, pour ne couper personne
+- **fait vivre les photos** : le texte se lit phrase par phrase, en grand, et chaque phrase a son plan. La caméra montre toute la photo, puis s'approche de quelqu'un. Un groupe trop large pour le cadre se parcourt d'un bout à l'autre. Le réglage `mouvement` dose le tout ; sur `aucun`, rien ne bouge et le texte s'affiche en entier
+- s'ouvre sur quelques photos du récap, sous le titre. La première image de la vidéo est celle qu'une messagerie montre : le titre et une photo y sont déjà
+- change de scène et de plan sur un temps de la musique, si c'est un morceau fourni. Le tempo d'un morceau ajouté n'est pas connu
 - avance seule, avec pause, retour et passage à la scène suivante
 - s'adapte au téléphone et à l'ordinateur, et respecte le réglage « réduire les animations »
 - lance la musique seulement après un geste, car les navigateurs bloquent le son automatique

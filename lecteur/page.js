@@ -10,6 +10,11 @@ const ALLURE = { lent: 1.35, normal: 1, rapide: 0.7 }[R.rythme] ?? 1;
 const COURBE = { nette: "cubic-bezier(.2,0,0,1)", souple: "cubic-bezier(.3,.05,.15,1)", rebond: "cubic-bezier(.3,1.5,.5,1)" }[R.courbe] ?? "ease-out";
 const PASSAGE = 520 * ALLURE; // le temps qu'une scène met à prendre la place de la précédente
 
+// En musique, les scènes et les plans changent sur un temps. Sans tempo connu, chacun garde sa durée.
+const BATTEMENT = D.tempo ? 60000 / D.tempo : 0;
+const surLeTemps = (ms, arrondir = Math.round) => (BATTEMENT ? arrondir(ms / BATTEMENT - 1e-6) * BATTEMENT : ms);
+for (const s of D.scenes) s.duree = surLeTemps(s.duree, Math.ceil);
+
 /** Du hasard qui se répète : le même récap a toujours la même allure. */
 let graine = D.graine >>> 0;
 const hasard = () => {
@@ -48,8 +53,63 @@ function animer(e, images, debut, duree, courbe = COURBE) {
   enCours.animations.push(a);
 }
 
-const apparaitre = (e, debut, depuis = {}) =>
-  animer(e, [{ opacity: 0, ...depuis }, { opacity: 1, ...Object.fromEntries(Object.keys(depuis).map((k) => [k, k === "scale" ? "1" : k === "rotate" ? "0deg" : "0 0"])) }], debut, 600 * ALLURE);
+const apparaitre = (e, debut, depuis = {}, duree = 600 * ALLURE) =>
+  animer(e, [{ opacity: 0, ...depuis }, { opacity: 1, ...Object.fromEntries(Object.keys(depuis).map((k) => [k, k === "scale" ? "1" : k === "rotate" ? "0deg" : "0 0"])) }], debut, duree);
+
+const LONGUE = 85; // au-delà, une phrase se lit en deux fois
+const SORTIE = 160; // un texte s'efface avant que le suivant n'arrive
+
+/** Coupe une phrase trop longue à la virgule la plus proche du milieu. */
+function couper(phrase) {
+  if (phrase.length <= LONGUE) return [phrase];
+  const endroits = [...phrase.matchAll(/[,;:] /g)].map((m) => m.index + 1).filter((i) => i > 22 && i < phrase.length - 22);
+  if (endroits.length === 0) return [phrase];
+  const i = endroits.reduce((a, b) => (Math.abs(b - phrase.length / 2) < Math.abs(a - phrase.length / 2) ? b : a));
+  return [...couper(phrase.slice(0, i)), ...couper(phrase.slice(i + 1))];
+}
+
+/** Le texte, phrase par phrase. Une citation n'est jamais coupée en deux. */
+function phrases(texte) {
+  const rendues = [];
+  for (const p of texte.split(/(?<=[.!?…]) +/)) {
+    const avant = rendues.at(-1);
+    const ouverte = avant && avant.split("«").length > avant.split("»").length;
+    if (avant && (ouverte || p.length < 12)) rendues[rendues.length - 1] += ` ${p}`;
+    else rendues.push(p);
+  }
+  return rendues.flatMap(couper);
+}
+
+/** Partage la scène entre ses phrases, selon leur longueur : à chaque phrase son plan. */
+function decouper(texte) {
+  const liste = CALME ? [texte] : phrases(texte);
+  const place = Math.max(1, Math.floor(enCours.duree / 1800));
+  while (liste.length > place) {
+    const poids = liste.slice(1).map((p, n) => p.length + liste[n].length);
+    const n = poids.indexOf(Math.min(...poids));
+    liste.splice(n, 2, `${liste[n]} ${liste[n + 1]}`);
+  }
+  const mots = liste.map((p) => p.split(" ").length + 3);
+  const total = mots.reduce((a, b) => a + b, 0);
+  let [passe, debut] = [0, 0];
+  enCours.temps = liste.map((p, n) => {
+    passe += mots[n];
+    const fin = n === liste.length - 1 ? enCours.duree : surLeTemps((passe / total) * enCours.duree);
+    const t = { texte: p, debut, fin, dernier: n === liste.length - 1 };
+    debut = fin;
+    return t;
+  });
+  return enCours.temps;
+}
+
+/** Les phrases d'une scène, l'une après l'autre au même endroit, toutes à la même taille. */
+const dire = (texte, classe, debut, taille, mini) => el("div", "phrases", ...decouper(texte).map((t) => phrase(t, classe, debut, taille, mini)));
+
+function phrase(t, classe, debut, taille, mini) {
+  const e = el("div", "phrase", ecrire(t.texte, classe, Math.max(debut, t.debut), taille, mini));
+  if (!t.dernier) animer(e, [{ opacity: 1 }, { opacity: 0 }], t.fin - SORTIE, SORTIE, "ease-in");
+  return e;
+}
 
 /** Écrit un texte. Mot après mot si la marque est animée, d'un bloc sinon. */
 function ecrire(texte, classe, debut, taille, mini = 4) {
@@ -71,10 +131,17 @@ function ecrire(texte, classe, debut, taille, mini = 4) {
   return e;
 }
 
+/** Efface sans gêner l'arrivée de l'élément : elle garde la main jusque-là. */
+function sortir(e, fin) {
+  const a = e.animate([{ opacity: 0 }], { delay: fin - SORTIE, duration: SORTIE, easing: "ease-in", fill: "forwards" });
+  a.pause();
+  enCours.animations.push(a);
+}
+
 // ---- Photos ----
 
 /** L'image n'est placée qu'à la mesure : le recadrage dépend de la forme de la zone et des visages. */
-function photo(p, { petite = false, tourner = true, debut = 0, zoom = !petite, zone = [0, 0, 1, 1] } = {}) {
+function photo(p, { petite = false, tourner = true, debut = 0, zoom = !petite, zone = [0, 0, 1, 1], venue, duree, plans, envers = false } = {}) {
   const vue = el("div", "vue-photo");
   const fond = el("img", "derriere");
   const image = p.video ? el("video") : el("img");
@@ -85,13 +152,58 @@ function photo(p, { petite = false, tourner = true, debut = 0, zoom = !petite, z
   vue.append(fond, image);
   const e = el("div", `cadre-photo${petite ? " petite" : ""}`, vue);
   if (R.photos === "tirage" && tourner) e.style.rotate = `${entre(-3, 3).toFixed(2)}deg`;
-  const montrees = { e, vue, fond, image, p, zone, zoom };
+  const montrees = { e, vue, fond, image, p, zone, zoom, plans, envers, scene: enCours, bouge: zoom && !p.video && VIF >= 1 && !CALME };
   enCours.photos.push(montrees);
   if (p.video) enCours.videos.push(image);
-  if (zoom && VIF >= 1) animer(image, [{ scale: "1" }, { scale: "1.05" }], 0, enCours.duree + PASSAGE, "linear");
-  const venue = { tirage: { translate: "0 -7%", scale: "1.12" }, bordees: { scale: ".94" }, decoupees: { translate: "0 8%" } }[R.photos] ?? {};
-  apparaitre(e, debut, venue);
+  venue ??= { tirage: { translate: "0 -7%", scale: "1.12" }, bordees: { scale: ".94" }, decoupees: { translate: "0 8%" } }[R.photos] ?? {};
+  apparaitre(e, debut, venue, duree);
   return e;
+}
+
+/**
+ * La caméra dans une photo : un plan par phrase, large, puis serré sur quelqu'un.
+ * Un groupe plus large que le cadre se parcourt d'un bout à l'autre : chacun est vu, personne n'est oublié.
+ */
+function filmer(m, L, H) {
+  const { p, scene } = m;
+  const plein = Math.max(L / p.l, H / p.h);
+  const [pl, ph] = [p.l * plein, p.h * plein];
+  const visages = p.visages.map(([x, y, l, h]) => ({ x: (x + l / 2) * pl, y: (y + h * 0.55) * ph, l: l * pl, h: h * ph })).sort((a, b) => a.x - b.x);
+  /** Met un point de la photo au centre, un peu haut, sans jamais sortir de la photo. */
+  const viser = (x, y, z) => {
+    const borner = (v, cadre_, total) => Math.min(0, Math.max(cadre_ - total * z, v));
+    return `translate(${borner(L / 2 - x * z, L, pl).toFixed(2)}px, ${borner(H * 0.44 - y * z, H, ph).toFixed(2)}px) scale(${z.toFixed(4)})`;
+  };
+  const [a, b] = [visages[0], visages.at(-1)];
+  const milieu = visages.length ? { x: (a.x - a.l / 2 + b.x + b.l / 2) / 2, y: visages.reduce((n, v) => n + v.y, 0) / visages.length } : { x: pl / 2, y: ph * 0.45 };
+  const tiennent = !visages.length || b.x + b.l * 0.8 - (a.x - a.l * 0.8) <= L;
+  const ampleur = [0, 0.06, 0.1, 0.16][VIF];
+  const large = (n) => {
+    if (!tiennent) return n % 2 ? [viser(b.x, b.y, 1.02), viser(a.x, a.y, 1.02)] : [viser(a.x, a.y, 1.02), viser(b.x, b.y, 1.02)];
+    // Personne à cadrer : on longe la photo si elle dépasse.
+    if (!visages.length && pl > L * 1.15) return [viser(pl * 0.5 - (pl - L) * 0.4, milieu.y, 1.03), viser(pl * 0.5 + (pl - L) * 0.4, milieu.y, 1.03)];
+    return [viser(milieu.x, milieu.y, 1), viser(milieu.x, milieu.y, 1 + ampleur)];
+  };
+  const serre = (n) => {
+    const v = visages.length ? visages[(scene.rang + (n >> 1)) % visages.length] : { x: pl * (n % 4 === 1 ? 0.35 : 0.65), y: ph * 0.5, h: H };
+    const z = visages.length ? Math.min(1.9, Math.max(1.3, (H * 0.3) / v.h)) : 1.35;
+    return [viser(v.x, v.y, z), viser(v.x, v.y, z + ampleur)];
+  };
+  // Discret : un seul mouvement, sans coupe. Sinon, un plan par phrase. Le bouquet final recule pour revoir tout le monde.
+  const temps = m.plans ?? (VIF >= 2 ? scene.temps : null) ?? [{ debut: 0, fin: scene.duree }];
+  const fin = scene.duree + PASSAGE;
+  const cles = temps.flatMap((t, n) => {
+    const dernier = n === temps.length - 1;
+    const [de, vers] = (scene.modele === "final" && dernier) || m.envers ? large(0).reverse() : n % 2 ? serre(n) : large(n);
+    return [{ transform: de, offset: t.debut / fin }, { transform: vers, offset: dernier ? 1 : t.fin / fin }];
+  });
+  if (m.camera) scene.animations.splice(scene.animations.indexOf(m.camera), 1);
+  m.camera?.cancel();
+  m.camera = m.image.animate(cles, { duration: fin, easing: "linear", fill: "both" });
+  m.camera.pause();
+  scene.animations.push(m.camera);
+  Object.assign(m.image.style, { width: `${pl}px`, height: `${ph}px`, left: 0, top: 0, transformOrigin: "0 0" });
+  m.fond.style.display = "none";
 }
 
 /** La partie de l'image à montrer : elle garde tous les visages, sinon l'image entre en entier. */
@@ -124,11 +236,17 @@ function placerPhoto(m) {
   const remplir = (R.photos === "plein_cadre" && m.e.closest(".bord")) || m.e.classList.contains("petite");
   let [l, h] = [L, H];
   if (!remplir) {
-    const forme = Math.min(1.6, Math.max(0.72, m.p.l / m.p.h));
+    // Une photo large est filmée dans un cadre plus haut qu'elle : elle prend l'écran au lieu d'y flotter.
+    const forme = Math.min(m.bouge ? 0.95 : 1.6, Math.max(0.72, m.p.l / m.p.h));
     [l, h] = L / H > forme ? [H * forme, H] : [L, L / forme];
     if (R.photos === "tirage") [l, h] = [l * 0.95, h * 0.95];
   }
   Object.assign(m.e.style, { width: `${l}px`, height: `${h}px`, left: `${parent.clientWidth * zx + (L - l) / 2}px`, top: `${parent.clientHeight * zy + (H - h) / 2}px` });
+  if (m.bouge) {
+    filmer(m, m.vue.clientWidth, m.vue.clientHeight);
+    // La caméra se promène : une arche finirait par couper une tête.
+    return;
+  }
   const c = cadrer(m, m.vue.clientWidth, m.vue.clientHeight);
   Object.assign(m.image.style, { width: `${c.l}px`, height: `${c.h}px`, left: `${c.x}px`, top: `${c.y}px`, transformOrigin: c.origine });
   m.fond.style.display = c.entier ? "" : "none";
@@ -153,6 +271,16 @@ function ajuster(e) {
   for (let t = Number(e.dataset.taille); ; t *= 0.94) {
     e.style.fontSize = `${t * u}px`;
     if (t <= Number(e.dataset.mini) || (e.offsetHeight <= maximum && e.scrollWidth <= e.clientWidth + 1)) return;
+  }
+}
+
+/** Les phrases d'une même scène ont la taille de la plus longue : le texte ne change pas de taille en route. */
+function accorder(groupe) {
+  const textes = [...groupe.querySelectorAll("[data-taille]")];
+  for (const e of textes) {
+    const pareils = textes.filter((x) => x.dataset.taille === e.dataset.taille); // une citation est plus grande que sa phrase
+    const taille = Math.min(...pareils.map((x) => parseFloat(x.style.fontSize)));
+    for (const x of pareils) x.style.fontSize = `${taille}px`;
   }
 }
 
@@ -231,31 +359,53 @@ const zoneTexte = (hauteur, ...enfants) => {
 /** Le dessin a sa place à côté ou au-dessus du texte. */
 const petitDessin = (s) => s.dessin && dessin(s.dessin);
 
+/** Les photos de l'ouverture : quelques-unes du récap, une par scène, qui défilent sous le titre. */
+const bandeAnnonce = () => (CALME ? [] : [...new Map(D.scenes.flatMap((s) => s.images.filter((p) => !p.video).slice(0, 1)).map((p) => [p.src, p])).values()].slice(0, 5));
+
 const MODELES = {
-  ouverture: (s) => corps("centre", petitDessin(s), s.champs.pour && el("span", "sur-titre", s.champs.pour),
-    zoneTexte(0.5, ecrire(s.champs.titre, "titre", 200, 15, 7)), el("p", "petit", s.champs.sousTitre)),
+  ouverture: (s) => {
+    const vues = bandeAnnonce();
+    // La première image de la vidéo est celle qu'une messagerie montre avant la lecture : le titre et une photo y sont déjà.
+    const titre = [s.champs.pour && el("span", "sur-titre", s.champs.pour), zoneTexte(0.32, ecrire(s.champs.titre, "titre", vues.length < 2 ? 200 : -2000, 13, 7)), el("p", "petit", s.champs.sousTitre)];
+    if (vues.length < 2) return corps("centre", petitDessin(s), ...titre);
+    const pas = enCours.duree / vues.length;
+    return corps("bord inverse", zone(...vues.map((p, n) => {
+      const debut = n && surLeTemps(n * pas);
+      return photo(p, { debut: n ? debut : -1000, duree: 180, plans: [{ debut, fin: enCours.duree }] });
+    })), el("div", "entete", ...titre));
+  },
   titre: (s) => s.images[0]
-    ? corps("bord", zone(photo(s.images[0])), zoneTexte(0.36, ecrire(s.champs.texte, "titre", 300, 9.5)))
-    : corps("centre", petitDessin(s), zoneTexte(s.dessin ? 0.42 : 0.7, ecrire(s.champs.texte, "titre", 150, 12.5, 5))),
+    ? corps("bord", zone(photo(s.images[0])), zoneTexte(0.32, dire(s.champs.texte, "titre", 300, 11)))
+    : corps("centre", petitDessin(s), zoneTexte(s.dessin ? 0.42 : 0.7, dire(s.champs.texte, "titre", 150, 15, 5))),
   photo: (s) => corps(`bord${s.rang % 3 === 1 ? " inverse" : ""}`, zone(photo(s.images[0])),
-    zoneTexte(0.32, ecrire(s.champs.texte, "", 450, 6.8), petitDessin(s))),
+    zoneTexte(0.26, dire(s.champs.texte, "", 350, 9), petitDessin(s))),
   mosaique: (s) => {
     const n = s.images.length;
-    const colonnes = n <= 3 ? 1 : n <= 6 ? 2 : 3;
-    const lignes = Math.ceil(n / colonnes);
-    const pas = Math.min(420, (enCours.duree * 0.45) / n);
-    const grille = s.images.map((p, i) => {
-      const [c, l] = [i % colonnes, Math.floor(i / colonnes)];
-      const seule = l === lignes - 1 && n % colonnes ? n - l * colonnes : colonnes; // la dernière ligne s'étale
-      return photo(p, { petite: true, debut: 200 + i * pas, zone: [c / seule + 0.012, l / lignes + 0.008, 1 / seule - 0.024, 1 / lignes - 0.016], tourner: n <= 6 });
+    const rangees = RANGEES[n] ?? [n];
+    const poids = rangees.map((r) => (r === 1 ? 1.35 : 1)); // une photo seule sur sa rangée est plus haute
+    const total = poids.reduce((a, b) => a + b, 0);
+    // Une photo par temps, tant que la série tient dans la moitié de la scène.
+    const pas = Math.min(surLeTemps(Math.max(BATTEMENT, 600)), (enCours.duree * 0.5) / n);
+    let haut = 0;
+    const grille = rangees.flatMap((r, l) => {
+      const h = poids[l] / total;
+      const y = haut;
+      haut += h;
+      return Array.from({ length: r }, (_, c) => [c / r + 0.012, y + 0.008, 1 / r - 0.024, h - 0.016]);
+    }).map((place, i) => {
+      // Elle se montre en grand au milieu, puis va prendre sa place.
+      const [x, y, l, h] = place;
+      const venue = VIF >= 2 && { translate: `${((0.5 - x - l / 2) / l) * 100}% ${((0.5 - y - h / 2) / h) * 100}%`, scale: String(Math.min(2.2, 0.85 / Math.max(l, h))) };
+      return photo(s.images[i], { petite: true, debut: i * pas, zone: place, tourner: n <= 6, ...(venue && { venue }) });
     });
-    return corps("", zone(...grille), zoneTexte(0.28, ecrire(s.champs.texte, "", 500, 6.4), petitDessin(s)));
+    return corps("", zone(...grille), zoneTexte(0.26, dire(s.champs.texte, "", 300, 8.4), petitDessin(s)));
   },
   chiffre: (s) => {
     const fin = Number(String(s.champs.nombre).replace(/\D/g, "")) || 0;
     const nombre = el("div", "nombre", String(fin));
-    nombre.style.fontSize = `calc(${Math.min(52, 118 / String(fin).length)} * var(--u))`;
-    apparaitre(nombre, 100, { scale: ".7" });
+    const taille = s.images[0] ? Math.min(34, 84 / String(fin).length) : Math.min(62, 124 / String(fin).length);
+    nombre.style.fontSize = `calc(${taille} * var(--u))`;
+    apparaitre(nombre, 100, { scale: ".4", ...(VIF >= 2 && { rotate: "-8deg" }) });
     const duree = CALME ? 0 : Math.min(1500, 400 + fin * 90) * ALLURE;
     enCours.compteurs.push((t) => {
       const x = duree ? Math.min(1, Math.max(0, (t - 200) / duree)) : 1;
@@ -263,28 +413,60 @@ const MODELES = {
       return t < 240 + duree;
     });
     return s.images[0]
-      ? corps("", el("div", "", nombre), zone(photo(s.images[0], { debut: 350 })), zoneTexte(0.27, ecrire(s.champs.texte, "", 600, 6.4)))
-      : corps("centre", petitDessin(s), nombre, zoneTexte(0.38, ecrire(s.champs.texte, "", 700, 8)));
+      ? corps("", zone(photo(s.images[0])), el("div", "compte", nombre), zoneTexte(0.25, dire(s.champs.texte, "", 500, 8.6)))
+      : corps("centre", petitDessin(s), nombre, zoneTexte(0.38, dire(s.champs.texte, "", 600, 10)));
   },
-  comparaison: (s) => corps("", zone(photo(s.images[0])), zoneTexte(0.15, ecrire(s.champs.gauche, "", 250, 6)),
-    zone(photo(s.images[1], { debut: enCours.duree * 0.32 })), zoneTexte(0.15, ecrire(s.champs.droite, "", enCours.duree * 0.32 + 200, 6))),
+  /** Deux photos à la suite, chacune en grand : la seconde arrive avec son texte et couvre la première. */
+  comparaison: (s) => {
+    const texte = dire(`${s.champs.gauche} ${s.champs.droite}`, "", 300, 9);
+    // Le côté droit commence à la phrase qui dépasse le côté gauche.
+    let lus = 0;
+    const temps = enCours.temps;
+    const bascule = temps.find((t) => (lus += t.texte.length + 1) > s.champs.gauche.length + 1)?.debut || surLeTemps(enCours.duree / 2);
+    const sienne = (de, a) => {
+      const siens = temps.filter((t) => t.debut >= de && t.debut < a);
+      return siens.length ? siens.map((t) => ({ ...t, fin: Math.min(t.fin, a) })) : [{ debut: de, fin: a }];
+    };
+    return corps("bord", zone(photo(s.images[0], { plans: sienne(0, bascule) }),
+      photo(s.images[1], { debut: bascule - 120, venue: { translate: "104% 0" }, duree: 420 * ALLURE, plans: sienne(bascule, enCours.duree) })), zoneTexte(0.26, texte));
+  },
   duo: (s) => corps("", s.images.length > 1
-    ? zone(photo(s.images[0], { zone: [0, 0, 0.74, 0.56] }), photo(s.images[1], { zone: [0.26, 0.44, 0.74, 0.56], debut: 400 }))
-    : zone(photo(s.images[0])), zoneTexte(0.32, ecrire(s.champs.texte, "titre", 500, 7.6), petitDessin(s))),
-  citation: (s) => corps(s.images[0] ? "" : "centre", s.images[0] && zone(photo(s.images[0])), !s.images[0] && petitDessin(s),
-    el("div", "guillemet", "“"), zoneTexte(0.36, ecrire(s.champs.citation, "titre", 250, 10)),
-    s.champs.texte && zoneTexte(0.18, ecrire(s.champs.texte, "", 900, 5.6))),
-  extrait_video: (s) => corps("bord", zone(photo(s.images[0], { zoom: false })), zoneTexte(0.28, ecrire(s.champs.texte, "", 400, 6.4))),
+    ? zone(photo(s.images[0], { zone: [-0.02, 0, 0.72, 0.62], venue: { translate: "-60% 0" }, plans: [{ debut: 0, fin: enCours.duree }] }), photo(s.images[1], { zone: [0.3, 0.38, 0.72, 0.62], debut: surLeTemps(500), venue: { translate: "60% 0" }, plans: [{ debut: 0, fin: enCours.duree }], envers: true }))
+    : zone(photo(s.images[0])), zoneTexte(0.25, dire(s.champs.texte, "titre", 400, 9), petitDessin(s))),
+  /** La citation, puis la phrase qui l'accompagne. Dans l'autre ordre si cette phrase l'annonce. */
+  citation: (s) => {
+    const { citation, texte } = s.champs;
+    const parts = !texte ? [[citation, true]] : texte.trimEnd().endsWith(":") ? [[texte, false], [citation, true]] : [[citation, true], [texte, false]];
+    const total = parts.reduce((n, [t]) => n + t.split(" ").length + 3, 0);
+    const entiere = enCours.duree;
+    let debut = 0;
+    const temps = parts.flatMap(([t], n) => {
+      const duree = n === parts.length - 1 ? entiere - debut : surLeTemps(((t.split(" ").length + 3) / total) * entiere);
+      enCours.duree = duree;
+      const siens = decouper(t).map((x) => ({ ...x, debut: x.debut + debut, fin: x.fin + debut, dernier: x.dernier && n === parts.length - 1, cite: parts[n][1] }));
+      debut += duree;
+      return siens;
+    });
+    enCours.duree = entiere;
+    enCours.temps = CALME ? null : temps;
+    const e = el("div", "phrases", ...temps.map((t) => (CALME ? ecrire(t.texte, t.cite ? "titre" : "", 0, t.cite ? 10 : 5.6) : phrase(t, t.cite ? "titre" : "", 250, t.cite ? 11 : 8.4))));
+    if (CALME) e.classList.add("ensemble");
+    return corps(s.images[0] ? "" : "centre", s.images[0] && zone(photo(s.images[0])), !s.images[0] && petitDessin(s), el("div", "guillemet", "“"), zoneTexte(s.images[0] ? 0.28 : 0.5, e));
+  },
+  extrait_video: (s) => corps("bord", zone(photo(s.images[0], { zoom: false })), zoneTexte(0.25, dire(s.champs.texte, "", 350, 8.6))),
   diplome: (s) => {
     const e = el("div", "diplome", petitDessin(s), el("p", "petit", D.mots.decerne), el("p", "titre nom", s.champs.pour), el("div", "filet"),
-      zoneTexte(0.34, ecrire(s.champs.texte, "titre", 500, 7.6)));
+      zoneTexte(0.26, dire(s.champs.texte, "titre", 500, 8.6)));
     if (!s.images[0]) e.insertAdjacentHTML("beforeend", `<svg class="sceau" viewBox="0 0 100 100" aria-hidden="true"><path d="M35 60L26 98l24-13 24 13-9-38z" fill="var(--accent2)"/><path d="${etoile(16, 46, 40)}" fill="var(--accent)"/><circle cx="50" cy="46" r="26" fill="none" stroke="var(--sur-accent)" stroke-width="2.5"/><path d="M39 46l8 8 15-16" fill="none" stroke="var(--sur-accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
     apparaitre(e, 0, { scale: ".95" });
     if (e.lastElementChild.classList.contains("sceau")) animer(e.lastElementChild, [{ opacity: 0, scale: "2.2", rotate: "-25deg" }, { opacity: 1, scale: "1", rotate: "-8deg" }], 1100 * ALLURE, 380);
     return corps("", s.images[0] && zone(photo(s.images[0], { debut: 200 })), e);
   },
-  final: (s) => corps("bord", zone(photo(s.images[0])), zoneTexte(0.36, ecrire(s.champs.texte, "titre", 500, 8), petitDessin(s))),
+  final: (s) => corps("bord", zone(photo(s.images[0])), zoneTexte(0.28, dire(s.champs.texte, "titre", 350, 9.6), petitDessin(s))),
 };
+
+/** Combien de photos par rangée, selon leur nombre : jamais de bande étroite qui couperait un groupe. */
+const RANGEES = { 3: [1, 2], 4: [2, 2], 5: [2, 1, 2], 6: [2, 2, 2], 7: [2, 3, 2], 8: [3, 2, 3], 9: [3, 3, 3] };
 
 function etoile(pointes, r1, r2) {
   return Array.from({ length: pointes * 2 }, (_, i) => {
@@ -300,21 +482,31 @@ const FOND_DE = { ouverture: "f-accent", diplome: "f-doux" };
 /** Comment une scène prend la place de la précédente. */
 const ENTREES = {
   fondu: [{ opacity: 0 }, { opacity: 1 }],
-  glisser: [{ opacity: 0.6, translate: "100% 0" }, { opacity: 1, translate: "0 0" }],
+  glisser: [{ opacity: 1, translate: "100% 0" }, { opacity: 1, translate: "0 0" }],
   poser: [{ opacity: 0, scale: "1.12" }, { opacity: 1, scale: "1" }],
   zoom: [{ opacity: 0, scale: ".6" }, { opacity: 1, scale: "1" }],
   volet: [{ opacity: 1, clipPath: "inset(100% 0 0 0)" }, { opacity: 1, clipPath: "inset(0 0 0 0)" }],
   eclat: [{ opacity: 1, clipPath: "circle(0% at 50% 60%)" }, { opacity: 1, clipPath: "circle(125% at 50% 60%)" }],
 };
 
+/** Et comment la précédente s'en va : elle bouge aussi, sinon la nouvelle a l'air posée dessus. */
+const DEPARTS = { glisser: [{ translate: "0 0" }, { translate: "-32% 0" }], volet: [{ translate: "0 0" }, { translate: "0 -14%" }], zoom: [{ scale: "1" }, { scale: "1.14" }], poser: [{ scale: "1" }, { scale: ".92" }] };
+
 function construire() {
   let debut = 0;
   D.scenes.forEach((s, rang) => {
-    enCours = { animations: [], photos: [], videos: [], compteurs: [], decors: [], debut, duree: s.duree, rang };
+    enCours = { animations: [], photos: [], videos: [], compteurs: [], decors: [], temps: null, modele: s.modele, debut, duree: s.duree, rang };
     const fond = FOND_DEMANDE[s.fond] ?? FOND_DE[s.modele] ?? FONDS[rang % FONDS.length];
     const contenu = MODELES[s.modele]({ ...s, rang });
     enCours.e = el("section", `scene modele-${s.modele} ${fond}`, decorer(fond), contenu);
-    if (rang > 0) animer(enCours.e, ENTREES[s.entree] ?? ENTREES.fondu, 0, PASSAGE, R.courbe === "rebond" && s.entree !== "volet" ? COURBE : "cubic-bezier(.3,.05,.15,1)");
+    // Jamais de rebond ici : il découvrirait le bord de l'écran.
+    if (rang > 0) animer(enCours.e, ENTREES[s.entree] ?? ENTREES.fondu, 0, PASSAGE, "cubic-bezier(.3,.05,.15,1)");
+    const suivante = D.scenes[rang + 1];
+    if (suivante) {
+      // Le texte part d'abord : deux textes ne se lisent pas l'un sur l'autre.
+      for (const e of contenu.querySelectorAll(".zone-texte, .sur-titre, .petit, .nombre, .guillemet")) sortir(e, s.duree);
+      if (!CALME && DEPARTS[suivante.entree]) animer(contenu, DEPARTS[suivante.entree], s.duree, PASSAGE, "cubic-bezier(.3,.05,.15,1)");
+    }
     cadre.append(enCours.e);
     scenes.push(enCours);
     debut += s.duree;
@@ -323,6 +515,7 @@ function construire() {
 
 function mesurer() {
   for (const e of cadre.querySelectorAll("[data-taille]")) ajuster(e);
+  cadre.querySelectorAll(".phrases").forEach(accorder);
   for (const s of scenes) {
     s.e.querySelectorAll(".corps, .diplome").forEach(contenir);
     s.photos.forEach(placerPhoto);
@@ -381,6 +574,7 @@ async function allerPrecisement(t) {
     v.currentTime = vise;
   })));
   if (s.videos.length > 0 || s.compteurs.some((f) => f(t - s.debut))) return 2;
+  if (scenes.some((x) => x.e.classList.contains("vue") && x.photos.some((m) => m.camera))) return 2; // une image sur deux ferait saccader la caméra
   const vives = scenes.filter((x) => x.e.classList.contains("vue")).flatMap((x) => x.animations).map((a) => {
     const { delay, duration, easing } = a.effect.getTiming();
     return a.currentTime < delay || a.currentTime > delay + duration + 40 ? 0 : easing === "linear" ? 1 : 2;
@@ -426,12 +620,19 @@ const avancerBarres = () => scenes.forEach((s, n) => {
   barres.children[n].firstChild.style.transform = `scaleX(${Math.min(1, Math.max(0, (instant - s.debut) / s.duree))})`;
 });
 
+/** Un instant où la phrase est entièrement écrite : c'est là qu'on s'arrête pour montrer une scène. */
+function lisible(s) {
+  const vise = s.duree * 0.6;
+  const t = s.temps?.find((x) => vise < x.fin);
+  return s.debut + (t ? Math.min(t.fin - SORTIE - 40, Math.max(vise, t.debut + (t.fin - t.debut) * 0.75)) : Math.min(s.duree - SORTIE - 40, Math.max(vise, 2500 * ALLURE)));
+}
+
 function sauter(de) {
   const s = scenes[courante];
   // Revenir : au début de la scène, ou à la précédente si on y est déjà.
   const vers = de < 0 && instant - s.debut > 1200 ? courante : Math.min(scenes.length - 1, Math.max(0, courante + de));
   if (de > 0 && courante === scenes.length - 1) return;
-  aller(scenes[vers].debut + (joue ? 0 : Math.min(scenes[vers].duree - 1, 2600 * ALLURE)));
+  aller(joue ? scenes[vers].debut : lisible(scenes[vers]));
   avancerBarres();
   suivreVideos();
 }
@@ -474,7 +675,7 @@ function brancher() {
       corpsPage.classList.add("lancee");
       jouer(false);
       const s = scenes[e.data.scene];
-      aller(s.debut + s.duree * 0.75);
+      aller(lisible(s));
       avancerBarres();
       direDessinee(e.data.scene);
     }
@@ -496,7 +697,7 @@ const pret = (async () => {
   await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
   await Promise.all([...document.querySelectorAll("video")].map((v) => v.readyState >= 2 || new Promise((ok) => { v.onloadeddata = v.onerror = ok; v.load(); })));
   mesurer();
-  aller(EXPORT || D.lance ? 0 : Math.min(2500 * ALLURE, scenes[0].duree - 1));
+  aller(EXPORT || D.lance ? 0 : lisible(scenes[0]));
   if (!EXPORT) {
     brancher();
     direDessinee();

@@ -33,6 +33,13 @@ body { display: grid; place-items: center; font-family: var(--police-texte), sys
 .mot { display: inline-block; white-space: pre; }
 .zone-texte { position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: calc(4 * var(--u)); }
 .zone-texte .mots { flex: 1; min-width: 0; }
+/* Les phrases d'une scène se suivent au même endroit. */
+.phrases { flex: 1; min-width: 0; display: grid; align-items: center; }
+.phrase { grid-area: 1 / 1; min-width: 0; }
+.phrases.ensemble { gap: calc(4 * var(--u)); }
+.phrases.ensemble > * { grid-area: auto; }
+.entete .petit { font-size: calc(4.6 * var(--u)); }
+.entete { display: flex; flex-direction: column; gap: calc(3.4 * var(--u)); }
 .petit { font-size: calc(3.6 * var(--u)); font-weight: 600; opacity: .8; }
 .sur-titre { display: inline-block; align-self: flex-start; font-size: calc(3.8 * var(--u)); font-weight: 700; padding: calc(1.4 * var(--u)) calc(3.4 * var(--u)); background: var(--a); color: var(--sur-a); border-radius: var(--coin-petit); }
 
@@ -52,9 +59,12 @@ body { display: grid; place-items: center; font-family: var(--police-texte), sys
 .photos-plein_cadre .bord .cadre-photo { border-radius: 0; }
 
 .nombre { font-family: var(--police-titre), Georgia, serif; font-weight: 700; line-height: .95; font-variant-numeric: tabular-nums; letter-spacing: -.03em; color: var(--a); }
+/* Le nombre, posé comme un autocollant sur le bas de la photo. */
+.compte { position: relative; z-index: 1; height: 0; }
+.compte .nombre { position: absolute; bottom: calc(-3 * var(--u)); left: 0; padding: calc(2 * var(--u)) calc(4.5 * var(--u)) calc(3 * var(--u)); background: var(--a); color: var(--sur-a); border-radius: var(--coin); rotate: -3deg; }
 .guillemet { font-family: var(--police-titre), Georgia, serif; font-size: calc(34 * var(--u)); line-height: .7; height: calc(15 * var(--u)); color: var(--a); }
 .diplome { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: calc(4.5 * var(--u)); padding: calc(8 * var(--u)); color: var(--texte); background: var(--fond); border: calc(.5 * var(--u)) solid var(--accent); outline: calc(1.6 * var(--u)) solid var(--accent); outline-offset: calc(1 * var(--u)); border-radius: var(--coin-petit); margin: calc(2.6 * var(--u)); }
-.zone-photo + .diplome { flex: 1.5 1 0; gap: calc(3 * var(--u)); padding: calc(5 * var(--u)); }
+.zone-photo + .diplome { flex: 1 1 0; gap: calc(3 * var(--u)); padding: calc(5 * var(--u)); }
 .diplome .nom { font-size: calc(9 * var(--u)); color: var(--accent); }
 .sceau { width: calc(17 * var(--u)); aspect-ratio: 1; flex: none; }
 .filet { width: calc(22 * var(--u)); height: calc(.5 * var(--u)); background: currentColor; opacity: .4; }

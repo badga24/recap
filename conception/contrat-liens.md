@@ -153,6 +153,23 @@ En une seule fois, pour ne jamais avoir une tâche à moitié faite :
 
 L'écran montre d'abord les liens que plusieurs modèles ont trouvés. Ne pas tout relire ne bloque pas la suite.
 
+### Régler la fiabilité
+`scripts/mesurer_relecture.py` compte ce que le créateur a confirmé et refusé, par type, par modèle et par tranche de confiance. Il compte aussi les confirmations données à la chaîne : elles ne prouvent rien, il faut alors regarder les photos.
+
+- **Un type passe de C en B** s'il a été jugé une trentaine de fois, presque sans refus, et si une erreur ne blesse personne
+- **Ce qui touche à la relation entre deux personnes reste en C**, quels que soient les chiffres
+
+| Type | Jugés | Refusés | Décision |
+|---|---|---|---|
+| `tient` | 31, photos regardées une à une | 0 | B |
+| `mange` | 6 | 0 | reste en C : trop peu de cas |
+| `montre quelque chose d'inattendu` | 3 | 0 | reste en C : trop peu de cas |
+| `porte du matériel` | 2 | 0 | reste en C : trop peu de cas |
+| `boit` | 1 | 0 | reste en C : trop peu de cas |
+
+Mesuré sur un seul événement d'essai, 28 images générées, bien plus nettes que de vraies photos : à refaire sur d'autres. Avec `tient` en B, il y serait resté 12 questions au lieu de 43.
+
+### Les liens du créateur
 Un lien du créateur est de fiabilité C, ou B s'il choisit de l'utiliser sans relecture. S'il change sa règle, le lien est à chercher de nouveau partout ; ce qu'il a confirmé ou refusé reste.
 
 ### D'une conversation à une fiche : `decrire_lien/1`

@@ -57,7 +57,7 @@ Karim ──[a pour rôle : trésorier]──► rapport.pdf
 | porte du matériel | | texte | C |
 | prend des notes | | | C |
 | utilise son téléphone | | | B |
-| tient | | texte | C |
+| tient | | texte | B |
 | porte (vêtement, accessoire) | | texte | B |
 | est au centre | place | | A |
 | est sur le côté | place | | A |

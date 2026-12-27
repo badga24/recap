@@ -86,7 +86,7 @@ L'app s'ouvre sur tes vraies données. Pour des essais, choisis [un autre dossie
 | `lecteur/` | la page animée, ses musiques, et les polices, dont celles de l'app |
 | `src/recap/` | le serveur (Python, FastAPI, SQLite) |
 | [`interface/`](interface/README.md) | l'interface (React, Vite), ses couches, ses domaines et sa bibliothèque de composants |
-| `scripts/` | lancer l'app pour travailler dessus, fabriquer le programme, les musiques, vérifier la version |
+| `scripts/` | lancer l'app pour travailler dessus, fabriquer le programme, les musiques, vérifier la version, mesurer la relecture |
 | `tests/` | les tests |
 
 ## Où vont tes données

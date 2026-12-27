@@ -160,6 +160,20 @@ def test_scene_cassee_remplacee(ouvrir, tmp_path, cassee):
     o.calculer("recap.aller(5000)")
 
 
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="Ailleurs, Chrome trouve sa carte tout seul.")
+def test_sans_carte_graphique_les_scenes_se_dessinent(ouvrir, tmp_path, monkeypatch):
+    """Les pilotes sont cachés à Chrome : l'app doit s'en apercevoir, et se passer de la carte."""
+    for nom in ("DISPLAY", "WAYLAND_DISPLAY"):
+        monkeypatch.delenv(nom, raising=False)
+    for nom in ("__EGL_VENDOR_LIBRARY_DIRS", "LIBGL_DRIVERS_PATH", "GBM_BACKENDS_PATH"):
+        monkeypatch.setenv(nom, str(tmp_path))
+    monkeypatch.setenv("__EGL_VENDOR_LIBRARY_FILENAMES", str(tmp_path / "rien.json"))
+    monkeypatch.setattr(films._Onglet, "_carte", films._CARTE)
+    [eclats] = [p for p in EXEMPLES if p.stem == "eclats"]
+    o = ouvrir(essai.composer([eclats], essai.photos(None), export=True))
+    assert films._Onglet._carte == [] and o.calculer("recap.remplacees") == []
+
+
 @pytest.mark.parametrize("exemple", EXEMPLES, ids=lambda p: p.stem)
 def test_sauter_ou_avancer_donne_la_meme_image(ouvrir, exemple):
     """La vidéo est filmée par plusieurs navigateurs : ils doivent être d'accord."""

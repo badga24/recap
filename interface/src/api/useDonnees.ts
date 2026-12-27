@@ -7,13 +7,24 @@ export function useDonnees<T>(lire: () => Promise<T>, vivant: (t: T) => boolean 
   const [erreur, setErreur] = useState("");
   const derniers = useRef({ lire, vivant });
   derniers.current = { lire, vivant };
+  const lectures = useRef({ parties: 0, affichee: 0 });
 
   const recharger = useCallback(async () => {
+    const rang = ++lectures.current.parties;
+    // Une lecture partie plus tôt peut arriver plus tard : elle ne remplace pas ce qui est plus récent.
+    const montrer = (afficher: () => void) => {
+      if (rang < lectures.current.affichee) return;
+      lectures.current.affichee = rang;
+      afficher();
+    };
     try {
-      setDonnees(await derniers.current.lire());
-      setErreur("");
+      const lues = await derniers.current.lire();
+      montrer(() => {
+        setDonnees(lues);
+        setErreur("");
+      });
     } catch (e) {
-      setErreur(raison(e));
+      montrer(() => setErreur(raison(e)));
     }
   }, []);
 

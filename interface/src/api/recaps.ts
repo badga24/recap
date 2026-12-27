@@ -25,6 +25,7 @@ export type Version = {
   cree_le: string;
   modele: string | null;
   moteur: string | null; // vide = faite à la main
+  ton: string | null; // vide pour un visuel, ou si le ton a été supprimé
   echec: string | null;
   choisie: boolean;
   faite: boolean;

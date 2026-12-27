@@ -72,7 +72,7 @@ def supprimer(c: sqlite3.Connection, id_: int) -> None:
     c.execute("DELETE FROM recap WHERE id = ?", (id_,))
 
 
-def ouvrir(c: sqlite3.Connection, id_: int) -> dict:
+def ouvrir(c: sqlite3.Connection, id_: int, langue: str = FRANCAIS) -> dict:
     """Une ligne par histoire : le groupe, puis chacun, avec ses versions et ce qui manque pour raconter."""
     r = _recap(c, id_)
     evenements = [dict(e) for e in c.execute(
@@ -81,15 +81,17 @@ def ouvrir(c: sqlite3.Connection, id_: int) -> dict:
     a_revoir = {x["id"] for x in c.execute("SELECT id FROM creation_a_revoir WHERE recap_id = ?", (id_,))}
     nouveaux = nouveautes.par_histoire(c, id_).get(id_, {})
     noms = prenoms(c)
+    tons = {g["id"]: guides.ton(g, langue)["nom"] for g in c.execute("SELECT id, nom, contenu, fourni FROM guide WHERE type = 'ton'")}
     versions: dict[tuple, list] = {}
     for v in c.execute(
             """SELECT c.id, c.type, c.personne_id, c.version, c.choisie, c.cree_le, s.modele, m.nom AS moteur,
-                      json_extract(s.reglages, '$.echecs."' || c.id || '"') AS echec, c.contenu IS NOT NULL OR c.chemin IS NOT NULL AS faite
+                      json_extract(s.reglages, '$.echecs."' || c.id || '"') AS echec, c.contenu IS NOT NULL OR c.chemin IS NOT NULL AS faite,
+                      (SELECT guide_id FROM session WHERE id = IFNULL(c.session_id, json_extract(c.contenu, '$.session'))) AS guide_id
                FROM creation c LEFT JOIN session s ON s.id = c.session_id LEFT JOIN moteur m ON m.id = s.moteur_id
                WHERE c.recap_id = ? AND c.partie IS NULL ORDER BY c.version DESC""", (id_,)):
         versions.setdefault((v["type"], v["personne_id"]), []).append(
             {k: v[k] for k in ("id", "version", "cree_le", "modele", "moteur", "echec")}
-            | {"choisie": bool(v["choisie"]), "faite": bool(v["faite"]), "a_revoir": v["id"] in a_revoir})
+            | {"ton": tons.get(v["guide_id"]), "choisie": bool(v["choisie"]), "faite": bool(v["faite"]), "a_revoir": v["id"] in a_revoir})
     # Quelqu'un retiré de l'événement garde les histoires déjà écrites.
     cibles = [None, *sorted({*atelier.participants, *(p for _, p in versions if p is not None)}, key=lambda p: noms.get(p, ""))]
     faits = {p: atelier.quantite(p) for p in cibles}
@@ -219,7 +221,8 @@ def modifier_histoire(c: sqlite3.Connection, creation_id: int, titre: str, texte
             scenes.append({**s, "id": f"s{len(scenes) + 1}", "texte": masque.cacher(textes[s["id"]]), "images": vues})
     if not scenes:
         raise SessionRefusee("Il faut garder au moins une scène.")
-    contenu |= {"titre": masque.cacher(titre), "lu": nouveautes.lecture(c, creation_id), "scenes": scenes,
+    contenu |= {"titre": masque.cacher(titre), "session": v["session_id"] or contenu.get("session"),  # celle qui l'a écrite : elle dit son ton
+                "lu": nouveautes.lecture(c, creation_id), "scenes": scenes,
                 "images_citees": list(dict.fromkeys(i for s in scenes for i in s["images"]))}
     with en_une_fois(c):
         id_ = creations.nouvelle(c, v["recap_id"], HISTOIRE, v["personne_id"])

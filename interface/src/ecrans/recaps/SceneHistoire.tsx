@@ -2,6 +2,7 @@ import { adresseImage } from "@/api/evenements";
 import type { Scene } from "@/api/recaps";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
+import { IconeRefaire } from "@/bibliotheque/Icones";
 import { t } from "@/langues";
 
 export function SceneHistoire({ rang, scene: s, refaire }: { rang: number; scene: Scene; refaire?: () => void }) {
@@ -24,7 +25,7 @@ export function SceneHistoire({ rang, scene: s, refaire }: { rang: number; scene
           <summary className="cursor-pointer py-2">{t("D'où ça vient")}</summary>
           <ul className="list-disc space-y-1 pl-5">{s.sources.map((x) => <li key={x} className="wrap-anywhere">{x}</li>)}</ul>
         </details>
-        {refaire && <Bouton onClick={refaire} genre="discret" className="shrink-0">{t("Refaire")}</Bouton>}
+        {refaire && <Bouton Icone={IconeRefaire} onClick={refaire} genre="discret" className="shrink-0">{t("Refaire")}</Bouton>}
       </div>
     </Carte>
   );

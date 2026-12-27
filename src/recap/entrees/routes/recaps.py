@@ -49,7 +49,7 @@ def creer(r: FicheRecap, c: Base):
 
 @routes.get("/recaps/{id_}")
 def ouvrir(id_: int, c: Base, langue: Langue):
-    lu = recaps.ouvrir(c, id_)
+    lu = recaps.ouvrir(c, id_, langue)
     versions = lambda vues: [{**v, "echec": traduire(v["echec"], langue), "moteur": traduire(v["moteur"], langue)} for v in vues]
     return {**lu, "histoires": [{**h, "nom": traduire(h["nom"], langue) if h["personne_id"] is None else h["nom"],
                                  "versions": versions(h["versions"]), "visuels": versions(h["visuels"])} for h in lu["histoires"]]}

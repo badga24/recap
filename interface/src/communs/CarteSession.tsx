@@ -6,6 +6,8 @@ import { Carte } from "@/bibliotheque/Carte";
 import { Liste } from "@/bibliotheque/Champs";
 import { Copier } from "@/bibliotheque/Copier";
 import { compter, t } from "@/langues";
+import { OptionsModeles } from "./ChoixModele";
+import { aQui, enChoix, libelleDe } from "./modeles";
 
 const ETATS = { en_cours: t("En cours"), pause: t("En pause"), arretee: t("Arrêtée"), terminee: t("Terminée") };
 const TYPES = { lier: t("Analyse"), raconter: t("Histoires"), mettre_en_scene: t("Mise en scène"), deduire_marque: t("Signature"), decorer: t("Décors"), decrire_lien: t("Repérer autre chose"), essayer_photos: t("Repérer autre chose"), essayer_textes: t("Repérer autre chose") };
@@ -20,7 +22,7 @@ export function CarteSession({ session: s, noms, moteurs = [], lien, apres }: Pr
   });
   const active = s.etat === "en_cours" || s.etat === "pause";
   const titre = noms && s.familles.length > 0 ? s.familles.map((f) => noms.get(f) ?? f).join(", ") : TYPES[s.type];
-  const relais = moteurs.filter((m) => m.pret && m.nom !== s.moteur && s.familles.every((f) => f in m.travaux));
+  const relais = enChoix(moteurs).filter((c) => c.moteur.pret && (c.moteur.nom !== s.moteur || c.modele !== s.modele) && s.familles.every((f) => c.travaux.includes(f)));
 
   return (
     <Carte en="li" className={s.ecartee ? "opacity-60" : undefined}>
@@ -28,7 +30,7 @@ export function CarteSession({ session: s, noms, moteurs = [], lien, apres }: Pr
         <div>
           <p className="font-medium">{lien ? <a href={lien} className="hover:underline">{titre}</a> : titre}</p>
           <p className="text-sm text-on-surface-variant">
-            {s.moteur}{s.modele && ` · ${s.modele}`} · {s.ecartee ? t("Écartée") : ETATS[s.etat]}
+            {s.moteur}{s.modele && ` · ${libelleDe(moteurs, s.moteur, s.modele)}`} · {s.ecartee ? t("Écartée") : ETATS[s.etat]}
             {s.total > 0 && ` · ${t("{n} sur {total}", { n: s.faites, total: s.total })}`}
             {s.echouees > 0 && ` · ${compter(s.echouees, "échec")}`}
           </p>
@@ -52,10 +54,10 @@ export function CarteSession({ session: s, noms, moteurs = [], lien, apres }: Pr
             aria-label={t("Confier le reste à un autre modèle")}
             value=""
             disabled={enCours}
-            onChange={(e) => faire(() => travail.confier(s.id, Number(e.target.value)))}
+            onChange={(e) => faire(() => travail.confier(s.id, aQui(relais.find((c) => c.cle === e.target.value)!)))}
           >
             <option value="" disabled>{t("Confier le reste à…")}</option>
-            {relais.map((m) => <option key={m.id} value={m.id}>{m.en_ligne ? t("{nom} (en ligne)", { nom: m.nom }) : m.nom}</option>)}
+            <OptionsModeles choix={relais} />
           </Liste>
         )}
         {!active && s.type === "lier" && !s.familles.includes("visages") && s.faites > 0 && (

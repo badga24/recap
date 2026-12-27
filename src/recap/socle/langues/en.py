@@ -80,8 +80,13 @@ TEXTES = {
     # Les modèles
     "Ce modèle n'existe plus.": "This model no longer exists.",
     "Ce modèle n'existe pas.": "This model doesn't exist.",
-    "Un modèle porte déjà ce nom.": "A model already has this name.",
-    "Ce modèle est fourni avec l'app.": "This model comes with the app.",
+    "Une IA reliée porte déjà ce nom.": "A connected AI already has this name.",
+    "Cette IA est fournie avec l'app.": "This AI comes with the app.",
+    "Cette IA n'a pas de liste de modèles.": "This AI has no list of models.",
+    "Écris le nom exact du modèle, sans espace.": "Write the model's exact name, without spaces.",
+    "Ce modèle est déjà dans la liste.": "This model is already in the list.",
+    "Ce modèle n'est pas dans ceux que tu as ajoutés.": "This model isn't one you added.",
+    "{} ne regarde pas les photos.": "{} can't look at photos.",
     "L'adresse doit commencer par https://, sauf pour un modèle sur cet ordinateur.":
         "The address must start with https://, except for a model on this computer.",
     "{} ne sait pas faire ce travail.": "{} can't do this work.",
@@ -93,7 +98,6 @@ TEXTES = {
     "Pas installé sur cet ordinateur": "Not installed on this computer",
     "pas installé sur cet ordinateur": "not installed on this computer",
     "Sur cet ordinateur": "On this computer",
-    "En ligne, par Ollama": "Online, through Ollama",
     "Clé enregistrée": "Key saved",
     "Il manque la clé": "The key is missing",
     "il manque la clé": "the key is missing",

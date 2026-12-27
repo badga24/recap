@@ -34,7 +34,7 @@ def lancer(c: sqlite3.Connection, donnees: Path, evenement_id: int, familles: li
     for f in familles:
         if f not in connues:
             raise SessionRefusee("Cette famille n'existe pas.")
-        sessions.moteur_ou_erreur(c, donnees, moteur_id, f)
+        sessions.moteur_ou_erreur(c, donnees, moteur_id, f, modele)
     preparation.preparer_evenement(c, donnees, evenement_id)
     ouvertes = []
     besoin = {connues[f]["prerequis_id"] for f in familles} - {None} - set(familles)
@@ -184,7 +184,7 @@ def confier(c: sqlite3.Connection, donnees: Path, id_: int, moteur_id: int, mode
         raise SessionRefusee("Il n'y a plus rien à confier.")
     reste = c.execute("SELECT DISTINCT famille_id FROM tache WHERE session_id = ? AND etat <> 'terminee'", (id_,)).fetchall()
     for t in reste:
-        sessions.moteur_ou_erreur(c, donnees, moteur_id, t["famille_id"])
+        sessions.moteur_ou_erreur(c, donnees, moteur_id, t["famille_id"], modele)
     with en_une_fois(c):
         nouvelle = sessions.ouvrir(c, "lier", moteur_id, modele, reglages=s["reglages"])
         c.execute("UPDATE tache SET session_id = ?, etat = 'attente', essais = 0, erreur = NULL WHERE session_id = ? AND etat <> 'terminee'",

@@ -1,4 +1,3 @@
-import type { Moteur } from "@/api/analyse";
 import type { Nouveau } from "@/api/recaps";
 import { compter, locale, t } from "@/langues";
 
@@ -38,12 +37,6 @@ export const lireNom = (saisi: string) => {
 /** Quelqu'un qui porte déjà ce nom, sans regarder les accents ni les majuscules. */
 export const dejaConnue = <P extends { prenom: string; nom: string | null }>(saisi: string, personnes: P[]) =>
   personnes.find((p) => nomComplet(p).localeCompare(saisi.trim().replace(/\s+/g, " "), locale(), { sensitivity: "base" }) === 0);
-
-/** Une IA dans une liste de choix. Claude Code ou Codex sont installés ici : « en ligne » ferait croire le contraire. Ce qu'ils reçoivent est écrit dans « Tes données ». */
-export const nomDuMoteur = (m: Moteur) => {
-  const nom = m.en_ligne && m.genre !== "commande" ? t("{nom} (en ligne)", { nom: m.nom }) : m.nom;
-  return m.pret ? nom : t("{nom} : {etat}", { nom, etat: m.detail.toLowerCase() });
-};
 
 export const enListe = (mots: string[]) => new Intl.ListFormat(locale()).format(mots);
 

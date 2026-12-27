@@ -41,6 +41,8 @@ Tous offrent la même chose : dire ce qu'ils savent faire, traiter une tâche, s
 | `mcp` | l'IA vient chercher le travail | l'utilisateur, dans son IA |
 | `api` | l'app appelle un service avec la clé du créateur | l'app |
 
+Un moteur `commande` ou `api` est un **fournisseur** : il a plusieurs modèles, et chaque session en retient un. Ceux que l'app connaît d'avance sont dans `socle/catalogue.py` (`MODELES`), à tenir à jour ; ceux que le créateur ajoute sont dans la table `modele`. `communs/modeles.py` réunit les deux.
+
 Pour `mcp`, l'app prépare la session et affiche une phrase à copier : « Continue la session 12 de Recap ». L'IA utilise alors `prochaines_taches` et `rendre_liens`, ou les outils de l'histoire et du visuel.
 
 ## 3. Outils MCP

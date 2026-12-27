@@ -33,11 +33,24 @@ export type Moteur = {
   pret: boolean;
   detail: string;
   en_ligne: boolean;
-  modele: string | null;
-  protocole: string | null;
+  modeles: Modele[]; // vide : au créateur d'en ajouter un
   adresse: string | null;
   installation: { modele: string; role: string; installe: boolean; taille: number; etat: number | string | null } | null;
 };
+
+/** Un modèle d'un fournisseur. « nom » vide : un modèle de l'app ou une IA reliée par MCP, qui n'ont pas de liste. */
+export type Modele = {
+  nom: string | null; // tel que le fournisseur l'écrit
+  libelle: string;
+  images: boolean;
+  en_ligne: boolean;
+  ajoute: boolean; // par le créateur
+  travaux: string[];
+  defaut_pour: string[];
+};
+
+/** À qui confier un travail : un modèle, chez un fournisseur. */
+export type AQui = { moteur_id: number; modele: string | null };
 
 export type GroupeVisages = {
   id: number;
@@ -73,13 +86,14 @@ export type EssaiTexte = { personnes: number; trouves: Trouvaille[] };
 
 export type Appareil = { systeme: string; coeurs: number; memoire_go: number; disque_libre_go: number; carte_graphique: string | null };
 
-export type Service = { nom: string; protocole: "anthropic" | "openai"; adresse: string | null; modele: string; images: boolean; cle: string | null };
+export type Service = { nom: string; protocole: "anthropic" | "openai"; adresse: string | null; modele: string | null; images: boolean; cle: string | null };
 
+const enParametre = (modele: string | null) => (modele ? `&modele=${encodeURIComponent(modele)}` : "");
 const geste = (chemin: string, method = "PUT") => appeler<void>(chemin, { method });
 
 export const travail = {
   analyse: (evenement: number) => appeler<Analyse>(`evenements/${evenement}/analyse`),
-  lancer: (evenement: number, a: { familles: string[]; moteur_id: number; modele: string | null }) =>
+  lancer: (evenement: number, a: AQui & { familles: string[] }) =>
     envoyer<{ sessions: number[] }>(`evenements/${evenement}/analyses`, a),
   detecter: (evenement: number) => envoyer<{ sessions: number[] }>(`evenements/${evenement}/detection`, {}),
   apercu: (evenement: number, familles: string[]) =>
@@ -87,7 +101,7 @@ export const travail = {
       `evenements/${evenement}/apercu?${familles.map((f) => `familles=${f}`).join("&")}`),
   actives: () => appeler<Session[]>("sessions?actives=true"),
   changer: (session: number, quoi: "pause" | "reprendre" | "arreter" | "ecarter" | "reintegrer") => geste(`sessions/${session}/${quoi}`, "POST"),
-  confier: (session: number, moteur_id: number) => envoyer<{ id: number }>(`sessions/${session}/moteur`, { moteur_id }, "PUT"),
+  confier: (session: number, a: AQui) => envoyer<{ id: number }>(`sessions/${session}/moteur`, a, "PUT"),
 
   visages: (evenement: number) => appeler<GroupeVisages[]>(`evenements/${evenement}/visages`),
   nommer: (groupe: number, personne_id: number | null) => envoyer<void>(`visages/${groupe}/nom`, { personne_id }, "PUT"),
@@ -103,12 +117,14 @@ export const travail = {
   desinstaller: (modele: string) => geste(`modeles/${modele}`, "DELETE"),
   ajouterService: (s: Service) => envoyer<{ id: number }>("moteurs", s),
   retirerService: (id: number) => geste(`moteurs/${id}`, "DELETE"),
+  ajouterModele: (moteur: number, m: { nom: string; images: boolean }) => envoyer<void>(`moteurs/${moteur}/modeles`, m),
+  retirerModele: (moteur: number, nom: string) => geste(`moteurs/${moteur}/modeles?nom=${encodeURIComponent(nom)}`, "DELETE"),
   modelesProposes: (adresse: string) => appeler<string[]>(`modeles-proposes?adresse=${encodeURIComponent(adresse)}`),
-  essayerPhoto: (photo: File, liens: string[], moteur_id: number) =>
-    appeler<EssaiPhoto>(`liens-sur-mesure/essai-photo?moteur_id=${moteur_id}&${liens.map((l) => `liens=${l}`).join("&")}`, { method: "POST", body: photo }),
-  essayerTexte: (texte: string, liens: string[], moteur_id: number) => envoyer<EssaiTexte>("liens-sur-mesure/essai-texte", { texte, liens, moteur_id }),
-  essayer: (moteur: number, famille: string, evenement: number) =>
-    envoyer<{ ms_par_unite: number; trouves: number; essayes: number }>(`moteurs/${moteur}/essai?famille=${famille}&evenement=${evenement}`, {}),
+  essayerPhoto: (photo: File, liens: string[], a: AQui) =>
+    appeler<EssaiPhoto>(`liens-sur-mesure/essai-photo?moteur_id=${a.moteur_id}${enParametre(a.modele)}&${liens.map((l) => `liens=${l}`).join("&")}`, { method: "POST", body: photo }),
+  essayerTexte: (texte: string, liens: string[], a: AQui) => envoyer<EssaiTexte>("liens-sur-mesure/essai-texte", { texte, liens, ...a }),
+  essayer: ({ moteur_id, modele }: AQui, famille: string, evenement: number) =>
+    envoyer<{ ms_par_unite: number; trouves: number; essayes: number }>(`moteurs/${moteur_id}/essai?famille=${famille}&evenement=${evenement}${enParametre(modele)}`, {}),
 };
 
 /** L'image telle qu'un modèle la reçoit : réduite, avec un numéro sur chaque visage. */

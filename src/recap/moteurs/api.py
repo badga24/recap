@@ -43,21 +43,18 @@ def adresse_locale(adresse: str | None) -> bool:
     return urlsplit(adresse or "").hostname in ("127.0.0.1", "localhost", "::1")
 
 
-def sur_place(reglages: dict) -> bool:
-    """Le modèle tourne sur cet ordinateur : rien ne part sur Internet."""
-    return adresse_locale(reglages.get("adresse")) and not _CHEZ_OLLAMA.search(reglages.get("modele") or "")
+def sur_place(reglages: dict, modele: str | None) -> bool:
+    """Ce modèle tourne sur cet ordinateur : rien ne part sur Internet."""
+    return adresse_locale(reglages.get("adresse")) and not _CHEZ_OLLAMA.search(modele or "")
 
 
 def etat(moteur_id: int, reglages: dict) -> tuple[bool, str]:
-    if sur_place(reglages):
+    if adresse_locale(reglages.get("adresse")):  # pour ses modèles en ligne, Ollama se sert de son propre compte : pas de clé à donner ici
         return True, "Sur cet ordinateur"
-    if adresse_locale(reglages.get("adresse")):  # Ollama s'y connecte avec son propre compte : pas de clé à donner ici
-        return True, "En ligne, par Ollama"
     return (True, "Clé enregistrée") if _cle(moteur_id) else (False, "Il manque la clé")
 
 
 def ouvrir(moteur_id: int, reglages: dict, modele: str | None):
-    modele = modele or reglages.get("modele")
     if not modele:
         raise ErreurMoteur("Il faut choisir un modèle pour ce service.")
     if reglages.get("protocole") == "anthropic":

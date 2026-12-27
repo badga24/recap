@@ -8,7 +8,7 @@ from keyring.backend import KeyringBackend
 
 from recap.moteurs import api, commande, local
 from recap.moteurs.commun import Appel, ErreurMoteur, lire_json
-from recap.socle import systeme
+from recap.socle import base, systeme
 
 APPEL = Appel("Consignes", {"tache": 1}, {"type": "object"}, (b"\xff\xd8image",))
 
@@ -120,7 +120,7 @@ def service(**reste):
 def test_ajouter_puis_retirer_un_service(client, bdd, trousseau):
     id_ = client.post("/api/moteurs", json=service()).json()["id"]
     [m] = [m for m in client.get("/api/moteurs").json() if m["id"] == id_]
-    assert (m["pret"], m["en_ligne"], m["modele"]) == (True, True, "grand") and "raconter" in m["travaux"]
+    assert (m["pret"], m["en_ligne"], [x["nom"] for x in m["modeles"]]) == (True, True, ["grand"]) and "raconter" in m["travaux"]
     assert "secret" not in str([tuple(x) for x in bdd.execute("SELECT * FROM moteur")]) and trousseau.cles == {f"moteur-{id_}": "secret"}
     assert client.post("/api/moteurs", json=service()).status_code == 409
     assert client.delete(f"/api/moteurs/{id_}").status_code == 204 and trousseau.cles == {}
@@ -140,7 +140,63 @@ def test_un_modele_cloud_d_ollama_est_en_ligne(client, modele, en_ligne):
     """Il se demande sur cet ordinateur, mais la matière part : l'app doit le dire, et ne pas le choisir d'elle-même."""
     client.post("/api/moteurs", json=service(adresse="http://localhost:11434/v1", modele=modele, cle=None))
     m = client.get("/api/moteurs").json()[-1]
-    assert (m["pret"], m["en_ligne"]) == (True, en_ligne)
+    assert (m["pret"], m["en_ligne"], m["modeles"][0]["en_ligne"]) == (True, en_ligne, en_ligne)
+
+
+# ---- Un fournisseur et ses modèles ----
+
+CLAUDE_CODE = 5
+
+
+def lu(client, id_):
+    return next(m for m in client.get("/api/moteurs").json() if m["id"] == id_)
+
+
+def noms(client, id_):
+    return [x["nom"] for x in lu(client, id_)["modeles"]]
+
+
+def test_claude_code_et_claude_sont_deux_fournisseurs(client):
+    claude = client.post("/api/moteurs", json={"nom": "Claude", "protocole": "anthropic", "cle": "secret"}).json()["id"]
+    assert "claude-opus-5-6" in noms(client, claude) and noms(client, claude) == noms(client, CLAUDE_CODE)
+    assert client.post(f"/api/moteurs/{claude}/modeles", json={"nom": "claude-nouveau"}).status_code == 201
+    assert "claude-nouveau" in noms(client, claude) and "claude-nouveau" not in noms(client, CLAUDE_CODE)
+
+
+def test_un_service_inconnu_demande_un_premier_modele(client):
+    assert client.post("/api/moteurs", json=service(modele=None)).status_code == 409
+    assert client.post("/api/moteurs", json=service(modele=None, adresse="https://api.mistral.ai/v1")).status_code == 201
+
+
+def test_ajouter_puis_retirer_un_modele(client):
+    ajouter = lambda nom, moteur=CLAUDE_CODE, **reste: client.post(f"/api/moteurs/{moteur}/modeles", json={"nom": nom, **reste}).status_code
+    livres = noms(client, CLAUDE_CODE)
+    assert ajouter(" mistralai/pixtral ") == 201 and noms(client, CLAUDE_CODE) == [*livres, "mistralai/pixtral"]
+    assert [ajouter(n) for n in ("mistralai/pixtral", livres[0], "--mcp-config", "Opus 5.6")] == [409] * 4
+    assert ajouter("x", moteur=2) == ajouter("x", moteur=99) == 404  # un modèle de l'app n'a pas de liste
+    retirer = lambda nom: client.delete(f"/api/moteurs/{CLAUDE_CODE}/modeles", params={"nom": nom}).status_code
+    assert retirer("mistralai/pixtral") == 204 and retirer(livres[0]) == 404 and noms(client, CLAUDE_CODE) == livres
+
+
+def test_un_modele_sans_images_ne_recoit_pas_de_photos(client):
+    client.post(f"/api/moteurs/{CLAUDE_CODE}/modeles", json={"nom": "texte-seul", "images": False})
+    m = lu(client, CLAUDE_CODE)
+    travaux = {x["nom"]: x["travaux"] for x in m["modeles"]}
+    assert "raconter" in travaux["texte-seul"] and not {"scene", "activites", "essayer_photos"} & set(travaux["texte-seul"])
+    assert "scene" in travaux["claude-opus-5-6"] and "scene" in m["travaux"]
+
+
+def test_un_ancien_service_garde_son_modele(client, bdd, tmp_path):
+    """Avant, le modèle et les images étaient dans les réglages du service."""
+    reglages = {"protocole": "openai", "adresse": "https://api.exemple.fr/v1", "modele": "grand", "images": False}
+    id_ = bdd.execute("INSERT INTO moteur(nom, genre, reglages) VALUES ('Ancien', 'api', ?)", (json.dumps(reglages),)).lastrowid
+    bdd.execute("INSERT INTO capacite(moteur_id, travail) VALUES (?, 'raconter')", (id_,))
+    s = bdd.execute("INSERT INTO session(type, moteur_id, etat) VALUES ('raconter', ?, 'pause')", (id_,)).lastrowid
+    for _ in range(2):  # la seconde fois, il n'y a plus rien à faire
+        base.preparer(tmp_path / "recap.db")
+    [x] = lu(client, id_)["modeles"]
+    assert (x["nom"], x["images"], x["travaux"]) == ("grand", False, ["raconter"])
+    assert bdd.execute("SELECT modele FROM session WHERE id = ?", (s,)).fetchone()[0] == "grand"
 
 
 def test_installer_verifie_l_empreinte(tmp_path, monkeypatch):

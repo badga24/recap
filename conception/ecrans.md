@@ -48,7 +48,7 @@ Une ligne de boîtes sur l'écran de l'événement, sans fenêtre. Chacune dit �
 - On peut la mettre en pause. Une photo illisible est laissée de côté
 
 **Les autres étapes** demandent une IA : activités, relations, scène, textes, puis ce que le créateur a demandé de repérer.
-- **Une seule IA à choisir** pour toutes, au-dessus des boîtes
+- **Un seul modèle à choisir** pour toutes, au-dessus des boîtes. La liste les range par fournisseur. Pour en ajouter un, un lien mène aux réglages : ce n'est pas l'endroit pour un formulaire
 - Lancer une étape, ou **toutes à la fois** : chaque photo n'est alors envoyée qu'une fois
 - Avant tout envoi en ligne : ce qui part, vers qui, et un exemple exact
 - Le travail lancé se suit sous les boîtes : mettre en pause, arrêter, **confier le reste à un autre modèle**
@@ -101,6 +101,7 @@ L'app rappelle que la personne qui reçoit peut le transmettre.
 
 ## 10. Connexions
 - **Apps sur cet ordinateur** : Claude Code, Codex, Antigravity. L'app détecte celles qui sont installées et propose de les relier
+- **Fournisseur et modèle** : une IA reliée est un fournisseur, et chacun montre sa liste de modèles. Claude Code et Claude avec une clé sont deux fournisseurs. L'app en connaît d'avance ; **Ajouter un modèle** sert à ceux qu'elle ne connaît pas encore, avec leur nom exact, et s'ils regardent les images
 - **IA en ligne** : créer une adresse protégée pour ChatGPT ou une autre
 - Pour chacune : voir les images ou non, écrire ou non, dernière activité, couper
 
@@ -122,15 +123,15 @@ Une seule page, dans l'ordre où on s'en sert : d'où on part, puis ce qu'on ret
 ## 12. Repérer autre chose
 Dans les réglages : ce que le créateur veut faire chercher en plus de `liens.md`, avec ses mots. Une demande sert à tous ses événements, et se lance ou non à chaque analyse.
 
-- **Deux façons de créer**, avec une bascule. **Avec l'IA** : le créateur écrit ce qu'il veut, elle répond avec une fiche, et il précise en lui répondant. Le choix de l'IA est sous le champ. **Moi-même** : seulement les champs de la fiche. Ce qui est rempli reste en passant de l'un à l'autre
+- **Deux façons de créer**, avec une bascule. **Avec l'IA** : le créateur écrit ce qu'il veut, elle répond avec une fiche, et il précise en lui répondant. Le choix du modèle est sous le champ. **Moi-même** : seulement les champs de la fiche. Ce qui est rempli reste en passant de l'un à l'autre
 - **Tester**, au bout de la ligne du titre, dès qu'une demande existe : on coche les demandes, on ajoute des photos ou un texte, et ce que l'IA trouve s'affiche sous chacun, demande par demande. Rien n'est gardé
 - **La règle** : quand le noter, quand ne pas le noter, et ce qu'il faut préciser (« dis lequel », « dis avec qui »). Elle part telle quelle vers le modèle, noms masqués
 - Où chercher (photos ou textes), au sujet d'une personne ou du tout. Ces choix sont figés dès que la demande a servi
 - **Son nom**, en premier : quelques mots lus après un prénom dans la relecture et les histoires. L'exemple dessous montre la phrase pendant qu'on écrit. S'il est déjà pris, l'app dit si c'est par elle ou par une autre demande
 - À confirmer dans la relecture, sauf choix contraire
 
-## Choisir une IA
-Partout où une IA se choisit, **la dernière utilisée pour ce travail** est proposée d'avance. À défaut, un modèle spécialisé de l'app, puis la dernière utilisée pour un travail voisin, puis un modèle qui reste sur l'ordinateur. Une IA qui n'a jamais reçu de photos n'est pas proposée pour en recevoir : la première fois, c'est toujours un choix. La règle est dans `sessions.par_defaut`.
+## Choisir un modèle
+Partout où une IA doit travailler, on choisit un modèle, rangé sous son fournisseur. **Le dernier utilisé pour ce travail** est proposé d'avance. À défaut, un modèle spécialisé de l'app, puis le dernier utilisé pour un travail voisin, puis un modèle qui reste sur l'ordinateur. Une IA qui n'a jamais reçu de photos n'est pas proposée pour en recevoir : la première fois, c'est toujours un choix. La règle est dans `sessions.par_defaut`.
 
 ## États à prévoir partout
 Vide, en cours, terminé, en erreur avec quoi faire, et « à revoir ».

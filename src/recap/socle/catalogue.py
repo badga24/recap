@@ -4,6 +4,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 FAMILLES = {
     "visages": ("Visages", "image"),  # aucun type de lien : cette famille crée les apparitions
@@ -43,6 +44,23 @@ MOTEURS = [
     ("Claude Code", "commande", {"programme": "claude"}, VISION + LANGAGE),
     ("Codex", "commande", {"programme": "codex"}, VISION + LANGAGE),
 ]
+
+_CLAUDE = [("claude-opus-5-6", "Opus 5.6"), ("claude-fable-5-2", "Fable 5.2"), ("claude-sonnet-5-6", "Sonnet 5.6"), ("claude-haiku-5-5", "Haiku 5.5")]
+_OPENAI = [("gpt-6.3-astra", "GPT-6.3 Astra"), ("gpt-6.2-sol", "GPT-6.2 Sol"), ("gpt-6.1-terra", "GPT-6.1 Terra"), ("gpt-6-luna", "GPT-6 Luna")]
+# Les modèles connus d'avance de chaque fournisseur, un programme ou l'adresse d'un service : nom exact, nom affiché.
+# Tous regardent les images. Le créateur ajoute lui-même ceux qui manquent, dans les réglages.
+MODELES = {
+    "claude": _CLAUDE,
+    "codex": _OPENAI,
+    "api.anthropic.com": _CLAUDE,
+    "api.openai.com": _OPENAI,
+    "api.mistral.ai": [("mistral-large-4-0", "Mistral Large 4"), ("mistral-small-latest", "Mistral Small 4")],
+}
+
+
+def modeles_livres(reglages: dict) -> list[tuple[str, str]]:
+    service = "api.anthropic.com" if reglages.get("protocole") == "anthropic" else urlsplit(reglages.get("adresse") or "").hostname
+    return MODELES.get(reglages.get("programme") or service, [])
 
 
 @dataclass(frozen=True)

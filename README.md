@@ -44,6 +44,8 @@ Tout se règle dans **Réglages** : les visages dans **Reconnaître les visages*
 | Claude, OpenAI, Mistral ou un service compatible | selon le modèle | ta clé, gardée dans le trousseau du système |
 | Ton IA reliée par MCP | tout, dans ta propre conversation | dans **Relier ton IA** : **Une autre app (MCP)** sur ton ordinateur, ou **Un lien en ligne** |
 
+Une IA reliée a plusieurs modèles, et tu choisis lequel à chaque étape. Recap en connaît d'avance pour Claude, Codex, OpenAI et Mistral. S'il en manque un, **Ajouter un modèle** dans **Relier ton IA** suffit : donne son nom exact.
+
 Sans aucune IA, on peut relever les liens à la main, et la mise en images se fait par l'app. Seule l'écriture des histoires demande un modèle.
 
 ## Pour aller plus loin

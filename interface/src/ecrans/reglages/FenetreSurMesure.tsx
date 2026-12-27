@@ -6,6 +6,7 @@ import { Bouton } from "@/bibliotheque/Bouton";
 import { Case } from "@/bibliotheque/Champs";
 import { Fenetre } from "@/bibliotheque/Fenetre";
 import { LienTexte } from "@/bibliotheque/LienTexte";
+import { enChoix } from "@/communs/modeles";
 import { phrase, t } from "@/langues";
 import { ChampsSurMesure } from "./ChampsSurMesure";
 import { MessageIA } from "./MessageIA";
@@ -15,8 +16,8 @@ type Props = { lien?: LienSurMesure; moteurs: Moteur[]; fermer: () => void; rech
 
 /** Ce que l'IA doit chercher en plus. Avec elle : on le lui dit, elle répond avec une fiche, et on précise en lui répondant. Ou soi-même, champ par champ. La fiche reste en passant de l'un à l'autre. */
 export function FenetreSurMesure({ lien, moteurs, fermer, recharger }: Props) {
-  const redacteurs = moteurs.filter((m) => m.genre !== "mcp" && "decrire_lien" in m.travaux); // une IA reliée par MCP ne vient que d'elle-même
-  const avecIA = redacteurs.some((m) => m.pret);
+  const redacteurs = enChoix(moteurs).filter((c) => c.moteur.genre !== "mcp" && c.travaux.includes("decrire_lien")); // une IA reliée par MCP ne vient que d'elle-même
+  const avecIA = redacteurs.some((c) => c.moteur.pret);
   const x = useSurMesure(lien, redacteurs);
   const [aLaMain, setALaMain] = useState(lien !== undefined || !avecIA);
   const { message, enCours, agir } = useAction();
@@ -74,8 +75,8 @@ export function FenetreSurMesure({ lien, moteurs, fermer, recharger }: Props) {
             exemple={x.remplie ? t("Dis ce qu'il faut changer") : t("Qui porte un déguisement, et lequel ?")}
             texte={x.message}
             ecrire={x.ecrire}
-            moteurs={redacteurs}
-            moteur={x.moteur?.id ?? 0}
+            modeles={redacteurs}
+            modele={x.modele?.cle ?? ""}
             choisir={x.choisir}
             envoyer={x.envoyer}
             enCours={x.enCours}

@@ -1,3 +1,4 @@
+import type { AQui } from "./analyse";
 import { appeler, envoyer } from "./client";
 import type { Evenement } from "./evenements";
 
@@ -40,10 +41,8 @@ export type Histoire = { id: number; recap_id: number; personne_id: number | nul
 
 export type Ton = { id: number; nom: string; contenu: string; fourni: number };
 
-export type DemandeHistoires = {
+export type DemandeHistoires = AQui & {
   cibles: (number | null)[];
-  moteur_id: number;
-  modele: string | null;
   guide_id: number;
   indications: string | null;
   depuis?: number;

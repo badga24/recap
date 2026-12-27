@@ -5,6 +5,7 @@ import itertools
 import json
 import re
 import wave
+from typing import ClassVar
 
 import pytest
 from conftest import KARIM, histoire, png, raconter
@@ -283,11 +284,16 @@ def test_musiques(client):
 
 
 class FauxOnglet:
+    eprouvees: ClassVar[list[str]] = []
+
     def __init__(self, *_):
         self.vues = 0
 
-    def calculer(self, expression):
-        return 1000 if expression == "recap.duree" else [] if expression == "recap.remplacees" else 0 if "aller" in expression else True
+    def calculer(self, expression, _delai=60):
+        if "eprouver" in expression:
+            self.eprouvees.append(expression)
+        connues = {"recap.duree": 1000, "recap.remplacees": [], "recap.surMesure()": [1, 2, 3]}
+        return connues[expression] if expression in connues else 0 if "aller" in expression else True
 
     def image(self):
         self.vues += 1
@@ -308,6 +314,7 @@ def test_video(client, raconte, monkeypatch, tmp_path):
     assert client.post(f"/api/visuels/{v}/film").status_code == 202
     client.app.state.films.attendre()
     assert client.get(f"/api/visuels/{v}").json()["film"]["etat"] == "pret"
+    assert sorted(FauxOnglet.eprouvees) == [f"recap.eprouver({n})" for n in (1, 2, 3)]  # chaque scène sur mesure, une fois
     assert client.get(f"/api/visuels/{v}/film").content[4:8] == b"ftyp"
     client.delete(f"/api/recaps/{raconte}")
     assert not list((tmp_path / "films").iterdir()), "la vidéo part avec le récap"

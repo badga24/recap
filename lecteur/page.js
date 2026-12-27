@@ -333,6 +333,7 @@ const ISOLE = "html,body{height:100%;margin:0;overflow:hidden;background:transpa
   + ".texte{display:grid;align-items:center;line-height:1.2;font-weight:600;text-wrap:balance}.texte>p{grid-area:1/1;min-width:0}.texte span{display:inline-block;white-space:pre}";
 const POLICES = document.querySelector("style").textContent.match(/@font-face\{[^}]*\}/g)?.join("") ?? "";
 const DELAI = EXPORT ? 20000 : 6000; // au-delà, la scène est remplacée par un modèle de l'app
+const SILENCE = 4000; // pendant la lecture : sans nouvelles d'elle, une scène est bloquée
 
 /** Une scène écrite par une IA, dans un cadre qui n'a accès ni à la page, ni à Internet. On lui dit l'heure, elle se dessine. */
 function isoler(s, scene) {
@@ -340,11 +341,12 @@ function isoler(s, scene) {
   e.setAttribute("sandbox", "allow-scripts");
   e.inert = true;
   e.title = s.champs.texte ?? "";
-  let [port, prete, dernier, taille, dire] = [null, null, 0, "", null];
+  let [port, prete, dernier, taille] = [null, null, 0, ""];
+  let [envoyes, attendue, depuis] = [0, null, 0]; // depuis : l'heure de son dernier signe de vie, si on attend une réponse
 
   function demarrer() {
     port?.close();
-    dernier = 0;
+    dernier = depuis = 0;
     taille = `${cadre.clientWidth}x${cadre.clientHeight}`;
     const styles = getComputedStyle(scene.e);
     const noms = ["--b", "--t", "--a", "--sur-a", "--police-titre", "--police-texte", ...Object.keys(D.marque.roles).map((n) => `--${n.replaceAll("_", "-")}`)];
@@ -356,7 +358,13 @@ function isoler(s, scene) {
       const tuyau = new MessageChannel();
       port = tuyau.port1;
       port.onmessage = ({ data }) => {
-        if (data.fait) return dire?.();
+        if (data.enVie) return void (depuis = performance.now());
+        if (data.bloquee) return bloquer(data.bloquee);
+        if (data.fait) {
+          depuis = data.fait === envoyes ? 0 : performance.now();
+          if (data.fait === attendue?.n) attendue.ok();
+          return;
+        }
         clearTimeout(minuterie);
         if (data.vivante) return void (minuterie = attendre(DELAI));
         data.prete ? ok() : non(new Error(data.erreur));
@@ -375,9 +383,26 @@ function isoler(s, scene) {
   function aller(t, precis = false) {
     if (t < dernier - 20) demarrer();
     dernier = t;
-    const envoyer = prete.then(() => port.postMessage({ t, precis }));
-    if (!precis) return envoyer.catch(() => {});
-    return Promise.race([envoyer.then(() => new Promise((ok) => { dire = ok; })), new Promise((_, non) => setTimeout(() => non(new Error("La scène s'est bloquée.")), DELAI))]);
+    const n = ++envoyes;
+    const envoyer = prete.then(() => {
+      depuis ||= performance.now();
+      port.postMessage({ t, n });
+    });
+    if (!precis) {
+      // Bloquée hors de portée de ses gardes, dans une expression régulière par exemple : on ne le sait que par son silence.
+      if (depuis && performance.now() - depuis > SILENCE) bloquer("sans nouvelles");
+      return envoyer.catch(() => {});
+    }
+    return envoyer.then(() => new Promise((ok, non) => {
+      const guet = setInterval(() => performance.now() - depuis > DELAI && attendue?.non(new Error("La scène s'est bloquée.")), 250);
+      const finir = (suite) => (x) => (clearInterval(guet), attendue = null, suite(x));
+      attendue = { n, ok: finir(ok), non: finir(non) };
+    }));
+  }
+
+  function bloquer(raison) {
+    if (attendue) attendue.non(new Error(raison));
+    else if (scenes[scene.rang] === scene) queueMicrotask(() => reprendreSans(scene.rang, raison));
   }
 
   return { e, demarrer, aller, prete: () => prete, mesurer: () => taille !== `${cadre.clientWidth}x${cadre.clientHeight}` && demarrer() };
@@ -574,6 +599,25 @@ function remplacer(rang) {
   Object.assign(D.scenes[rang], D.scenes[rang].repli, { code: null });
   scenes[rang] = construireScene(D.scenes[rang], rang, s.debut);
   s.e.replaceWith(scenes[rang].e);
+}
+
+/** Pendant la lecture : le modèle de l'app reprend là où la scène s'est arrêtée. */
+function reprendreSans(rang, raison) {
+  if (!scenes[rang].bac) return;
+  console.warn(`Scène ${rang} remplacée : ${raison}`);
+  remplacer(rang);
+  mesurer();
+  aller(instant);
+}
+
+/** Avant de filmer : la scène se joue jusqu'au bout, car une boucle peut n'arriver qu'en cours de route. Son temps est le nôtre, elle refera donc la même chose. */
+async function eprouver(rang) {
+  const s = scenes[rang];
+  await s.bac?.aller(s.duree - 1, true).catch((e) => {
+    console.warn(`Scène ${rang} remplacée : ${e.message}`);
+    remplacer(rang);
+    mesurer();
+  });
 }
 
 function mesurer() {
@@ -774,7 +818,7 @@ const pret = (async () => {
     if (D.lance) setTimeout(commencer, 200); // le temps que l'aperçu précédent s'efface
   }
 })();
-globalThis.recap = { duree: DUREE, pret, aller: allerPrecisement, remplacees, remplacer: (rang) => {
+globalThis.recap = { duree: DUREE, pret, aller: allerPrecisement, eprouver, surMesure: () => scenes.flatMap((s, n) => (s.bac ? [n] : [])), remplacees, remplacer: (rang) => {
   remplacer(rang);
   mesurer();
 } };

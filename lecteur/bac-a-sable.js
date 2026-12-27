@@ -13,7 +13,21 @@ const jouerScene = (() => {
   const images = new Map();
   const minuteries = new Map();
   const departs = new WeakMap();
+  const PATIENCE = 2000; // le temps réel qu'un instant de la scène peut prendre. Au-delà, elle tourne en rond
   let [maintenant, fait, vise, numero, enRoute] = [0, 0, 0, 0, false];
+
+  // ---- Les boucles ----
+
+  const heure = performance.now.bind(performance); // la vraie : une scène qui boucle arrête aussi la nôtre
+  let [depuis, tours, bloquee] = [heure(), 0, null];
+  /** Un instant commence : la scène a de nouveau tout son temps. */
+  const souffleNeuf = (patience = PATIENCE) => (depuis = heure() + patience - PATIENCE);
+  /** L'app l'ajoute à la condition de chaque boucle de la scène (boucles.py). */
+  globalThis.__tour = () => {
+    if (!bloquee && (++tours & 15) === 0 && heure() - depuis > PATIENCE) bloquee = new Error("Une boucle ne finit pas.");
+    if (bloquee) throw bloquee;
+    return true;
+  };
 
   // ---- Le temps ----
 
@@ -45,6 +59,7 @@ const jouerScene = (() => {
 
   function avancer(t) {
     maintenant = t;
+    souffleNeuf();
     for (const [n, m] of [...minuteries].sort((a, b) => a[1].quand - b[1].quand || a[0] - b[0])) {
       if (m.quand > t || !minuteries.has(n)) continue;
       if (m.tous) m.quand += m.tous;
@@ -70,11 +85,17 @@ const jouerScene = (() => {
     souffle.port2.postMessage(0);
   });
 
-  async function rattraper() {
+  /** « signe » : appelé de temps en temps, un long rattrapage n'est pas une scène bloquée. */
+  async function rattraper(signe) {
     enRoute = true;
-    while (fait < vise) {
+    let dernier = heure();
+    while (fait < vise && !bloquee) {
       avancer(++fait * PAS);
       await souffler();
+      if (heure() - dernier > 500) {
+        dernier = heure();
+        signe();
+      }
     }
     enRoute = false;
   }
@@ -181,15 +202,17 @@ const jouerScene = (() => {
     port.postMessage({ vivante: true });
     try {
       const outils = await preparer(e.data.scene);
+      souffleNeuf(2 * PATIENCE); // elle prépare souvent beaucoup de choses d'un coup
       await scene(outils);
       avancer(0);
+      if (bloquee) throw bloquee;
     } catch (x) {
       return port.postMessage({ erreur: String(x) });
     }
-    port.onmessage = async ({ data: { t, precis } }) => {
+    port.onmessage = async ({ data: { t, n } }) => {
       vise = Math.max(vise, Math.round(t / PAS));
-      if (!enRoute) await rattraper();
-      if (precis) port.postMessage({ fait: true });
+      if (!enRoute) await rattraper(() => port.postMessage({ enVie: true }));
+      port.postMessage(bloquee ? { bloquee: String(bloquee) } : { fait: n });
     };
     port.postMessage({ prete: true });
   }, { once: true });

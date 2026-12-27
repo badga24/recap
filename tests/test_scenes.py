@@ -160,6 +160,42 @@ def test_scene_cassee_remplacee(ouvrir, tmp_path, cassee):
     o.calculer("recap.aller(5000)")
 
 
+EN_ROUTE = "<div data-texte style='position:absolute;inset:0'></div><script>requestAnimationFrame(function image(t) {{ if (t > 2000) {{ {} }} requestAnimationFrame(image); }});</script>"
+SANS_FIN = {"boucle": "while (true) {}", "attrapée": "try { for (;;) {} } catch {}", "promesses": "(async () => { while (true) await null; })();"}
+
+
+def test_une_boucle_au_demarrage_est_remplacee_vite(ouvrir, tmp_path):
+    debut = time.monotonic()
+    o = ouvrir(composer(tmp_path, "<script>while (true) {}</script>"))
+    assert o.calculer("scenes[1].modele") == "photo" and time.monotonic() - debut < 15
+
+
+def test_une_boucle_en_route_est_remplacee_avant_de_filmer(ouvrir, tmp_path):
+    """Trois façons de ne pas finir après deux secondes, et une scène saine à côté, qui reste."""
+    saine = EXEMPLES[0].read_text(encoding="utf-8")
+    o = ouvrir(composer(tmp_path, *(EN_ROUTE.format(x) for x in SANS_FIN.values()), saine))
+    assert o.calculer("recap.remplacees") == []  # elles ont bien démarré
+    for rang in range(1, 5):
+        o.calculer(f"recap.eprouver({rang})")
+    assert o.calculer("recap.remplacees") == [1, 2, 3]
+    assert o.calculer("recap.aller(scenes[1].debut + 5000)") is not None
+
+
+@pytest.mark.parametrize("fin", ["while (true) {}", "/^(a+)+$/.test('a'.repeat(60) + 'b');"], ids=["boucle", "hors de portée des gardes"])
+def test_une_scene_qui_se_bloque_pendant_la_lecture_est_remplacee(ouvrir, tmp_path, fin):
+    """La seconde ne passe par aucune boucle : la page s'en aperçoit à son silence."""
+    o = ouvrir(composer(tmp_path, EN_ROUTE.format(fin)))
+    reste = o.calculer("""(async () => {
+        const debut = performance.now();
+        while (scenes[1].bac && performance.now() - debut < 15000) {
+            aller(scenes[1].debut + Math.min(6000, performance.now() - debut));
+            await new Promise((r) => setTimeout(r, 30));
+        }
+        return [scenes[1].modele, scenes[1].e.classList.contains("vue")];
+    })()""")
+    assert reste == ["photo", True]
+
+
 def test_une_photo_que_chrome_ne_decode_pas_ne_bloque_pas_la_scene(ouvrir, tmp_path, monkeypatch):
     """Il arrive à Chrome de ne jamais répondre à decode() dans un cadre isolé. Ici, il ne répond jamais."""
     lire = page.lire_scene

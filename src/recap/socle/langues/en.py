@@ -247,6 +247,7 @@ TEXTES = {
     "Le navigateur a refusé : {}": "The browser refused: {}",
     "La page n'a pas pu être jouée.": "The page couldn't be played.",
     "La vidéo n'a pas pu être assemblée.": "The video couldn't be put together.",
+    "Le navigateur ne répond plus. Ferme les programmes dont tu n'as pas besoin, puis réessaie.": "The browser has stopped responding. Close the programs you don't need, then try again.",
     "La vidéo a été interrompue. Vérifie la place libre sur le disque, puis réessaie.": "The video was interrupted. Check the free disk space, then try again.",
     "Une erreur inattendue a interrompu la vidéo. Le détail est dans recap.log.": "An unexpected error stopped the video. Details are in recap.log.",
 

@@ -17,3 +17,15 @@ def lire_fiche(id_: str, code: str) -> dict:
         raise ValueError(f"{id_}.html : il faut un nom, une phrase, « Technique : » et « Photos : » en tête.")
     mini = int(m["mini"])
     return {"id": id_, "nom": m["nom"], "phrase": m["phrase"], "technique": m["technique"], "photos": [mini, int(m["maxi"] or mini)], "code": code}
+
+
+INSPIRATION = """Inspire-toi de la technique de ces exemples, pas de leur idée. Ce que le créateur demande doit donner une scène qu'aucun exemple ne montre déjà.
+Mélange plusieurs techniques, ou prends-en une autre : tout ce qu'un navigateur sait dessiner est permis."""
+
+
+def consignes(ids: list[str]) -> str:
+    """De quoi écrire une scène : le mode d'emploi, et le code de ces exemples. Le même texte pour toutes les IA, reliées ou appelées par l'app."""
+    mode_d_emploi = ressource("lecteur/scenes/mode-d-emploi.md").read_text(encoding="utf-8").strip()
+    connus = {e["id"]: e for e in lister()}
+    codes = "\n\n".join(f"### {e['nom']}\n\n```html\n{e['code'].strip()}\n```" for e in (connus[i] for i in ids))
+    return f"{mode_d_emploi}\n\n## Des exemples\n{INSPIRATION}\n\n{codes}"

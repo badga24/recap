@@ -193,6 +193,8 @@ def lire_histoire(c: sqlite3.Connection, creation_id: int, langue: str = FRANCAI
         raise Introuvable("Cette histoire n'est pas encore écrite.")
     contenu, noms = json.loads(v["contenu"]), prenoms(c)
     eviter = raconter.a_taire(c, v["recap_id"])
+    groupe = c.execute("""SELECT COUNT(DISTINCT p.personne_id) FROM participation p JOIN recap_evenement x ON x.evenement_id = p.evenement_id
+                          WHERE x.recap_id = ?""", (v["recap_id"],)).fetchone()[0]
     libelles = {t["id"]: traduire(t["libelle"], langue) for t in c.execute("SELECT id, libelle FROM type_lien")}
     existe = {f"e{e['id']}" for e in c.execute("SELECT id FROM extrait")}
     ev = {f"ev{e['id']}": e["nom"] for e in c.execute("SELECT id, nom FROM evenement")}
@@ -201,7 +203,7 @@ def lire_histoire(c: sqlite3.Connection, creation_id: int, langue: str = FRANCAI
                 {"id": s["id"], "role": s["role"], "texte": montrer(s["texte"], noms),
                  "images": [int(i[1:]) for i in s["images"] if i in existe],
                  "sources": [montrer(en_clair(contenu["sources"][x], libelles, ev, langue), noms) for x in s["sources"] if x in contenu["sources"]],
-                 "signalements": [montrer(r, noms) for r in signaler(contenu, s, v["personne_id"], eviter)]} for s in contenu["scenes"]]}
+                 "signalements": [montrer(r, noms) for r in signaler(contenu, s, v["personne_id"], eviter, groupe)]} for s in contenu["scenes"]]}
 
 
 def modifier_histoire(c: sqlite3.Connection, creation_id: int, titre: str, textes: dict[str, str], images: dict[str, list[int]]) -> int:

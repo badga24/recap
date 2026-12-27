@@ -224,3 +224,32 @@ def test_nombres(texte, attendu):
 def test_signalements(texte, combien):
     k = {"id": "c1", "personne": "p1", "lien": "sourit", "contexte": {"lien": "est_a_cote_de", "autre": "p2"}, "dans": {"oui": 6, "total": 6}, "hors": {"oui": 4, "total": 14}}
     assert len(signaler({"sources": {"c1": k}}, {"texte": texte, "sources": ["c1"]}, 1, ["Le retard de {p2}"])) == combien
+
+
+@pytest.mark.parametrize("texte, signales", [
+    # Des gens, jusqu'à la taille du groupe
+    ("Merci à vous cinq.", []), ("Vous êtes cinq dans l'herbe.", []), ("Aucun des cinq ne rit.", []), ("Chez les trois autres, rien.", []),
+    ("La caisse, portée à deux, en riant.", []), ("Vous souriez tous les deux.", []), ("All five of you laughed.", []), ("The other three left.", []),
+    ("Vous êtes cinq sur la photo.", []), ("Tous les cinq sur un banc.", []), ("Vous êtes neuf dans l'herbe.", [9]),
+    # Des photos ou des moments : toujours une source
+    ("{p1} rit cinq fois.", [5]), ("Sur les cinq photos, {p1} rit.", [5]), ("Il a deux chapeaux.", [2]), ("Cinq sourires.", [5]), ("The five times.", [5]),
+    ("Les 5 sur 9.", [5, 9]), ("Les cinq sur neuf.", [5, 9]), ("The five out of nine.", [5, 9]),
+    # Dans et hors du contexte, additionnés : 7 fois sur 11, et 4 sans
+    ("Sur tes 11 photos, 7 fois. Et 4 fois non.", [])])
+def test_un_nombre_de_gens_n_a_pas_besoin_de_source(texte, signales):
+    k = {"id": "c1", "personne": "p1", "lien": "rit", "contexte": {"lien": "porte"}, "dans": {"oui": 7, "total": 8}, "hors": {"oui": 0, "total": 3}}
+    assert signaler({"sources": {"c1": k}}, {"texte": texte, "sources": ["c1"]}, 1, [], groupe=5) == [
+        f"Le chiffre {n} n'est pas dans les sources de cette scène." for n in signales]
+
+
+def test_la_taille_du_groupe_vient_du_recap(client, recap, conteur):
+    conteur.prevues = [lambda d: histoire(d, texte="Vous deux, puis vous quatre.")]  # Karim et Anna
+    raconter(client, recap)
+    [v] = versions(client, recap)
+    signales = client.get(f"/api/histoires/{v['id']}").json()["scenes"][0]["signalements"]
+    assert signales == ["Le chiffre 4 n'est pas dans les sources de cette scène."]
+
+
+def test_les_photos_des_autres_ne_s_additionnent_pas():
+    k = {"id": "c1", "personne": "p1", "lien": "mange", "contexte": {"groupe": True}, "dans": {"oui": 6, "total": 13}, "hors": {"oui": 0, "total": 53}}
+    assert len(signaler({"sources": {"c1": k}}, {"texte": "Sur tes 66 photos.", "sources": ["c1"]}, 1, [], groupe=5)) == 1

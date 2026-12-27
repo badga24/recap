@@ -189,16 +189,36 @@ def test_un_recap_dit_ou_il_en_est(client, recap, conteur):
     assert (lu()["histoires_faites"], lu()["histoires"]) == (1, len(ouvert())) == (1, 3)  # son histoire reste
 
 
-def test_couverture_d_un_recap(client):
+def deposer(client, evenement, n):
+    return client.post(f"/api/evenements/{evenement}/fichiers?nom={n}.png", content=png((evenement * 10, n * 10, 0))).json()["id"]
+
+
+def test_les_photos_d_un_recap(client):
     for nom, debut in (("Fête", "2026-06-01"), ("Repas", "2026-03-01")):
         client.post("/api/evenements", json={"nom": nom, "debut": debut})
     client.post("/api/recaps", json={"titre": "L'année", "evenements": [1, 2, 3]})
     lu = lambda: client.get("/api/recaps").json()[0]
-    assert lu()["couverture"] is None and lu()["evenements"] == "Repas, Fête, Sortie"
-    for e in (1, 2):
-        client.post(f"/api/evenements/{e}/fichiers?nom=a.png", content=png((e, 0, 0)))
-    couvertures = {e["id"]: e["couverture"] for e in client.get("/api/evenements").json()}
-    assert lu()["couverture"] == couvertures[2]  # le premier par la date, parmi ceux qui ont une image
+    assert lu()["photos"] == [] and lu()["allure"] is None and lu()["evenements"] == "Repas, Fête, Sortie"
+    fete = [deposer(client, 2, n) for n in range(9)]
+    assert [p["id"] for p in lu()["photos"]] == [fete[i] for i in (0, 3, 5, 7)], "un seul événement : des moments éloignés"
+    sortie = deposer(client, 1, 0)
+    repas = [deposer(client, 3, n) for n in range(2)]
+    # Une par événement, dans l'ordre des dates, avant d'en prendre une deuxième.
+    assert [p["id"] for p in lu()["photos"]] == [repas[0], fete[0], sortie, repas[1]]
+    [p, *_] = lu()["photos"]
+    assert client.get(f"/api/fichiers/{p['id']}/vignette?v={p['marque']}").status_code == 200
+
+
+def test_les_photos_que_raconte_une_histoire_passent_devant(client, bdd):
+    client.post("/api/evenements", json={"nom": "Fête", "debut": "2026-01-01"})
+    fete, sortie = deposer(client, 2, 0), [deposer(client, 1, n) for n in range(8)]
+    client.post("/api/recaps", json={"titre": "L'année", "evenements": [1, 2]})
+    photos = lambda: [p["id"] for p in client.get("/api/recaps").json()[0]["photos"]]
+    assert photos()[0] == fete
+    extrait = bdd.execute("SELECT id FROM extrait WHERE fichier_id = ?", (sortie[4],)).fetchone()["id"]
+    bdd.execute("INSERT INTO creation(recap_id, type, version, contenu, choisie) VALUES (1, 'histoire', 1, ?, 1)", (json.dumps({"images_citees": [f"e{extrait}", "e999"]}),))
+    bdd.commit()
+    assert photos()[:3] == [sortie[4], fete, sortie[0]] and len(set(photos())) == 4
 
 
 def test_recap_modifie_puis_supprime(client, recap):

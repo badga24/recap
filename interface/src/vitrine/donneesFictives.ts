@@ -25,3 +25,7 @@ export const TON: Ton = { id: 1, nom: "Humour", contenu: "**En une phrase :** un
 
 const lea: PersonneConnue = { id: 1, prenom: "Léa", nom: null, accord: "feminin", surnoms: [], nb_evenements: 3, nb_images: 42, visage: null };
 export const PERSONNES: PersonneConnue[] = [lea, { ...lea, id: 2, prenom: "Karim", nom: "B.", nb_evenements: 1, nb_images: 0 }];
+
+/** Quatre paysages dessinés, à la place de photos. */
+export const VUES = [["#f3c98b", "#7a9e7e"], ["#9cc4c9", "#5b7f95"], ["#e7a79a", "#a5744e"], ["#b8b2d8", "#5b4a8a"]].map(([ciel, sol]) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 24" preserveAspectRatio="xMidYMid slice"><path fill="${ciel}" d="M0 0h30v24H0z"/><circle cx="22" cy="6" r="3" fill="#fff0c2"/><path fill="${sol}" d="M0 24V15l9-6 9 7 6-4 6 4v8z"/></svg>`)}`);

@@ -19,6 +19,7 @@ import { Apercu } from "@/communs/Apercu";
 import { CartePersonne, CartesPersonnes, Portrait } from "@/communs/CartePersonne";
 import { CarteSession } from "@/communs/CarteSession";
 import { ChoixModele } from "@/communs/ChoixModele";
+import { enChoix } from "@/communs/modeles";
 import { DepuisCeRecap } from "@/communs/DepuisCeRecap";
 import { FormulaireRecap } from "@/communs/FormulaireRecap";
 import { Couleurs } from "./Couleurs";
@@ -121,9 +122,9 @@ const BIBLIOTHEQUE = [
 // « inert » : un formulaire qui prend le focus en s'ouvrant ferait défiler la page.
 const COMMUNS = [
   <Fiche fichier="communs/ChoixModele" exemples={[
-    ["moteurs", <ChoixModele moteurs={MOTEURS} valeur={1} changer={rien} />],
-    ["sans", <ChoixModele moteurs={MOTEURS} valeur={0} changer={rien} sans="L'app, sans modèle" />],
-  ]}>Le modèle qui fera le travail.</Fiche>,
+    ["choix", <ChoixModele choix={enChoix(MOTEURS)} valeur="2/claude-opus-5-6" changer={rien} />],
+    ["sans", <ChoixModele choix={enChoix(MOTEURS)} valeur="" changer={rien} sans="L'app, sans modèle" />],
+  ]}>Le modèle qui fera le travail, rangé sous son fournisseur. OptionsModeles donne la même liste à une Liste à toi.</Fiche>,
   <Fiche fichier="communs/CarteSession" exemples={[
     ['etat: "en_cours"', <ul><CarteSession session={SESSION} moteurs={MOTEURS} apres={attendre} /></ul>],
     ['etat: "pause", erreur', <ul><CarteSession session={{ ...SESSION, etat: "pause", erreur: "Le modèle ne répond plus." }} apres={attendre} /></ul>],

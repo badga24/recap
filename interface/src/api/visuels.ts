@@ -1,4 +1,5 @@
 import { t } from "@/langues";
+import type { AQui } from "./analyse";
 import { appeler, envoyer } from "./client";
 
 export type Roles = Record<"fond" | "texte" | "accent" | "sur_accent" | "accent_doux" | "sur_accent_doux" | "accent2" | "sur_accent2", string>;
@@ -69,7 +70,7 @@ export const studio = {
   signer: (id: number) => appeler<void>(`marques/${id}/signature`, { method: "PUT" }),
   ajouterMarque: (m: Omit<Marque, "id" | "fourni">) => envoyer<{ id: number }>("marques", m),
   modifierMarque: (id: number, m: Omit<Marque, "id" | "fourni">) => envoyer<void>(`marques/${id}`, m, "PUT"),
-  deduire: (d: { texte: string; couleurs: string[]; verrouilles: Record<string, string>; moteur_id: number }) => envoyer<Deduction>("marques/deduction", d),
+  deduire: (d: { texte: string; couleurs: string[]; verrouilles: Record<string, string> } & AQui) => envoyer<Deduction>("marques/deduction", d),
   exemple: async (e: { style: string; reglages: Record<string, string>; roles: Roles; lance: boolean }) => {
     const r = await fetch("/api/marques/exemple", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(e) });
     return r.ok ? r.text() : "";
@@ -83,7 +84,7 @@ export const studio = {
   ouvrir: (id: number) => appeler<Visuel>(`visuels/${id}`),
   corriger: (id: number, scenes: (Pick<SceneVisuelle, "id" | "modele" | "images" | "duree_ms" | "entree"> & { dessin: boolean })[]) =>
     envoyer<{ id: number }>(`visuels/${id}/corrections`, scenes),
-  decorer: (id: number, moteur_id: number) => envoyer<{ session: number }>(`visuels/${id}/decors`, { moteur_id }),
+  decorer: (id: number, a: AQui) => envoyer<{ session: number }>(`visuels/${id}/decors`, a),
   filmer: (id: number) => envoyer<Film>(`visuels/${id}/film`, {}),
   annulerFilm: (id: number) => appeler<void>(`visuels/${id}/film`, { method: "DELETE" }),
 };

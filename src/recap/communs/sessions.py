@@ -12,21 +12,18 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from recap import moteurs
-from recap.communs import creations
+from recap.communs import creations, modeles
 from recap.communs.contrat import ReponseRefusee
-from recap.communs.erreurs import Introuvable
+from recap.communs.erreurs import Introuvable, SessionRefusee
 from recap.moteurs import Appel, ErreurMoteur
 from recap.socle import base
 from recap.socle.base import en_une_fois
+from recap.socle.catalogue import VISION
 from recap.socle.systeme import Eveil
 
 ESSAIS = 3  # une réponse refusée est redemandée 2 fois au plus
 PERDUE_APRES = "-10 minutes"
 _ERREURS_MAX = 3
-
-
-class SessionRefusee(Exception):
-    """Le message est montré tel quel au créateur."""
 
 
 # ---- Lancer ----
@@ -39,7 +36,8 @@ def savoir_faire(famille: sqlite3.Row) -> str:
     return famille["id"] if not famille["perso"] else "activites" if famille["type_extrait"] == "image" else "textes"
 
 
-def moteur_ou_erreur(c: sqlite3.Connection, donnees: Path, id_: int, travail: str) -> sqlite3.Row:
+def moteur_ou_erreur(c: sqlite3.Connection, donnees: Path, id_: int, travail: str, modele: str | None = None) -> sqlite3.Row:
+    """Le moteur, s'il peut faire ce travail maintenant avec ce modèle. Un modèle absent de sa liste est accepté : c'est lui qui dira s'il ne sait pas faire."""
     m = c.execute("SELECT * FROM moteur WHERE id = ? AND actif = 1", (id_,)).fetchone()
     if not m:
         raise Introuvable("Ce modèle n'existe plus.")
@@ -50,38 +48,51 @@ def moteur_ou_erreur(c: sqlite3.Connection, donnees: Path, id_: int, travail: st
     pret, manque = moteurs.etat(m, donnees)
     if not pret:
         raise SessionRefusee(f"{m['nom']} : {manque.lower()}.")
+    if m["genre"] == "api" and not modele:
+        raise SessionRefusee("Il faut choisir un modèle pour ce service.")
+    if besoin in VISION and any(x.nom == modele and not x.images for x in modeles.lister(c, m)):
+        raise SessionRefusee(f"{modele} ne regarde pas les photos.")
     return m
 
 
-def par_defaut(c: sqlite3.Connection, lus: list[dict]) -> dict[str, int]:
-    """Travail -> le modèle proposé d'avance : le dernier utilisé pour ce travail, sinon le dernier utilisé pour un travail voisin.
+def par_defaut(c: sqlite3.Connection, lus: list[dict]) -> dict[str, tuple[int, str | None]]:
+    """Travail -> le moteur et le modèle proposés d'avance : les derniers utilisés pour ce travail, sinon pour un travail voisin.
 
-    Voisin : qui reçoit aussi des photos, ou aussi seulement des textes. Une IA qui n'a jamais reçu de photos n'est pas proposée pour elles.
-    Avant elle, un modèle spécialisé de l'app ; à défaut, un modèle qui reste sur l'ordinateur ; sinon rien, et le créateur choisit.
+    Voisin : qui reçoit aussi des photos, ou aussi seulement des textes. Un fournisseur qui n'a jamais reçu de photos n'est pas proposé pour elles,
+    et chez Ollama, un modèle en ligne ne profite pas de ce qui a été confié à un modèle de l'ordinateur.
+    Avant lui, un modèle spécialisé de l'app ; à défaut, un modèle qui reste sur l'ordinateur ; sinon rien, et le créateur choisit.
     """
+    connus = {m["id"]: m for m in c.execute("SELECT * FROM moteur")}
     photos = {f["id"] for f in c.execute("SELECT id FROM famille WHERE type_extrait = 'image'")} | {"essayer_photos"}
-    exact: dict[tuple[int, str], int] = {}
-    voisin: dict[tuple[int, bool], int] = {}
-    for u in c.execute("""SELECT s.moteur_id, CASE s.type WHEN 'lier' THEN t.famille_id ELSE s.type END AS travail, MAX(s.id) AS quand
-                          FROM session s LEFT JOIN tache t ON t.session_id = s.id WHERE s.ecartee = 0 GROUP BY 1, 2 ORDER BY 3"""):
-        if u["travail"]:
-            exact[u["moteur_id"], u["travail"]] = voisin[u["moteur_id"], u["travail"] in photos] = u["quand"]
+    # Quand chacun a servi, pour un travail (son nom) et pour ses voisins (reçoit-il des photos ?).
+    fournisseur: dict[tuple[int, bool, str | bool], int] = {}
+    precis: dict[tuple[int, str | None, str | bool], int] = {}
+    for u in c.execute("""SELECT s.moteur_id, s.modele, CASE s.type WHEN 'lier' THEN t.famille_id ELSE s.type END AS travail, MAX(s.id) AS quand
+                          FROM session s LEFT JOIN tache t ON t.session_id = s.id WHERE s.ecartee = 0 GROUP BY 1, 2, 3 ORDER BY 4"""):
+        for quoi in (u["travail"], u["travail"] in photos) if u["travail"] else ():
+            fournisseur[u["moteur_id"], moteurs.en_ligne(connus[u["moteur_id"]], u["modele"]), quoi] = u["quand"]
+            precis[u["moteur_id"], u["modele"], quoi] = u["quand"]
 
-    def rang(m: dict, travail: str) -> tuple:
-        return (exact.get((m["id"], travail), 0), m["genre"] == "local", voisin.get((m["id"], travail in photos), 0), not m["en_ligne"], -m["id"])
+    def rang(choix: tuple[dict, int], travail: str) -> tuple:
+        m, place = choix
+        x, voisin = m["modeles"][place], travail in photos
+        return (fournisseur.get((m["id"], x["en_ligne"], travail), 0), m["genre"] == "local", fournisseur.get((m["id"], x["en_ligne"], voisin), 0), not x["en_ligne"],
+                precis.get((m["id"], x["nom"], travail), 0), precis.get((m["id"], x["nom"], voisin), 0), -m["id"], -place)
 
     choisis = {}
     for travail in {t for m in lus for t in m["travaux"]}:
-        capables = [m for m in lus if m["pret"] and travail in m["travaux"] and not (m["genre"] == "mcp" and travail in EN_DIRECT)]
-        if capables and any(rang(m := max(capables, key=lambda m: rang(m, travail)), travail)[:4]):
-            choisis[travail] = m["id"]
+        capables = [(m, place) for m in lus if m["pret"] and not (m["genre"] == "mcp" and travail in EN_DIRECT)
+                    for place, x in enumerate(m["modeles"]) if travail in x["travaux"]]
+        if capables and any(rang(choix := max(capables, key=lambda x: rang(x, travail)), travail)[:4]):
+            m, place = choix
+            choisis[travail] = (m["id"], m["modeles"][place]["nom"])
     return choisis
 
 
 def noter(c: sqlite3.Connection, type_: str, moteur_id: int, modele: str | None) -> None:
     """Un travail fait en direct laisse une seule trace : quelle IA a servi, pour la proposer la prochaine fois."""
-    dernier = c.execute("SELECT type, moteur_id FROM session ORDER BY id DESC LIMIT 1").fetchone()
-    if not dernier or tuple(dernier) != (type_, moteur_id):
+    dernier = c.execute("SELECT type, moteur_id, modele FROM session ORDER BY id DESC LIMIT 1").fetchone()
+    if not dernier or tuple(dernier) != (type_, moteur_id, modele):
         s = ouvrir(c, type_, moteur_id, modele, etat="terminee")
         c.execute("UPDATE session SET fin = CURRENT_TIMESTAMP WHERE id = ?", (s,))
 

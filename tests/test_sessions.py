@@ -283,6 +283,33 @@ def test_une_ia_reliee_n_est_pas_proposee_quand_on_attend_sa_reponse(client, pre
     assert p["raconter"] == "Mon IA" and "deduire_marque" not in p
 
 
+def test_le_modele_choisi_est_celui_qui_travaille_puis_celui_qu_on_propose(client, photos, modele, monkeypatch):
+    ouverts = []
+    monkeypatch.setattr(moteurs, "ouvrir", lambda m, nom, d: ouverts.append(nom) or modele)
+    modele._repondre = silence
+    r = client.post("/api/evenements/1/analyses", json={"familles": ["scene"], "moteur_id": CLAUDE, "modele": "claude-sonnet-5-6"})
+    client.app.state.ouvriers.attendre(r.json()["sessions"][-1], 20)
+    assert set(ouverts) == {"claude-sonnet-5-6"}
+    pour = lambda travail: [(m["id"], x["nom"]) for m in client.get("/api/moteurs").json() for x in m["modeles"] if travail in x["defaut_pour"]]
+    assert pour("scene") == pour("activites") == [(CLAUDE, "claude-sonnet-5-6")]
+
+
+def test_chez_ollama_un_modele_en_ligne_n_est_pas_propose_a_la_place_d_un_local(client, pretes, bdd):
+    ollama = {"nom": "Ollama", "protocole": "openai", "adresse": "http://localhost:11434/v1", "modele": "gemma"}
+    id_ = client.post("/api/moteurs", json=ollama).json()["id"]
+    client.post(f"/api/moteurs/{id_}/modeles", json={"nom": "gpt-oss:120b-cloud"})
+    pretes(id_, "activites")
+    bdd.execute("UPDATE session SET modele = 'gemma'")
+    client.delete(f"/api/moteurs/{id_}/modeles", params={"nom": "gemma"})
+    assert "activites" not in proposes(client)  # les photos étaient restées ici
+
+
+def test_un_modele_qui_ne_regarde_pas_les_photos_est_refuse(client, photos, modele):
+    client.post(f"/api/moteurs/{CLAUDE}/modeles", json={"nom": "texte-seul", "images": False})
+    r = client.post("/api/evenements/1/analyses", json={"familles": ["scene"], "moteur_id": CLAUDE, "modele": "texte-seul"})
+    assert r.status_code == 409 and "ne regarde pas les photos" in r.json()["detail"]
+
+
 # ---- La détection automatique ----
 
 def detecter(client):

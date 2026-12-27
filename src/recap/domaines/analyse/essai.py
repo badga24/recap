@@ -14,7 +14,7 @@ from recap.socle import images, langues
 
 def sur_photo(c: sqlite3.Connection, donnees: Path, liens: list[str], photo: Path, moteur_id: int, modele: str | None) -> dict:
     """Comme une analyse : les visages d'abord, si un lien en a besoin. « visages » : combien, ou rien s'ils n'ont pas été cherchés."""
-    m, types = _verifier(c, donnees, liens, "image", moteur_id)
+    m, types = _verifier(c, donnees, liens, "image", moteur_id, modele)
     cadres = _visages(c, donnees, photo) if any(t["concerne"] == "personne" for t in types) else None
     demande = lier.composer(c, types, 1, dict.fromkeys(cadres or {}, 0), cadres=cadres, lire=lambda: images.lire(photo, lier.COTE_IMAGE))
     trouves = _demander(c, donnees, m, modele, demande)
@@ -25,18 +25,18 @@ def sur_photo(c: sqlite3.Connection, donnees: Path, liens: list[str], photo: Pat
 
 def sur_texte(c: sqlite3.Connection, donnees: Path, liens: list[str], texte: str, moteur_id: int, modele: str | None) -> dict:
     """Les personnes sont celles que l'app connaît, tous événements confondus."""
-    m, types = _verifier(c, donnees, liens, "texte", moteur_id)
+    m, types = _verifier(c, donnees, liens, "texte", moteur_id, modele)
     cache = masque.Masque(c).cacher(texte)
     trouves = _demander(c, donnees, m, modele, lier.composer(c, types, 1, {f"p{p}": 0 for p in masque.variables(cache)}, texte=cache))
     sessions.noter(c, "essayer_textes", moteur_id, modele)
     return {"personnes": len(masque.variables(cache)), "trouves": trouves}
 
 
-def _verifier(c: sqlite3.Connection, donnees: Path, liens: list[str], source: str, moteur_id: int) -> tuple[sqlite3.Row, list[sqlite3.Row]]:
+def _verifier(c: sqlite3.Connection, donnees: Path, liens: list[str], source: str, moteur_id: int, modele: str | None) -> tuple[sqlite3.Row, list[sqlite3.Row]]:
     siens = {f["id"] for f in c.execute("SELECT id FROM famille WHERE perso = 1 AND actif = 1 AND type_extrait = ?", (source,))}
     if not liens or not set(liens) <= siens:
         raise SessionRefusee("Une de ces demandes n'existe plus. Recharge la page.")
-    m = sessions.moteur_ou_erreur(c, donnees, moteur_id, liens[0])
+    m = sessions.moteur_ou_erreur(c, donnees, moteur_id, liens[0], modele)
     if m["genre"] == "mcp":
         raise SessionRefusee("Choisis un modèle que l'app peut appeler elle-même.")
     return m, lier.types_de(c, liens)

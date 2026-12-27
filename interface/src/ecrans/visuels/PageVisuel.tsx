@@ -11,7 +11,8 @@ import { Etiquette, Liste, Saisie } from "@/bibliotheque/Champs";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Apercu } from "@/communs/Apercu";
 import { CarteSession } from "@/communs/CarteSession";
-import { ChoixModele, parDefaut } from "@/communs/ChoixModele";
+import { ChoixModele } from "@/communs/ChoixModele";
+import { aQui, enChoix, parDefaut, type Choix } from "@/communs/modeles";
 import { palette } from "@/communs/palette";
 import { useRireSiMonte } from "@/communs/rire";
 import { moment } from "@/communs/textes";
@@ -31,7 +32,7 @@ export function PageVisuel({ recap: recapId, personne }: { recap: number; person
     const versions = cible?.visuels.filter((v) => v.faite) ?? [];
     const voulue = versions.find((v) => v.id === version) ?? versions.find((v) => v.choisie) ?? versions[0];
     return {
-      recap, cible, versions, marques, signature, musiques, moteurs,
+      recap, cible, versions, marques, signature, musiques, modeles: enChoix(moteurs),
       visuel: voulue && await studio.ouvrir(voulue.id), info: voulue, echec: cible?.visuels.find((v) => v.echec)?.echec,
       sessions: sessions.filter((s) => s.recap_id === recapId && (s.type === "mettre_en_scene" || s.type === "decorer")),
     };
@@ -77,7 +78,7 @@ export function PageVisuel({ recap: recapId, personne }: { recap: number; person
             {!v.choisie && <Bouton onClick={() => garder(v.id)} className="mb-4">{t("Garder cette version")}</Bouton>}
             <FilmVisuel visuel={v} apres={recharger} />
             <Partage key={v.id} visuel={v.id} />
-            {v.marque.reglages.decors === "dessins" && v.scenes.some((s) => s.decor && !s.dessine) && <Decors visuel={v} moteurs={donnees.moteurs} apres={recharger} />}
+            {v.marque.reglages.decors === "dessins" && v.scenes.some((s) => s.decor && !s.dessine) && <Decors visuel={v} modeles={donnees.modeles} apres={recharger} />}
           </div>
         </div>
       )}
@@ -89,7 +90,7 @@ export function PageVisuel({ recap: recapId, personne }: { recap: number; person
 
 type Donnees = {
   recap: { id: number }; cible?: { personne_id: number | null }; visuel?: Visuel;
-  marques: Awaited<ReturnType<typeof studio.marques>>["marques"]; signature: number | null; musiques: Awaited<ReturnType<typeof studio.musiques>>; moteurs: Awaited<ReturnType<typeof travail.moteurs>>;
+  marques: Awaited<ReturnType<typeof studio.marques>>["marques"]; signature: number | null; musiques: Awaited<ReturnType<typeof studio.musiques>>; modeles: Choix[];
 };
 
 function Creer({ donnees: d, apres, recharger }: { donnees: Donnees; apres: (id?: number) => Promise<void>; recharger: () => Promise<void> }) {
@@ -97,10 +98,10 @@ function Creer({ donnees: d, apres, recharger }: { donnees: Donnees; apres: (id?
   const [habillage, setHabillage] = useState({
     marque: d.marques.find((m) => m.id === v?.marque.id)?.id ?? d.signature ?? d.marques[0]!.id, musique: v ? v.musique ?? "" : d.musiques[0]?.id ?? "",
   });
-  const [moteur, setMoteur] = useState(0);
+  const [cle, setCle] = useState("");
   const { message, enCours, agir } = useAction();
-  const moteurs = d.moteurs.filter((m) => "mettre_en_scene" in m.travaux);
-  const choisi = moteurs.find((m) => m.id === moteur);
+  const modeles = d.modeles.filter((c) => c.travaux.includes("mettre_en_scene"));
+  const choisi = modeles.find((c) => c.cle === cle);
   const demande = () => {
     const m = d.marques.find((x) => x.id === habillage.marque)!;
     return { marque_id: m.id, roles: palette(m), musique: habillage.musique || null, personne_id: d.cible!.personne_id };
@@ -109,7 +110,7 @@ function Creer({ donnees: d, apres, recharger }: { donnees: Donnees; apres: (id?
     evt.preventDefault();
     const indications = String(new FormData(evt.currentTarget).get("indications") ?? "").trim() || null;
     void agir(async () => {
-      const { id } = await studio.creer(d.recap.id, { ...demande(), ...(moteur > 0 && { moteur_id: moteur, indications, ...(v && { depuis: v.id }) }) });
+      const { id } = await studio.creer(d.recap.id, { ...demande(), ...(choisi && { ...aQui(choisi), indications, ...(v && { depuis: v.id }) }) });
       await apres(id);
     });
   };
@@ -123,10 +124,10 @@ function Creer({ donnees: d, apres, recharger }: { donnees: Donnees; apres: (id?
       <h3 className="mb-3 titre">{v ? t("Changer l'habillage, ou tout refaire") : t("Mettre en images")}</h3>
       <ChoixHabillage marques={d.marques} musiques={d.musiques} {...habillage} changer={(h) => setHabillage({ ...habillage, ...h })} recharger={recharger} />
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <ChoixModele nom={t("Mise en scène")} sans={t("Par l'app, tout de suite")} moteurs={moteurs} valeur={moteur} changer={setMoteur} />
+        <ChoixModele nom={t("Mise en scène")} sans={t("Par l'app, tout de suite")} choix={modeles} valeur={cle} changer={setCle} />
         {choisi && <Etiquette>{t("Indications, si tu en as")}<Saisie name="indications" maxLength={1000} placeholder={t("Plus de photos, moins de texte…")} /></Etiquette>}
       </div>
-      {choisi?.en_ligne && <p className="mt-3 text-sm text-on-surface-variant">{t("Partent vers {nom} : l'histoire avec des numéros à la place des noms, le format des photos et ce qu'on y voit. Aucune photo.", { nom: choisi.nom })}</p>}
+      {choisi?.en_ligne && <p className="mt-3 text-sm text-on-surface-variant">{t("Partent vers {nom} : l'histoire avec des numéros à la place des noms, le format des photos et ce qu'on y voit. Aucune photo.", { nom: choisi.moteur.nom })}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {v && <Bouton type="button" disabled={enCours} onClick={rhabiller}>{t("Changer la signature et la musique")}</Bouton>}
         <Bouton disabled={enCours} genre={v ? "cadre" : "principal"}>{enCours ? t("Un instant…") : v ? t("Refaire la mise en scène") : t("Mettre en images")}</Bouton>
@@ -136,19 +137,21 @@ function Creer({ donnees: d, apres, recharger }: { donnees: Donnees; apres: (id?
   );
 }
 
-function Decors({ visuel: v, moteurs, apres }: { visuel: Visuel; moteurs: Donnees["moteurs"]; apres: () => Promise<void> }) {
-  const [moteur, setMoteur] = useState(() => parDefaut(moteurs, "decorer"));
+function Decors({ visuel: v, modeles, apres }: { visuel: Visuel; modeles: Choix[]; apres: () => Promise<void> }) {
+  const [cle, setCle] = useState(() => parDefaut(modeles, "decorer"));
+  const choisi = modeles.find((c) => c.cle === cle);
   const { message, enCours, agir } = useAction();
   const dessiner = () => agir(async () => {
-    await studio.decorer(v.id, moteur);
+    if (!choisi) return;
+    await studio.decorer(v.id, aQui(choisi));
     await apres();
   });
   return (
     <Carte className="mt-4">
       <h3 className="mb-2 titre">{t("Dessins")}</h3>
       <p className="mb-2 text-sm text-on-surface-variant">{t("Un modèle peut dessiner {decors}, prévus par la mise en scène.", { decors: compter(v.scenes.filter((s) => s.decor && !s.dessine).length, "petit décor") })}</p>
-      <ChoixModele moteurs={moteurs.filter((m) => "decorer" in m.travaux)} valeur={moteur} changer={setMoteur} />
-      <Bouton disabled={enCours || !moteur} onClick={dessiner} genre="cadre" className="mt-3">{t("Dessiner")}</Bouton>
+      <ChoixModele choix={modeles.filter((c) => c.travaux.includes("decorer"))} valeur={cle} changer={setCle} />
+      <Bouton disabled={enCours || !choisi} onClick={dessiner} genre="cadre" className="mt-3">{t("Dessiner")}</Bouton>
       <p role="status" className="text-sm text-error">{message}</p>
     </Carte>
   );

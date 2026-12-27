@@ -12,7 +12,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, StringConstraints
 
 from recap import moteurs
-from recap.communs import sessions
+from recap.communs import modeles, sessions
 from recap.communs.erreurs import Introuvable
 from recap.communs.extraits import chemin_image
 from recap.communs.sessions import SessionRefusee
@@ -24,6 +24,7 @@ from recap.entrees.routes.evenements import GARDER, evenement_ou_404
 from recap.moteurs import Appel, ErreurMoteur, api, local
 from recap.socle import images, systeme
 from recap.socle.base import en_une_fois
+from recap.socle.catalogue import VISION, modeles_livres
 from recap.socle.langues import traduire
 
 routes = APIRouter(prefix="/api")
@@ -221,7 +222,7 @@ class Service(BaseModel):
     nom: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
     protocole: Literal["anthropic", "openai"]
     adresse: Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)] | None = None
-    modele: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+    modele: Modele = None  # le premier de sa liste ; inutile pour un service dont l'app connaît les modèles
     images: bool = True
     cle: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] | None = None
 
@@ -231,8 +232,7 @@ class Service(BaseModel):
             # Sans chiffrement, la clé et la matière circuleraient en clair.
             if not adresse.hostname or not (adresse.scheme == "https" or (adresse.scheme == "http" and api.adresse_locale(self.adresse))):
                 raise SessionRefusee("L'adresse doit commencer par https://, sauf pour un modèle sur cet ordinateur.")
-        return {"protocole": self.protocole, "modele": self.modele, "images": self.images,
-                **({"adresse": self.adresse} if self.protocole == "openai" else {})}
+        return {"protocole": self.protocole, **({"adresse": self.adresse} if self.protocole == "openai" else {})}
 
 
 _installations: dict[str, float | str] = {}  # modèle -> part reçue, ou message d'erreur
@@ -252,6 +252,7 @@ def lister_moteurs(c: Base, donnees: Donnees, langue: Langue):
         capacites.setdefault(x["moteur_id"], {})[x["travail"]] = x["ms_par_unite"]
     # Un lien du créateur va à tout modèle qui sait regarder, ou lire.
     siennes = [(f["id"], sessions.savoir_faire(f)) for f in c.execute("SELECT id, type_extrait, perso FROM famille WHERE perso = 1 AND actif = 1")]
+    photos = {*VISION, "essayer_photos", *(f for f, besoin in siennes if besoin in VISION)}
     for travaux in capacites.values():
         travaux |= {f: travaux[besoin] for f, besoin in siennes if besoin in travaux}
         if "textes" in travaux:
@@ -264,15 +265,20 @@ def lister_moteurs(c: Base, donnees: Donnees, langue: Langue):
         pret, detail = moteurs.etat(m, donnees)
         modele = next(iter(reglages.get("modeles", [])), None)
         installation = _installations.get(modele)
+        capacite = capacites.get(m["id"], {})
+        siens = [{"nom": x.nom, "libelle": traduire(x.libelle, langue), "en_ligne": x.en_ligne, "ajoute": x.ajoute, "images": x.images,
+                  "travaux": [t for t in capacite if x.images or t not in photos]} for x in modeles.lister(c, m)]
         rendus.append({
-            "id": m["id"], "nom": traduire(m["nom"], langue), "genre": m["genre"], "travaux": capacites.get(m["id"], {}), "pret": pret,
+            "id": m["id"], "nom": traduire(m["nom"], langue), "genre": m["genre"], "pret": pret,
+            "modeles": siens, "travaux": {t: ms for t, ms in capacite.items() if any(t in x["travaux"] for x in siens)},
             "detail": traduire(detail, langue),
-            "en_ligne": m["genre"] != "local" and not api.sur_place(reglages), "modele": reglages.get("modele"),
-            "protocole": reglages.get("protocole"), "adresse": reglages.get("adresse"),
+            "en_ligne": any(x["en_ligne"] for x in siens), "adresse": reglages.get("adresse"),
             "installation": modele and {"modele": modele, "role": traduire(local.MODELES[modele][0], langue), "installe": pret,
                                         "taille": sum(p.taille for p in local.MODELES[modele][1]), "etat": traduire(installation, langue) if isinstance(installation, str) else installation}})
     choisis = sessions.par_defaut(c, rendus)
-    return [{**m, "defaut_pour": sorted(t for t, id_ in choisis.items() if id_ == m["id"])} for m in rendus]
+    pour = lambda m, *noms: sorted(t for t, (id_, nom) in choisis.items() if id_ == m["id"] and nom in noms)
+    return [{**m, "defaut_pour": pour(m, *(x["nom"] for x in m["modeles"])),
+             "modeles": [{**x, "defaut_pour": pour(m, x["nom"])} for x in m["modeles"]]} for m in rendus]
 
 
 @routes.post("/modeles/{nom}", status_code=202)
@@ -305,12 +311,16 @@ def retirer(nom: str, donnees: Donnees):
 @routes.post("/moteurs", status_code=201, dependencies=[ICI])
 def ajouter_service(s: Service, c: Base):
     reglages = s.reglages()
+    if not s.modele and not modeles_livres(reglages):
+        raise SessionRefusee("Il faut choisir un modèle pour ce service.")
     if c.execute("SELECT 1 FROM moteur WHERE nom = ? AND version = '' AND actif = 1", (s.nom,)).fetchone():
-        raise SessionRefusee("Un modèle porte déjà ce nom.")
+        raise SessionRefusee("Une IA reliée porte déjà ce nom.")
     with en_une_fois(c):
         c.execute("UPDATE moteur SET version = 'retiré ' || id WHERE nom = ? AND actif = 0", (s.nom,))
         id_ = c.execute("INSERT INTO moteur(nom, genre, reglages) VALUES (?, 'api', ?)", (s.nom, json.dumps(reglages))).lastrowid
         c.executemany("INSERT INTO capacite(moteur_id, travail) VALUES (?, ?)", [(id_, t) for t in moteurs.travaux("api", reglages)])
+        if s.modele:
+            modeles.ajouter(c, id_, s.modele, s.images)
         if s.cle:
             api.garder_cle(id_, s.cle)
     return {"id": id_}
@@ -320,8 +330,24 @@ def ajouter_service(s: Service, c: Base):
 def retirer_service(id_: int, c: Base):
     """Les sessions passées gardent son nom ; sa clé est effacée."""
     if not c.execute("UPDATE moteur SET actif = 0 WHERE id = ? AND genre = 'api'", (id_,)).rowcount:
-        raise SessionRefusee("Ce modèle est fourni avec l'app.")
+        raise SessionRefusee("Cette IA est fournie avec l'app.")
     api.oublier_cle(id_)
+
+
+class ModeleAjoute(BaseModel):
+    nom: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+    images: bool = True
+
+
+@routes.post("/moteurs/{id_}/modeles", status_code=201, dependencies=[ICI])
+def ajouter_modele(id_: int, m: ModeleAjoute, c: Base):
+    modeles.ajouter(c, id_, m.nom, m.images)
+
+
+@routes.delete("/moteurs/{id_}/modeles", status_code=204, dependencies=[ICI])
+def retirer_modele(id_: int, nom: str, c: Base):
+    """Le nom n'est pas dans le chemin : il peut contenir une barre, comme « mistralai/pixtral »."""
+    modeles.retirer(c, id_, nom)
 
 
 @routes.get("/modeles-proposes", dependencies=[ICI])
@@ -331,14 +357,14 @@ def modeles_proposes(adresse: str):
 
 
 @routes.post("/moteurs/{id_}/essai")
-def essayer(id_: int, famille: str, evenement: int, c: Base, donnees: Donnees, langue: Langue):
+def essayer(id_: int, famille: str, evenement: int, c: Base, donnees: Donnees, langue: Langue, modele: Modele = None):
     """Trois extraits, sans rien enregistrer : le temps réel sur cet appareil."""
-    m = sessions.moteur_ou_erreur(c, donnees, id_, famille)
+    m = sessions.moteur_ou_erreur(c, donnees, id_, famille, modele)
     voulu = c.execute("SELECT type_extrait FROM famille WHERE id = ?", (famille,)).fetchone()
     extraits = [e["id"] for e in liens.extraits(c, evenement) if voulu and e["type"] == voulu[0]][:3]
     if not extraits:
         raise SessionRefusee("Dépose d'abord quelques photos : l'essai se fait sur les tiennes.")
-    moteur, mesures, trouves = moteurs.ouvrir(m, None, donnees), [], 0
+    moteur, mesures, trouves = moteurs.ouvrir(m, modele, donnees), [], 0
     for x in extraits:
         debut = time.monotonic()
         if famille == visages.FAMILLE:

@@ -29,7 +29,7 @@ def relier(c: sqlite3.Connection, nom: str, en_ligne: bool, voir_images: bool, j
     """Ouvre un accès, et l'ajoute aux modèles qu'on peut choisir. Le jeton n'est rendu qu'ici."""
     expirer(c)
     if c.execute("SELECT 1 FROM moteur WHERE nom = ? AND version = '' AND actif = 1", (nom,)).fetchone():
-        raise SessionRefusee("Un modèle porte déjà ce nom.")
+        raise SessionRefusee("Une IA reliée porte déjà ce nom.")
     jeton, reglages = _nouveau_jeton(), {"images": voir_images}
     with en_une_fois(c):
         c.execute("UPDATE moteur SET version = 'retiré ' || id WHERE nom = ? AND version = '' AND actif = 0", (nom,))

@@ -4,6 +4,7 @@ import { studio } from "@/api/visuels";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Pastille } from "@/bibliotheque/Pastille";
+import { enChoix } from "@/communs/modeles";
 import { t } from "@/langues";
 import { Edition } from "./Edition";
 
@@ -11,7 +12,7 @@ import { Edition } from "./Edition";
 export function PageMarque({ id }: { id: number }) {
   const { donnees, erreur, recharger } = useDonnees(async () => {
     const [{ marques, signature, possibles }, moteurs] = await Promise.all([studio.marques(), travail.moteurs()]);
-    return { marques, signature, possibles, moteurs: moteurs.filter((m) => "deduire_marque" in m.travaux && m.genre !== "mcp") };
+    return { marques, signature, possibles, ias: enChoix(moteurs).filter((c) => c.travaux.includes("deduire_marque") && c.moteur.genre !== "mcp") };
   });
   const depart = donnees?.marques.find((m) => m.id === id) ?? donnees?.marques[0];
   const siennes = donnees?.marques.filter((m) => !m.fourni) ?? [];
@@ -34,7 +35,7 @@ export function PageMarque({ id }: { id: number }) {
             nomPropose={siennes.length > 0 ? t("Ma signature {n}", { n: siennes.length + 1 }) : t("Ma signature")}
             signature={donnees.signature}
             modeles={donnees.marques.filter((m) => m.fourni)}
-            moteurs={donnees.moteurs}
+            ias={donnees.ias}
             possibles={donnees.possibles}
             recharger={recharger}
           />

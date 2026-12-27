@@ -122,7 +122,7 @@ def musique_de(c: sqlite3.Connection, id_: int) -> str | None:
 
 def _ouvrir_session(c: sqlite3.Connection, donnees: Path, type_: str, recap: int, personne: int | None, moteur: int, modele: str | None,
                     indications: str | None, reglages: dict) -> int:
-    sessions.moteur_ou_erreur(c, donnees, moteur, type_)
+    sessions.moteur_ou_erreur(c, donnees, moteur, type_, modele)
     with en_une_fois(c):
         if c.execute("""SELECT 1 FROM creation x JOIN session s ON s.id = x.session_id WHERE x.recap_id = ? AND x.type = ? AND x.personne_id IS ?
                         AND s.etat IN ('en_cours', 'pause') AND x.contenu IS NULL""", (recap, VISUEL, personne)).fetchone():
@@ -215,7 +215,7 @@ sessions.PAS["mettre_en_scene"] = sessions.PAS["decorer"] = _pas
 # ---- Marque ----
 
 def deduire_marque(c: sqlite3.Connection, donnees: Path, texte: str, couleurs: list[str], verrouilles: dict, moteur_id: int, modele: str | None) -> dict:
-    m = sessions.moteur_ou_erreur(c, donnees, moteur_id, "deduire_marque")
+    m = sessions.moteur_ou_erreur(c, donnees, moteur_id, "deduire_marque", modele)
     if m["genre"] == "mcp":
         raise SessionRefusee("Pour déduire une marque, choisis un modèle que l'app peut appeler elle-même.")
     demande = marques.demande(Masque(c).cacher(texte), couleurs, verrouilles)

@@ -7,7 +7,7 @@ lancement      démarre le serveur et ouvre le navigateur
  └─ entrees    par où on parle à l'app : routes, serveur MCP, adresse en ligne, wifi
      └─ domaines       un dossier par domaine ; un domaine n'utilise jamais un autre domaine
          └─ communs        ce qui sert à plusieurs domaines
-             └─ moteurs        un adaptateur par modèle d'IA
+             └─ moteurs        un adaptateur par moteur : un fournisseur d'IA, ou un modèle de l'app
                  └─ socle          la base, les fichiers, les images, l'ordinateur
 ```
 
@@ -32,6 +32,7 @@ lancement      démarre le serveur et ouvre le navigateur
 | `masque` | remplacer les noms avant tout envoi à un modèle, et l'inverse |
 | `contrat` | le format des réponses d'un modèle, et leur refus |
 | `extraits`, `preparation` | ce qu'on analyse dans un fichier |
+| `modeles` | les modèles de chaque fournisseur : ceux qu'on connaît d'avance, et ceux du créateur |
 | `guides`, `signalements`, `erreurs` | les tons et marques du créateur, ce qui est à relire, ce qui n'existe plus |
 
 `sessions` ne connaît aucun domaine. Chacun y ajoute ce qu'il sait faire, dans `PAS`, `APRES` ou `A_L_ARRET` : par exemple `sessions.PAS["raconter"]`, à la fin de `domaines/recaps/recaps.py`.

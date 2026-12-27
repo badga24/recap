@@ -147,7 +147,16 @@ CREATE TABLE moteur (
   UNIQUE (nom, version)
 );
 
--- Ce qu'un modèle sait faire, et sa vitesse mesurée sur cet appareil.
+-- Un moteur qui donne le choix (Claude Code, un service avec une clé) est un fournisseur : il a plusieurs modèles.
+-- Ici, ceux que le créateur ajoute. Ceux que l'app connaît d'avance sont dans catalogue.py.
+CREATE TABLE IF NOT EXISTS modele (
+  moteur_id INTEGER NOT NULL REFERENCES moteur(id) ON DELETE CASCADE,
+  nom       TEXT NOT NULL,        -- tel que le fournisseur l'écrit : 'claude-opus-5-6'
+  images    INTEGER NOT NULL DEFAULT 1, -- sait regarder des images
+  PRIMARY KEY (moteur_id, nom)
+);
+
+-- Ce qu'un moteur sait faire, et sa vitesse mesurée sur cet appareil.
 CREATE TABLE capacite (
   moteur_id    INTEGER NOT NULL REFERENCES moteur(id) ON DELETE CASCADE,
   travail      TEXT NOT NULL,     -- [code] une famille de liens ou un type de création
@@ -187,7 +196,7 @@ CREATE TABLE session (
   id          INTEGER PRIMARY KEY,
   type        TEXT NOT NULL,      -- [code] 'preparer', 'lier', 'raconter', 'deduire_marque', 'mettre_en_scene', 'decorer', 'decrire_lien', 'essayer_photos', 'essayer_textes'
   moteur_id   INTEGER NOT NULL REFERENCES moteur(id),
-  modele      TEXT,               -- modèle exact annoncé par l'app, si elle le donne
+  modele      TEXT,               -- celui que le créateur a choisi, ou celui que le moteur annonce
   guide_id    INTEGER REFERENCES guide(id) ON DELETE SET NULL,
   guide_texte TEXT,               -- copie du guide au moment du passage, réglages compris
   indications TEXT,               -- 'plus court', 'moins de couleurs'

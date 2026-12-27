@@ -1,15 +1,18 @@
-import type { Moteur, Session } from "@/api/analyse";
+import type { Modele, Moteur, Session } from "@/api/analyse";
 import type { Evenement, PersonneConnue } from "@/api/evenements";
+
+const seul: Modele = { nom: null, libelle: "MediaPipe", images: true, en_ligne: false, ajoute: false, travaux: ["expressions"], defaut_pour: [] };
+const parmi = (nom: string, libelle = nom): Modele => ({ ...seul, nom, libelle, en_ligne: true, ajoute: nom === libelle });
 
 const local: Moteur = {
   id: 1, nom: "MediaPipe", genre: "local", travaux: { expressions: 40 }, defaut_pour: [], pret: true, detail: "Prêt", en_ligne: false,
-  modele: null, protocole: null, adresse: null, installation: null,
+  modeles: [seul], adresse: null, installation: null,
 };
 
 export const MOTEURS: Moteur[] = [
   local,
-  { ...local, id: 2, nom: "Claude Code", genre: "commande", travaux: { expressions: null }, en_ligne: true },
-  { ...local, id: 3, nom: "Codex", genre: "commande", pret: false, detail: "Pas installé", en_ligne: true },
+  { ...local, id: 2, nom: "Claude Code", genre: "commande", travaux: { expressions: null }, en_ligne: true, modeles: [parmi("claude-opus-5-6", "Opus 5.6"), parmi("claude-tout-neuf")] },
+  { ...local, id: 3, nom: "Codex", genre: "commande", pret: false, detail: "Pas installé", en_ligne: true, modeles: [parmi("gpt-6-luna", "GPT-6 Luna")] },
 ];
 
 export const SESSION: Session = {

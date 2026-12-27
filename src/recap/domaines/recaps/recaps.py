@@ -105,7 +105,7 @@ def raconter_histoires(c: sqlite3.Connection, donnees, id_: int, cibles: list[in
                        indications: str | None, depuis: int | None = None, a_refaire: list[str] | None = None) -> int:
     """Ouvre une session avec une version vide par histoire. « depuis » : la version à reprendre."""
     _recap(c, id_)
-    sessions.moteur_ou_erreur(c, donnees, moteur_id, "raconter")
+    sessions.moteur_ou_erreur(c, donnees, moteur_id, "raconter", modele)
     guide = c.execute("SELECT * FROM guide WHERE id = ? AND type = 'ton'", (guide_id,)).fetchone()
     if not guide:
         raise Introuvable("Ce ton n'existe plus.")

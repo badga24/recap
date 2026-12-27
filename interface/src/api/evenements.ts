@@ -1,3 +1,4 @@
+import type { AQui } from "./analyse";
 import { appeler, envoyer } from "./client";
 
 export type Evenement = {
@@ -137,7 +138,7 @@ export const api = {
   liensSurMesure: () => appeler<LienSurMesure[]>("liens-sur-mesure"),
   ajouterSurMesure: (l: FicheSurMesure) => envoyer<{ id: string }>("liens-sur-mesure", l),
   /** « fiche » : celle du moment, retouches comprises. « fige » : où chercher et au sujet de quoi ne changent plus. */
-  proposerSurMesure: (d: { echange: MessageSurMesure[]; fiche?: FicheSurMesure; fige: boolean; moteur_id: number }) =>
+  proposerSurMesure: (d: { echange: MessageSurMesure[]; fiche?: FicheSurMesure; fige: boolean } & AQui) =>
     envoyer<Omit<FicheSurMesure, "confiance"> & { reponse: string }>("liens-sur-mesure/proposition", d),
   modifierSurMesure: (id: string, l: FicheSurMesure) => envoyer<void>(`liens-sur-mesure/${id}`, l, "PUT"),
   supprimerSurMesure: (id: string) => appeler<void>(`liens-sur-mesure/${id}`, { method: "DELETE" }),

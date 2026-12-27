@@ -1,11 +1,11 @@
 import { useMemo, useRef, useState } from "react";
-import type { Moteur } from "@/api/analyse";
 import { recits } from "@/api/recaps";
 import { useAction } from "@/api/useAction";
 import { REGLAGES, studio, type Marque } from "@/api/visuels";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Etiquette, Saisie } from "@/bibliotheque/Champs";
+import { aQui, type Choix } from "@/communs/modeles";
 import { palette } from "@/communs/palette";
 import { t } from "@/langues";
 import { Ambiance } from "./Ambiance";
@@ -21,7 +21,7 @@ type Props = {
   nomPropose: string;
   signature: number | null;
   modeles: Marque[];
-  moteurs: Moteur[];
+  ias: Choix[];
   possibles: Record<string, string[]>;
   recharger: () => Promise<void>;
 };
@@ -29,7 +29,7 @@ type Props = {
 const enumerer = (noms: string[]) => noms.map((n) => REGLAGES[n]![0].toLowerCase()).join(", ");
 
 /** Une seule page : d'où on part, puis ce qu'on retouche. Enregistrer reste à l'écran quand on descend. */
-export function Edition({ depart, nomPropose, signature, modeles, moteurs, possibles, recharger }: Props) {
+export function Edition({ depart, nomPropose, signature, modeles, ias, possibles, recharger }: Props) {
   const [m, setM] = useState(() => (depart.fourni ? { ...depart, nom: nomPropose } : depart));
   const [remplacement, setRemplacement] = useState<Remplacement>();
   const [choixModele, setChoixModele] = useState(false);
@@ -66,10 +66,10 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
   };
 
   /** Ce que le créateur a choisi lui-même est gardé, sauf s'il demande de tout revoir. */
-  const demander = (moteur: number, toutRevoir = false) => demanderUneFois(async () => {
+  const demander = (modele: Choix, toutRevoir = false) => demanderUneFois(async () => {
     const revus = toutRevoir ? m.verrouilles : [];
     const choisis = (x: Marque) => Object.fromEntries(x.verrouilles.filter((n) => !revus.includes(n)).map((n) => [n, x.reglages[n]!]));
-    const r = await studio.deduire({ texte: m.texte, couleurs, verrouilles: choisis(m), moteur_id: moteur });
+    const r = await studio.deduire({ texte: m.texte, couleurs, verrouilles: choisis(m), ...aQui(modele) });
     // La réponse peut prendre du temps : ce qu'il a choisi entre-temps est gardé aussi.
     const avant = actuelle.current;
     const gardes = choisis(avant);
@@ -147,7 +147,7 @@ export function Edition({ depart, nomPropose, signature, modeles, moteurs, possi
         <Ambiance
           texte={m.texte}
           ecrire={ecrire} voirModeles={() => setChoixModele(true)}
-          moteurs={moteurs} demander={demander} enCours={enDemande} refus={refus} questions={questions} remplacement={remplacement} annuler={annuler}
+          modeles={ias} demander={demander} enCours={enDemande} refus={refus} questions={questions} remplacement={remplacement} annuler={annuler}
         />
         <MiseEnScene marque={m} modifier={modifier} />
         <Couleurs marque={m} roles={roles} possibles={possibles} modifier={modifier} dire={setMessage} />

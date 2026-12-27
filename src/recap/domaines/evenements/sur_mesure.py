@@ -145,7 +145,7 @@ def consignes(langue: str) -> str:
 
 def proposer(c: sqlite3.Connection, donnees: Path, echange: list[Message], fiche: Fiche | None, fige: bool, moteur_id: int, modele: str | None) -> dict:
     """La fiche après le dernier message, et ce que l'IA en dit. Rien n'est enregistré : l'interface garde la conversation."""
-    m = sessions.moteur_ou_erreur(c, donnees, moteur_id, "textes")
+    m = sessions.moteur_ou_erreur(c, donnees, moteur_id, "textes", modele)
     if m["genre"] == "mcp":
         raise SessionRefusee("Choisis un modèle que l'app peut appeler elle-même.")
     cacher = masque.Masque(c).cacher

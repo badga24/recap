@@ -1,9 +1,9 @@
 import { useRef } from "react";
-import type { Moteur } from "@/api/analyse";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Liste } from "@/bibliotheque/Champs";
 import { IconeEnvoyer } from "@/bibliotheque/Icones";
-import { nomDuMoteur } from "@/communs/textes";
+import { OptionsModeles } from "@/communs/ChoixModele";
+import type { Choix } from "@/communs/modeles";
 import { t } from "@/langues";
 
 type Props = {
@@ -11,17 +11,17 @@ type Props = {
   exemple: string;
   texte: string;
   ecrire: (texte: string) => void;
-  moteurs: Moteur[];
-  moteur: number;
-  choisir: (id: number) => void;
+  modeles: Choix[];
+  modele: string;
+  choisir: (cle: string) => void;
   envoyer: () => void;
   enCours: boolean;
 };
 
-/** Un message pour l'IA, avec celle qui répondra juste dessous. Entrée envoie, Maj+Entrée va à la ligne. */
-export function MessageIA({ nom, exemple, texte, ecrire, moteurs, moteur, choisir, envoyer, enCours }: Props) {
+/** Un message pour l'IA, avec le modèle qui répondra juste dessous. Entrée envoie, Maj+Entrée va à la ligne. */
+export function MessageIA({ nom, exemple, texte, ecrire, modeles, modele, choisir, envoyer, enCours }: Props) {
   const formulaire = useRef<HTMLFormElement>(null);
-  const possible = !enCours && moteur > 0 && texte.trim() !== "";
+  const possible = !enCours && modele !== "" && texte.trim() !== "";
   return (
     <form
       ref={formulaire}
@@ -47,9 +47,9 @@ export function MessageIA({ nom, exemple, texte, ecrire, moteurs, moteur, choisi
         className="block field-sizing-content max-h-48 min-h-16 w-full resize-none rounded-t-lg bg-transparent px-4 pt-3 outline-none"
       />
       <div className="flex items-center justify-between gap-2 p-2">
-        <Liste genre="discrete" aria-label={t("IA qui répond")} value={moteur} disabled={enCours} onChange={(e) => choisir(Number(e.target.value))} className="min-w-0 max-w-full truncate">
-          <option value={0}>{t("Choisis une IA")}</option>
-          {moteurs.map((m) => <option key={m.id} value={m.id} disabled={!m.pret}>{nomDuMoteur(m)}</option>)}
+        <Liste genre="discrete" aria-label={t("Modèle qui répond")} value={modele} disabled={enCours} onChange={(e) => choisir(e.target.value)} className="min-w-0 max-w-full truncate">
+          <option value="">{t("Choisis un modèle")}</option>
+          <OptionsModeles choix={modeles} />
         </Liste>
         <Bouton disabled={!possible} aria-label={t("Envoyer")} title={t("Envoyer")} className="grid size-10 shrink-0 place-items-center px-0!"><IconeEnvoyer className="size-5" /></Bouton>
       </div>

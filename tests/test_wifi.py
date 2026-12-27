@@ -91,7 +91,8 @@ def test_ce_qui_reste_sur_l_ordinateur(client, telephone):
         ("POST", "/api/quitter"), ("POST", "/mcp/{jeton}"), ("GET", "/mcp/{jeton}"),
         ("POST", "/api/connexions"), ("DELETE", "/api/connexions/{id_}"),
         ("PUT", "/api/exterieur/adresse"), ("POST", "/api/exterieur"), ("DELETE", "/api/exterieur"),
-        ("POST", "/api/moteurs"), ("DELETE", "/api/moteurs/{id_}"), ("GET", "/api/modeles-proposes"),
+        ("POST", "/api/moteurs"), ("DELETE", "/api/moteurs/{id_}"), ("POST", "/api/moteurs/{id_}/modeles"), ("DELETE", "/api/moteurs/{id_}/modeles"),
+        ("GET", "/api/modeles-proposes"),
         ("GET", "/api/wifi"), ("POST", "/api/wifi"), ("DELETE", "/api/wifi"), ("DELETE", "/api/wifi/appareils/{id_}")}
     entrer(client, telephone)
     for methode, chemin in reservees:

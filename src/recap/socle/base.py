@@ -50,6 +50,7 @@ def preparer(chemin: Path) -> None:
         _charger_catalogue(c)
         _charger_guides(c)
         _charger_moteurs(c)
+        _separer_les_modeles(c)
         c.execute("COMMIT")
 
 
@@ -88,3 +89,14 @@ def _charger_moteurs(c: sqlite3.Connection) -> None:
                   (nom, genre, json.dumps(reglages)))
         id_ = c.execute("SELECT id FROM moteur WHERE nom = ? AND version = ''", (nom,)).fetchone()["id"]
         c.executemany("INSERT OR IGNORE INTO capacite(moteur_id, travail) VALUES (?, ?)", [(id_, t) for t in travaux])
+
+
+def _separer_les_modeles(c: sqlite3.Connection) -> None:
+    """Avant, un service n'avait qu'un modèle, écrit dans ses réglages. Il devient le premier de sa liste."""
+    for m in c.execute("SELECT id, reglages FROM moteur WHERE genre = 'api' AND json_extract(reglages, '$.modele') IS NOT NULL").fetchall():
+        reglages = json.loads(m["reglages"])
+        nom, images = reglages.pop("modele"), reglages.pop("images", True)
+        c.execute("INSERT OR IGNORE INTO modele(moteur_id, nom, images) VALUES (?, ?, ?)", (m["id"], nom, images))
+        c.execute("UPDATE session SET modele = ? WHERE moteur_id = ? AND modele IS NULL", (nom, m["id"]))
+        c.execute("UPDATE moteur SET reglages = ? WHERE id = ?", (json.dumps(reglages), m["id"]))
+        c.executemany("INSERT OR IGNORE INTO capacite(moteur_id, travail) VALUES (?, ?)", [(m["id"], t) for t in catalogue.VISION])

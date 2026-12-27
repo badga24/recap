@@ -2,13 +2,13 @@ import { useState } from "react";
 import { travail, type Analyse, type FamilleSuivie, type Moteur } from "@/api/analyse";
 import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
-import { Liste, Saisie } from "@/bibliotheque/Champs";
+import { Liste } from "@/bibliotheque/Champs";
 import { Defilement } from "@/bibliotheque/Defilement";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { CarteSession } from "@/communs/CarteSession";
-import { parDefaut } from "@/communs/ChoixModele";
+import { OptionsModeles } from "@/communs/ChoixModele";
+import { aQui, enChoix, parDefaut } from "@/communs/modeles";
 import { useRireSiMonte } from "@/communs/rire";
-import { nomDuMoteur } from "@/communs/textes";
 import { phrase, t } from "@/langues";
 import { AvantEnvoi } from "./AvantEnvoi";
 import { DETECTEES, DetectionAutomatique } from "./DetectionAutomatique";
@@ -28,11 +28,10 @@ const VERS_REGLAGES = {
 
 type Props = { evenement: number; analyse: Analyse; moteurs: Moteur[]; apres: () => Promise<void> };
 
-/** Les étapes à faire avant un récap, en boîtes sur une ligne. La détection se fait seule ; les autres demandent une IA, la même pour toutes. */
+/** Les étapes à faire avant un récap, en boîtes sur une ligne. La détection se fait seule ; les autres demandent un modèle, le même pour toutes. */
 export function Preparation({ evenement, analyse, moteurs, apres }: Props) {
   const { familles, sessions } = analyse;
-  const [choix, setChoix] = useState<number>();
-  const [exact, setExact] = useState("");
+  const [choix, setChoix] = useState<string>();
   const { message, enCours, agir } = useAction();
 
   const taches = familles.filter((f) => f.total > 0 && !DETECTEES.includes(f.id));
@@ -43,19 +42,19 @@ export function Preparation({ evenement, analyse, moteurs, apres }: Props) {
   useRireSiMonte(Number(taches.length > 0 && taches.every((f) => f.faits >= f.total)));
   if (familles.every((f) => f.total === 0)) return null; // rien n'est déposé
 
-  const ias = moteurs.filter((m) => m.genre !== "local" && taches.some((f) => f.id in m.travaux));
-  // D'avance, la dernière utilisée. Une IA en ligne n'est proposée pour des photos qu'après en avoir déjà reçu.
-  const ia = ias.find((m) => m.pret && m.id === (choix ?? (aFaire.map((f) => parDefaut(ias, f.id)).find(Boolean) ?? 0)));
+  const modeles = enChoix(moteurs).filter((c) => c.moteur.genre !== "local" && taches.some((f) => c.travaux.includes(f.id)));
+  // D'avance, le dernier utilisé. Une IA en ligne n'est proposée pour des photos qu'après en avoir déjà reçu.
+  const modele = modeles.find((c) => c.moteur.pret && c.cle === (choix ?? aFaire.map((f) => parDefaut(modeles, f.id)).find(Boolean)));
   const sansVisages = moteurs.some((m) => !m.pret && m.installation?.modele === "visages");
   /** Ce qui empêche de lancer cette étape maintenant. */
   const obstacle = (f: FamilleSuivie) =>
     f.prerequis_id && sansVisages ? t("Après la détection automatique.")
-      : ia && !(f.id in ia.travaux) ? (f.type_extrait === "image" ? t("{nom} ne regarde pas les photos.", { nom: ia.nom }) : t("{nom} ne lit pas les textes.", { nom: ia.nom }))
+      : modele && !modele.travaux.includes(f.id) ? (f.type_extrait === "image" ? t("{nom} ne regarde pas les photos.", { nom: modele.nom }) : t("{nom} ne lit pas les textes.", { nom: modele.nom }))
         : undefined;
-  const possibles = ia ? aFaire.filter((f) => !obstacle(f)) : [];
+  const possibles = modele ? aFaire.filter((f) => !obstacle(f)) : [];
   const lancer = (lesquelles: FamilleSuivie[]) => void agir(async () => {
     try {
-      await travail.lancer(evenement, { familles: lesquelles.map((f) => f.id), moteur_id: ia!.id, modele: ia!.en_ligne && exact.trim() ? exact.trim() : null });
+      await travail.lancer(evenement, { familles: lesquelles.map((f) => f.id), ...aQui(modele!) });
     } finally {
       await apres();
     }
@@ -69,20 +68,18 @@ export function Preparation({ evenement, analyse, moteurs, apres }: Props) {
           <h3 id="preparation" className="text-lg titre">{t("Préparer le récap")}</h3>
           <p className="text-sm text-on-surface-variant">{t("Chaque étape donne plus de choses à raconter. Le mieux est de toutes les faire.")}</p>
         </div>
-        {aFaire.length > 0 && ias.length > 0 && (
+        {aFaire.length > 0 && modeles.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <Liste genre="petite" aria-label={t("L'IA qui fera ces étapes")} value={ia?.id ?? 0} onChange={(e) => setChoix(Number(e.target.value))}>
-              <option value={0}>{t("Choisis une IA")}</option>
-              {ias.map((m) => <option key={m.id} value={m.id} disabled={!m.pret}>{nomDuMoteur(m)}</option>)}
+            <Liste genre="petite" aria-label={t("Le modèle qui fera ces étapes")} value={modele?.cle ?? ""} onChange={(e) => setChoix(e.target.value)}>
+              <option value="">{t("Choisis un modèle")}</option>
+              <OptionsModeles choix={modeles} />
             </Liste>
-            {possibles.length > 1 && <Bouton genre="cadre" disabled={enCours} onClick={() => lancer(possibles)}>{ia!.en_ligne ? t("Tout envoyer et lancer") : t("Tout lancer")}</Bouton>}
+            {possibles.length > 1 && <Bouton genre="cadre" disabled={enCours} onClick={() => lancer(possibles)}>{modele!.en_ligne ? t("Tout envoyer et lancer") : t("Tout lancer")}</Bouton>}
           </div>
         )}
       </div>
-      {ia?.en_ligne && possibles.length > 0 && (
-        <AvantEnvoi key={`${ia.id}-${possibles.map((f) => f.id).join()}`} evenement={evenement} moteur={ia} familles={possibles}>
-          <Saisie genre="petite" aria-label={t("Modèle exact, si tu veux en imposer un")} value={exact} onChange={(e) => setExact(e.target.value)} placeholder={t("Modèle exact, si tu veux en imposer un")} className="max-w-xs" />
-        </AvantEnvoi>
+      {modele?.en_ligne && possibles.length > 0 && (
+        <AvantEnvoi key={`${modele.moteur.id}-${possibles.map((f) => f.id).join()}`} evenement={evenement} moteur={modele.moteur} familles={possibles} />
       )}
       <p role="status" className="mt-1 text-sm text-error empty:hidden">{message}</p>
 
@@ -102,15 +99,15 @@ export function Preparation({ evenement, analyse, moteurs, apres }: Props) {
               >
                 {!faite && !session && (non
                   ? <p>{non}</p>
-                  : <Bouton genre="cadre" disabled={enCours || !ia} title={ia ? undefined : t("Choisis une IA")} onClick={() => lancer([f])}>{ia?.en_ligne ? t("Envoyer et lancer") : t("Lancer")}</Bouton>)}
+                  : <Bouton genre="cadre" disabled={enCours || !modele} title={modele ? undefined : t("Choisis un modèle")} onClick={() => lancer([f])}>{modele?.en_ligne ? t("Envoyer et lancer") : t("Lancer")}</Bouton>)}
               </Tache>
             );
           })}
         </ul>
       </Defilement>
       <p className="mt-1 text-sm text-on-surface-variant">
-        {ias.some((m) => m.pret)
-          ? phrase("Il te faut une autre IA ? <ia>Relie-la</ia>. Tu peux aussi <autre>faire repérer autre chose</autre>.", VERS_REGLAGES)
+        {modeles.some((c) => c.moteur.pret)
+          ? phrase("Tu veux un autre modèle ? <ia>Ajoute-le dans les réglages</ia>. Tu peux aussi <autre>faire repérer autre chose</autre>.", VERS_REGLAGES)
           : phrase("<ia>Relie une IA</ia> pour faire ces étapes. Tu peux aussi <autre>faire repérer autre chose</autre>.", VERS_REGLAGES)}
       </p>
 

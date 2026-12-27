@@ -6,7 +6,8 @@ import { useDonnees } from "@/api/useDonnees";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Case, Etiquette, Liste, Saisie } from "@/bibliotheque/Champs";
-import { ChoixModele, parDefaut } from "@/communs/ChoixModele";
+import { ChoixModele } from "@/communs/ChoixModele";
+import { aQui, enChoix, parDefaut } from "@/communs/modeles";
 import { t } from "@/langues";
 
 type Props = {
@@ -19,15 +20,14 @@ type Props = {
 export function FormulaireRaconter({ recap, apres, depuis }: Props) {
   const { donnees } = useDonnees(async () => {
     const [tons, moteurs] = await Promise.all([recits.tons(), travail.moteurs()]);
-    return { tons, moteurs: moteurs.filter((m) => "raconter" in m.travaux) };
+    return { tons, modeles: enChoix(moteurs).filter((c) => c.travaux.includes("raconter")) };
   });
   const possibles = recap.histoires.filter((h) => h.assez);
   const [cibles, setCibles] = useState(depuis ? [depuis.personne] : possibles.filter((h) => !h.versions.some((v) => v.faite)).map((h) => h.personne_id));
-  const [choix, setChoix] = useState<number>();
+  const [choix, setChoix] = useState<string>();
   const { message, setMessage, enCours, agir } = useAction();
   if (!donnees) return null;
-  const moteur = choix ?? parDefaut(donnees.moteurs, "raconter");
-  const choisi = donnees.moteurs.find((m) => m.id === moteur);
+  const choisi = donnees.modeles.find((c) => c.cle === (choix ?? parDefaut(donnees.modeles, "raconter")));
 
   const lancer = (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
@@ -37,7 +37,7 @@ export function FormulaireRaconter({ recap, apres, depuis }: Props) {
     if (!choisi) return setMessage(t("Choisis un modèle."));
     void agir(async () => {
       await recits.raconter(recap.id, {
-        cibles, moteur_id: moteur, modele: texte("modele"), guide_id: Number(lu.get("ton")), indications: texte("indications"),
+        cibles, ...aQui(choisi), guide_id: Number(lu.get("ton")), indications: texte("indications"),
         ...(depuis && { depuis: depuis.creation, ...(depuis.scenes.length > 0 && { a_refaire: depuis.scenes }) }),
       });
       await apres();
@@ -59,16 +59,13 @@ export function FormulaireRaconter({ recap, apres, depuis }: Props) {
       )}
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <Etiquette>{t("Ton")}<Liste name="ton">{donnees.tons.map((t) => <option key={t.id} value={t.id}>{t.nom}</option>)}</Liste></Etiquette>
-        <ChoixModele moteurs={donnees.moteurs} valeur={moteur} changer={setChoix} />
+        <ChoixModele choix={donnees.modeles} valeur={choisi?.cle ?? ""} changer={setChoix} />
       </div>
       <Etiquette className="mt-3">{t("Indications, si tu en as")}<Saisie name="indications" maxLength={1000} placeholder={t("Plus court, moins moqueur…")} /></Etiquette>
       {choisi?.en_ligne && (
-        <>
-          <Etiquette className="mt-3">{t("Modèle exact, si tu veux en imposer un")}<Saisie name="modele" maxLength={120} placeholder={choisi.modele ?? t("Celui par défaut")} /></Etiquette>
-          <p className="mt-3 text-sm text-on-surface-variant">
-            {t("Partent vers {nom} : les faits chiffrés, tes anecdotes et le guide de ton, avec des numéros à la place des noms. Aucune photo.", { nom: choisi.nom })}
-          </p>
-        </>
+        <p className="mt-3 text-sm text-on-surface-variant">
+          {t("Partent vers {nom} : les faits chiffrés, tes anecdotes et le guide de ton, avec des numéros à la place des noms. Aucune photo.", { nom: choisi.moteur.nom })}
+        </p>
       )}
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <Bouton disabled={enCours}>{enCours ? t("Lancement…") : depuis ? t("Refaire") : t("Écrire")}</Bouton>

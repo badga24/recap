@@ -4,6 +4,7 @@ import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Carte } from "@/bibliotheque/Carte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
+import { enListe } from "@/communs/textes";
 import { phrase, t } from "@/langues";
 
 /** Ce que chaque travail envoie. À tenir à jour avec les demandes bâties par src/recap/domaines/ : cette page est une promesse. */
@@ -18,6 +19,8 @@ const ENVOIS = [
 
 const recoit = (m: Moteur) => {
   if (!m.en_ligne) return t("Elle travaille sur ton ordinateur.");
+  const ici = m.modeles.filter((x) => !x.en_ligne);
+  if (ici.length > 0) return t("Sur ton ordinateur, sauf avec {modeles} : en ligne, elle reçoit ce que tu lui confies.", { modeles: enListe(m.modeles.filter((x) => x.en_ligne).map((x) => x.libelle)) });
   return "scene" in m.travaux ? t("En ligne : elle reçoit ce que tu lui confies, photos comprises.") : t("En ligne : elle reçoit ce que tu lui confies, sans les photos.");
 };
 

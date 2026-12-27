@@ -1,4 +1,4 @@
-"""Un adaptateur par modèle. Tous offrent la même chose : dire ce qu'ils savent faire, et répondre."""
+"""Un adaptateur par moteur. Tous offrent la même chose : dire ce qu'ils savent faire, et répondre."""
 import json
 import sqlite3
 from pathlib import Path
@@ -7,11 +7,16 @@ from recap.moteurs import api, commande, local
 from recap.moteurs.commun import Appel, ErreurMoteur
 from recap.socle.catalogue import LANGAGE, VISION
 
-__all__ = ["Appel", "ErreurMoteur", "etat", "ouvrir", "paralleles"]
+__all__ = ["Appel", "ErreurMoteur", "en_ligne", "etat", "ouvrir", "paralleles"]
 
 def travaux(genre: str, reglages: dict) -> list[str]:
     """Ce que sait faire un moteur ajouté par le créateur."""
     return (VISION if reglages.get("images", True) else []) + LANGAGE if genre in ("api", "mcp") else []
+
+
+def en_ligne(moteur: sqlite3.Row, modele: str | None) -> bool:
+    """Ce qu'on confie à ce modèle quitte l'ordinateur. Chez Ollama, ça dépend du modèle."""
+    return moteur["genre"] != "local" and not api.sur_place(json.loads(moteur["reglages"]), modele)
 
 
 def etat(moteur: sqlite3.Row, donnees: Path) -> tuple[bool, str]:

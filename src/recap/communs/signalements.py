@@ -1,6 +1,7 @@
 """Ce que l'app fait remarquer au créateur dans une histoire, sans bloquer. Elle ne sait pas vérifier le sens d'une phrase."""
 import json
 import re
+from collections.abc import Iterator
 
 from recap.communs.masque import VARIABLE, plier, variables
 
@@ -12,6 +13,11 @@ _DIZAINES = {"vingt": 20, "vingts": 20, "trente": 30, "quarante": 40, "cinquante
 _SEULS = ("un", "une", "one")  # le plus souvent des articles
 _MOT = "|".join(sorted([*_UNITES, "une", *_DIZAINES, "cent", "cents", "hundred"], key=len, reverse=True))
 _NOMBRE = re.compile(rf"\b(?:{_MOT})(?:(?:-|\s+et\s+|(?<=hundred)\s+and\s+|\s)(?:{_MOT}))*\b|\d+")
+# Ce qui montre qu'un nombre compte des gens : « vous cinq », « à deux », « les quatre autres ». Lu avec ses accents : « à deux » n'est pas « a deux ».
+_GENS_AVANT = re.compile(r"\b(?:vous|nous|eux|elles|ils|les|des|aux|êtes|étiez|sommes|étions|autres|you|us|we|them|they|the|all|are|were|other)\s+$", re.I)
+_GENS_APRES = re.compile(r"\s+(?:autres|personnes|gens|amis|amies|copains|copines|others|people|friends|of\s+(?:you|us|them))\b", re.I)
+_ENSEMBLE = re.compile(r"\bà\s+$", re.I), re.compile(r"\s*(?:[.,;:!?…)]|$|(?:et|pour|dans|sur|avec|sans)\b(?!\s+\d))", re.I)
+_COMPTAGE = re.compile(rf"\s+(?:fois|photos?|images?|moments?|clichés?|vidéos?|jours?|times?|pictures?|shots?|videos?|days?|(?:sur|(?:out\s+)?of)\s+(?:\d+|(?!une?\b|one\b)(?:{_MOT})))\b", re.I)
 _VIDES = set("""avec dans pour sans plus moins leur leurs elle elles nous vous cette cela celui celle quand comme parler dire faire
 etre avoir jamais toujours aucun aucune chose sujet propos blague blagues mention mentionner eviter evoquer
 about avoid with from that this these those their them they your have been being when what never always anything mention joke jokes talk speak""".split())
@@ -19,13 +25,21 @@ about avoid with from that this these those their them they your have been being
 
 def nombres(texte: str) -> set[int]:
     """En chiffres ou en lettres, en français ou en anglais."""
-    trouves = set()
-    for m in _NOMBRE.finditer(plier(VARIABLE.sub(" ", texte))):
-        if m[0].isdigit():
-            trouves.add(int(m[0]))
-        elif m[0] not in _SEULS:
-            trouves.add(_lire(m[0]))
-    return trouves
+    return {n for n, _, _ in _occurrences(texte)}
+
+
+def _occurrences(texte: str) -> Iterator[tuple[int, str, str]]:
+    """Chaque nombre, avec ce qui est écrit avant et après."""
+    texte = VARIABLE.sub(" ", texte)
+    for m in _NOMBRE.finditer(plier(texte)):
+        if m[0].isdigit() or m[0] not in _SEULS:
+            yield int(m[0]) if m[0].isdigit() else _lire(m[0]), texte[:m.start()], texte[m.end():]
+
+
+def _compte_des_gens(avant: str, apres: str) -> bool:
+    if _COMPTAGE.match(apres):  # « les cinq photos » compte des photos
+        return False
+    return bool(_GENS_AVANT.search(avant) or _GENS_APRES.match(apres) or (_ENSEMBLE[0].search(avant) and _ENSEMBLE[1].match(apres)))
 
 
 def _lire(mots: str) -> int:
@@ -40,7 +54,8 @@ def _lire(mots: str) -> int:
     return total
 
 
-def signaler(contenu: dict, scene: dict, cible: int | None, a_eviter: list[str]) -> list[str]:
+def signaler(contenu: dict, scene: dict, cible: int | None, a_eviter: list[str], groupe: int = 0) -> list[str]:
+    """« groupe » : combien de personnes le récap raconte. Un nombre de gens qui n'en dépasse pas la taille n'a pas besoin de source."""
     sources = [contenu["sources"][x] for x in scene["sources"] if x in contenu["sources"]]
     ecrit = scene["texte"]
     permis = nombres(" ".join(s.get("texte", "") for s in sources))
@@ -50,7 +65,11 @@ def signaler(contenu: dict, scene: dict, cible: int | None, a_eviter: list[str])
             if compte:
                 permis |= {compte["oui"], compte["total"], compte["total"] - compte["oui"]}
                 taux.add(compte["oui"] / compte["total"] if compte["total"] else None)
-    remarques = [f"Le chiffre {n} n'est pas dans les sources de cette scène." for n in sorted(nombres(ecrit) - permis)]
+        if s.get("dans") and s.get("hors") and not (s.get("contexte") or {}).get("groupe"):  # hors du groupe, ce sont les photos des autres
+            oui, total = (s["dans"][n] + s["hors"][n] for n in ("oui", "total"))
+            permis |= {oui, total, total - oui}
+    inconnus = {n for n, avant, apres in _occurrences(ecrit) if n not in permis and not (n <= groupe and _compte_des_gens(avant, apres))}
+    remarques = [f"Le chiffre {n} n'est pas dans les sources de cette scène." for n in sorted(inconnus)]
     plie = plier(ecrit)
     textes = plier(" ".join(s.get("texte", "") for s in sources))
     for mots, attendu in ((("toujours", "always"), 1), (("jamais", "never"), 0)):

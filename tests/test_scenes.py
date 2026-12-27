@@ -165,7 +165,8 @@ def test_sauter_ou_avancer_donne_la_meme_image(ouvrir, exemple):
     """La vidéo est filmée par plusieurs navigateurs : ils doivent être d'accord."""
     html = essai.composer([exemple], essai.photos(None), export=True)
     a, b = ouvrir(html), ouvrir(html)
-    debut = a.calculer("scenes[1].bac && scenes[1].debut")
+    assert a.calculer("recap.remplacees") == b.calculer("recap.remplacees") == []
+    debut = a.calculer("scenes[1].debut")
     for t in range(0, 2100, 100):
         a.calculer(f"recap.aller({debut + t})")
     b.calculer(f"recap.aller({debut + 3000})")  # et revenir en arrière ne change rien

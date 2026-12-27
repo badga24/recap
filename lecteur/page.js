@@ -558,10 +558,18 @@ function construire() {
 /** Une scène sur mesure qui ne démarre pas laisse sa place à un modèle de l'app. */
 const attendreLesBacs = () => Promise.all(scenes.map((s, rang) => s.bac?.prete().catch((e) => {
   console.warn(`Scène ${rang} remplacée : ${e.message}`);
+  remplacer(rang);
+})));
+
+const remplacees = [];
+function remplacer(rang) {
+  const s = scenes[rang];
+  if (!s.bac) return;
+  remplacees.push(rang);
   Object.assign(D.scenes[rang], D.scenes[rang].repli, { code: null });
   scenes[rang] = construireScene(D.scenes[rang], rang, s.debut);
   s.e.replaceWith(scenes[rang].e);
-})));
+}
 
 function mesurer() {
   for (const e of cadre.querySelectorAll("[data-taille]")) ajuster(e);
@@ -761,4 +769,7 @@ const pret = (async () => {
     if (D.lance) setTimeout(commencer, 200); // le temps que l'aperçu précédent s'efface
   }
 })();
-globalThis.recap = { duree: DUREE, pret, aller: allerPrecisement };
+globalThis.recap = { duree: DUREE, pret, aller: allerPrecisement, remplacees, remplacer: (rang) => {
+  remplacer(rang);
+  mesurer();
+} };

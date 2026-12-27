@@ -287,7 +287,7 @@ class FauxOnglet:
         self.vues = 0
 
     def calculer(self, expression):
-        return 1000 if expression == "recap.duree" else 0 if "aller" in expression else True
+        return 1000 if expression == "recap.duree" else [] if expression == "recap.remplacees" else 0 if "aller" in expression else True
 
     def image(self):
         self.vues += 1

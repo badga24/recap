@@ -27,7 +27,7 @@ from recap.socle import base, systeme
 
 LARGEUR, HAUTEUR, IPS = 1080, 1920, 30
 ONGLETS = 2 if (os.cpu_count() or 2) < 12 else 3  # plusieurs passages filmés en même temps
-# Sans fenêtre, Chrome n'utilise pas la carte graphique sous Linux si on ne le lui demande pas. Sans carte, il s'en passe.
+# Sans fenêtre, Chrome n'utilise pas la carte graphique sous Linux si on ne le lui demande pas.
 _CARTE = ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=gl"] if sys.platform.startswith("linux") else []
 _NOMS = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "microsoft-edge-stable", "brave-browser", "chrome", "msedge")
 _MAC = ("Google Chrome", "Microsoft Edge", "Brave Browser", "Chromium")
@@ -59,12 +59,34 @@ def navigateur() -> str | None:
 class _Onglet:
     """Une page dans un navigateur sans fenêtre, avec un profil vide jeté à la fin."""
 
+    _carte = _CARTE  # partagé : s'il n'y a pas de carte, on ne l'apprend qu'une fois
+
     def __init__(self, programme: str, page: Path, profil: Path):
+        carte = self._carte
+        self._ouvrir(programme, page, profil, carte)
+        if carte and not self._dessine():
+            # Lui demander une carte qu'il n'a pas bloque ses dessins. Sans cette demande, il s'en passe.
+            logging.info("Pas de carte graphique utilisable : la vidéo se fera sans.")
+            self.fermer()
+            _Onglet._carte = []
+            self._ouvrir(programme, page, profil.with_name(f"{profil.name}-sans-carte"), [])
+
+    def _dessine(self) -> bool:
+        try:
+            return self.demander("Runtime.evaluate", 8, returnByValue=True, expression="""(() => {
+                const x = Object.assign(document.createElement("canvas"), { width: 600, height: 600 }).getContext("2d");
+                x.fillRect(0, 0, 600, 600);
+                return x.getImageData(5, 5, 1, 1).data[3] === 255;
+            })()""")["result"].get("value") is True
+        except TimeoutError:
+            return False
+
+    def _ouvrir(self, programme: str, page: Path, profil: Path, carte: list[str]) -> None:
         self._n = 0
         self._processus = subprocess.Popen(
             [programme, "--headless=new", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-sync", "--mute-audio",
              "--disable-background-networking", "--hide-scrollbars", "--remote-debugging-port=0", f"--user-data-dir={profil}",
-             f"--window-size={LARGEUR},{HAUTEUR}", *_CARTE, page.as_uri()],
+             f"--window-size={LARGEUR},{HAUTEUR}", *carte, page.as_uri()],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=systeme.environnement(), creationflags=systeme.SANS_FENETRE)
         try:
             port = self._port(profil / "DevToolsActivePort")
@@ -93,11 +115,11 @@ class _Onglet:
             time.sleep(0.1)
         raise FilmImpossible("Le navigateur n'a pas ouvert la page.")
 
-    def demander(self, methode: str, **parametres) -> dict:
+    def demander(self, methode: str, delai: float = 60, /, **parametres) -> dict:
         self._n += 1
         self._ws.send(json.dumps({"id": self._n, "method": methode, "params": parametres}))
         while True:
-            recu = json.loads(self._ws.recv(timeout=60))
+            recu = json.loads(self._ws.recv(timeout=delai))
             if recu.get("id") == self._n:
                 if "error" in recu:
                     raise FilmImpossible(f"Le navigateur a refusé : {recu['error'].get('message')}")
@@ -156,6 +178,10 @@ def filmer(html: str, musique: Path | None, sortie: Path, avancer: Callable[[flo
                 onglets += [_Onglet(programme, page, Path(t) / f"profil-{n}") for n in range(ONGLETS)]
                 for o in onglets:
                     o.calculer("(async () => { while (!globalThis.recap) await new Promise(r => setTimeout(r, 50)); await recap.pret })()")
+                # Une scène remplacée dans un navigateur l'est dans tous : ils filment le même récap.
+                for rang in {r for o in onglets for r in o.calculer("recap.remplacees")}:
+                    for o in onglets:
+                        o.calculer(f"recap.remplacer({rang})")
                 duree = onglets[0].calculer("recap.duree") / 1000
                 encodeur = _encodeur(musique, duree, brouillon)
                 total, libres = round(duree * IPS), SimpleQueue()

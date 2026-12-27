@@ -13,7 +13,7 @@ from pathlib import Path
 from recap.communs.erreurs import Introuvable
 from recap.communs.extraits import chemin_image
 from recap.communs.masque import montrer
-from recap.domaines.visuels import musiques
+from recap.domaines.visuels import boucles, musiques
 from recap.domaines.visuels.mise_en_scene import MODELES, mettre_en_scene
 from recap.socle import images
 from recap.socle.chemins import ressource
@@ -192,7 +192,7 @@ def lire_scene(texte: str) -> dict[str, str]:
     reste = _BALISE.sub("", texte)
     if re.search(r"<\s*/?\s*(script|style)\b", reste, re.I):
         raise ValueError("une scène a des balises « style » et « script » simples, sans attribut et bien fermées.")
-    js = re.sub(r"<(?=!--|/?script)", r"\\x3c", "\n".join(trouves["script"]), flags=re.I)  # rien ne doit fermer la balise qui l'entoure
+    js = re.sub(r"<(?=!--|/?script)", r"\\x3c", boucles.garder("\n".join(trouves["script"])), flags=re.I)  # rien ne doit fermer la balise qui l'entoure
     return {"html": reste.strip(), "css": "\n".join(trouves["style"]), "script": _script("bac-a-sable.js").replace("__SCENE__", js, 1)}
 
 

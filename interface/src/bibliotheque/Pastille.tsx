@@ -7,10 +7,11 @@ const ETATS = {
   ouverte: "border-primary bg-surface-container",
   cochee: "border-primary bg-primary-container text-on-primary-container",
   proposee: "border-dashed border-outline-variant bg-surface text-on-surface-variant",
+  eteinte: "border-outline-variant bg-surface text-on-surface-variant line-through",
 };
 
 type Propres = {
-  /** ouverte : son détail est affiché. cochee : elle est retenue. proposee : un clic l'ajoute. */
+  /** ouverte : son détail est affiché. cochee : elle est retenue. proposee : un clic l'ajoute. eteinte : mise de côté, un clic l'ouvre. */
   etat?: keyof typeof ETATS;
   className?: string;
 };

@@ -129,8 +129,8 @@ class _Onglet:
                     raise FilmImpossible(f"Le navigateur a refusé : {recu['error'].get('message')}")
                 return recu["result"]
 
-    def calculer(self, expression: str):
-        r = self.demander("Runtime.evaluate", expression=expression, awaitPromise=True, returnByValue=True)
+    def calculer(self, expression: str, delai: float = 60):
+        r = self.demander("Runtime.evaluate", delai, expression=expression, awaitPromise=True, returnByValue=True)
         if "exceptionDetails" in r:
             raise FilmImpossible("La page n'a pas pu être jouée.")
         return r["result"].get("value")
@@ -182,6 +182,8 @@ def filmer(html: str, musique: Path | None, sortie: Path, avancer: Callable[[flo
                 onglets += [_Onglet(programme, page, Path(t) / f"profil-{n}") for n in range(ONGLETS)]
                 for o in onglets:
                     o.calculer("(async () => { while (!globalThis.recap) await new Promise(r => setTimeout(r, 50)); await recap.pret })()")
+                rangs = onglets[0].calculer("recap.surMesure()")
+                list(equipe.map(lambda o, siens: [o.calculer(f"recap.eprouver({r})", 300) for r in siens], onglets, [rangs[n::ONGLETS] for n in range(ONGLETS)]))
                 # Une scène remplacée dans un navigateur l'est dans tous : ils filment le même récap.
                 for rang in {r for o in onglets for r in o.calculer("recap.remplacees")}:
                     for o in onglets:
@@ -214,7 +216,10 @@ def filmer(html: str, musique: Path | None, sortie: Path, avancer: Callable[[flo
                 if encodeur.wait(120):
                     raise FilmImpossible("La vidéo n'a pas pu être assemblée.")
                 brouillon.replace(sortie)
-            except (OSError, TimeoutError, WebSocketException) as e:
+            except TimeoutError as e:
+                logging.exception("Film interrompu : le navigateur ne répond plus")
+                raise FilmImpossible("Le navigateur ne répond plus. Ferme les programmes dont tu n'as pas besoin, puis réessaie.") from e
+            except (OSError, WebSocketException) as e:
                 logging.exception("Film interrompu")
                 raise FilmImpossible("La vidéo a été interrompue. Vérifie la place libre sur le disque, puis réessaie.") from e
             finally:

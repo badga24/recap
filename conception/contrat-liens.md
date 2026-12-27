@@ -29,6 +29,14 @@ Quand une session demande plusieurs familles à un modèle qui lit les consignes
 
 **Un lien ajouté par le créateur** a sa propre famille, `perso_1`, `perso_2`... On sait ainsi où il a déjà été cherché : sur des photos déjà analysées, lui seul est demandé, et ses totaux sont justes. Il va à tout modèle qui sait faire `activites` pour une image, ou `textes` pour un texte.
 
+**Un lien livré que le créateur a changé** (`communs/choix_liens.py`). `liens.md` est rechargé à chaque démarrage : ses choix sont à part, dans `choix_lien`.
+- **Renommé** : le nom change dans l'app et dans les histoires. Le modèle reçoit toujours celui de `liens.md`
+- **Écarté** : il n'est plus demandé. Exceptions, relevées sans être montrées : ce dont le code se sert, et un lien dont la série a encore un membre actif. Sans « a le visage neutre », quelqu'un sourirait sur toutes ses photos
+- **Revenu après avoir été écarté** : les photos analysées entre-temps ne comptent pas dans ses totaux, car on ne l'y a pas cherché (`lien_non_cherche`)
+- **Avec une règle** : c'est un nouveau lien `perso_…`, qui prend la place de l'original écarté. Les anciens liens et les histoires écrites gardent ainsi leur sens
+
+Un lien du créateur n'entre jamais dans une série, même rangé dans « Expressions » : ses totaux viennent des photos où il a été cherché.
+
 ## 3. Ce que l'app envoie
 
 ### Pour une image

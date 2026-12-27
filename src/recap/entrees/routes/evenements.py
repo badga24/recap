@@ -11,11 +11,10 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 from recap.communs.extraits import chemin_image, couvertures
-from recap.domaines.evenements import groupe, liens, matiere, sur_mesure
+from recap.domaines.evenements import groupe, liens, liste, matiere, sur_mesure
 from recap.domaines.visuels import films
 from recap.entrees.routes.commun import Base, Donnees, Langue
 from recap.socle import images
-from recap.socle.langues import traduire
 
 routes = APIRouter(prefix="/api")
 GARDER = {"Cache-Control": "private, max-age=31536000, immutable"}
@@ -171,8 +170,19 @@ def supprimer_anecdote(id_: int, c: Base):
 
 @routes.get("/familles")
 def familles(c: Base, langue: Langue):
-    return [{**f, "nom": traduire(f["nom"], langue), "types": [{**t, "libelle": traduire(t["libelle"], langue)} for t in f["types"]]}
-            for f in liens.catalogue(c)]
+    return liens.catalogue(c, langue)
+
+
+# ---- La liste de ce que l'app repère ----
+
+@routes.get("/liste-des-liens")
+def liste_des_liens(c: Base, langue: Langue):
+    return liste.lister(c, langue)
+
+
+@routes.put("/liste-des-liens/{id_}", status_code=204)
+def choisir_un_lien(id_: str, x: liste.Choix, c: Base):
+    liste.choisir(c, id_, x)
 
 
 # ---- Liens ajoutés par le créateur ----

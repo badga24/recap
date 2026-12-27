@@ -31,7 +31,7 @@ def test_il_reste_apres_un_redemarrage(client, tmp_path):
     id_ = ajouter(client)
     base.preparer(tmp_path / "recap.db")
     [lu] = client.get("/api/liens-sur-mesure").json()
-    assert lu == {"id": id_, **FICHE, "source": "image", "concerne": "personne", "confiance": False, "servi": False}
+    assert lu == {"id": id_, **FICHE, "source": "image", "concerne": "personne", "confiance": False, "servi": False, "groupe": None, "remplace": None}
     [groupe] = [f for f in client.get("/api/familles").json() if f["id"] == "sur_mesure_image"]
     assert groupe["nom"] == "Sur mesure" and [t["id"] for t in groupe["types"]] == [id_]
 
@@ -48,7 +48,7 @@ def test_un_nom_deja_pris_dit_par_qui(client):
     assert refus("Porte un déguisement").startswith("Tu as déjà une demande « porte un déguisement »")
     assert client.put(f"/api/liens-sur-mesure/{id_}", json=FICHE).status_code == 204  # le sien ne gêne pas
     client.put("/api/langue", json={"langue": "en"})
-    assert refus("danse") == "The app already spots “dances” without being asked. If you want something else, give your request another name."
+    assert refus("danse") == "The app already spots “dances”. Change it in the list, or choose another name."
 
 
 def test_seul_le_nouveau_est_cherche_sur_des_photos_deja_vues(client, photos, modele):  # noqa: F811

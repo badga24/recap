@@ -123,4 +123,4 @@ C'est ainsi que l'app s'améliore. Ajouter une ligne en vérifiant :
 
 Seul le nouveau type est ensuite cherché dans les sources déjà traitées.
 
-Ce catalogue vaut pour tout le monde. Pour son propre groupe, le créateur ajoute ses liens dans l'app, dans **Réglages**, **Repérer autre chose** : ils restent dans sa base.
+Ce catalogue vaut pour tout le monde. Pour son propre groupe, le créateur change cette liste dans l'app, dans **Réglages**, **Ce que l'app repère** : ses choix restent dans sa base, et une mise à jour ne les efface pas.

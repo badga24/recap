@@ -46,7 +46,12 @@ La page contient de vraies photos, et elle se partage. La scène tourne dans un 
 `tests/test_scenes.py` tente de sortir par chacun de ces chemins, avec le navigateur de l'ordinateur. Restent la recherche de noms de domaine, qui n'est pas testée, et Safari.
 
 ## Quand ça rate
-Une scène illisible, ou qui échoue au démarrage, laisse sa place à un modèle de l'app (`repli`). C'est aussi le cas si la signature ou le téléphone demande de ne rien animer. Une scène qui tourne en rond sans fin n'est pas encore arrêtée.
+Une scène illisible, ou qui échoue au démarrage, laisse sa place à un modèle de l'app (`repli`). C'est aussi le cas si la signature ou le téléphone demande de ne rien animer.
+
+**Une scène qui ne rend pas la main** est arrêtée, puis remplacée de la même façon, au démarrage comme en cours de route :
+- **Une garde dans chaque boucle** (`boucles.py`, `__tour` dans le bac à sable) : au-delà de 2 secondes pour un seul instant, 4 au démarrage, elle lève une erreur. C'est la seule protection dans Firefox, où une scène qui boucle gèle toute la page. Chrome la fait tourner à part. Safari n'a pas été mesuré
+- **Le silence** : pendant la lecture, une scène visible qui ne répond plus depuis 4 secondes est remplacée. C'est ce qui arrête une expression régulière sans fin, que les gardes ne voient pas. Dans Firefox, ce cas-là gèle encore la page
+- **Avant une vidéo**, chaque scène est jouée jusqu'au bout. Elle a son propre temps et son propre hasard : ce qui passe à l'essai passe en filmant
 
 ## Ce qui reste, si l'essai convainc
 1. Une demande `scene/1`, et le contrôle de ce que l'IA rend : texte entièrement lisible, avec peu ou beaucoup de texte et de photos

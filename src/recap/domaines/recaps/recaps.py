@@ -2,7 +2,7 @@
 import json
 import sqlite3
 
-from recap.communs import creations, guides, sessions
+from recap.communs import choix_liens, creations, guides, sessions
 from recap.communs.contrat import ReponseRefusee
 from recap.communs.creations import HISTOIRE, VISUEL
 from recap.communs.erreurs import Introuvable
@@ -14,7 +14,7 @@ from recap.domaines.recaps import nouveautes, raconter
 from recap.domaines.recaps.calculs import Matiere
 from recap.moteurs import Appel
 from recap.socle.base import en_une_fois
-from recap.socle.langues import FRANCAIS, dire, traduire
+from recap.socle.langues import FRANCAIS, dire
 from recap.socle.langues import lire as lire_langue
 
 
@@ -195,7 +195,7 @@ def lire_histoire(c: sqlite3.Connection, creation_id: int, langue: str = FRANCAI
     eviter = raconter.a_taire(c, v["recap_id"])
     groupe = c.execute("""SELECT COUNT(DISTINCT p.personne_id) FROM participation p JOIN recap_evenement x ON x.evenement_id = p.evenement_id
                           WHERE x.recap_id = ?""", (v["recap_id"],)).fetchone()[0]
-    libelles = {t["id"]: traduire(t["libelle"], langue) for t in c.execute("SELECT id, libelle FROM type_lien")}
+    libelles = choix_liens.libelles(c, langue)
     existe = {f"e{e['id']}" for e in c.execute("SELECT id FROM extrait")}
     ev = {f"ev{e['id']}": e["nom"] for e in c.execute("SELECT id, nom FROM evenement")}
     return {"id": v["id"], "recap_id": v["recap_id"], "personne_id": v["personne_id"], "version": v["version"], "choisie": bool(v["choisie"]),

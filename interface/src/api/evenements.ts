@@ -87,11 +87,17 @@ export type FicheSurMesure = Pick<TypeLien, "libelle" | "concerne"> & {
   regle: string;
   source: Famille["type_extrait"];
   confiance: boolean; // utilisé sans attendre la relecture
+  groupe: string | null; // la famille livrée où il s'affiche ; vide : « Sur mesure »
+  remplace: string | null; // le lien livré dont il prend la place
 };
 
 export type MessageSurMesure = { de: "createur" | "ia"; texte: string };
 
 export type LienSurMesure = FicheSurMesure & { id: string; servi: boolean };
+
+/** Un lien de la liste. « livre » : le nom d'origine, vide pour un lien du créateur. « fixe » : l'app s'en sert, son sens ne change pas. */
+export type LienListe = Pick<TypeLien, "id" | "libelle" | "concerne" | "precise"> & { livre: string | null; ecarte: boolean; fixe: boolean };
+export type GroupeListe = Omit<Famille, "types"> & { types: LienListe[] };
 
 export type FicheLien = { type: string; personne: number | null; autre?: number; texte?: string };
 
@@ -135,11 +141,14 @@ export const api = {
   modifierAnecdote: (id: number, a: FicheAnecdote) => envoyer<void>(`anecdotes/${id}`, a, "PUT"),
   supprimerAnecdote: (id: number) => appeler<void>(`anecdotes/${id}`, { method: "DELETE" }),
   familles: () => appeler<Famille[]>("familles"),
+  listeDesLiens: () => appeler<GroupeListe[]>("liste-des-liens"),
+  /** Sans nom et pas écarté : le lien revient à la version livrée. */
+  choisirLien: (id: string, x: { libelle: string | null; ecarte: boolean }) => envoyer<void>(`liste-des-liens/${id}`, x, "PUT"),
   liensSurMesure: () => appeler<LienSurMesure[]>("liens-sur-mesure"),
   ajouterSurMesure: (l: FicheSurMesure) => envoyer<{ id: string }>("liens-sur-mesure", l),
   /** « fiche » : celle du moment, retouches comprises. « fige » : où chercher et au sujet de quoi ne changent plus. */
   proposerSurMesure: (d: { echange: MessageSurMesure[]; fiche?: FicheSurMesure; fige: boolean } & AQui) =>
-    envoyer<Omit<FicheSurMesure, "confiance"> & { reponse: string }>("liens-sur-mesure/proposition", d),
+    envoyer<Omit<FicheSurMesure, "confiance" | "groupe" | "remplace"> & { reponse: string }>("liens-sur-mesure/proposition", d),
   modifierSurMesure: (id: string, l: FicheSurMesure) => envoyer<void>(`liens-sur-mesure/${id}`, l, "PUT"),
   supprimerSurMesure: (id: string) => appeler<void>(`liens-sur-mesure/${id}`, { method: "DELETE" }),
   extrait: (id: number) => appeler<Extrait>(`extraits/${id}`),

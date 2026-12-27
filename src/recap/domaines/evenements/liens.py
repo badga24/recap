@@ -4,9 +4,11 @@ from typing import Annotated
 
 from pydantic import BaseModel, StringConstraints
 
+from recap.communs import choix_liens
 from recap.communs.erreurs import Introuvable
 from recap.communs.extraits import CITATION_MAX, TEXTE_MAX, quitter_sans_image, verifier_personnes
 from recap.socle.base import en_une_fois
+from recap.socle.langues import FRANCAIS, traduire
 
 
 SUR_MESURE = "Sur mesure"
@@ -23,16 +25,26 @@ class FicheLien(BaseModel):
     texte: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] | None = None
 
 
-def catalogue(c: sqlite3.Connection) -> list[dict]:
-    """Les types de lien, par famille, dans l'ordre de liens.md. Ceux du créateur viennent ensuite, ensemble."""
-    groupes: dict[str, dict] = {}
-    familles: dict[str, dict] = {}  # famille -> le groupe où elle s'affiche
-    for f in c.execute("SELECT id, nom, type_extrait, perso FROM famille WHERE actif = 1 ORDER BY perso, rowid"):
-        id_, nom = (f"sur_mesure_{f['type_extrait']}", SUR_MESURE) if f["perso"] else (f["id"], f["nom"])
-        familles[f["id"]] = groupes.setdefault(id_, {"id": id_, "nom": nom, "type_extrait": f["type_extrait"], "types": []})
-    for t in c.execute(
-            "SELECT id, famille_id, libelle, serie, concerne, precise FROM type_lien WHERE actif = 1 ORDER BY rowid"):
-        familles[t["famille_id"]]["types"].append({k: t[k] for k in t.keys() if k != "famille_id"})
+def groupe_de(t: sqlite3.Row) -> tuple[str, str]:
+    """Où un lien s'affiche : sa famille, celle où le créateur l'a rangé, ou « Sur mesure ». Rend l'identifiant du groupe et son nom."""
+    if not t["perso"]:
+        return t["famille_id"], ""
+    return (t["groupe"], "") if t["groupe"] else (f"sur_mesure_{t['type_extrait']}", SUR_MESURE)
+
+
+def catalogue(c: sqlite3.Connection, langue: str = FRANCAIS) -> list[dict]:
+    """Les liens qu'on peut relever, groupe par groupe, dans l'ordre de liens.md. Ceux du créateur viennent ensuite, dans son groupe s'il en a choisi un."""
+    noms, caches = choix_liens.libelles(c, langue), choix_liens.ecartes(c)
+    groupes = {f["id"]: {"id": f["id"], "nom": traduire(f["nom"], langue), "type_extrait": f["type_extrait"], "types": []}
+               for f in c.execute("SELECT id, nom, type_extrait FROM famille WHERE actif = 1 AND perso = 0 ORDER BY rowid")}
+    for t in c.execute("""SELECT t.id, t.famille_id, t.serie, t.concerne, t.precise, f.type_extrait, f.perso, x.groupe
+                          FROM type_lien t JOIN famille f ON f.id = t.famille_id LEFT JOIN choix_lien x ON x.type_lien_id = t.id
+                          WHERE t.actif = 1 ORDER BY f.perso, t.rowid"""):
+        if t["id"] in caches:
+            continue
+        id_, nom = groupe_de(t)
+        groupe = groupes.setdefault(id_, {"id": id_, "nom": traduire(nom, langue), "type_extrait": t["type_extrait"], "types": []})
+        groupe["types"].append({"id": t["id"], "libelle": noms[t["id"]], **{k: t[k] for k in ("serie", "concerne", "precise")}})
     return list(groupes.values())
 
 
@@ -43,6 +55,7 @@ def compter(c: sqlite3.Connection, evenement_id: int) -> dict[int, int]:
            WHERE extrait_id IN (
              SELECT e.id FROM extrait e LEFT JOIN fichier f ON f.id = e.fichier_id LEFT JOIN anecdote a ON a.id = e.anecdote_id
              WHERE :e IN (f.evenement_id, a.evenement_id))
+             AND type_lien_id NOT IN (SELECT type_lien_id FROM choix_lien WHERE ecarte = 1)
            GROUP BY extrait_id""", {"e": evenement_id})}
 
 
@@ -121,9 +134,11 @@ def creer(c: sqlite3.Connection, extrait_id: int, f: FicheLien) -> int:
         extrait = _extrait(c, extrait_id)
         type_ = c.execute(
             """SELECT t.*, f.type_extrait FROM type_lien t JOIN famille f ON f.id = t.famille_id
-               WHERE t.id = ? AND t.actif = 1""", (f.type,)).fetchone()
+               WHERE t.id = ? AND t.actif = 1 AND NOT EXISTS (SELECT 1 FROM choix_lien WHERE type_lien_id = t.id AND ecarte = 1)""",
+            (f.type,)).fetchone()
         texte = _verifier(extrait, type_, f)
         verifier_personnes(c, {p for p in (f.personne, f.autre) if p is not None})
+        choix_liens.noter_absents(c, extrait_id)
         id_ = _affirmer(c, extrait_id, type_, f.personne, f.autre, texte)
         if type_["reciproque"]:
             _affirmer(c, extrait_id, type_, f.autre, f.personne, texte)
@@ -149,10 +164,11 @@ def retirer(c: sqlite3.Connection, id_: int) -> None:
 
 # ---- Relecture des liens incertains ----
 
-def a_relire(c: sqlite3.Connection, evenement_id: int) -> list[dict]:
+def a_relire(c: sqlite3.Connection, evenement_id: int, langue: str = FRANCAIS) -> list[dict]:
     """Ceux que plusieurs modèles ont trouvés d'abord, puis image par image. Les inconnus attendent d'avoir un nom."""
-    return [dict(li) for li in c.execute(
-        """SELECT r.id, r.type_lien_id AS type, t.libelle, t.concerne, r.extrait_id, r.personne_id AS personne, r.autre_personne_id AS autre,
+    noms = choix_liens.libelles(c, langue)
+    return [{**dict(li), "libelle": noms[li["type"]]} for li in c.execute(
+        """SELECT r.id, r.type_lien_id AS type, t.concerne, r.extrait_id, r.personne_id AS personne, r.autre_personne_id AS autre,
                   r.texte, r.nb_sessions, a.x, a.y, a.largeur, a.hauteur, e.type AS source
            FROM lien_a_relire r JOIN type_lien t ON t.id = r.type_lien_id JOIN lien l ON l.id = r.id
            JOIN extrait e ON e.id = r.extrait_id LEFT JOIN apparition a ON a.id = l.apparition_id
@@ -160,6 +176,7 @@ def a_relire(c: sqlite3.Connection, evenement_id: int) -> list[dict]:
            WHERE :e IN (f.evenement_id, n.evenement_id) AND (t.concerne = 'extrait' OR r.personne_id IS NOT NULL)
              AND (l.autre_apparition_id IS NULL OR r.autre_personne_id IS NOT NULL)
              AND (t.reciproque = 0 OR r.personne_id < r.autre_personne_id)
+             AND r.type_lien_id NOT IN (SELECT type_lien_id FROM choix_lien WHERE ecarte = 1)
            ORDER BY r.nb_sessions DESC, r.extrait_id, r.personne_id, r.id""", {"e": evenement_id})]
 
 

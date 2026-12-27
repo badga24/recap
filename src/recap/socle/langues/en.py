@@ -34,9 +34,13 @@ TEXTES = {
     "Il manque la précision.": "The detail is missing.",
     "La précision est trop longue : {} caractères au plus.": "The detail is too long: {} characters at most.",
     "Une citation doit être dans l'anecdote, mot pour mot.": "A quote must appear in the anecdote, word for word.",
-    "Tu as déjà une demande « {} ». Donne un autre nom à celle-ci.": "You already have a request called “{}”. Give this one another name.",
-    "L'app repère déjà « {} » sans qu'on lui demande. Si tu veux autre chose, donne un autre nom à ta demande.":
-        "The app already spots “{}” without being asked. If you want something else, give your request another name.",
+    "Tu as déjà une demande « {} ». Choisis un autre nom.": "You already have a request called “{}”. Choose another name.",
+    "L'app repère déjà « {} ». Change-le dans la liste, ou choisis un autre nom.":
+        "The app already spots “{}”. Change it in the list, or choose another name.",
+    "L'app se sert de ce lien dans ses calculs : tu peux le renommer ou le désactiver, pas changer ce qu'il veut dire.":
+        "The app uses this tag in its calculations: you can rename it or turn it off, not change what it means.",
+    "Ta version se cherche au même endroit que celle de l'app, et parle de la même chose. Pour autre chose, ajoute une demande.":
+        "Your version is searched in the same place as the app's, and is about the same thing. For anything else, add a request.",
     "Choisis un modèle que l'app peut appeler elle-même.": "Choose a model that the app can call itself.",
     "Ce lien a déjà servi : on ne peut plus changer où il se cherche, ni ce dont il parle. Crée-en un autre.":
         "This tag has already been used: you can't change where it's searched, or what it's about. Create another one.",
@@ -243,6 +247,7 @@ TEXTES = {
     "Le navigateur a refusé : {}": "The browser refused: {}",
     "La page n'a pas pu être jouée.": "The page couldn't be played.",
     "La vidéo n'a pas pu être assemblée.": "The video couldn't be put together.",
+    "Le navigateur ne répond plus. Ferme les programmes dont tu n'as pas besoin, puis réessaie.": "The browser has stopped responding. Close the programs you don't need, then try again.",
     "La vidéo a été interrompue. Vérifie la place libre sur le disque, puis réessaie.": "The video was interrupted. Check the free disk space, then try again.",
     "Une erreur inattendue a interrompu la vidéo. Le détail est dans recap.log.": "An unexpected error stopped the video. Details are in recap.log.",
 

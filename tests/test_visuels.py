@@ -11,7 +11,7 @@ from conftest import KARIM, histoire, png, raconter
 from PIL import Image
 
 from recap.communs.contrat import ReponseRefusee
-from recap.domaines.visuels import contrat, films, marques
+from recap.domaines.visuels import contrat, films, marques, musiques
 from recap.domaines.visuels.mise_en_scene import mettre_en_scene, repartir
 
 ROLES = {"fond": "#fff8f6", "texte": "#231917", "accent": "#b02f00", "sur_accent": "#ffffff", "accent_doux": "#ffdbd1", "sur_accent_doux": "#3b0900",
@@ -263,6 +263,12 @@ def son() -> bytes:
         w.setnchannels(1), w.setsampwidth(2), w.setframerate(8000)
         w.writeframes(b"\0\1" * 8000)
     return sortie.getvalue()
+
+
+def test_les_plans_suivent_le_tempo_d_un_morceau_fourni():
+    for m in ("coin-du-feu", "derniere-page", "grande-tablee"):
+        assert 60 <= musiques.tempo(f"app:{m}") <= 140
+    assert musiques.tempo("moi:0123456789ab") is musiques.tempo(None) is None
 
 
 def test_musiques(client):

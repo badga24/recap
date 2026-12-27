@@ -151,8 +151,6 @@ export const EN = {
 
   // Accueil
   "Tes événements": "Your events",
-  "Voir moins": "Show less",
-  "Voir les {n}": "Show all {n}",
   "Sans photo": "No photo",
   "Donne un nom à l'événement.": "Give the event a name.",
   "La fin est avant le début.": "The end is before the start.",

@@ -9,7 +9,7 @@ import { animer } from "@/bibliotheque/mouvement";
 import { faireRire } from "@/communs/rire";
 import { t } from "@/langues";
 
-/** La carte d'ajout, à plat parmi les événements. Le formulaire s'ouvre à sa place. */
+/** La carte d'ajout, à plat, avant les événements : on la trouve sans descendre. Le formulaire s'ouvre à sa place. */
 export function NouvelEvenement({ premier }: { premier: boolean }) {
   const [ouvert, setOuvert] = useState(false);
   const [message, setMessage] = useState("");

@@ -43,8 +43,9 @@ function denommer() {
 function nommer(titres: string[]) {
   denommer();
   const visible = (cle: string) => [...document.querySelectorAll<HTMLElement>(`[data-voyage="${CSS.escape(cle)}"]`)].find((e) => {
-    const { top, bottom } = e.getBoundingClientRect();
-    return bottom > 0 && top < innerHeight;
+    const { top, bottom, left, right } = e.getBoundingClientRect();
+    const cadre = e.closest("[data-cadre]")?.getBoundingClientRect(); // une rangée qui défile cache ce qui en dépasse
+    return bottom > 0 && top < innerHeight && right > (cadre?.left ?? 0) && left < (cadre?.right ?? innerWidth);
   });
   const poser = (nom: string, e?: HTMLElement) => {
     if (!e) return;

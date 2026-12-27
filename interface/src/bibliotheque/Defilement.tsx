@@ -42,7 +42,7 @@ export function Defilement({ cle, className, children }: Props) {
   return (
     <div className={classes("relative", className)}>
       {/* La marge laisse voir le contour de ce qui a le focus, que le défilement couperait. */}
-      <div ref={cadre} onScroll={mesurer} className="-m-1 overflow-x-auto overflow-y-hidden p-1 pb-3">
+      <div ref={cadre} data-cadre onScroll={mesurer} className="-m-1 overflow-x-auto overflow-y-hidden p-1 pb-3">
         <div ref={contenu} className="w-max min-w-full">{children}</div>
       </div>
       {reste.avant && <Bouton type="button" genre="pose" onClick={() => avancer(-1)} aria-label={t("Voir ce qui précède")} className="absolute top-1/2 left-2 -translate-y-1/2"><IconeSuite className="size-5 rotate-180" /></Bouton>}

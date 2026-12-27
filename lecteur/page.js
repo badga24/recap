@@ -1,5 +1,6 @@
 "use strict";
 /* Le lecteur d'un récap. Tout dépend d'une seule horloge : aller(t) montre l'instant t, en direct comme pour la vidéo. */
+/*COMMUNS*/
 const D = JSON.parse(document.getElementById("donnees").textContent);
 const R = D.marque.reglages;
 const cadre = document.getElementById("cadre");
@@ -15,14 +16,7 @@ const BATTEMENT = D.tempo ? 60000 / D.tempo : 0;
 const surLeTemps = (ms, arrondir = Math.round) => (BATTEMENT ? arrondir(ms / BATTEMENT - 1e-6) * BATTEMENT : ms);
 for (const s of D.scenes) s.duree = surLeTemps(s.duree, Math.ceil);
 
-/** Du hasard qui se répète : le même récap a toujours la même allure. */
-let graine = D.graine >>> 0;
-const hasard = () => {
-  graine = (graine + 0x6d2b79f5) >>> 0;
-  let x = Math.imul(graine ^ (graine >>> 15), 1 | graine);
-  x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
-  return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-};
+const hasard = semer(D.graine);
 const entre = (a, b) => a + (b - a) * hasard();
 const un = (liste) => liste[Math.floor(hasard() * liste.length)];
 
@@ -206,28 +200,6 @@ function filmer(m, L, H) {
   m.fond.style.display = "none";
 }
 
-/** La partie de l'image à montrer : elle garde tous les visages, sinon l'image entre en entier. */
-function cadrer({ p, zoom }, L, H) {
-  const plein = Math.max(L / p.l, H / p.h);
-  const [vl, vh] = [L / plein, H / plein];
-  let [x0, y0, x1, y1] = [p.l * 0.5, p.h * 0.42, p.l * 0.5, p.h * 0.42];
-  if (p.visages.length > 0) {
-    x0 = Math.min(...p.visages.map((v) => (v[0] - v[2] * 0.2) * p.l));
-    x1 = Math.max(...p.visages.map((v) => (v[0] + v[2] * 1.2) * p.l));
-    y0 = Math.min(...p.visages.map((v) => (v[1] - v[3] * 0.45) * p.h));
-    y1 = Math.max(...p.visages.map((v) => (v[1] + v[3] * 1.2) * p.h));
-    [x0, y0, x1, y1] = [Math.max(0, x0), Math.max(0, y0), Math.min(p.l, x1), Math.min(p.h, y1)];
-  }
-  const jeu = zoom ? 1.06 : 1;
-  if ((x1 - x0) * jeu > vl || (y1 - y0) * jeu > vh) {
-    const entier = Math.min(L / p.l, H / p.h) / jeu;
-    return { l: p.l * entier, h: p.h * entier, x: (L - p.l * entier) / 2, y: (H - p.h * entier) / 2, entier: true, origine: "50% 50%" };
-  }
-  const placer = (a, b, visible, total) => Math.min(total - visible, Math.max(0, (a + b) / 2 - visible / 2));
-  const [x, y] = [placer(x0, x1, vl, p.l), placer(y0, y1, vh, p.h)];
-  return { l: p.l * plein, h: p.h * plein, x: -x * plein, y: -y * plein, entier: false, origine: `${(((x0 + x1) / 2) / p.l) * 100}% ${(((y0 + y1) / 2) / p.h) * 100}%` };
-}
-
 function placerPhoto(m) {
   const parent = m.e.parentElement;
   const [zx, zy, zl, zh] = m.zone;
@@ -347,6 +319,65 @@ function placerDecors(scene) {
   }
 }
 
+// ---- Les scènes sur mesure ----
+
+const ISOLE = "html,body{height:100%;margin:0;overflow:hidden;background:transparent}*,*::before,*::after{box-sizing:border-box;margin:0}"
+  + "body{position:relative;color:var(--t);font-family:var(--police-texte),system-ui,sans-serif}"
+  + ".photo{position:relative;overflow:hidden}.photo>img{position:absolute;display:block;max-width:none}"
+  + ".photo>.derriere{inset:-8%;width:116%;height:116%;object-fit:cover;filter:blur(calc(4*var(--u))) brightness(.75)}"
+  + ".texte{display:grid;align-items:center;line-height:1.2;font-weight:600;text-wrap:balance}.texte>p{grid-area:1/1;min-width:0}.texte span{display:inline-block;white-space:pre}";
+const POLICES = document.querySelector("style").textContent.match(/@font-face\{[^}]*\}/g)?.join("") ?? "";
+const DELAI = EXPORT ? 20000 : 6000; // au-delà, la scène est remplacée par un modèle de l'app
+
+/** Une scène écrite par une IA, dans un cadre qui n'a accès ni à la page, ni à Internet. On lui dit l'heure, elle se dessine. */
+function isoler(s, scene) {
+  const e = el("iframe", "bac");
+  e.setAttribute("sandbox", "allow-scripts");
+  e.inert = true;
+  e.title = s.champs.texte ?? "";
+  let [port, prete, dernier, taille, dire] = [null, null, 0, "", null];
+
+  function demarrer() {
+    port?.close();
+    dernier = 0;
+    taille = `${cadre.clientWidth}x${cadre.clientHeight}`;
+    const styles = getComputedStyle(scene.e);
+    const noms = ["--b", "--t", "--a", "--sur-a", "--police-titre", "--police-texte", ...Object.keys(D.marque.roles).map((n) => `--${n.replaceAll("_", "-")}`)];
+    const envoi = { photos: s.images, champs: s.champs, texte: s.champs.texte ?? "", temps: scene.temps, duree: scene.duree, battement: BATTEMENT, mouvement: VIF,
+      graine: D.graine + scene.rang, suivie: scene.rang < D.scenes.length - 1, couleurs: D.marque.roles, styles: Object.fromEntries(noms.map((n) => [n, styles.getPropertyValue(n)])) };
+    prete = new Promise((ok, non) => {
+      const attendre = (ms) => setTimeout(() => non(new Error("La scène ne répond pas.")), ms);
+      let minuterie = attendre(DELAI / 4); // un script illisible ne dit même pas qu'il est là
+      const tuyau = new MessageChannel();
+      port = tuyau.port1;
+      port.onmessage = ({ data }) => {
+        if (data.fait) return dire?.();
+        clearTimeout(minuterie);
+        if (data.vivante) return void (minuterie = attendre(DELAI));
+        data.prete ? ok() : non(new Error(data.erreur));
+      };
+      // Une seule fois : si la scène change de page, la suivante ne reçoit rien.
+      e.onload = () => {
+        e.onload = null;
+        e.contentWindow.postMessage({ scene: envoi }, "*", [tuyau.port2]);
+      };
+    });
+    prete.catch(() => {});
+    e.srcdoc = `<!DOCTYPE html><meta charset="utf-8"><style>${POLICES}${ISOLE}</style><style>${s.code.css}</style><body>${s.code.html}<script>${s.code.script}<\/script>`;
+  }
+
+  /** Elle ne sait qu'avancer : pour revenir en arrière, elle recommence. */
+  function aller(t, precis = false) {
+    if (t < dernier - 20) demarrer();
+    dernier = t;
+    const envoyer = prete.then(() => port.postMessage({ t, precis }));
+    if (!precis) return envoyer.catch(() => {});
+    return Promise.race([envoyer.then(() => new Promise((ok) => { dire = ok; })), new Promise((_, non) => setTimeout(() => non(new Error("La scène s'est bloquée.")), DELAI))]);
+  }
+
+  return { e, demarrer, aller, prete: () => prete, mesurer: () => taille !== `${cadre.clientWidth}x${cadre.clientHeight}` && demarrer() };
+}
+
 // ---- Les modèles de scène ----
 
 const corps = (classe, ...enfants) => el("div", `corps ${classe}`, ...enfants);
@@ -462,6 +493,11 @@ const MODELES = {
     if (e.lastElementChild.classList.contains("sceau")) animer(e.lastElementChild, [{ opacity: 0, scale: "2.2", rotate: "-25deg" }, { opacity: 1, scale: "1", rotate: "-8deg" }], 1100 * ALLURE, 380);
     return corps("", s.images[0] && zone(photo(s.images[0], { debut: 200 })), e);
   },
+  sur_mesure: (s) => {
+    decouper(s.champs.texte ?? "");
+    enCours.bac = isoler(s, enCours);
+    return enCours.bac.e;
+  },
   final: (s) => corps("bord", zone(photo(s.images[0])), zoneTexte(0.28, dire(s.champs.texte, "titre", 350, 9.6), petitDessin(s))),
 };
 
@@ -492,25 +528,47 @@ const ENTREES = {
 /** Et comment la précédente s'en va : elle bouge aussi, sinon la nouvelle a l'air posée dessus. */
 const DEPARTS = { glisser: [{ translate: "0 0" }, { translate: "-32% 0" }], volet: [{ translate: "0 0" }, { translate: "0 -14%" }], zoom: [{ scale: "1" }, { scale: "1.14" }], poser: [{ scale: "1" }, { scale: ".92" }] };
 
+function construireScene(s, rang, debut) {
+  if (s.code && CALME) Object.assign(s, s.repli, { code: null }); // rien ne doit bouger : l'app s'en charge
+  enCours = { animations: [], photos: [], videos: [], compteurs: [], decors: [], temps: null, modele: s.modele, debut, duree: s.duree, rang };
+  const fond = FOND_DEMANDE[s.fond] ?? FOND_DE[s.modele] ?? FONDS[rang % FONDS.length];
+  const contenu = MODELES[s.modele]({ ...s, rang });
+  enCours.e = el("section", `scene modele-${s.modele} ${fond}`, !enCours.bac && decorer(fond), contenu);
+  // Jamais de rebond ici : il découvrirait le bord de l'écran.
+  if (rang > 0) animer(enCours.e, ENTREES[s.entree] ?? ENTREES.fondu, 0, PASSAGE, "cubic-bezier(.3,.05,.15,1)");
+  const suivante = D.scenes[rang + 1];
+  if (suivante) {
+    // Le texte part d'abord : deux textes ne se lisent pas l'un sur l'autre.
+    for (const e of contenu.querySelectorAll(".zone-texte, .sur-titre, .petit, .nombre, .guillemet")) sortir(e, s.duree);
+    if (!CALME && DEPARTS[suivante.entree]) animer(contenu, DEPARTS[suivante.entree], s.duree, PASSAGE, "cubic-bezier(.3,.05,.15,1)");
+  }
+  return enCours;
+}
+
 function construire() {
   let debut = 0;
   D.scenes.forEach((s, rang) => {
-    enCours = { animations: [], photos: [], videos: [], compteurs: [], decors: [], temps: null, modele: s.modele, debut, duree: s.duree, rang };
-    const fond = FOND_DEMANDE[s.fond] ?? FOND_DE[s.modele] ?? FONDS[rang % FONDS.length];
-    const contenu = MODELES[s.modele]({ ...s, rang });
-    enCours.e = el("section", `scene modele-${s.modele} ${fond}`, decorer(fond), contenu);
-    // Jamais de rebond ici : il découvrirait le bord de l'écran.
-    if (rang > 0) animer(enCours.e, ENTREES[s.entree] ?? ENTREES.fondu, 0, PASSAGE, "cubic-bezier(.3,.05,.15,1)");
-    const suivante = D.scenes[rang + 1];
-    if (suivante) {
-      // Le texte part d'abord : deux textes ne se lisent pas l'un sur l'autre.
-      for (const e of contenu.querySelectorAll(".zone-texte, .sur-titre, .petit, .nombre, .guillemet")) sortir(e, s.duree);
-      if (!CALME && DEPARTS[suivante.entree]) animer(contenu, DEPARTS[suivante.entree], s.duree, PASSAGE, "cubic-bezier(.3,.05,.15,1)");
-    }
-    cadre.append(enCours.e);
-    scenes.push(enCours);
+    scenes.push(construireScene(s, rang, debut));
+    cadre.append(scenes[rang].e);
+    scenes[rang].bac?.demarrer();
     debut += s.duree;
   });
+}
+
+/** Une scène sur mesure qui ne démarre pas laisse sa place à un modèle de l'app. */
+const attendreLesBacs = () => Promise.all(scenes.map((s, rang) => s.bac?.prete().catch((e) => {
+  console.warn(`Scène ${rang} remplacée : ${e.message}`);
+  remplacer(rang);
+})));
+
+const remplacees = [];
+function remplacer(rang) {
+  const s = scenes[rang];
+  if (!s.bac) return;
+  remplacees.push(rang);
+  Object.assign(D.scenes[rang], D.scenes[rang].repli, { code: null });
+  scenes[rang] = construireScene(D.scenes[rang], rang, s.debut);
+  s.e.replaceWith(scenes[rang].e);
 }
 
 function mesurer() {
@@ -520,6 +578,7 @@ function mesurer() {
     s.e.querySelectorAll(".corps, .diplome").forEach(contenir);
     s.photos.forEach(placerPhoto);
     placerDecors(s);
+    s.bac?.mesurer();
   }
 }
 
@@ -549,7 +608,7 @@ let courante = -1;
 
 const rangA = (t) => Math.max(0, scenes.findLastIndex((s) => t >= s.debut));
 
-function aller(t) {
+function aller(t, precis = false) {
   instant = Math.min(DUREE - 1, Math.max(0, t));
   const rang = rangA(instant);
   scenes.forEach((s, n) => {
@@ -559,21 +618,26 @@ function aller(t) {
     if (!vue) return;
     for (const a of s.animations) a.currentTime = local;
     for (const f of s.compteurs) f(local);
+    if (!precis) s.bac?.aller(local);
   });
   courante = rang;
 }
 
 /** Pour la vidéo : attend que les extraits soient à la bonne image. Rend 0 si rien ne bouge, 1 si c'est très lent, 2 sinon. */
 async function allerPrecisement(t) {
-  aller(t);
+  aller(t, true);
   const s = scenes[courante];
+  const bacs = scenes.filter((x) => x.bac && x.e.classList.contains("vue"));
+  await Promise.all(bacs.map((x) => x.bac.aller(instant - x.debut, true)));
+  // C'est la page qui attend l'affichage : le navigateur endort un cadre tant qu'il est hors de l'écran.
+  if (bacs.length > 0) await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
   await Promise.all(s.videos.map((v) => new Promise((fini) => {
     const vise = ((t - s.debut) / 1000) % (v.duration || 1);
     if (Math.abs(v.currentTime - vise) < 0.001) return fini();
     v.onseeked = fini;
     v.currentTime = vise;
   })));
-  if (s.videos.length > 0 || s.compteurs.some((f) => f(t - s.debut))) return 2;
+  if (bacs.length > 0 || s.videos.length > 0 || s.compteurs.some((f) => f(t - s.debut))) return 2;
   if (scenes.some((x) => x.e.classList.contains("vue") && x.photos.some((m) => m.camera))) return 2; // une image sur deux ferait saccader la caméra
   const vives = scenes.filter((x) => x.e.classList.contains("vue")).flatMap((x) => x.animations).map((a) => {
     const { delay, duration, easing } = a.effect.getTiming();
@@ -692,6 +756,7 @@ const pret = (async () => {
   corpsPage.style.setProperty("--arrondi", coin);
   corpsPage.classList.add(`photos-${R.photos}`, `espace-${R.espace}`, `matiere-${R.matiere}`, `police-${R.titres}`, ...(EXPORT ? ["export", "lancee"] : D.fige ? ["fige"] : []));
   construire();
+  await attendreLesBacs();
   await poserMatiere();
   await Promise.all([...document.fonts].map((f) => f.load().catch(() => {})));
   await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
@@ -704,4 +769,7 @@ const pret = (async () => {
     if (D.lance) setTimeout(commencer, 200); // le temps que l'aperçu précédent s'efface
   }
 })();
-globalThis.recap = { duree: DUREE, pret, aller: allerPrecisement };
+globalThis.recap = { duree: DUREE, pret, aller: allerPrecisement, remplacees, remplacer: (rang) => {
+  remplacer(rang);
+  mesurer();
+} };

@@ -107,7 +107,7 @@ def assembler(c: sqlite3.Connection, donnees: Path, visuel: dict, noms: dict[int
                     "champs": {n: _espacer(montrer(v, noms)) for n, v in s["champs"].items()} | ({"pour": pour} if s["modele"] == "diplome" else {}),
                     "images": [_photo(c, donnees, i, COTE_PETITE if len(s["images"]) > 2 else COTE_FILM if export else COTE_PHOTO, s["modele"] == "extrait_video") for i in s["images"]]}
                    for s in [ouverture, *scenes]]}
-    return _monter(donnees_page, montrer(visuel["titre"], noms), langue)
+    return monter(donnees_page, montrer(visuel["titre"], noms), langue)
 
 
 def _espacer(texte: str) -> str:
@@ -146,7 +146,7 @@ def exemple(marque: dict, style: str, lance: bool = False, langue: str = FRANCAI
         "formes": [("chiffre", chiffre, dessinee, "accent_doux")],
         "mouvement": [ouverture, ("chiffre", chiffre, [], None)]}[style]
     entrees = {"aucun": "fondu", "discret": "poser", "present": "glisser", "spectaculaire": "eclat"}
-    return _monter({"graine": 7, "export": False, "fige": style != "mouvement", "lance": lance, "musique": None, "marque": {"reglages": marque["reglages"], "roles": marque["roles"]}, "scenes": [
+    return monter({"graine": 7, "export": False, "fige": style != "mouvement", "lance": lance, "musique": None, "marque": {"reglages": marque["reglages"], "roles": marque["roles"]}, "scenes": [
         {"modele": m, "champs": champs, "images": vues, "fond": fond, "duree": 4000 if len(scenes) == 1 else 2800, "entree": entrees[marque["reglages"]["mouvement"]], "dessin": None}
         for m, champs, vues, fond in scenes]}, dire("Exemple", langue), langue)
 
@@ -167,18 +167,43 @@ def _paysage_dessine(roles: dict) -> dict:
 _MOTS = {"pause": "Pause", "reprendre": "Reprendre", "decerne": "Décerné à"}  # ceux qu'écrit page.js
 
 
-def _monter(donnees_page: dict, titre: str, langue: str) -> str:
+def _script(nom: str) -> str:
+    return ressource(f"lecteur/{nom}").read_text(encoding="utf-8").replace("/*COMMUNS*/", ressource("lecteur/communs.js").read_text(encoding="utf-8"), 1)
+
+
+def _empreinte(script: str) -> str:
+    return "sha256-" + base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+
+
+_BALISE = re.compile(r"<(style|script)>(.*?)</\1\s*>", re.S | re.I)
+
+
+def lire_scene(texte: str) -> dict[str, str]:
+    """Une scène sur mesure : du HTML, une balise style, une balise script. Le script est enfermé avec le bac à sable, dans un seul bloc."""
+    texte = texte.replace("\r\n", "\n").replace("\r", "\n").replace("\0", "")
+    trouves: dict[str, list[str]] = {"style": [], "script": []}
+    for balise, contenu in _BALISE.findall(texte):
+        trouves[balise.lower()].append(contenu)
+    reste = _BALISE.sub("", texte)
+    if re.search(r"<\s*/?\s*(script|style)\b", reste, re.I):
+        raise ValueError("une scène a des balises « style » et « script » simples, sans attribut et bien fermées.")
+    js = re.sub(r"<(?=!--|/?script)", r"\\x3c", "\n".join(trouves["script"]), flags=re.I)  # rien ne doit fermer la balise qui l'entoure
+    return {"html": reste.strip(), "css": "\n".join(trouves["style"]), "script": _script("bac-a-sable.js").replace("__SCENE__", js, 1)}
+
+
+def monter(donnees_page: dict, titre: str, langue: str) -> str:
     r = donnees_page["marque"]["reglages"]
     familles = {"--police-titre": _POLICES[r["titres"]], "--police-texte": _POLICES[r["texte"]]}
     style = ("".join(_police(p) for p in dict.fromkeys(familles.values())) + ":root{" + "".join(f"{n}:'{p}';" for n, p in familles.items()) + "}"
              + ressource("lecteur/page.css").read_text(encoding="utf-8"))
-    script = ressource("lecteur/page.js").read_text(encoding="utf-8")
-    empreinte = "sha256-" + base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+    script = _script("page.js")
+    # Seuls ces scripts-là ont le droit de tourner : celui de la page, et ceux des scènes sur mesure, tels qu'on les a lus.
+    empreintes = "' '".join(_empreinte(x) for x in dict.fromkeys([script, *(s["code"]["script"] for s in donnees_page["scenes"] if s.get("code"))]))
     # « < » n'a pas d'autre sens dans du JSON : ainsi, aucun texte ne peut fermer la balise.
     contenu = json.dumps(donnees_page | {"mots": {n: dire(m, langue) for n, m in _MOTS.items()}}, ensure_ascii=False).replace("<", "\\u003c")
     page = ressource("lecteur/page.html").read_text(encoding="utf-8").replace("__LANGUE__", langue)
     page = re.sub(r"\{\{(.+?)\}\}", lambda m: html.escape(dire(m[1], langue)), page)  # les textes du modèle, avant ceux du récap
-    morceaux = {"__EMPREINTE__": empreinte, "__TITRE__": html.escape(titre), "__STYLE__": style, "__DONNEES__": contenu, "__SCRIPT__": script}
+    morceaux = {"__EMPREINTE__": empreintes, "__TITRE__": html.escape(titre), "__STYLE__": style, "__DONNEES__": contenu, "__SCRIPT__": script}
     for marque_page, valeur in morceaux.items():
         avant, _, apres = page.partition(marque_page)
         page = avant + valeur + apres

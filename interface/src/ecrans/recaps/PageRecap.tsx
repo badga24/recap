@@ -26,7 +26,10 @@ export function PageRecap({ id }: { id: number }) {
     },
     (d) => d.sessions.some((s) => s.etat === "en_cours"), 2500);
   const recap = donnees?.recap;
+  const [demande, setDemande] = useState(false);
   useRireSiMonte(recap?.histoires.reduce((n, h) => n + h.versions.filter((v) => v.faite).length, 0));
+  // Dès qu'il y a une histoire à lire, c'est elle qu'on vient voir : le formulaire attend qu'on le demande.
+  const ecrites = recap?.histoires.some((h) => h.versions.some((v) => v.faite));
   const ecriture = donnees?.sessions.find((s) => s.type === "raconter");
 
   return (
@@ -37,7 +40,18 @@ export function PageRecap({ id }: { id: number }) {
         <>
           <EnTete recap={recap} apres={recharger} />
           {donnees.sessions.length > 0 && <ul className="mb-6 space-y-2">{donnees.sessions.map((s) => <CarteSession key={s.id} session={s} apres={recharger} />)}</ul>}
-          {recap.histoires.some((h) => h.assez) && !ecriture && <FormulaireRaconter recap={recap} apres={recharger} />}
+          {recap.histoires.some((h) => h.assez) && !ecriture && (ecrites && !demande
+            ? <Bouton onClick={() => animer(() => setDemande(true))}>{t("Écrire des histoires")}</Bouton>
+            : (
+              <FormulaireRaconter
+                recap={recap}
+                annuler={ecrites ? () => animer(() => setDemande(false)) : undefined}
+                apres={async () => {
+                  await recharger();
+                  setDemande(false);
+                }}
+              />
+            ))}
           <ul className="mt-6 space-y-2">
             {recap.histoires.map((h) => <LigneHistoire key={h.personne_id ?? 0} cible={h} recap={recap.id} evenement={recap.evenements[0]?.id} enCours={ecriture !== undefined} />)}
           </ul>

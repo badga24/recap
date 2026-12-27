@@ -71,8 +71,7 @@ export function PageHistoire({ id }: { id: number }) {
       {mode === "refaire" && (
         <section className="mt-5">
           <h3 className="mb-2 titre">{aRefaire.length > 0 ? t("Refaire cette scène") : t("Refaire toute l'histoire")}</h3>
-          <FormulaireRaconter recap={recap} depuis={{ creation: h.id, personne: h.personne_id, scenes: aRefaire }} apres={() => { location.hash = `#/recaps/${recap.id}`; }} />
-          <Bouton onClick={() => setMode("lire")} genre="discret">{t("Annuler")}</Bouton>
+          <FormulaireRaconter recap={recap} depuis={{ creation: h.id, personne: h.personne_id, scenes: aRefaire }} annuler={() => setMode("lire")} apres={() => { location.hash = `#/recaps/${recap.id}`; }} />
         </section>
       )}
       {mode === "modifier" ? (

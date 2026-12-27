@@ -58,16 +58,18 @@ function EnTete({ recap, apres }: { recap: RecapOuvert; apres: () => Promise<voi
   if (ouvert && evenements) {
     return (
       <div className="mt-4 mb-6">
-        <FormulaireRecap
-          evenements={evenements}
-          depart={{ titre: recap.titre, evenements: recap.evenements.map((e) => e.id), a_taire: recap.a_taire }}
-          annuler={() => animer(() => setOuvert(false))}
-          valider={async (r) => {
-            await recits.modifier(recap.id, r);
-            await apres();
-            animer(() => setOuvert(false));
-          }}
-        />
+        <Carte>
+          <FormulaireRecap
+            evenements={evenements}
+            depart={{ titre: recap.titre, evenements: recap.evenements.map((e) => e.id), a_taire: recap.a_taire }}
+            annuler={() => animer(() => setOuvert(false))}
+            valider={async (r) => {
+              await recits.modifier(recap.id, r);
+              await apres();
+              animer(() => setOuvert(false));
+            }}
+          />
+        </Carte>
         <Bouton onClick={supprimer} genre="discret">{t("Supprimer ce récap")}</Bouton>
       </div>
     );

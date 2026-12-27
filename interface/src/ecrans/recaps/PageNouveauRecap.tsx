@@ -19,7 +19,7 @@ export function PageNouveauRecap({ evenement }: { evenement?: number }) {
       <Alerte reessayer={recharger}>{erreur}</Alerte>
       {evenements && (
         <>
-          <h2 className="mt-4 text-2xl titre">{t("Nouveau récap")}</h2>
+          <h2 className="my-4 text-2xl titre">{t("Nouveau récap")}</h2>
           {evenements.length === 0
             ? <Alerte genre="attention">{t("Il faut d'abord ajouter un événement.")}{" "}<a href="#/" className="underline">{t("Y aller")}</a></Alerte>
             : (

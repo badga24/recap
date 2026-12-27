@@ -73,7 +73,7 @@ Une rangée dans « Préparer le récap », une question par carte : « Karim da
 Sur chaque photo, on peut aussi voir et corriger tous les liens, et dire qui y est.
 
 ## 6. Récap : l'histoire
-- **Créer un récap** a son écran, ouvert depuis l'accueil ou depuis un événement. Venu d'un événement, il est déjà coché, son nom est proposé comme titre, et annuler y ramène
+- **Créer un récap** a son écran, ouvert depuis l'accueil ou depuis un événement. Venu d'un événement, il est déjà coché, son nom est proposé comme titre, et annuler y ramène. Dans l'ordre : le titre, ce qu'il ne faut pas dire, puis la grille des événements. **Enregistrer** reste à l'écran quand on descend
 - Titre, événements couverts, ton, modèle
 - **Ce qu'il ne faut pas dire** : demandé en créant le récap, un sujet par ligne. Seulement ce qu'on veut taire ; ce qu'on veut voir raconté est une anecdote. Il passe avant le ton, et une histoire qui en parle quand même est signalée
 - Une colonne par histoire : le groupe et chaque personne. Celles qui manquent de matière demandent une anecdote

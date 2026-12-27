@@ -404,14 +404,10 @@ function isoler(s, scene) {
 
   /** Pour l'essai d'une scène (examen.js) : seulement si elle a été lue pour ça. */
   let examine;
-  const examiner = async (quoi, avec) => {
-    const rendu = await new Promise((ok) => {
-      examine = ok;
-      port.postMessage({ examiner: quoi, avec });
-    });
-    await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
-    return rendu;
-  };
+  const examiner = (quoi, avec) => new Promise((ok) => {
+    examine = ok;
+    port.postMessage({ examiner: quoi, avec });
+  });
 
   function bloquer(raison) {
     if (attendue) attendue.non(new Error(raison));

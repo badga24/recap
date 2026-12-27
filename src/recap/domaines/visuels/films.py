@@ -70,8 +70,8 @@ class _Onglet:
 
     _carte = _CARTE  # partagé : s'il n'y a pas de carte, on ne l'apprend qu'une fois
 
-    def __init__(self, programme: str, page: Path, profil: Path, echelle: float = 1):
-        carte, self._echelle = self._carte, echelle
+    def __init__(self, programme: str, page: Path, profil: Path):
+        carte = self._carte
         self._ouvrir(programme, page, profil, carte)
         if carte and not self._dessine():
             # Lui demander une carte qu'il n'a pas bloque ses dessins. Sans cette demande, il s'en passe.
@@ -104,7 +104,7 @@ class _Onglet:
         try:
             port = self._port(profil / "DevToolsActivePort")
             self._ws = connect(self._adresse(port), max_size=None, proxy=None)
-            self.demander("Emulation.setDeviceMetricsOverride", width=LARGEUR, height=HAUTEUR, deviceScaleFactor=self._echelle, mobile=True)
+            self.demander("Emulation.setDeviceMetricsOverride", width=LARGEUR, height=HAUTEUR, deviceScaleFactor=1, mobile=True)
         except BaseException:
             self._arreter()
             raise
@@ -163,14 +163,14 @@ class _Onglet:
 
 
 @contextmanager
-def jouer(html: str, echelle: float = 1) -> Iterator[_Onglet]:
-    """Une page prête à jouer, dans un navigateur sans fenêtre. « echelle » : la taille des images, par rapport à la vidéo."""
+def jouer(html: str) -> Iterator[_Onglet]:
+    """Une page prête à jouer, dans un navigateur sans fenêtre."""
     programme = _navigateur_ou_erreur()
     # Ailleurs que dans le dossier de données : certains navigateurs n'ont pas le droit d'y lire.
     with tempfile.TemporaryDirectory(prefix="recap-", ignore_cleanup_errors=True) as t:
         page = Path(t) / "page.html"
         page.write_text(html, encoding="utf-8")
-        onglet = _Onglet(programme, page, Path(t) / "profil", echelle)
+        onglet = _Onglet(programme, page, Path(t) / "profil")
         try:
             onglet.calculer(_PRETE)
             yield onglet

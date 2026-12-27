@@ -22,7 +22,7 @@ LONG = ("Cette année, 14 personnes ont essayé de t'apprendre à faire un nœud
         "Tu as fini par attacher le bateau avec une écharpe. Il est toujours là, contre toute attente, et l'écharpe aussi.")
 TAILLE_MAX = 200_000
 ENCRE = 40  # ce qu'un pixel doit changer pour compter, sur 255 : le JPEG en change un peu
-ECHELLE = 0.5  # de la taille d'un téléphone : assez pour lire, et quatre fois moins à dessiner
+REDUIRE = 2  # assez pour lire, et quatre fois moins à comparer. Jamais demandé au navigateur : Chrome 159 y agrandit la scène
 LOURDE = 3  # fois plus lente que sa durée. Large : l'ordinateur fait peut-être autre chose, sans carte graphique
 PATIENCE = 60  # secondes : au-delà, l'IA n'attend plus la réponse
 _SEUL = threading.Lock()  # un navigateur à la fois
@@ -94,7 +94,7 @@ def essayer(texte: str) -> tuple[dict, list[bytes]]:
                     "scenes": [en_scene(code, t, v, temps_de_lecture(t), "fondu") for t, v in cas]}
     with _SEUL:
         try:
-            with films.jouer(page.monter(donnees_page, "Essai", "fr"), ECHELLE) as onglet:
+            with films.jouer(page.monter(donnees_page, "Essai", "fr")) as onglet:
                 if faute := _faute_d_ecriture(onglet, texte):
                     return _echec("Le script ne se lit pas.", [faute]), []
                 limite = time.monotonic() + PATIENCE
@@ -173,7 +173,7 @@ def _regarder(onglet, rang: int, texte: str, combien: int, limite: float) -> dic
 
 
 def _image(onglet) -> Image.Image:
-    return Image.open(io.BytesIO(onglet.image())).convert("RGB")
+    return Image.open(io.BytesIO(onglet.image())).convert("RGB").reduce(REDUIRE)
 
 
 def _coller(vues: list[Image.Image]) -> bytes | None:
@@ -217,7 +217,7 @@ def _lire(texte: str, mots: list[dict], avec: Image.Image, sans: Image.Image, la
 
 
 def _etat(m: dict, avec: np.ndarray, sans: np.ndarray, largeur: int) -> str:
-    echelle = avec.shape[1] / largeur  # mesurée : selon les navigateurs, l'image n'a pas toujours la taille demandée
+    echelle = avec.shape[1] / largeur
     x0, y0, x1, y1 = (max(0, round(v * echelle)) for v in (m["x"], m["y"], m["x"] + m["l"], m["y"] + m["h"]))
     a, b = avec[y0:y1, x0:x1], sans[y0:y1, x0:x1]
     change = np.abs(a - b).max(axis=2) > ENCRE if a.size else np.zeros((0, 0), dtype=bool)

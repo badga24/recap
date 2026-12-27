@@ -31,7 +31,6 @@ const jouerScene = (() => {
 
   // ---- Le temps ----
 
-  const auProchainDessin = window.requestAnimationFrame.bind(window); // le vrai
   window.requestAnimationFrame = (f) => (images.set(++numero, f), numero);
   window.cancelAnimationFrame = (n) => void images.delete(n);
   const minuter = (repete) => (f, delai = 0, ...args) => {
@@ -216,7 +215,7 @@ const jouerScene = (() => {
       return port.postMessage({ erreur: String(x), soucis: examen?.soucis });
     }
     port.onmessage = async ({ data: { t, n, examiner, avec } }) => {
-      if (examiner) return port.postMessage({ examen: await examen[examiner](avec ?? outils.photos) });
+      if (examiner) return port.postMessage({ examen: examen[examiner](avec ?? outils.photos) });
       vise = Math.max(vise, Math.round(t / PAS));
       if (!enRoute) await rattraper(() => port.postMessage({ enVie: true }));
       port.postMessage(bloquee ? { bloquee: String(bloquee), soucis: examen?.soucis } : { fait: n });

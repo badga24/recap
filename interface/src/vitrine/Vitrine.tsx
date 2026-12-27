@@ -11,7 +11,7 @@ import { Coche } from "@/bibliotheque/Coche";
 import { Copier } from "@/bibliotheque/Copier";
 import { Defilement } from "@/bibliotheque/Defilement";
 import { Fenetre } from "@/bibliotheque/Fenetre";
-import { IconeAide, IconeBulle, IconeCle, IconeCouper, IconeCrayon, IconeDocument, IconeEtincelle, IconeFermer, IconeLecture, IconeLien, IconeOrdinateur, IconePause, IconePlume, IconePlus, IconeReglages, IconeRetour, IconeSuite, IconeVisage } from "@/bibliotheque/Icones";
+import { IconeAide, IconeBulle, IconeCle, IconeComparer, IconeCouper, IconeCrayon, IconeDocument, IconeEtincelle, IconeFermer, IconeGarder, IconeImage, IconeLecture, IconeLien, IconeOrdinateur, IconePause, IconePlume, IconePlus, IconeRefaire, IconeReglages, IconeRetour, IconeSuite, IconeVisage } from "@/bibliotheque/Icones";
 import { Infobulle } from "@/bibliotheque/Infobulle";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Onglets } from "@/bibliotheque/Onglets";
@@ -81,6 +81,7 @@ const BIBLIOTHEQUE = [
     ['genre="principal"', <Rangee><Bouton>Enregistrer</Bouton><Bouton disabled>Un instant…</Bouton></Rangee>],
     ['genre="cadre", choisi', <Rangee><Bouton genre="cadre">Modifier</Bouton><Bouton genre="cadre" choisi>Choisi</Bouton></Rangee>],
     ['genre="discret"', <Rangee><Bouton genre="discret">Annuler</Bouton><Bouton genre="discret" disabled>Annuler</Bouton></Rangee>],
+    ["Icone", <Rangee><Bouton Icone={IconePlus}>Ajouter</Bouton><Bouton genre="cadre" Icone={IconeCrayon}>Modifier</Bouton><Bouton genre="discret" Icone={IconeRefaire}>Refaire</Bouton></Rangee>],
     ['genre="icone"', <Bouton genre="icone" aria-label="Réglages"><IconeReglages /></Bouton>],
     ['genre="pose"', <Bouton genre="pose" aria-label="Ajouter"><IconePlus className="size-5" /></Bouton>],
     ['en="a"', <Rangee><Bouton en="a" href="#bibliotheque-Bouton">Mettre en images</Bouton></Rangee>],
@@ -152,6 +153,7 @@ const BIBLIOTHEQUE = [
     ["IconeEtincelle, IconePlume, IconeVisage, IconeBulle", <Rangee><IconeEtincelle /><IconePlume /><IconeVisage /><IconeBulle /></Rangee>],
     ["IconeOrdinateur, IconeCle, IconeLien, IconeRetour, IconeFermer, IconeAide", <Rangee><IconeOrdinateur /><IconeCle /><IconeLien /><IconeRetour /><IconeFermer /><IconeAide /></Rangee>],
     ["IconeCrayon, IconeDocument, IconeSuite, IconeLecture, IconePause", <Rangee><IconeCrayon /><IconeDocument /><IconeSuite /><IconeLecture /><IconePause /></Rangee>],
+    ["IconeRefaire, IconeComparer, IconeImage, IconeGarder", <Rangee><IconeRefaire /><IconeComparer /><IconeImage /><IconeGarder /></Rangee>],
     ['className="size-10"', <IconePlus className="size-10" />],
   ]}>Dessinées au trait, de la couleur du texte autour.</Fiche>,
 ];

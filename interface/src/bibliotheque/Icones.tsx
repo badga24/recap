@@ -60,3 +60,14 @@ export const IconeLecture = ({ className = "size-6" }: Props) => <svg {...trait}
 export const IconePause = ({ className = "size-6" }: Props) => <svg {...trait} className={className}><path d="M8.5 6v12M15.5 6v12" /></svg>;
 
 export const IconeFermer = ({ className = "size-6" }: Props) => <svg {...trait} className={className}><path d="M6 6l12 12M18 6L6 18" /></svg>;
+
+/** Recommencer. */
+export const IconeRefaire = ({ className = "size-6" }: Props) => <svg {...trait} className={className}><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L20 9.5M20 4.5v5h-5" /></svg>;
+
+/** Deux choses côte à côte. */
+export const IconeComparer = ({ className = "size-6" }: Props) => <svg {...trait} className={className}><path d="M4 5h6v14H4zM14 5h6v14h-6z" /></svg>;
+
+export const IconeImage = ({ className = "size-6" }: Props) => <svg {...trait} className={className}><path d="M4 5h16v14H4zM4 16l4.5-4.5L16 19M13 16l2.5-2.5L20 18M15 9v.01" /></svg>;
+
+/** Garder, retenir. Pour dire que c'est fait : Coche. */
+export const IconeGarder = ({ className = "size-6" }: Props) => <svg {...trait} className={className}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;

@@ -1,4 +1,4 @@
-import type { ElementType } from "react";
+import type { ComponentType, ElementType, ReactNode } from "react";
 import { classes, type En } from "./en";
 
 const GENRES = {
@@ -18,10 +18,18 @@ type Propres = {
   genre?: keyof typeof GENRES;
   /** Avec « cadre » : celui qui est retenu parmi plusieurs. */
   choisi?: boolean;
+  /** Devant le texte. Pour une icône seule : genre="icone". */
+  Icone?: ComponentType<{ className?: string }>;
+  children?: ReactNode;
 };
 
 /** Dans un formulaire, un bouton l'envoie : ajouter type="button" à ceux qui font autre chose. */
-export function Bouton<T extends ElementType = "button">({ en, genre = "principal", choisi = false, className, ...reste }: En<T, Propres & { className?: string }>) {
+export function Bouton<T extends ElementType = "button">({ en, genre = "principal", choisi = false, Icone, className, children, ...reste }: En<T, Propres & { className?: string }>) {
   const Balise: ElementType = en ?? "button";
-  return <Balise {...reste} className={classes("rounded-full transition duration-150 motion-safe:not-disabled:active:scale-95", GENRES[genre], genre === "cadre" && (choisi ? CHOISI : CADRE), className)} />;
+  return (
+    <Balise {...reste} className={classes("rounded-full transition duration-150 motion-safe:not-disabled:active:scale-95", GENRES[genre], genre === "cadre" && (choisi ? CHOISI : CADRE), Icone && "inline-flex items-center gap-2", className)}>
+      {Icone && <Icone className="-ml-1 size-5 shrink-0" />}
+      {children}
+    </Balise>
+  );
 }

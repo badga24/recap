@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { recits, type Histoire, type Version } from "@/api/recaps";
 import { useAction } from "@/api/useAction";
 import { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Liste } from "@/bibliotheque/Champs";
+import { IconeComparer, IconeCrayon, IconeFermer, IconeGarder, IconeImage, IconeRefaire } from "@/bibliotheque/Icones";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Onglets } from "@/bibliotheque/Onglets";
 import { moment, nomVersion } from "@/communs/textes";
@@ -48,9 +49,8 @@ export function PageHistoire({ id }: { id: number }) {
   };
   // À côté de celle qu'on lit : celle qui est choisie, sinon la plus récente.
   const enFace = versions.find((v) => v.choisie && v.id !== h.id) ?? versions.find((v) => v.id !== h.id);
-  const etat = (version: number) => versions.find((v) => v.id === version)?.choisie
-    ? <span className="rounded-full bg-primary-container px-3 py-1.5 text-sm text-on-primary-container">{t("Version choisie")}</span>
-    : <Bouton disabled={enCours} onClick={() => garder(version)}>{t("Garder cette version")}</Bouton>;
+  const estChoisie = (version: number) => versions.some((v) => v.id === version && v.choisie);
+  const boutonGarder = (version: number) => !estChoisie(version) && <Bouton Icone={IconeGarder} disabled={enCours} onClick={() => garder(version)}>{t("Garder cette version")}</Bouton>;
 
   return (
     <main className="mt-6">
@@ -67,19 +67,18 @@ export function PageHistoire({ id }: { id: number }) {
       <Alerte>{erreur}</Alerte>
 
       <div id="version" role={versions.length > 1 ? "tabpanel" : undefined} aria-label={versions.length > 1 ? h.titre : undefined}>
-        {vue.mode !== "comparer" && <h2 className="text-2xl titre wrap-anywhere">{h.titre}</h2>}
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          {vue.mode === "comparer" ? <Bouton onClick={lire} genre="cadre">{t("Fermer la comparaison")}</Bouton> : (
-            <>
-              {etat(h.id)}
-              <Bouton onClick={() => setVue({ mode: "modifier" })} genre="cadre">{t("Modifier")}</Bouton>
-              <Bouton onClick={() => refaire([])} genre="cadre">{t("Tout refaire")}</Bouton>
-              {enFace && vue.mode === "lire" && <Bouton disabled={enCours} onClick={() => comparer(enFace.id)} genre="cadre">{t("Comparer")}</Bouton>}
-              {h.choisie && <Bouton en="a" href={`#/recaps/${recap.id}/visuel/${h.personne_id ?? 0}`}>{t("Mettre en images")}</Bouton>}
-            </>
-          )}
-          <p role="status" className="text-sm text-error">{message}</p>
-        </div>
+        {vue.mode === "comparer" ? (
+          <div className="flex justify-end"><Bouton Icone={IconeFermer} onClick={lire} genre="cadre">{t("Fermer la comparaison")}</Bouton></div>
+        ) : (
+          <EnTeteVersion titre={h.titre} choisie={h.choisie}>
+            <Bouton Icone={IconeCrayon} onClick={() => setVue({ mode: "modifier" })} genre="cadre">{t("Modifier")}</Bouton>
+            <Bouton Icone={IconeRefaire} onClick={() => refaire([])} genre="cadre">{t("Tout refaire")}</Bouton>
+            {enFace && vue.mode === "lire" && <Bouton Icone={IconeComparer} disabled={enCours} onClick={() => comparer(enFace.id)} genre="cadre">{t("Comparer")}</Bouton>}
+            {boutonGarder(h.id)}
+            {h.choisie && <Bouton Icone={IconeImage} en="a" href={`#/recaps/${recap.id}/visuel/${h.personne_id ?? 0}`}>{t("Mettre en images")}</Bouton>}
+          </EnTeteVersion>
+        )}
+        <p role="status" className="text-sm text-error">{message}</p>
 
         {vue.mode === "refaire" && (
           <section className="mt-5">
@@ -98,9 +97,8 @@ export function PageHistoire({ id }: { id: number }) {
                       {versions.filter((y) => y.id !== h.id).map((y) => <option key={y.id} value={y.id}>{nomVersion(y)} · {signee(y)}</option>)}
                     </Liste>
                   ) : v && <p className="text-sm text-on-surface-variant wrap-anywhere">{nomVersion(v)} · {signee(v)}</p>}
-                  <h2 className="mt-1 text-xl titre wrap-anywhere">{x.titre}</h2>
-                  <div className="mt-3 mb-4 flex min-h-10 items-center">{etat(x.id)}</div>
-                  <ol className="space-y-4">{x.scenes.map((s, n) => <SceneHistoire key={s.id} rang={n + 1} scene={s} />)}</ol>
+                  <EnTeteVersion colonne titre={x.titre} choisie={estChoisie(x.id)}>{boutonGarder(x.id)}</EnTeteVersion>
+                  <ol className="mt-4 space-y-4">{x.scenes.map((s, n) => <SceneHistoire key={s.id} rang={n + 1} scene={s} />)}</ol>
                 </section>
               );
             })}
@@ -112,5 +110,18 @@ export function PageHistoire({ id }: { id: number }) {
         )}
       </div>
     </main>
+  );
+}
+
+/** Le titre et ce qu'il en est à gauche, les actions à droite. Sans assez de place, elles passent dessous. */
+function EnTeteVersion({ titre, choisie, colonne = false, children }: { titre: string; choisie: boolean; colonne?: boolean; children: ReactNode }) {
+  return (
+    <div className="mt-1 flex min-h-10 flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div className={`flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 ${colonne ? "basis-40" : "basis-72"}`}>
+        <h2 className={`titre wrap-anywhere ${colonne ? "text-xl" : "text-2xl"}`}>{titre}</h2>
+        {choisie && <span className="shrink-0 rounded-full bg-primary-container px-3 py-1 text-sm text-on-primary-container">{t("Version choisie")}</span>}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">{children}</div>
+    </div>
   );
 }

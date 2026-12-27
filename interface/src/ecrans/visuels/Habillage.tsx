@@ -3,6 +3,8 @@ import { useAction } from "@/api/useAction";
 import { studio, type Marque, type Musique, type Visuel } from "@/api/visuels";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
+import { Fenetre } from "@/bibliotheque/Fenetre";
+import { IconeRefaire } from "@/bibliotheque/Icones";
 import { aQui, parDefaut, type Choix } from "@/communs/modeles";
 import { palette } from "@/communs/palette";
 import { t } from "@/langues";
@@ -21,10 +23,13 @@ type Props = {
   modeles: Choix[];
   apres: (id?: number) => Promise<void>;
   recharger: () => Promise<void>;
+  /** Refaire les scènes, demandé par le bouton en haut de l'écran. La fenêtre est ici : elle part de l'allure et de la musique affichées. */
+  refaire?: boolean;
+  fermerRefaire?: () => void;
 };
 
 /** L'allure, la musique et la mise en scène. Pour un premier visuel, tout d'un coup ; ensuite, l'habillage se change sans toucher aux scènes. */
-export function Habillage({ recap, personne, visuel: v, marques, signature, musiques, modeles: tous, apres, recharger }: Props) {
+export function Habillage({ recap, personne, visuel: v, marques, signature, musiques, modeles: tous, apres, recharger, refaire = false, fermerRefaire = () => undefined }: Props) {
   const modeles = tous.filter((c) => c.travaux.includes("mettre_en_scene"));
   const [allure, setAllure] = useState(marques.find((m) => m.id === v?.marque.id)?.id ?? signature ?? marques[0]!.id);
   const [musique, setMusique] = useState(v ? v.musique ?? "" : musiques[0]?.id ?? "");
@@ -44,6 +49,7 @@ export function Habillage({ recap, personne, visuel: v, marques, signature, musi
     const indications = String(new FormData(evt.currentTarget).get("indications") ?? "").trim() || null;
     void agir(async () => {
       const { id } = await studio.creer(recap, { ...demande, ...(parIA && choisi && { ...aQui(choisi), indications, ...(v && { depuis: v.id }) }) });
+      fermerRefaire();
       await apres(id);
     });
   };
@@ -81,21 +87,22 @@ export function Habillage({ recap, personne, visuel: v, marques, signature, musi
           <div className="arrive sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-primary bg-surface p-3">
             <Bouton type="button" disabled={enCours} onClick={rhabiller}>{enCours ? t("Un instant…") : t("Appliquer")}</Bouton>
             <p className="text-sm text-on-surface-variant">{t("Les scènes ne changent pas.")}</p>
-            {refus}
+            {!refaire && refus}
           </div>
         )}
       </Carte>
-      <Carte en="details">
-        <summary className="cursor-pointer titre">{t("Refaire la mise en scène")}</summary>
-        <form onSubmit={creer} className="mt-4 space-y-4">
-          {scene}
-          <div className="flex flex-wrap items-center gap-3">
-            <Bouton disabled={enCours} genre="cadre">{enCours ? t("Un instant…") : t("Refaire toutes les scènes")}</Bouton>
-            <p className="text-sm text-on-surface-variant">{t("La version d'avant reste dans la liste.")}</p>
-            {!change && refus}
-          </div>
-        </form>
-      </Carte>
+      {refaire && (
+        <Fenetre titre={t("Refaire la mise en scène")} fermer={fermerRefaire} large>
+          <form onSubmit={creer} className="mt-4 space-y-4">
+            {scene}
+            <div className="flex flex-wrap items-center gap-3">
+              <Bouton Icone={IconeRefaire} disabled={enCours}>{enCours ? t("Un instant…") : t("Refaire toutes les scènes")}</Bouton>
+              <p className="text-sm text-on-surface-variant">{t("La version d'avant reste dans la liste.")}</p>
+              {refus}
+            </div>
+          </form>
+        </Fenetre>
+      )}
     </>
   );
 }

@@ -8,6 +8,7 @@ import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Liste } from "@/bibliotheque/Champs";
+import { IconeGarder, IconeRefaire } from "@/bibliotheque/Icones";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { Apercu } from "@/communs/Apercu";
 import { CarteSession } from "@/communs/CarteSession";
@@ -37,6 +38,7 @@ export function PageVisuel({ recap: recapId, personne }: { recap: number; person
     };
   }, (d) => d.sessions.some((s) => s.etat === "en_cours") || d.visuel?.film.etat === "en_cours");
   useRireSiMonte(donnees?.versions.length);
+  const [refaire, setRefaire] = useState(false);
   const [scene, setScene] = useState<{ rang: number }>();
   const apercu = useRef<HTMLDivElement>(null);
   useEffect(() => void recharger(), [version, recharger]);
@@ -65,17 +67,21 @@ export function PageVisuel({ recap: recapId, personne }: { recap: number; person
   return (
     <main className="mt-6">
       <LienTexte href={`#/recaps/${recap.id}`} data-voyage={`recaps/${recap.id}`} genre="retour">← {recap.titre}</LienTexte>
-      <div className="mt-4 flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 className="text-2xl titre wrap-anywhere">{t("{nom} en images", { nom: cible?.nom ?? t("Récap") })}</h2>
-        {v && (versions.length > 1 || !v.choisie) && (
-          <div className="flex max-w-full flex-wrap items-center gap-2">
-            {!v.choisie && <Bouton onClick={() => garder(v.id)} genre="cadre">{t("Garder cette version")}</Bouton>}
-            <Liste genre="petite" className="max-w-full min-w-0" aria-label={t("Version")} value={v.id} onChange={(e) => ouvrir(Number(e.target.value))}>
-              {versions.map((x) => <option key={x.id} value={x.id}>{t("Version {n}", { n: x.version })} · {x.moteur ?? t("par l'app")} · {moment(`${x.cree_le}Z`)}{x.choisie ? ` · ${t("choisie")}` : ""}</option>)}
-            </Liste>
+      <div className="mt-4 flex min-h-10 flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <h2 className="min-w-0 flex-1 basis-72 text-2xl titre wrap-anywhere">{t("{nom} en images", { nom: cible?.nom ?? t("Récap") })}</h2>
+        {v && (
+          <div className="flex flex-wrap items-center gap-2">
+            {!v.choisie && <Bouton Icone={IconeGarder} onClick={() => garder(v.id)} genre="cadre">{t("Garder cette version")}</Bouton>}
+            {ecrite && <Bouton Icone={IconeRefaire} onClick={() => setRefaire(true)} aria-haspopup="dialog" genre="cadre">{t("Refaire la mise en scène")}</Bouton>}
+            <Partage key={v.id} visuel={v.id} />
           </div>
         )}
       </div>
+      {v && (versions.length > 1 || !v.choisie) && (
+        <Liste genre="petite" className="mt-3 mb-2 max-w-full min-w-0" aria-label={t("Version")} value={v.id} onChange={(e) => ouvrir(Number(e.target.value))}>
+          {versions.map((x) => <option key={x.id} value={x.id}>{t("Version {n}", { n: x.version })} · {x.moteur ?? t("par l'app")} · {moment(`${x.cree_le}Z`)}{x.choisie ? ` · ${t("choisie")}` : ""}</option>)}
+        </Liste>
+      )}
       {/* Un visuel plus ancien, ou à revoir, peut venir d'une autre version de l'histoire. */}
       {ecrite && plusieurs && (!v || (v.choisie && !info?.a_revoir)) && (
         <p className="text-sm text-on-surface-variant wrap-anywhere">{phrase("D'après la version choisie de l'histoire : <a>{nom}</a>", { a: (x) => <LienTexte href={`#/histoires/${ecrite.id}`}>{x}</LienTexte> }, { nom: nomVersion(ecrite) })}</p>
@@ -94,10 +100,9 @@ export function PageVisuel({ recap: recapId, personne }: { recap: number; person
             <FilmVisuel visuel={v} apres={recharger} />
           </div>
           <div className="space-y-6">
+            {ecrite && <Habillage key={`habillage-${v.id}`} visuel={v} refaire={refaire} fermerRefaire={() => setRefaire(false)} {...habillage} />}
             <ScenesVisuel key={v.id} visuel={v} montree={scene?.rang} montrer={montrer} apres={ouvrir} />
             {v.marque.reglages.decors === "dessins" && v.scenes.some((s) => s.decor && !s.dessine) && <Decors visuel={v} modeles={donnees.modeles} apres={recharger} />}
-            {ecrite && <Habillage key={`habillage-${v.id}`} visuel={v} {...habillage} />}
-            <Partage key={`partage-${v.id}`} visuel={v.id} />
           </div>
         </div>
       )}

@@ -27,6 +27,7 @@ WITH histoire AS MATERIALIZED (
   LEFT JOIN session s ON s.id = l.session_id
   LEFT JOIN apparition a ON a.id = l.apparition_id LEFT JOIN grappe g ON g.id = a.grappe_id
   WHERE l.retire = 0 AND IFNULL(s.ecartee, 0) = 0 AND (l.session_id IS NULL OR t.fiabilite <> 'C')
+    AND l.type_lien_id NOT IN (SELECT type_lien_id FROM choix_lien WHERE ecarte = 1)
     AND (l.apparition_id IS NULL OR COALESCE(a.personne_id, g.personne_id) IS NOT NULL)
   GROUP BY l.extrait_id
 ), matiere AS MATERIALIZED (  -- une ligne par fichier ou anecdote : une vidéo donne beaucoup d'images

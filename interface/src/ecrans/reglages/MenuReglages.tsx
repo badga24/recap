@@ -8,7 +8,7 @@ export const SECTIONS = {
   ia: t("Relier ton IA"),
   signature: t("Ta signature"),
   tons: t("Tons"),
-  reperer: t("Repérer autre chose"),
+  reperer: t("Ce que l'app repère"),
   modeles: t("Reconnaître les visages"),
   wifi: t("Sur un autre appareil"),
   apparence: t("Apparence"),

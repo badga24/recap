@@ -49,7 +49,7 @@ Une IA reliée a plusieurs modèles, et tu choisis lequel à chaque étape. Reca
 Sans aucune IA, on peut relever les liens à la main, et la mise en images se fait par l'app. Seule l'écriture des histoires demande un modèle.
 
 ## Pour aller plus loin
-- **Repérer autre chose** : dans les **Réglages**, décris avec tes mots ce que l'IA doit chercher en plus, par exemple qui porte un déguisement. Lance-le ensuite depuis l'analyse d'un événement.
+- **Ce que l'app repère** : dans les **Réglages**, vois tout ce qu'elle cherche, renomme un mot, dis quand le noter ou ne le repère plus. Décris aussi ce que l'IA doit chercher en plus, par exemple qui porte un déguisement, puis lance-le depuis l'analyse d'un événement.
 - **L'apparence**, claire, sombre ou comme ton ordinateur, se choisit aussi dans les **Réglages**. Ton navigateur la retient.
 - **La langue**, français ou anglais, se choisit en bas des **Réglages**. Elle vaut pour l'app et pour les prochaines histoires ; celles déjà écrites ne changent pas.
 - **La vidéo** demande Chrome, Chromium, Edge ou Brave sur l'ordinateur. Compte quelques minutes pour une minute de film.

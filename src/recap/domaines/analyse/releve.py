@@ -5,7 +5,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from recap.communs import preparation, sessions
+from recap.communs import choix_liens, preparation, sessions
 from recap.communs.contrat import ReponseRefusee
 from recap.communs.erreurs import Introuvable
 from recap.communs.sessions import ATTENDRE, FINI, SUITE, Contexte, SessionRefusee
@@ -123,7 +123,9 @@ def reposer(c: sqlite3.Connection, taches: list[int], erreur: str | None = None,
 
 
 def passer(c: sqlite3.Connection, lot: Lot) -> None:
-    c.executemany("UPDATE tache SET etat = 'terminee' WHERE id = ?", [(t,) for t in lot.taches])
+    with en_une_fois(c):
+        choix_liens.noter_absents(c, lot.extrait, lot.familles)
+        c.executemany("UPDATE tache SET etat = 'terminee' WHERE id = ?", [(t,) for t in lot.taches])
 
 
 def _pas_lier(x: Contexte) -> str:

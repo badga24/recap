@@ -12,13 +12,20 @@ import { ChampsSurMesure } from "./ChampsSurMesure";
 import { MessageIA } from "./MessageIA";
 import { useSurMesure } from "./useSurMesure";
 
-type Props = { lien?: LienSurMesure; moteurs: Moteur[]; fermer: () => void; recharger: () => Promise<void> };
+type Props = {
+  lien?: LienSurMesure;
+  /** Une nouvelle demande déjà commencée : rangée dans un groupe, ou à la place d'un lien de l'app. */
+  depuis?: Partial<FicheSurMesure>;
+  moteurs: Moteur[]; fermer: () => void;
+  recharger: () => Promise<void>;
+};
 
 /** Ce que l'IA doit chercher en plus. Avec elle : on le lui dit, elle répond avec une fiche, et on précise en lui répondant. Ou soi-même, champ par champ. La fiche reste en passant de l'un à l'autre. */
-export function FenetreSurMesure({ lien, moteurs, fermer, recharger }: Props) {
+export function FenetreSurMesure({ lien, depuis, moteurs, fermer, recharger }: Props) {
   const redacteurs = enChoix(moteurs).filter((c) => c.moteur.genre !== "mcp" && c.travaux.includes("decrire_lien")); // une IA reliée par MCP ne vient que d'elle-même
   const avecIA = redacteurs.some((c) => c.moteur.pret);
-  const x = useSurMesure(lien, redacteurs);
+  const fige = (lien?.servi ?? false) || Boolean(lien?.remplace ?? depuis?.remplace); // sa version se cherche au même endroit que celle de l'app
+  const x = useSurMesure(lien, depuis, fige, redacteurs);
   const [aLaMain, setALaMain] = useState(lien !== undefined || !avecIA);
   const { message, enCours, agir } = useAction();
   const dernier = useRef<HTMLLIElement>(null);
@@ -36,10 +43,20 @@ export function FenetreSurMesure({ lien, moteurs, fermer, recharger }: Props) {
     })) fermer();
   };
 
+  const supprimer = async () => {
+    const question = lien!.remplace
+      ? t("Revenir à la version de l'app ? Ce qui a été trouvé avec la tienne ne comptera plus, et les histoires qui s'en servent seront à revoir.")
+      : t("Supprimer « {nom} » ? Ce qui a été trouvé ne comptera plus, et les histoires qui s'en servent seront à revoir.", { nom: lien!.libelle });
+    if (confirm(question) && await agir(async () => {
+      await api.supprimerSurMesure(lien!.id);
+      await recharger();
+    })) fermer();
+  };
+
   return (
     <Fenetre
       large
-      titre={lien ? t("Modifier « {nom} »", { nom: lien.libelle }) : t("Nouvelle demande")}
+      titre={lien ? t("Modifier « {nom} »", { nom: lien.libelle }) : depuis?.remplace ? t("Ta version de « {nom} »", { nom: depuis.libelle ?? "" }) : t("Nouvelle demande")}
       fermer={fermer}
       quitter={() => !x.touchee || confirm(t("Fermer sans enregistrer tes changements ?"))}
     >
@@ -62,7 +79,7 @@ export function FenetreSurMesure({ lien, moteurs, fermer, recharger }: Props) {
         )}
         {(aLaMain || x.remplie) && (
           <fieldset disabled={occupe} className="space-y-4 disabled:opacity-60">
-            {aLaMain ? <ChampsSurMesure fiche={x.fiche} changer={x.changer} fige={lien?.servi ?? false} /> : <Resume fiche={x.fiche} modifier={() => setALaMain(true)} />}
+            {aLaMain ? <ChampsSurMesure fiche={x.fiche} changer={x.changer} fige={fige} servi={lien?.servi ?? false} /> : <Resume fiche={x.fiche} modifier={() => setALaMain(true)} />}
             <div>
               <Case checked={x.fiche.confiance} onChange={(e) => x.changer({ confiance: e.target.checked })} aria-describedby="aide-confiance" className="text-sm">{t("Utiliser sans me demander")}</Case>
               <p id="aide-confiance" className="text-sm text-on-surface-variant">{t("Sinon, tu confirmes chaque trouvaille dans la relecture.")}</p>
@@ -86,7 +103,8 @@ export function FenetreSurMesure({ lien, moteurs, fermer, recharger }: Props) {
           <p className="text-sm text-on-surface-variant">{phrase("<a>Relie une IA</a> pour lui dire ta demande en une phrase.", { a: (y) => <LienTexte href="#/reglages/ia" onClick={fermer}>{y}</LienTexte> })}</p>
         )}
         <p role="alert" className="text-sm text-error wrap-anywhere">{x.refus || message}</p>
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {lien && <Bouton type="button" disabled={occupe} onClick={supprimer} genre="discret" className="mr-auto">{lien.remplace ? t("Revenir à la version de l'app") : t("Supprimer")}</Bouton>}
           {(aLaMain || x.remplie) && (
             <>
               <Bouton type="button" onClick={fermer} genre="discret">{t("Annuler")}</Bouton>

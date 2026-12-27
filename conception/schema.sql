@@ -240,6 +240,22 @@ CREATE TABLE type_lien (
   cree_le    TEXT                 -- ajouté par le créateur ; vide = livré avec l'app
 );
 
+-- Ce que le créateur a changé à cette liste. À part, car les types livrés sont rechargés à chaque démarrage.
+CREATE TABLE IF NOT EXISTS choix_lien (
+  type_lien_id TEXT PRIMARY KEY REFERENCES type_lien(id) ON DELETE CASCADE,
+  libelle      TEXT,              -- un type livré qu'il a renommé ; les modèles qui regardent les photos gardent le nom livré
+  ecarte       INTEGER NOT NULL DEFAULT 0, -- 1 = ne plus le montrer ni le raconter, sans effacer ses liens
+  groupe       TEXT REFERENCES famille(id), -- un type du créateur : la famille livrée où il le range
+  remplace     TEXT UNIQUE REFERENCES type_lien(id) -- un type du créateur : le type livré dont il prend la place
+);
+
+-- Les extraits analysés pendant qu'un type était écarté. S'il revient, ils ne comptent pas dans ses totaux.
+CREATE TABLE IF NOT EXISTS lien_non_cherche (
+  type_lien_id TEXT NOT NULL REFERENCES type_lien(id) ON DELETE CASCADE,
+  extrait_id   INTEGER NOT NULL REFERENCES extrait(id) ON DELETE CASCADE,
+  PRIMARY KEY (type_lien_id, extrait_id)
+);
+
 -- ============ 5. Le travail en attente ============
 
 -- Un petit morceau d'une session : préparer un fichier, ou chercher une famille de

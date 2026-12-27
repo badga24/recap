@@ -2,10 +2,10 @@ import type { FicheSurMesure } from "@/api/evenements";
 import { Etiquette, Liste, Saisie, Zone } from "@/bibliotheque/Champs";
 import { t } from "@/langues";
 
-type Props = { fiche: FicheSurMesure; changer: (x: Partial<FicheSurMesure>) => void; fige: boolean };
+type Props = { fiche: FicheSurMesure; changer: (x: Partial<FicheSurMesure>) => void; fige: boolean; servi: boolean };
 
-/** La fiche à la main. « fige » : elle a déjà servi, où chercher et au sujet de quoi ne changent plus. */
-export function ChampsSurMesure({ fiche, changer, fige }: Props) {
+/** La fiche à la main. « servi » : elle a déjà été cherchée. « fige » : pour cette raison, ou parce qu'elle remplace un lien de l'app, où chercher et au sujet de quoi ne changent plus. */
+export function ChampsSurMesure({ fiche, changer, fige, servi }: Props) {
   // Le nom est lu à la suite d'un prénom, dans la relecture et les histoires : l'exemple le montre pendant qu'on l'écrit.
   const [sujet, exemple] = fiche.concerne === "personne" ? ["Karim", t("porte un déguisement")]
     : fiche.source === "image" ? [t("Cette image"), t("montre un gâteau")] : [t("Ce texte"), t("raconte une blague")];
@@ -32,7 +32,7 @@ export function ChampsSurMesure({ fiche, changer, fige }: Props) {
           />
         </Etiquette>
         <p id="aide-regle" className="text-sm text-on-surface-variant">
-          {fige ? t("Si tu changes ce texte, tout sera à chercher de nouveau. Ce que tu as confirmé ou refusé reste.") : t("Dis quand le noter, quand ne pas le noter, et ce qu'il faut préciser si tu veux un détail. Les prénoms sont cachés à l'IA.")}
+          {servi ? t("Si tu changes ce texte, tout sera à chercher de nouveau. Ce que tu as confirmé ou refusé reste.") : t("Dis quand le noter, quand ne pas le noter, et ce qu'il faut préciser si tu veux un détail. Les prénoms sont cachés à l'IA.")}
         </p>
       </div>
       <fieldset disabled={fige} className="grid gap-3 disabled:opacity-60 sm:grid-cols-2">
@@ -51,7 +51,7 @@ export function ChampsSurMesure({ fiche, changer, fige }: Props) {
           </Liste>
         </Etiquette>
       </fieldset>
-      {fige && <p className="text-sm text-on-surface-variant">{t("Où chercher et au sujet de quoi ne changent plus : cette demande a déjà servi.")}</p>}
+      {fige && <p className="text-sm text-on-surface-variant">{servi ? t("Où chercher et au sujet de quoi ne changent plus : cette demande a déjà servi.") : t("Ta version se cherche au même endroit que celle de l'app, et parle de la même chose.")}</p>}
     </div>
   );
 }

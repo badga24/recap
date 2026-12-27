@@ -87,7 +87,7 @@ const BIBLIOTHEQUE = [
     ['en="a"', <Rangee><Bouton en="a" href="#bibliotheque-Bouton">Mettre en images</Bouton></Rangee>],
   ]}>Une action. « Principal » pour celle de l'écran, une seule à la fois, « cadre » pour les autres, « discret » pour annuler ou retirer.</Fiche>,
   <Fiche fichier="bibliotheque/Pastille" exemples={[
-    ["etat", <Rangee><Pastille>Libre</Pastille><Pastille etat="ouverte">Ouverte</Pastille><Pastille etat="cochee">Cochée</Pastille><Pastille etat="proposee">+ Proposée</Pastille></Rangee>],
+    ["etat", <Rangee><Pastille>Libre</Pastille><Pastille etat="ouverte">Ouverte</Pastille><Pastille etat="cochee">Cochée</Pastille><Pastille etat="proposee">+ Proposée</Pastille><Pastille etat="eteinte">Éteinte</Pastille></Rangee>],
   ]}>Un choix court parmi plusieurs : une personne, un lien, une signature. Son état se dit aussi avec <code>aria-pressed</code> ou <code>aria-expanded</code>.</Fiche>,
   <Fiche fichier="bibliotheque/LienTexte" exemples={[
     ['genre="texte"', <p>Un modèle manque ? <LienTexte href="#bibliotheque-LienTexte">Installe-le dans les réglages.</LienTexte></p>],

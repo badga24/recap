@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, StringConstraints, ValidationError
 
 from recap import moteurs
-from recap.communs import masque, sessions
+from recap.communs import choix_liens, masque, sessions
 from recap.communs.contrat import TEXTE, ReponseRefusee, choix, insister, objet, ou_vide, verifier_entete
 from recap.communs.erreurs import Introuvable
 from recap.communs.sessions import SessionRefusee
@@ -29,6 +29,8 @@ class Fiche(BaseModel):
     source: Literal["image", "texte"] = "image"
     concerne: Literal["personne", "extrait"] = "personne"
     confiance: bool = False  # vrai : utilisé sans attendre la relecture
+    groupe: str | None = None  # la famille livrée où il s'affiche ; vide : « Sur mesure »
+    remplace: str | None = None  # le lien livré dont il prend la place, avec la règle du créateur ; ne change plus ensuite
 
     @property
     def fiabilite(self) -> str:
@@ -46,15 +48,18 @@ class Fiche(BaseModel):
 def lister(c: sqlite3.Connection) -> list[dict]:
     """« servi » : des modèles l'ont déjà cherché, ou des liens existent."""
     return [{**{k: t[k] for k in ("id", "libelle", "regle", "source", "concerne")},
-             "confiance": t["fiabilite"] != "C", "servi": bool(t["servi"])} for t in c.execute(
-        """SELECT t.*, f.type_extrait AS source,
+             "confiance": t["fiabilite"] != "C", "servi": bool(t["servi"]), "groupe": t["groupe"], "remplace": t["remplace"]} for t in c.execute(
+        """SELECT t.*, f.type_extrait AS source, x.groupe, x.remplace,
                   EXISTS (SELECT 1 FROM lien WHERE type_lien_id = t.id) OR EXISTS (SELECT 1 FROM tache WHERE famille_id = f.id) AS servi
-           FROM type_lien t JOIN famille f ON f.id = t.famille_id WHERE f.perso = 1 AND f.actif = 1 ORDER BY t.rowid""")]
+           FROM type_lien t JOIN famille f ON f.id = t.famille_id LEFT JOIN choix_lien x ON x.type_lien_id = t.id
+           WHERE f.perso = 1 AND f.actif = 1 ORDER BY t.rowid""")]
 
 
 def ajouter(c: sqlite3.Connection, f: Fiche) -> str:
     with en_une_fois(c):
-        _verifier(c, f)
+        if f.remplace:
+            _verifier_remplace(c, f)
+        verifier_nom(c, f.libelle, f.remplace)
         # Un numéro ne resert jamais : les histoires écrites citent encore les liens supprimés.
         dernier = c.execute("SELECT MAX(CAST(substr(id, ?) AS INTEGER)) FROM famille WHERE perso = 1", (len(_PREFIXE) + 1,)).fetchone()[0]
         id_ = f"{_PREFIXE}{(dernier or 0) + 1}"
@@ -63,6 +68,9 @@ def ajouter(c: sqlite3.Connection, f: Fiche) -> str:
         c.execute("""INSERT INTO type_lien(id, famille_id, libelle, concerne, fiabilite, regle, cree_le)
                      VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)""",
                   (id_, id_, f.libelle, f.concerne, f.fiabilite, f.regle))
+        _ranger(c, id_, f, f.remplace)
+        if f.remplace:  # l'original reste dans la base : ses liens et les histoires écrites gardent leur sens
+            c.execute("INSERT INTO choix_lien(type_lien_id, ecarte) VALUES (?, 1) ON CONFLICT(type_lien_id) DO UPDATE SET ecarte = 1", (f.remplace,))
     return id_
 
 
@@ -70,12 +78,13 @@ def modifier(c: sqlite3.Connection, id_: str, f: Fiche) -> None:
     """Une règle changée se cherche de nouveau partout. Ce que le créateur a confirmé ou refusé reste."""
     with en_une_fois(c):
         avant = _lire(c, id_)
-        _verifier(c, f, id_)
+        verifier_nom(c, f.libelle, id_)
         if avant["servi"] and any(avant[k] != getattr(f, k) for k in FIGES):
             raise LienRefuse("Ce lien a déjà servi : on ne peut plus changer où il se cherche, ni ce dont il parle. Crée-en un autre.")
         c.execute("UPDATE famille SET nom = ?, type_extrait = ?, prerequis_id = ? WHERE id = ?", (f.nom_de_famille, f.source, f.prerequis, id_))
         c.execute("UPDATE type_lien SET libelle = ?, regle = ?, concerne = ?, fiabilite = ? WHERE id = ?",
                   (f.libelle, f.regle, f.concerne, f.fiabilite, id_))
+        _ranger(c, id_, f, avant["remplace"])
         if avant["regle"] != f.regle:
             c.execute("DELETE FROM lien WHERE id IN (SELECT id FROM lien_juge WHERE type_lien_id = ? AND session_id IS NOT NULL AND faux = 0 AND confirme = 0)",
                       (id_,))
@@ -83,9 +92,12 @@ def modifier(c: sqlite3.Connection, id_: str, f: Fiche) -> None:
 
 
 def supprimer(c: sqlite3.Connection, id_: str) -> None:
-    """Ses liens ne comptent plus. Ils sont gardés, retirés : une histoire qui s'appuie dessus est signalée à revoir."""
+    """Ses liens ne comptent plus. Ils sont gardés, retirés : une histoire qui s'appuie dessus est signalée à revoir.
+    S'il remplaçait un lien livré, celui-ci revient tel quel, nom compris."""
     with en_une_fois(c):
-        _lire(c, id_)
+        if remplace := _lire(c, id_)["remplace"]:
+            c.execute("DELETE FROM choix_lien WHERE type_lien_id = ?", (remplace,))
+        c.execute("DELETE FROM choix_lien WHERE type_lien_id = ?", (id_,))
         c.execute("UPDATE lien SET retire = 1 WHERE type_lien_id = ?", (id_,))
         c.execute("DELETE FROM tache WHERE famille_id = ? AND etat = 'attente'", (id_,))
         c.execute("UPDATE type_lien SET actif = 0 WHERE id = ?", (id_,))
@@ -98,13 +110,33 @@ def _lire(c: sqlite3.Connection, id_: str) -> dict:
     raise Introuvable("Ce lien n'existe plus. Recharge la page.")
 
 
-def _verifier(c: sqlite3.Connection, f: Fiche, sauf: str | None = None) -> None:
-    pris = next((t for t in c.execute("SELECT libelle, cree_le FROM type_lien WHERE actif = 1 AND id IS NOT ?", (sauf,))
-                 if t["libelle"].casefold() == f.libelle.casefold()), None)
+def _ranger(c: sqlite3.Connection, id_: str, f: Fiche, remplace: str | None) -> None:
+    """Un groupe de photos ne range pas un lien cherché dans les textes : il va alors dans « Sur mesure »."""
+    groupe = c.execute("SELECT id FROM famille WHERE id = ? AND perso = 0 AND id <> 'visages' AND type_extrait = ?", (f.groupe, f.source)).fetchone()
+    c.execute("""INSERT INTO choix_lien(type_lien_id, groupe, remplace) VALUES (?, ?, ?)
+                 ON CONFLICT(type_lien_id) DO UPDATE SET groupe = excluded.groupe""", (id_, groupe and groupe["id"], remplace))
+
+
+def _verifier_remplace(c: sqlite3.Connection, f: Fiche) -> None:
+    t = c.execute("""SELECT t.*, f.type_extrait FROM type_lien t JOIN famille f ON f.id = t.famille_id
+                     WHERE t.id = ? AND t.actif = 1 AND t.cree_le IS NULL""", (f.remplace,)).fetchone()
+    if not t or c.execute("SELECT 1 FROM choix_lien WHERE remplace = ?", (f.remplace,)).fetchone():
+        raise Introuvable("Ce lien n'existe plus. Recharge la page.")
+    if choix_liens.sens_fixe(t):
+        raise LienRefuse("L'app se sert de ce lien dans ses calculs : tu peux le renommer ou le désactiver, pas changer ce qu'il veut dire.")
+    if (t["type_extrait"], t["concerne"]) != (f.source, f.concerne):
+        raise LienRefuse("Ta version se cherche au même endroit que celle de l'app, et parle de la même chose. Pour autre chose, ajoute une demande.")
+
+
+def verifier_nom(c: sqlite3.Connection, libelle: str, sauf: str | None = None) -> None:
+    """Deux liens affichés ne portent pas le même nom. Un lien écarté laisse le sien."""
+    siens, caches = choix_liens.renommes(c), choix_liens.ecartes(c)
+    pris = next((t for t in c.execute("SELECT id, libelle, cree_le FROM type_lien WHERE actif = 1 AND id IS NOT ?", (sauf,))
+                 if t["id"] not in caches and libelle.casefold() in {t["libelle"].casefold(), siens.get(t["id"], "").casefold()}), None)
     if pris and pris["cree_le"]:
-        raise LienRefuse(f"Tu as déjà une demande « {pris['libelle']} ». Donne un autre nom à celle-ci.")
+        raise LienRefuse(f"Tu as déjà une demande « {pris['libelle']} ». Choisis un autre nom.")
     if pris:
-        raise LienRefuse(f"L'app repère déjà « {pris['libelle']} » sans qu'on lui demande. Si tu veux autre chose, donne un autre nom à ta demande.")
+        raise LienRefuse(f"L'app repère déjà « {pris['libelle']} ». Change-le dans la liste, ou choisis un autre nom.")
 
 
 # ---- D'une conversation à une fiche : le contrat decrire_lien/1 ----
@@ -162,7 +194,7 @@ def proposer(c: sqlite3.Connection, donnees: Path, echange: list[Message], fiche
     except ReponseRefusee as e:
         raise SessionRefusee("Le modèle n'a pas respecté le format. Réessaie, ou choisis-en un autre.") from e
     sessions.noter(c, "decrire_lien", moteur_id, modele or exact)
-    return {**rendue.model_dump(exclude={"confiance"}), "reponse": reponse}
+    return {**rendue.model_dump(exclude={"confiance", "groupe", "remplace"}), "reponse": reponse}
 
 
 def _lire_reponse(reponse: object, gardes: dict, noms: dict[int, str]) -> tuple[Fiche, str]:

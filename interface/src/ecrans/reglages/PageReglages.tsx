@@ -17,9 +17,9 @@ import { ChoixLangue } from "./ChoixLangue";
 import { LigneMoteur } from "./LigneMoteur";
 import { allerA, MenuReglages } from "./MenuReglages";
 import { RelierIA } from "./RelierIA";
+import { Reperes } from "./Reperes";
 import { Section } from "./Section";
 import { Signatures } from "./Signatures";
-import { SurMesure } from "./SurMesure";
 import { Tons } from "./Tons";
 
 const FERME: AccesWifi = { ouvert: false, adresse: null, code: null, qr: null, appareils: [] };
@@ -35,11 +35,14 @@ export function PageReglages({ section }: { section?: string }) {
   const connexions = useDonnees(portes.lister);
   const marques = useDonnees(studio.marques);
   const tons = useDonnees(recits.tons);
-  const surMesure = useDonnees(api.liensSurMesure);
+  const reperes = useDonnees(async () => {
+    const [groupes, siens] = await Promise.all([api.listeDesLiens(), api.liensSurMesure()]);
+    return { groupes, siens };
+  });
   // Ouvert, il est relu : un appareil qui entre s'affiche, et le code qui a servi est remplacé.
   const autreAppareil = useDonnees(async () => (aDistance() ? FERME : wifi.lire()), (d) => d.ouvert, 2000);
   // Tout s'affiche d'un coup : une section qui arriverait après décalerait celle où l'on va.
-  const pret = [machine, connexions, marques, tons, surMesure, autreAppareil].every((x) => x.donnees || x.erreur);
+  const pret = [machine, connexions, marques, tons, reperes, autreAppareil].every((x) => x.donnees || x.erreur);
 
   const ouverte = useRef(false);
   useEffect(() => {
@@ -61,7 +64,7 @@ export function PageReglages({ section }: { section?: string }) {
             <RelierIA connexions={connexions} machine={machine} />
             <Signatures suivi={marques} />
             <Tons suivi={tons} />
-            <SurMesure suivi={surMesure} moteurs={machine.donnees?.moteurs ?? []} relireMoteurs={machine.recharger} />
+            <Reperes suivi={reperes} moteurs={machine.donnees?.moteurs ?? []} relireMoteurs={machine.recharger} />
             <Section
               id="modeles"
               explication={t("Pour savoir qui est sur chaque photo, sans rien envoyer.")}

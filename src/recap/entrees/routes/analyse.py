@@ -205,9 +205,9 @@ def separer(v: Visages, c: Base):
 # ---- Relecture ----
 
 @routes.get("/evenements/{id_}/relecture")
-def a_relire(id_: int, c: Base):
+def a_relire(id_: int, c: Base, langue: Langue):
     evenement_ou_404(c, id_)
-    return liens.a_relire(c, id_)
+    return liens.a_relire(c, id_, langue)
 
 
 @routes.put("/liens/{id_}/confirme", status_code=204)

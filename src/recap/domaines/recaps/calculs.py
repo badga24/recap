@@ -7,6 +7,8 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import NamedTuple
 
+from recap.communs import choix_liens
+
 PAUSE = timedelta(minutes=2)
 DUREE_MAX = timedelta(minutes=5)
 TRANCHE_VIDEO_MS = 5 * 60 * 1000
@@ -165,6 +167,7 @@ class Matiere:
         self.fichier = {i["id"]: i["fichier_id"] for i in images}
         self._moment = {x: n for n, m in enumerate(self.moments) for x in m.extraits}
         self.types = {t["id"]: t for t in c.execute("SELECT * FROM type_lien")}
+        self.ecartes, self._absents = choix_liens.ecartes(c), choix_liens.absents(c)
         self.participants = [p["personne_id"] for p in c.execute(
             f"SELECT DISTINCT personne_id FROM participation WHERE evenement_id IN ({marques}) ORDER BY 1", self.evenements)]
         self._lire_presences(c)
@@ -211,8 +214,15 @@ class Matiere:
             if li["extrait_id"] in self._moment:
                 for autre in {li["autre_personne_id"]} | ({None} if self.types[li["type_lien_id"]]["cree_le"] else set()):
                     self._incertain[li["personne_id"], Cle(li["type_lien_id"], autre)].add(self._moment[li["extrait_id"]])
-        self.suivis = {p: self._suivre(p) for p in self.vu}
-        self.scene = self._suivre(None)
+        # Un lien écarté compte encore dans le total de sa série, mais on n'en dit rien.
+        visibles = lambda suivis: {cle: s for cle, s in suivis.items() if cle.type not in self.ecartes}
+        self._complets = {p: self._suivre(p) for p in self.vu}
+        self.suivis = {p: visibles(s) for p, s in self._complets.items()}
+        self.scene = visibles(self._suivre(None))
+
+    def _cherche(self, type_: sqlite3.Row) -> set[int]:
+        """Les extraits où l'on a pu voir ce lien : sa famille y a été cherchée, et il n'était pas écarté."""
+        return self._regarde[type_["famille_id"]] - self._absents.get(type_["id"], set())
 
     def _suivre(self, personne: int | None) -> dict[Cle, Suivi]:
         presence = self.vu[personne] if personne is not None else {n: set(m.extraits) for n, m in enumerate(self.moments)}
@@ -225,7 +235,7 @@ class Matiere:
                 for x in extraits:
                     series[type_["serie"]][self._moment[x]][cle.type] += 1
             elif not type_["serie"]:
-                regarde = self._regarde[type_["famille_id"]]
+                regarde = self._cherche(type_)
                 doute = self._incertain.get((personne, cle._replace(texte=None)), set())
                 total = {n for n, vus in presence.items() if vus & regarde} | {self._moment[x] for x in extraits}
                 suivis[cle] = Suivi(total - doute, {self._moment[x] for x in extraits} - doute)
@@ -256,7 +266,7 @@ class Matiere:
                 FROM lien_retenu l JOIN extrait e ON e.id = l.extrait_id AND e.type = 'texte'
                 LEFT JOIN fichier f ON f.id = e.fichier_id LEFT JOIN anecdote a ON a.id = e.anecdote_id
                 WHERE l.type_lien_id <> 'est_cite' AND (l.apparition_id IS NULL OR l.personne_id IS NOT NULL) AND {d_ici}
-                ORDER BY l.id""", self.evenements * 3)]
+                ORDER BY l.id""", self.evenements * 3) if li["type_lien_id"] not in self.ecartes]
 
     # ---- Constats ----
 
@@ -370,10 +380,10 @@ class Matiere:
             return self.suivis[personne][cle]
         type_ = self.types[cle.type]
         if type_["serie"]:
-            meme = [s for k, s in self.suivis[personne].items() if self.types[k.type]["serie"] == type_["serie"]]
+            meme = [s for k, s in self._complets[personne].items() if self.types[k.type]["serie"] == type_["serie"]]
             return Suivi(set(meme[0].total)) if meme else Suivi()
         doute = self._incertain.get((personne, cle._replace(texte=None)), set())
-        return Suivi({n for n, vus in self.vu[personne].items() if vus & self._regarde[type_["famille_id"]]} - doute)
+        return Suivi({n for n, vus in self.vu[personne].items() if vus & self._cherche(type_)} - doute)
 
     def _ecarts(self, personne: int) -> list[Constat]:
         trouves = []
@@ -450,7 +460,7 @@ class Matiere:
         """Un calcul demandé par un modèle. Rend un constat même décevant, ou explique pourquoi il n'y a rien à compter."""
         if personne not in self.suivis:
             raise DemandeRefusee(f"p{personne} n'est sur aucune image.")
-        if lien not in self.types:
+        if lien not in self.types or lien in self.ecartes:
             raise DemandeRefusee(f"Le lien « {lien} » n'existe pas.")
         cle = Cle(lien, autre)
         suivi = self._suivi_ou_vide(personne, cle)

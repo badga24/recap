@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from recap.communs import masque
+from recap.communs import choix_liens, masque
 from recap.communs.contrat import NOMBRE, TEXTE, ReponseRefusee, choix, liste, objet, ou_vide, verifier_entete
 from recap.communs.extraits import CITATION_MAX, TEXTE_MAX, chemin_image
 from recap.socle import images
@@ -92,9 +92,10 @@ def composer(c: sqlite3.Connection, voulus: Sequence[Mapping], numero: int, qui:
 
 
 def types_de(c: sqlite3.Connection, familles: list[str]) -> list[sqlite3.Row]:
-    return c.execute(
+    sans = choix_liens.non_cherches(c)
+    return [t for t in c.execute(
         f"""SELECT * FROM type_lien WHERE actif = 1 AND id <> ? AND famille_id IN ({','.join('?' * len(familles))})
-            ORDER BY rowid""", (CITE, *familles)).fetchall()
+            ORDER BY rowid""", (CITE, *familles)) if t["id"] not in sans]
 
 
 def _visages(c: sqlite3.Connection, extrait_id: int) -> tuple[dict[str, int], dict[str, tuple]]:
@@ -224,7 +225,9 @@ def enregistrer(c: sqlite3.Connection, session_id: int, taches: list[int], deman
             return False
         extrait = c.execute("SELECT extrait_id FROM tache WHERE id = ?", (taches[0],)).fetchone()["extrait_id"]
         reciproques = {t["id"] for t in c.execute("SELECT id FROM type_lien WHERE reciproque = 1")}
-        supprimes = {t["id"] for t in c.execute("SELECT id FROM type_lien WHERE actif = 0")}  # pendant que le modèle répondait
+        # Pendant que le modèle répondait. Ce qu'on ne cherche plus se note avant de finir la tâche.
+        supprimes = {t["id"] for t in c.execute("SELECT id FROM type_lien WHERE actif = 0")} | choix_liens.non_cherches(c)
+        choix_liens.noter_absents(c, extrait, [t["famille_id"] for t in c.execute(f"SELECT famille_id FROM tache WHERE id IN ({marques})", taches)])
         noms = masque.prenoms(c)
         for li in (li for li in acceptes if li["lien"] not in supprimes):
             qui, autre = demande.qui.get(li.get("personne")), demande.qui.get(li.get("autre"))

@@ -1,6 +1,7 @@
 import type { AQui } from "./analyse";
 import { appeler, envoyer } from "./client";
 import type { Evenement } from "./evenements";
+import type { Roles } from "./visuels";
 
 /** Ce qui peut servir à une histoire et qu'elle n'a pas lu. Vide : elle a tout lu. */
 export type Nouveau = Partial<Record<"photo" | "video" | "document" | "anecdote", number>>;
@@ -10,7 +11,8 @@ export type ResumeRecap = {
   titre: string;
   evenements: string; // leurs noms
   nb_evenements: number;
-  couverture: Evenement["couverture"]; // celle de son premier événement qui en a une
+  photos: NonNullable<Evenement["couverture"]>[]; // quatre au plus, d'événements différents quand il y en a
+  allure: { roles: Roles; reglages: Record<string, string> } | null; // celle de son dernier visuel ; vide tant qu'il n'en a pas
   histoires: number; // le groupe et chacun
   histoires_faites: number;
   nouveau: Nouveau; // depuis ses histoires ; avec avecEvenement, seulement ce qui vient de lui

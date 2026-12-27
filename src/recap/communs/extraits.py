@@ -27,6 +27,20 @@ def couvertures(c: sqlite3.Connection) -> dict[int, dict]:
            WHERE rang = 1""")}
 
 
+def photos_reparties(c: sqlite3.Connection, combien: int) -> dict[int, list[dict]]:
+    """Quelques images de chaque événement, prises à des moments éloignés : deux photos de suite se ressemblent souvent."""
+    rendues: dict[int, list[dict]] = {}
+    for f in c.execute(
+            """SELECT * FROM (
+                 SELECT f.evenement_id, f.id, substr(f.empreinte, 1, 12) AS marque,
+                        ROW_NUMBER() OVER ordre - 1 AS rang, COUNT(*) OVER (PARTITION BY f.evenement_id) AS total
+                 FROM fichier f WHERE EXISTS (SELECT 1 FROM extrait x WHERE x.fichier_id = f.id AND x.type = 'image')
+                 WINDOW ordre AS (PARTITION BY f.evenement_id ORDER BY f.pris_le IS NULL, f.pris_le, f.id))
+               WHERE rang = 0 OR rang * :n / total <> (rang - 1) * :n / total ORDER BY evenement_id, rang""", {"n": combien}):
+        rendues.setdefault(f["evenement_id"], []).append({"id": f["id"], "marque": f["marque"]})
+    return rendues
+
+
 def quitter_sans_image(c: sqlite3.Connection, personne_id: int, evenements: set[int]) -> None:
     """On est dans un événement parce qu'on y est vu : sans plus aucune image là, la personne n'en fait plus partie."""
     c.executemany("""DELETE FROM participation WHERE personne_id = :p AND evenement_id = :e

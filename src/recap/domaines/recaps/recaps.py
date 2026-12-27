@@ -1,4 +1,5 @@
 """Les récaps : ce qu'ils couvrent, et l'histoire de chacun."""
+import itertools
 import json
 import sqlite3
 
@@ -6,7 +7,7 @@ from recap.communs import choix_liens, creations, guides, sessions
 from recap.communs.contrat import ReponseRefusee
 from recap.communs.creations import HISTOIRE, VISUEL
 from recap.communs.erreurs import Introuvable
-from recap.communs.extraits import couvertures
+from recap.communs.extraits import photos_reparties
 from recap.communs.masque import Masque, montrer, prenoms
 from recap.communs.sessions import SUITE, Contexte, SessionRefusee
 from recap.communs.signalements import signaler
@@ -24,10 +25,37 @@ def _recap(c: sqlite3.Connection, id_: int) -> sqlite3.Row:
     return r
 
 
+PHOTOS = 4  # sur la couverture d'un récap
+
+
+def _couverture(evenements: list[int], citees: dict[int, list[dict]], autres: dict[int, list[dict]]) -> list[dict]:
+    """D'abord les photos que ses histoires racontent, et une par événement avant d'en prendre une deuxième."""
+    siennes = [list({p["id"]: p for p in (*citees.get(e, []), *autres.get(e, []))}.values()) for e in sorted(evenements, key=lambda e: e not in citees)]
+    return [p for tour in itertools.zip_longest(*siennes) for p in tour if p][:PHOTOS]
+
+
+def _citees(c: sqlite3.Connection) -> dict[int, dict[int, list[dict]]]:
+    """Récap -> événement -> les photos de ses histoires choisies, celle du groupe d'abord."""
+    rendues: dict[int, dict[int, list[dict]]] = {}
+    for f in c.execute("""SELECT x.recap_id, f.evenement_id, f.id, substr(f.empreinte, 1, 12) AS marque
+                          FROM creation x, json_each(x.contenu, '$.images_citees') i JOIN extrait e ON e.id = CAST(substr(i.value, 2) AS INTEGER) JOIN fichier f ON f.id = e.fichier_id
+                          WHERE x.type = ? AND x.partie IS NULL AND x.choisie = 1 ORDER BY x.personne_id IS NOT NULL, x.id, i.key""", (HISTOIRE,)):
+        rendues.setdefault(f["recap_id"], {}).setdefault(f["evenement_id"], []).append({"id": f["id"], "marque": f["marque"]})
+    return rendues
+
+
+def _allures(c: sqlite3.Connection) -> dict[int, dict]:
+    """La signature que porte le dernier visuel choisi : en changer ne touche pas aux récaps déjà faits."""
+    return {v["recap_id"]: {"roles": json.loads(v["roles"]), "reglages": json.loads(v["reglages"])} for v in c.execute(
+        """SELECT recap_id, json_extract(contenu, '$.marque.roles') AS roles, json_extract(contenu, '$.marque.reglages') AS reglages
+           FROM creation WHERE type = ? AND partie IS NULL AND choisie = 1 ORDER BY id""", (VISUEL,)) if v["roles"] and v["reglages"]}
+
+
 def lister(c: sqlite3.Connection, evenement_id: int | None = None, personne_id: int | None = None) -> list[dict]:
-    """Tous les récaps, ou ceux qui racontent cet événement, ou cette personne. Leur couverture : l'image de leur premier événement qui en a une.
+    """Tous les récaps, ou ceux qui racontent cet événement, ou cette personne. « photos » et « allure » : de quoi composer leur couverture.
     « nouveau » : ce que leurs histoires n'ont pas lu. Avec un événement, seulement ce qui vient de lui."""
-    vues, nouveaux = couvertures(c), nouveautes.par_histoire(c, evenement=evenement_id)
+    citees, autres, allures = _citees(c), photos_reparties(c, PHOTOS), _allures(c)
+    nouveaux = nouveautes.par_histoire(c, evenement=evenement_id)
     racontes: dict[int, list[sqlite3.Row]] = {}
     for e in c.execute("""SELECT x.recap_id, e.id, e.nom FROM recap_evenement x JOIN evenement e ON e.id = x.evenement_id
                           ORDER BY e.debut IS NULL, e.debut, e.id"""):
@@ -45,7 +73,7 @@ def lister(c: sqlite3.Connection, evenement_id: int | None = None, personne_id: 
                UNION SELECT recap_id FROM creation WHERE personne_id = :p AND partie IS NULL))
            ORDER BY r.id DESC""", {"e": evenement_id, "p": personne_id, "h": HISTOIRE}).fetchall()
     return [{**dict(r), "evenements": ", ".join(e["nom"] for e in siens), "nb_evenements": len(siens),
-             "couverture": next((vues[e["id"]] for e in siens if e["id"] in vues), None),
+             "photos": _couverture([e["id"] for e in siens], citees.get(r["id"], {}), autres), "allure": allures.get(r["id"]),
              "nouveau": nouveautes.compter(set().union(*nouveaux.get(r["id"], {}).values()))}
             for r in lus for siens in [racontes.get(r["id"], [])]]
 

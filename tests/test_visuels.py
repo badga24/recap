@@ -283,6 +283,14 @@ def test_musiques(client):
     assert client.get("/api/musiques/app:..%2f..%2fREADME").status_code == 404
 
 
+def test_la_couverture_garde_la_signature_du_dernier_visuel(client, raconte):
+    allure = lambda: next(r for r in client.get("/api/recaps").json() if r["id"] == raconte)["allure"]
+    assert allure() is None
+    v = creer(client, raconte).json()["id"]
+    porte = client.get(f"/api/visuels/{v}").json()["marque"]
+    assert allure() == {"roles": porte["roles"], "reglages": porte["reglages"]}
+
+
 class FauxOnglet:
     eprouvees: ClassVar[list[str]] = []
 

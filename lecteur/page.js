@@ -359,6 +359,8 @@ function isoler(s, scene) {
       port = tuyau.port1;
       port.onmessage = ({ data }) => {
         if (data.enVie) return void (depuis = performance.now());
+        if (data.examen) return examine(data.examen);
+        if (data.soucis) soucis[scene.rang] = data.soucis;
         if (data.bloquee) return bloquer(data.bloquee);
         if (data.fait) {
           depuis = data.fait === envoyes ? 0 : performance.now();
@@ -400,12 +402,19 @@ function isoler(s, scene) {
     }));
   }
 
+  /** Pour l'essai d'une scène (examen.js) : seulement si elle a été lue pour ça. */
+  let examine;
+  const examiner = (quoi, avec) => new Promise((ok) => {
+    examine = ok;
+    port.postMessage({ examiner: quoi, avec });
+  });
+
   function bloquer(raison) {
     if (attendue) attendue.non(new Error(raison));
     else if (scenes[scene.rang] === scene) queueMicrotask(() => reprendreSans(scene.rang, raison));
   }
 
-  return { e, demarrer, aller, prete: () => prete, mesurer: () => taille !== `${cadre.clientWidth}x${cadre.clientHeight}` && demarrer() };
+  return { e, demarrer, aller, examiner, prete: () => prete, mesurer: () => taille !== `${cadre.clientWidth}x${cadre.clientHeight}` && demarrer() };
 }
 
 // ---- Les modèles de scène ----
@@ -592,6 +601,7 @@ const attendreLesBacs = () => Promise.all(scenes.map((s, rang) => s.bac?.prete()
 })));
 
 const remplacees = [];
+const soucis = {}; // les erreurs d'une scène à l'essai, si elle s'est arrêtée
 function remplacer(rang) {
   const s = scenes[rang];
   if (!s.bac) return;
@@ -818,7 +828,7 @@ const pret = (async () => {
     if (D.lance) setTimeout(commencer, 200); // le temps que l'aperçu précédent s'efface
   }
 })();
-globalThis.recap = { duree: DUREE, pret, aller: allerPrecisement, eprouver, surMesure: () => scenes.flatMap((s, n) => (s.bac ? [n] : [])), remplacees, remplacer: (rang) => {
+globalThis.recap = { duree: DUREE, pret, aller: allerPrecisement, eprouver, soucis, surMesure: () => scenes.flatMap((s, n) => (s.bac ? [n] : [])), remplacees, remplacer: (rang) => {
   remplacer(rang);
   mesurer();
 } };

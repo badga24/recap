@@ -53,7 +53,19 @@ Une scène illisible, ou qui échoue au démarrage, laisse sa place à un modèl
 - **Le silence** : pendant la lecture, une scène visible qui ne répond plus depuis 4 secondes est remplacée. C'est ce qui arrête une expression régulière sans fin, que les gardes ne voient pas. Dans Firefox, ce cas-là gèle encore la page
 - **Avant une vidéo**, chaque scène est jouée jusqu'au bout. Elle a son propre temps et son propre hasard : ce qui passe à l'essai passe en filmant
 
+## Essayer
+Une IA reliée essaie sa scène avec `essayer_scene` (`essai.py`). L'app la joue deux fois dans un navigateur sans fenêtre : trois mots et le minimum de photos, puis un long texte et le maximum. Les photos sont des personnes dessinées, jamais celles du créateur.
+
+Elle rend :
+- **les erreurs**, avec leur ligne dans le fichier de l'IA
+- **ce qui ne va pas** : un mot jamais écrit, caché, coupé, trop pâle ou trop petit ; une photo jamais vue ; rien qui bouge ; une scène trop lourde
+- **deux planches** de quatre images
+
+Un mot est lisible si effacer son encre change l'image, avec assez de contraste (`lecteur/examen.js`, ajouté au bac à sable seulement ici). Il suffit qu'il le soit à un moment. Ce qu'une scène écrit elle-même sur une toile ne se vérifie pas ainsi : la remarque le dit, et l'IA regarde les images.
+
+Sans navigateur sur l'ordinateur, l'outil le dit, et l'IA peut quand même donner sa scène.
+
 ## Ce qui reste, si l'essai convainc
-1. Une demande `scene/1`, et le contrôle de ce que l'IA rend : texte entièrement lisible, avec peu ou beaucoup de texte et de photos
+1. Une demande `scene/1`, qui repasse par le même essai avant d'accepter ce que l'IA rend
 2. Un catalogue du créateur, et une copie de la scène dans chaque visuel
 3. Un écran pour décrire, voir et retoucher

@@ -13,12 +13,12 @@ from pathlib import Path
 import pytest
 from PIL import Image, ImageChops
 
-from recap.domaines.visuels import exemples, films, page
+from recap.domaines.visuels import films, page
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
-import essayer_scenes as essai
+import essayer_scenes
 
-EXEMPLES = sorted(essai.EXEMPLES.glob("*.html"))
+EXEMPLES = sorted(essayer_scenes.EXEMPLES.glob("*.html"))
 
 
 def test_lire_une_scene():
@@ -35,7 +35,7 @@ def test_balise_douteuse_refusee(texte):
 
 
 def test_seuls_les_scripts_lus_peuvent_tourner():
-    html = essai.composer(EXEMPLES, essai.photos(None))
+    html = essayer_scenes.composer(EXEMPLES, essayer_scenes.photos(None))
     regles = re.search(r"script-src ([^;]+);", html)[1]
     assert regles.count("'sha256-") == 1 + len(EXEMPLES) and "unsafe" not in regles
     script = page.lire_scene(EXEMPLES[0].read_text(encoding="utf-8"))["script"]
@@ -69,7 +69,7 @@ def composer(tmp_path: Path, *scenes: str) -> str:
     for n, s in enumerate(scenes):
         fichiers.append(tmp_path / f"scene-{n}.html")
         fichiers[-1].write_text(s, encoding="utf-8")
-    return essai.composer(fichiers, essai.photos(None)[:1], export=True)
+    return essayer_scenes.composer(fichiers, essayer_scenes.photos(None)[:1], export=True)
 
 
 class Dehors:
@@ -218,14 +218,14 @@ def test_sans_carte_graphique_les_scenes_se_dessinent(ouvrir, tmp_path, monkeypa
     monkeypatch.setenv("__EGL_VENDOR_LIBRARY_FILENAMES", str(tmp_path / "rien.json"))
     monkeypatch.setattr(films._Onglet, "_carte", films._CARTE)
     [eclats] = [p for p in EXEMPLES if p.stem == "eclats"]
-    o = ouvrir(essai.composer([eclats], essai.photos(None), export=True))
+    o = ouvrir(essayer_scenes.composer([eclats], essayer_scenes.photos(None), export=True))
     assert films._Onglet._carte == [] and o.calculer("recap.remplacees") == []
 
 
 @pytest.mark.parametrize("exemple", EXEMPLES, ids=lambda p: p.stem)
 def test_sauter_ou_avancer_donne_la_meme_image(ouvrir, exemple):
     """La vidéo est filmée par plusieurs navigateurs : ils doivent être d'accord."""
-    html = essai.composer([exemple], essai.photos(None), export=True)
+    html = essayer_scenes.composer([exemple], essayer_scenes.photos(None), export=True)
     a, b = ouvrir(html), ouvrir(html)
     assert a.calculer("recap.remplacees") == b.calculer("recap.remplacees") == []
     debut = a.calculer("scenes[1].debut")
@@ -235,20 +235,3 @@ def test_sauter_ou_avancer_donne_la_meme_image(ouvrir, exemple):
     b.calculer(f"recap.aller({debut + 2000})")
     x, y = (Image.open(io.BytesIO(o.image())).convert("RGB") for o in (a, b))
     assert max(m for _, m in ImageChops.difference(x, y).getextrema()) <= 8 and len(x.getcolors(1 << 24)) > 500
-
-
-LONG = ("Cette année, 14 personnes ont essayé de t'apprendre à faire un nœud de cabestan, avec une patience admirable et un résultat discutable. "
-        "Tu as fini par attacher le bateau avec une écharpe. Il est toujours là, contre toute attente, et l'écharpe aussi.")
-
-
-CAS = [(lequel, combien) for lequel in (0, 1) for combien in sorted({e["photos"][lequel] for e in exemples.lister()})]
-
-
-@pytest.mark.parametrize(("lequel", "combien"), CAS, ids=[f"{('peu', 'beaucoup')[q]}-{n}" for q, n in CAS])
-def test_un_exemple_tient_avec_peu_ou_beaucoup(ouvrir, lequel, combien):
-    """Le minimum de photos et trois mots, puis le maximum et un long texte."""
-    siens = [essai.EXEMPLES / f"{e['id']}.html" for e in exemples.lister() if e["photos"][lequel] == combien]
-    o = ouvrir(essai.composer(siens, essai.photos(None), export=True, combien=combien, texte=("Quel 1er mai !", LONG)[lequel]))
-    for rang in range(1, len(siens) + 1):
-        o.calculer(f"recap.aller(scenes[{rang}].debut + 3000)")
-    assert o.calculer("recap.remplacees") == []

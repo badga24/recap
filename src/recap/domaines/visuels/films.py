@@ -10,9 +10,9 @@ import tempfile
 import threading
 import time
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
 from queue import SimpleQueue
 
@@ -32,6 +32,9 @@ _CARTE = ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=gl"] if sys.pla
 _NOMS = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "microsoft-edge-stable", "brave-browser", "chrome", "msedge")
 _MAC = ("Google Chrome", "Microsoft Edge", "Brave Browser", "Chromium")
 _WINDOWS = (r"Google\Chrome\Application\chrome.exe", r"Microsoft\Edge\Application\msedge.exe", r"BraveSoftware\Brave-Browser\Application\brave.exe")
+
+
+_PRETE = "(async () => { while (!globalThis.recap) await new Promise(r => setTimeout(r, 50)); await recap.pret })()"
 
 
 class FilmImpossible(Exception):
@@ -56,13 +59,19 @@ def navigateur() -> str | None:
     return next((p for n in _NOMS if (p := systeme.trouver(n))), None)
 
 
+def _navigateur_ou_erreur() -> str:
+    if not (programme := navigateur()):
+        raise FilmImpossible("Il faut Chrome, Edge, Brave ou Chromium sur cet ordinateur pour faire la vidéo.")
+    return programme
+
+
 class _Onglet:
     """Une page dans un navigateur sans fenêtre, avec un profil vide jeté à la fin."""
 
     _carte = _CARTE  # partagé : s'il n'y a pas de carte, on ne l'apprend qu'une fois
 
-    def __init__(self, programme: str, page: Path, profil: Path):
-        carte = self._carte
+    def __init__(self, programme: str, page: Path, profil: Path, echelle: float = 1):
+        carte, self._echelle = self._carte, echelle
         self._ouvrir(programme, page, profil, carte)
         if carte and not self._dessine():
             # Lui demander une carte qu'il n'a pas bloque ses dessins. Sans cette demande, il s'en passe.
@@ -95,7 +104,7 @@ class _Onglet:
         try:
             port = self._port(profil / "DevToolsActivePort")
             self._ws = connect(self._adresse(port), max_size=None, proxy=None)
-            self.demander("Emulation.setDeviceMetricsOverride", width=LARGEUR, height=HAUTEUR, deviceScaleFactor=1, mobile=True)
+            self.demander("Emulation.setDeviceMetricsOverride", width=LARGEUR, height=HAUTEUR, deviceScaleFactor=self._echelle, mobile=True)
         except BaseException:
             self._arreter()
             raise
@@ -153,6 +162,22 @@ class _Onglet:
             self._arreter()
 
 
+@contextmanager
+def jouer(html: str, echelle: float = 1) -> Iterator[_Onglet]:
+    """Une page prête à jouer, dans un navigateur sans fenêtre. « echelle » : la taille des images, par rapport à la vidéo."""
+    programme = _navigateur_ou_erreur()
+    # Ailleurs que dans le dossier de données : certains navigateurs n'ont pas le droit d'y lire.
+    with tempfile.TemporaryDirectory(prefix="recap-", ignore_cleanup_errors=True) as t:
+        page = Path(t) / "page.html"
+        page.write_text(html, encoding="utf-8")
+        onglet = _Onglet(programme, page, Path(t) / "profil", echelle)
+        try:
+            onglet.calculer(_PRETE)
+            yield onglet
+        finally:
+            onglet.fermer()
+
+
 def _lot(onglet: _Onglet, debut: int, fin: int, continuer: Callable[[], bool]) -> list[bytes]:
     """Des images qui se suivent. Rien ne bouge : la même resservie. Un mouvement très lent : une image sur deux suffit."""
     rendues, avant = [], 0
@@ -170,8 +195,7 @@ def _lot(onglet: _Onglet, debut: int, fin: int, continuer: Callable[[], bool]) -
 
 def filmer(html: str, musique: Path | None, sortie: Path, avancer: Callable[[float], None] = lambda _: None,
            continuer: Callable[[], bool] = lambda: True) -> None:
-    if not (programme := navigateur()):
-        raise FilmImpossible("Il faut Chrome, Edge, Brave ou Chromium sur cet ordinateur pour faire la vidéo.")
+    programme = _navigateur_ou_erreur()
     brouillon, encodeur, onglets = sortie.with_suffix(".partiel.mp4"), None, []
     # Ailleurs que dans le dossier de données : certains navigateurs n'ont pas le droit d'y lire.
     with tempfile.TemporaryDirectory(prefix="recap-", ignore_cleanup_errors=True) as t:
@@ -181,7 +205,7 @@ def filmer(html: str, musique: Path | None, sortie: Path, avancer: Callable[[flo
             try:
                 onglets += [_Onglet(programme, page, Path(t) / f"profil-{n}") for n in range(ONGLETS)]
                 for o in onglets:
-                    o.calculer("(async () => { while (!globalThis.recap) await new Promise(r => setTimeout(r, 50)); await recap.pret })()")
+                    o.calculer(_PRETE)
                 rangs = onglets[0].calculer("recap.surMesure()")
                 list(equipe.map(lambda o, siens: [o.calculer(f"recap.eprouver({r})", 300) for r in siens], onglets, [rangs[n::ONGLETS] for n in range(ONGLETS)]))
                 # Une scène remplacée dans un navigateur l'est dans tous : ils filment le même récap.

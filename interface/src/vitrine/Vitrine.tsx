@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from "react";
+import type { Ton } from "@/api/recaps";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Avancement } from "@/bibliotheque/Avancement";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
+import { CarteChoix } from "@/bibliotheque/CarteChoix";
 import { CartePhoto } from "@/bibliotheque/CartePhoto";
-import { Case, Etiquette, Liste, Saisie, Zone } from "@/bibliotheque/Champs";
+import { Case, CaseRonde, Etiquette, Liste, Saisie, Zone } from "@/bibliotheque/Champs";
 import { Coche } from "@/bibliotheque/Coche";
 import { Copier } from "@/bibliotheque/Copier";
 import { Defilement } from "@/bibliotheque/Defilement";
@@ -19,10 +21,11 @@ import { Apercu } from "@/communs/Apercu";
 import { CartePersonne, CartesPersonnes, Portrait } from "@/communs/CartePersonne";
 import { CarteSession } from "@/communs/CarteSession";
 import { ChoixModele } from "@/communs/ChoixModele";
+import { FenetreTon } from "@/communs/FenetreTon";
 import { enChoix } from "@/communs/modeles";
 import { DepuisCeRecap } from "@/communs/DepuisCeRecap";
 import { Couleurs } from "./Couleurs";
-import { MOTEURS, PERSONNES, SESSION } from "./donneesFictives";
+import { MOTEURS, PERSONNES, SESSION, TON } from "./donneesFictives";
 import { ancre, Fiche } from "./Fiche";
 
 const rien = () => undefined;
@@ -48,6 +51,17 @@ function ExempleFenetre() {
   );
 }
 
+function ExempleTon() {
+  const [ouvert, setOuvert] = useState<{ ton?: Ton }>();
+  return (
+    <Rangee>
+      <Bouton genre="cadre" onClick={() => setOuvert({})}>Nouveau</Bouton>
+      <Bouton genre="cadre" onClick={() => setOuvert({ ton: TON })}>Modifier</Bouton>
+      {ouvert && <FenetreTon ton={ouvert.ton} fermer={() => setOuvert(undefined)} apres={attendre} />}
+    </Rangee>
+  );
+}
+
 const BIBLIOTHEQUE = [
   <Fiche fichier="bibliotheque/Bouton" exemples={[
     ['genre="principal"', <Rangee><Bouton>Enregistrer</Bouton><Bouton disabled>Un instant…</Bouton></Rangee>],
@@ -69,6 +83,7 @@ const BIBLIOTHEQUE = [
     ["Etiquette, Liste", <Etiquette>Ton<Liste><option>Humour</option><option>Chaleureux</option></Liste></Etiquette>],
     ["Etiquette, Zone", <Etiquette>Anecdote<Zone rows={3} placeholder="Karim devait garder les clés." /></Etiquette>],
     ["Case", <Case defaultChecked>Garder le dessin</Case>],
+    ["CaseRonde", <Rangee><CaseRonde aria-label="Libre" /><CaseRonde aria-label="Cochée" defaultChecked /></Rangee>],
     ['Saisie genre="petite", genre="discrete"', <div className="w-36 space-y-2"><Saisie genre="petite" aria-label="Nom" placeholder="Qui est-ce ?" /><Saisie genre="discrete" aria-label="Nom" defaultValue="Karim" /></div>],
     ['Liste genre="petite"', <Liste genre="petite" aria-label="Modèle"><option>Pas maintenant</option></Liste>],
     ['Liste genre="discrete"', <Liste genre="discrete" aria-label="Relais"><option>Confier le reste à…</option></Liste>],
@@ -79,8 +94,12 @@ const BIBLIOTHEQUE = [
   ]}>Un bloc à part, un élément d'une liste ou un formulaire.</Fiche>,
   <Fiche fichier="bibliotheque/CartePhoto" exemples={[
     ['genre="grande"', <div className="max-w-60"><CartePhoto href="#bibliotheque-CartePhoto" sansPhoto="14 juin" titre="Sortie de juin">Un détail</CartePhoto></div>],
-    ['genre="petite", en="label", choix', <div className="max-w-36"><CartePhoto en="label" genre="petite" sansPhoto="14 juin" titre="Sortie de juin" choix={<input type="checkbox" defaultChecked className="mt-0.5" />}>Un détail</CartePhoto></div>],
+    ['genre="petite", en="label", choix', <div className="max-w-36"><CartePhoto en="label" genre="petite" sansPhoto="14 juin" titre="Sortie de juin" choix={<CaseRonde defaultChecked />}>Un détail</CartePhoto></div>],
   ]}>Ce qui se reconnaît à sa photo. Un lien, ou un choix quand on lui donne une case à cocher.</Fiche>,
+  <Fiche fichier="bibliotheque/CarteChoix" exemples={[
+    ['type="checkbox"', <div className="grid max-w-80 grid-cols-2 gap-3"><CarteChoix defaultChecked>Karim</CarteChoix><CarteChoix>Léa</CarteChoix></div>],
+    ['type="radio", name', <div className="grid max-w-80 grid-cols-2 gap-3"><CarteChoix type="radio" name="vitrine-ton" defaultChecked>Humour</CarteChoix><CarteChoix type="radio" name="vitrine-ton">Chaleureux</CarteChoix></div>],
+  ]}>Un choix qu'on fait en le regardant : un visage, un ton. Toute la carte se coche. Pour une simple option, une <code>Case</code> suffit.</Fiche>,
   <Fiche fichier="bibliotheque/Tuile" exemples={[
     ['genre="couchee"', <Tuile Icone={IconePlume} titre="Ajouter ta signature" detail="Un récap qui te ressemble" />],
     ['genre="debout"', <div className="max-w-60"><Tuile genre="debout" Icone={IconeCle} titre="Une clé" detail="Claude, OpenAI, Mistral" /></div>],
@@ -123,6 +142,9 @@ const COMMUNS = [
     ["choix", <ChoixModele choix={enChoix(MOTEURS)} valeur="2/claude-opus-5-6" changer={rien} />],
     ["sans", <ChoixModele choix={enChoix(MOTEURS)} valeur="" changer={rien} sans="L'app, sans modèle" />],
   ]}>Le modèle qui fera le travail, rangé sous son fournisseur. OptionsModeles donne la même liste à une Liste à toi.</Fiche>,
+  <Fiche fichier="communs/FenetreTon" exemples={[
+    ["ton", <ExempleTon />],
+  ]}>Écrire un ton en trois réponses, ou en modifier un. <code>apres</code> reçoit celui qui vient d'être enregistré.</Fiche>,
   <Fiche fichier="communs/CarteSession" exemples={[
     ['etat: "en_cours"', <ul><CarteSession session={SESSION} moteurs={MOTEURS} apres={attendre} /></ul>],
     ['etat: "pause", erreur', <ul><CarteSession session={{ ...SESSION, etat: "pause", erreur: "Le modèle ne répond plus." }} apres={attendre} /></ul>],

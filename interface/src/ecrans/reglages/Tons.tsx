@@ -5,16 +5,14 @@ import type { useDonnees } from "@/api/useDonnees";
 import { Alerte } from "@/bibliotheque/Alerte";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
+import { FenetreTon } from "@/communs/FenetreTon";
+import { enUnePhrase } from "@/communs/tons";
 import { t } from "@/langues";
-import { FenetreTon } from "./FenetreTon";
 import { Section } from "./Section";
-
-/** Un guide se résume lui-même, sur sa ligne « En une phrase », ou « In one sentence ». Celui du créateur peut ne plus en avoir. */
-const enUnePhrase = (contenu: string) => /^\*\*(?:En une phrase :|In one sentence:)\*\*\s*(.+)$/m.exec(contenu)?.[1];
 
 /** Les façons de raconter : ce que chacune donne, et de quoi la changer. */
 export function Tons({ suivi: { donnees = [], erreur, recharger } }: { suivi: ReturnType<typeof useDonnees<Ton[]>> }) {
-  const [ouvert, setOuvert] = useState<Ton>();
+  const [ouvert, setOuvert] = useState<{ ton?: Ton }>();
   const { message, enCours, agir } = useAction();
 
   const supprimer = (ton: Ton) => confirm(t("Supprimer le ton « {nom} » ? Les histoires déjà écrites restent.", { nom: ton.nom })) && agir(async () => {
@@ -25,6 +23,7 @@ export function Tons({ suivi: { donnees = [], erreur, recharger } }: { suivi: Re
   return (
     <Section
       id="tons"
+      action={<Bouton onClick={() => setOuvert({})} genre="cadre" aria-haspopup="dialog">{t("Nouveau ton")}</Bouton>}
       explication={t("La voix qui raconte tes histoires. Tu en choisis une au moment d'écrire.")}
       aide={t("Un ton est un texte que l'IA suit pour écrire : qui raconte, ce qui est permis, ce qu'il faut éviter. Modifie-en un pour l'adapter à ton groupe : ceux de l'app restent toujours là, et les histoires déjà écrites ne changent pas.")}
     >
@@ -38,13 +37,13 @@ export function Tons({ suivi: { donnees = [], erreur, recharger } }: { suivi: Re
             </div>
             <div className="flex shrink-0 items-center gap-1">
               {!ton.fourni && <Bouton disabled={enCours} onClick={() => supprimer(ton)} genre="discret" aria-label={t("Supprimer {nom}", { nom: ton.nom })}>{t("Supprimer")}</Bouton>}
-              <Bouton onClick={() => setOuvert(ton)} genre="cadre" aria-label={t("Modifier {nom}", { nom: ton.nom })}>{t("Modifier")}</Bouton>
+              <Bouton onClick={() => setOuvert({ ton })} genre="cadre" aria-label={t("Modifier {nom}", { nom: ton.nom })}>{t("Modifier")}</Bouton>
             </div>
           </Carte>
         ))}
       </ul>
       <p role="status" className="text-sm text-error">{message}</p>
-      {ouvert && <FenetreTon ton={ouvert} fermer={() => setOuvert(undefined)} recharger={recharger} />}
+      {ouvert && <FenetreTon ton={ouvert.ton} fermer={() => setOuvert(undefined)} apres={recharger} />}
     </Section>
   );
 }

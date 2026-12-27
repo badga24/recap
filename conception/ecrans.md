@@ -74,7 +74,11 @@ Sur chaque photo, on peut aussi voir et corriger tous les liens, et dire qui y e
 
 ## 6. Récap : l'histoire
 - **Créer un récap** a son écran, ouvert depuis l'accueil ou depuis un événement. Venu d'un événement, il est déjà coché, son nom est proposé comme titre, et annuler y ramène. Dans l'ordre : le titre, ce qu'il ne faut pas dire, puis la grille des événements. **Enregistrer** reste à l'écran quand on descend
-- Titre, événements couverts, ton, modèle
+- **Écrire les histoires**, sur l'écran du récap. Dans l'ordre :
+  - **Pour qui** : une carte par histoire, avec le visage de chacun, et plusieurs visages pour le groupe. Celles qui restent à écrire sont déjà cochées
+  - **Sur quel ton** : une carte par ton, avec sa voix en une phrase et un exemple. C'est souvent ici qu'on découvre les tons, sans être passé par les réglages. La dernière carte sert à **écrire le sien** : qui raconte, ce qu'il faut faire ou éviter, une phrase d'exemple. Il est choisi aussitôt, et rejoint les autres dans les réglages
+  - Des indications et le modèle
+- Dès qu'une histoire est écrite, ce formulaire se range derrière un bouton : on vient d'abord lire
 - **Ce qu'il ne faut pas dire** : demandé en créant le récap, un sujet par ligne. Seulement ce qu'on veut taire ; ce qu'on veut voir raconté est une anecdote. Il passe avant le ton, et une histoire qui en parle quand même est signalée
 - Une colonne par histoire : le groupe et chaque personne. Celles qui manquent de matière demandent une anecdote
 - Pour chaque scène : le texte, ses sources, ses photos, les signalements

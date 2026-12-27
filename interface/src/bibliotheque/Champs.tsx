@@ -31,6 +31,16 @@ export const Liste = ({ genre = "champ", className, ...reste }: ComponentPropsWi
   <select {...reste} className={classes(LISTES[genre], className)} />
 );
 
+/** Une case qui se remplit d'une coche, sur une carte qu'on choisit. type="radio" : une seule à la fois. Seule, lui donner un aria-label. */
+export const CaseRonde = ({ type = "checkbox", className, ...reste }: Omit<ComponentPropsWithRef<"input">, "type"> & { type?: "checkbox" | "radio" }) => (
+  <span className={classes("grid size-6 shrink-0 place-items-center *:col-start-1 *:row-start-1", className)}>
+    <input {...reste} type={type} className="peer size-6 cursor-pointer appearance-none rounded-full border-2 border-outline bg-surface transition-colors checked:border-primary checked:bg-primary" />
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="pointer-events-none size-4 scale-0 text-on-primary transition-[scale] duration-150 peer-checked:scale-100 motion-reduce:transition-none">
+      <path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  </span>
+);
+
 /** Une case à cocher et son texte. */
 export const Case = ({ className, children, ...reste }: ComponentPropsWithRef<"input">) => (
   <label className={classes("flex items-center gap-2", className)}>

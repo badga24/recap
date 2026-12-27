@@ -4,7 +4,7 @@ import type { FicheRecap } from "@/api/recaps";
 import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { CartePhoto } from "@/bibliotheque/CartePhoto";
-import { Etiquette, Saisie, Zone } from "@/bibliotheque/Champs";
+import { CaseRonde, Etiquette, Saisie, Zone } from "@/bibliotheque/Champs";
 import { Coche } from "@/bibliotheque/Coche";
 import { dateCourte, periode } from "@/communs/textes";
 import { t } from "@/langues";
@@ -55,7 +55,7 @@ export function FormulaireRecap({ evenements, depart, valider, annuler }: Props)
                 photo={e.couverture ? adresseVignette(e.couverture) : undefined}
                 sansPhoto={dateCourte(e)}
                 titre={e.nom}
-                choix={<input type="checkbox" className="mt-0.5 shrink-0" checked={choisis.includes(e.id)} onChange={() => setChoisis(choisis.includes(e.id) ? choisis.filter((x) => x !== e.id) : [...choisis, e.id])} />}
+                choix={<CaseRonde checked={choisis.includes(e.id)} onChange={() => setChoisis(choisis.includes(e.id) ? choisis.filter((x) => x !== e.id) : [...choisis, e.id])} />}
               >
                 <span className="mt-0.5 block text-xs">{periode(e)}</span>
                 {!e.analyse && <span className="mt-1 block w-fit rounded-full bg-warning-container px-2 py-0.5 text-xs text-on-warning-container">{t("Pas encore analysé")}</span>}

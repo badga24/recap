@@ -196,23 +196,29 @@ const jouerScene = (() => {
     return outils;
   }
 
-  return (scene) => addEventListener("message", async (e) => {
+  let examen = null;
+/*EXAMEN*/
+
+  return (scene) => examen?.situer() || addEventListener("message", async (e) => {
     if (e.source !== parent || !e.data?.scene) return;
+    let outils;
     const port = e.ports[0];
     port.postMessage({ vivante: true });
     try {
-      const outils = await preparer(e.data.scene);
+      outils = await preparer(e.data.scene);
       souffleNeuf(2 * PATIENCE); // elle prépare souvent beaucoup de choses d'un coup
       await scene(outils);
       avancer(0);
       if (bloquee) throw bloquee;
     } catch (x) {
-      return port.postMessage({ erreur: String(x) });
+      if (examen) console.error(x);
+      return port.postMessage({ erreur: String(x), soucis: examen?.soucis });
     }
-    port.onmessage = async ({ data: { t, n } }) => {
+    port.onmessage = async ({ data: { t, n, examiner, avec } }) => {
+      if (examiner) return port.postMessage({ examen: examen[examiner](avec ?? outils.photos) });
       vise = Math.max(vise, Math.round(t / PAS));
       if (!enRoute) await rattraper(() => port.postMessage({ enVie: true }));
-      port.postMessage(bloquee ? { bloquee: String(bloquee) } : { fait: n });
+      port.postMessage(bloquee ? { bloquee: String(bloquee), soucis: examen?.soucis } : { fait: n });
     };
     port.postMessage({ prete: true });
   }, { once: true });

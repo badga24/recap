@@ -55,7 +55,7 @@ Pour `mcp`, l'app prépare la session et affiche une phrase à copier : « Conti
 | `commencer_visuel`, `rendre_mise_en_scene` | `mettre_en_scene/1` |
 | `commencer_visuel`, `rendre_decors` | `decor/1` |
 | `commencer_motifs`, `rendre_motifs` | `motifs/1` |
-| `voir_exemples`, `lire_exemple` | aucun : des scènes de l'app, et comment en écrire une |
+| `voir_exemples`, `lire_exemple`, `essayer_scene` | aucun : des scènes de l'app, comment en écrire une, et ce que donne la sienne |
 
 Aucun outil ne donne accès aux fichiers, aux prénoms, aux réglages ou aux autres sessions. Déduire une marque se fait dans l'app, pendant que le créateur attend : une IA reliée ne le propose pas.
 

@@ -62,10 +62,10 @@ def _photo(c: sqlite3.Connection, donnees: Path, nom: str, cote: int, animee: bo
     """Une copie réduite et sans métadonnées, avec la place des visages pour bien la recadrer."""
     extrait = int(nom[1:])
     im = images.lire(chemin_image(c, donnees, extrait), cote)
-    fixe = _en_ligne(images.en_jpeg(im, 82), "image/jpeg")
+    fixe = en_ligne(images.en_jpeg(im, 82), "image/jpeg")
     photo = {"src": fixe, "l": im.width, "h": im.height, "visages": _visages(c, extrait)}
     if animee and (extrait_video := _extrait_video(c, donnees, extrait)):
-        photo |= {"src": _en_ligne(extrait_video, "video/mp4"), "affiche": fixe, "video": True}
+        photo |= {"src": en_ligne(extrait_video, "video/mp4"), "affiche": fixe, "video": True}
     return photo
 
 
@@ -86,7 +86,7 @@ def _extrait_video(c: sqlite3.Connection, donnees: Path, extrait: int) -> bytes 
         return sortie.read_bytes() if r.returncode == 0 and sortie.is_file() else None
 
 
-def _en_ligne(contenu: bytes, type_: str) -> str:
+def en_ligne(contenu: bytes, type_: str) -> str:
     return f"data:{type_};base64,{base64.b64encode(contenu).decode()}"
 
 
@@ -122,7 +122,7 @@ def _espacer(texte: str) -> str:
 
 def _musique(donnees: Path, nom: str) -> str | None:
     try:
-        return _en_ligne(musiques.chemin(donnees, nom).read_bytes(), "audio/mp4")
+        return en_ligne(musiques.chemin(donnees, nom).read_bytes(), "audio/mp4")
     except Introuvable:
         return None
 
@@ -166,7 +166,7 @@ def _paysage_dessine(roles: dict) -> dict:
     d.rectangle((0, 760, 900, 1100), fill=roles["texte"])
     sortie = io.BytesIO()
     im.save(sortie, "JPEG", quality=85)
-    return {"src": _en_ligne(sortie.getvalue(), "image/jpeg"), "l": 900, "h": 1100, "visages": []}
+    return {"src": en_ligne(sortie.getvalue(), "image/jpeg"), "l": 900, "h": 1100, "visages": []}
 
 
 _MOTS = {"pause": "Pause", "reprendre": "Reprendre", "decerne": "Décerné à"}  # ceux qu'écrit page.js
@@ -183,8 +183,9 @@ def _empreinte(script: str) -> str:
 _BALISE = re.compile(r"<(style|script)>(.*?)</\1\s*>", re.S | re.I)
 
 
-def lire_scene(texte: str) -> dict[str, str]:
-    """Une scène sur mesure : du HTML, une balise style, une balise script. Le script est enfermé avec le bac à sable, dans un seul bloc."""
+def lire_scene(texte: str, examen: bool = False) -> dict[str, str]:
+    """Une scène sur mesure : du HTML, une balise style, une balise script. Le script est enfermé avec le bac à sable, dans un seul bloc.
+    « examen » : pour l'essayer, avec de quoi voir ce qu'elle montre."""
     texte = texte.replace("\r\n", "\n").replace("\r", "\n").replace("\0", "")
     trouves: dict[str, list[str]] = {"style": [], "script": []}
     for balise, contenu in _BALISE.findall(texte):
@@ -193,7 +194,8 @@ def lire_scene(texte: str) -> dict[str, str]:
     if re.search(r"<\s*/?\s*(script|style)\b", reste, re.I):
         raise ValueError("une scène a des balises « style » et « script » simples, sans attribut et bien fermées.")
     js = re.sub(r"<(?=!--|/?script)", r"\\x3c", boucles.garder("\n".join(trouves["script"])), flags=re.I)  # rien ne doit fermer la balise qui l'entoure
-    return {"html": reste.strip(), "css": "\n".join(trouves["style"]), "script": _script("bac-a-sable.js").replace("__SCENE__", js, 1)}
+    bac = _script("bac-a-sable.js").replace("/*EXAMEN*/", _script("examen.js") if examen else "", 1)
+    return {"html": reste.strip(), "css": "\n".join(trouves["style"]), "script": bac.replace("__SCENE__", js, 1)}
 
 
 def monter(donnees_page: dict, titre: str, langue: str) -> str:

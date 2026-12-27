@@ -1,0 +1,71 @@
+<!--
+Affiche
+Le texte prend tout l'écran comme une affiche : chaque ligne va d'un bord à l'autre, et arrive de son côté.
+Technique : le texte seul, mesuré puis mis en page ligne par ligne, une phrase après l'autre
+Photos : 0
+-->
+<style>
+  body { background: var(--a); color: var(--sur-a); }
+  .phrase { position: absolute; inset: 7% 7%; display: flex; flex-direction: column; justify-content: center; }
+  .ligne { white-space: nowrap; line-height: 1.02; font-family: var(--police-titre), sans-serif; font-weight: 800; width: max-content; }
+</style>
+<script>
+  const [L, H] = [recap.largeur * 0.86, recap.hauteur * 0.86];
+  const MAX = 34 * recap.u; // un mot seul ne remplit pas l'écran à lui tout seul
+
+  const regle = document.createElement("div");
+  regle.className = "ligne";
+  regle.style.cssText = "position:absolute;visibility:hidden;font-size:100px";
+  document.body.append(regle);
+  const largeur = (texte) => {
+    regle.textContent = texte;
+    return regle.offsetWidth;
+  };
+
+  /** Coupe la phrase en « combien » lignes, de longueurs proches. */
+  function couper(mots, combien) {
+    const but = mots.join(" ").length / combien;
+    const lignes = [[]];
+    for (const mot of mots) {
+      const faite = lignes.at(-1).join(" ").length;
+      if (faite && lignes.length < combien && faite + mot.length / 2 > but) lignes.push([]);
+      lignes.at(-1).push(mot);
+    }
+    return lignes.map((l) => l.join(" "));
+  }
+
+  /** Le découpage qui remplit le mieux la hauteur, sans en sortir. */
+  function mettreEnPage(texte) {
+    // « Karim ! » : une ponctuation ne passe jamais seule à la ligne.
+    const mots = texte.replace(/ (?=[!?:;»])|(?<=«) /g, "\u00a0").split(" ");
+    let choix;
+    for (let n = 1; n <= mots.length; n++) {
+      const lignes = couper(mots, n).map((t) => ({ t, taille: Math.min(MAX, (L / largeur(t)) * 100) }));
+      const haut = lignes.reduce((somme, l) => somme + l.taille * 1.02, 0);
+      const part = Math.min(1, H / haut);
+      const petite = Math.min(...lignes.map((l) => l.taille)) * part;
+      const note = petite * part * Math.min(1, haut / H + 0.4); // de grandes lettres, sur toute la largeur, qui occupent la hauteur
+      if (!choix || note > choix.note) choix = { note, lignes: lignes.map((l) => ({ ...l, taille: l.taille * part })) };
+    }
+    return choix.lignes;
+  }
+
+  recap.phrases.forEach(({ texte, debut, fin }, rang) => {
+    const page = document.createElement("div");
+    page.className = "phrase";
+    mettreEnPage(texte).forEach((l, n) => {
+      const e = document.createElement("div");
+      e.className = "ligne";
+      e.textContent = l.t;
+      e.style.fontSize = `${l.taille}px`;
+      page.append(e);
+      const cote = n % 2 ? 1 : -1; // elle attend hors de l'écran, même très courte
+      e.animate([{ transform: `translateX(${cote * recap.largeur * 1.3}px) skewX(${cote * -18}deg)` }, { transform: "none" }],
+        { delay: debut + 120 + n * 90, duration: 520, easing: "cubic-bezier(.16,1.2,.3,1)", fill: "both" });
+    });
+    // La dernière reste : la scène d'après la recouvre.
+    if (rang < recap.phrases.length - 1) page.animate([{ transform: "none" }, { transform: "translateY(-110%)" }], { delay: fin - 260, duration: 260, easing: "ease-in", fill: "forwards" });
+    document.body.append(page);
+  });
+  regle.remove();
+</script>

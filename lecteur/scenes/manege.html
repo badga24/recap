@@ -1,0 +1,38 @@
+<!--
+Manège
+Les photos tournent en cercle, comme sur un manège, et chacune passe devant à son tour.
+Technique : de la vraie 3D en CSS. Le script range les photos en cercle, une seule animation fait tourner l'ensemble
+Photos : 3 à 6
+-->
+<div id="scene"><div id="manege"></div></div>
+<div data-texte data-taille="8.6"></div>
+<style>
+  body { background: radial-gradient(circle at 50% 36%, var(--accent-doux), var(--b) 72%); color: var(--texte); }
+  #scene { position: absolute; inset: 0 0 25%; perspective: calc(210 * var(--u)); perspective-origin: 50% 32%; }
+  #manege { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; animation: tourner var(--tour) cubic-bezier(.3,0,.3,1) both; }
+  .place { position: absolute; left: calc(-27 * var(--u)); top: calc(-37 * var(--u)); width: calc(54 * var(--u)); height: calc(74 * var(--u)); transform-style: preserve-3d; }
+  .place > * { position: absolute; inset: 0; backface-visibility: hidden; border-radius: calc(3 * var(--u)); }
+  .place .photo { position: absolute; border: calc(1.2 * var(--u)) solid var(--fond); box-shadow: 0 0 calc(6 * var(--u)) rgb(0 0 0 / .3); }
+  .dos { transform: rotateY(180deg); background: var(--a); border: calc(1.2 * var(--u)) solid var(--fond); }
+  [data-texte] { position: absolute; inset: 77% 7% 5%; text-align: center; }
+  @keyframes tourner { from { transform: translateZ(var(--recul)) rotateX(-7deg) rotateY(40deg); } to { transform: translateZ(var(--recul)) rotateX(-7deg) rotateY(var(--fin)); } }
+</style>
+<script>
+  const { u, duree, battement } = recap;
+  const n = recap.photos.length;
+  const manege = document.getElementById("manege");
+  const rayon = Math.max(40, 30 / Math.tan(Math.PI / Math.max(3, n))) * u; // assez grand pour qu'elles ne se touchent pas
+  recap.photos.forEach((_, i) => {
+    const place = document.createElement("div");
+    place.className = "place";
+    place.style.transform = `rotateY(${(i * 360) / n}deg) translateZ(${rayon}px)`;
+    const dos = document.createElement("div");
+    dos.className = "dos";
+    place.append(recap.photo(i + 1), dos);
+    manege.append(place);
+  });
+  const temps = duree * 0.86;
+  manege.style.setProperty("--recul", `${-rayon}px`);
+  manege.style.setProperty("--fin", `${-360 - ((n - 1) * 360) / n}deg`);
+  manege.style.setProperty("--tour", `${battement ? Math.round(temps / battement) * battement : temps}ms`);
+</script>

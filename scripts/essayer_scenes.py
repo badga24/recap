@@ -8,10 +8,11 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from recap.domaines.visuels import films, marques, musiques, page
+from recap.domaines.visuels import exemples, films, marques, musiques, page
 from recap.domaines.visuels.mise_en_scene import mettre_en_scene
 from recap.socle import images
 
+EXEMPLES = Path(__file__).resolve().parents[1] / "lecteur/scenes"
 MUSIQUE = "app:grande-tablee"
 CLAIR = {"fond": "#fff8f6", "texte": "#231917", "accent": "#b02f00", "sur_accent": "#ffffff", "accent_doux": "#ffdbd1", "sur_accent_doux": "#3b0900",
          "accent2": "#6c5d2f", "sur_accent2": "#ffffff"}
@@ -19,8 +20,12 @@ SOMBRE = {"fond": "#1b1411", "texte": "#f6e9df", "accent": "#e8a33d", "sur_accen
           "accent2": "#c2496b", "sur_accent2": "#ffffff"}
 TEXTES = {"polaroids": "Sept photos, sept fois le même pull. On a fini par croire qu'il était cousu sur toi.",
           "lampe": "Minuit, plus de courant. Tu avais juré savoir où était le compteur.",
-          "eclats": "9 assiettes cassées cette année. Tu les as toutes recollées, sauf une."}
-COMBIEN = {"polaroids": 7}
+          "eclats": "9 assiettes cassées cette année. Tu les as toutes recollées, sauf une.",
+          "photo": "Toujours à l'heure. Enfin, à l'heure de quelqu'un.",
+          "affiche": "Tu arrives toujours en dernier. Et tu repars avec le dessert.",
+          "crayon": "Sacré roi du barbecue, à l'unanimité moins une voix : la sienne.",
+          "manege": "Une valse, puis deux. À la troisième, plus personne ne savait qui menait.",
+          "mosaique": "Tout le monde a pris la même photo. Personne n'a pris la même."}
 
 
 def dessiner_photo(n: int) -> dict:
@@ -59,7 +64,16 @@ def photos(dossier: Path | None) -> list[dict]:
     return [_photo(images.lire(p, 1500), []) for p in trouvees]
 
 
-def composer(fichiers: list[Path], vues: list[dict], sombre: bool = False, export: bool = False) -> str:
+def _combien(f: Path) -> int:
+    """Autant de photos que la scène en accepte, si elle le dit."""
+    try:
+        return exemples.lire_fiche(f.stem, f.read_text(encoding="utf-8"))["photos"][1]
+    except ValueError:
+        return 1
+
+
+def composer(fichiers: list[Path], vues: list[dict], sombre: bool = False, export: bool = False, combien: int | None = None, texte: str | None = None) -> str:
+    """« combien » photos et « texte » : les mêmes pour toutes les scènes. Sinon, à chacune les siens."""
     reglages = marques.completer({"reglages": {"mouvement": "present"}})["reglages"]
     connues = {f"e{n}": {"format": "portrait", "personnes": 1} for n in range(len(vues))}
 
@@ -68,12 +82,12 @@ def composer(fichiers: list[Path], vues: list[dict], sombre: bool = False, expor
         s = mettre_en_scene([scene, scene], connues, reglages)[0]  # deux : la dernière d'une histoire est toujours un final
         return {"modele": s["modele"], "champs": s["champs"], "images": [vues[int(i[1:])] for i in s["images"]], "duree": s["duree_ms"], "entree": "glisser"}
 
-    scenes = [{"modele": "ouverture", "champs": {"titre": "Trois scènes sur mesure", "pour": "Karim", "sousTitre": "Essai"}, "images": [], "duree": 3600, "entree": "fondu"}]
+    scenes = [{"modele": "ouverture", "champs": {"titre": "Des scènes sur mesure", "pour": "Karim", "sousTitre": "Essai"}, "images": [], "duree": 3600, "entree": "fondu"}]
     for n, f in enumerate(fichiers):
-        siennes = [f"e{(n + i) % len(vues)}" for i in range(COMBIEN.get(f.stem, 1))]
-        texte = TEXTES.get(f.stem, "Une phrase pour voir. Puis une autre, un peu plus longue.")
-        scenes.append({"modele": "sur_mesure", "champs": {"texte": texte}, "images": [vues[int(i[1:])] for i in siennes], "duree": 8000,
-                       "entree": ("glisser", "poser", "volet")[n % 3], "code": page.lire_scene(f.read_text(encoding="utf-8")), "repli": de_l_app("", texte, siennes)})
+        siennes = [f"e{(n + i) % len(vues)}" for i in range(_combien(f) if combien is None else combien)]
+        dit = texte or TEXTES.get(f.stem, "Une phrase pour voir. Puis une autre, un peu plus longue.")
+        scenes.append({"modele": "sur_mesure", "champs": {"texte": dit}, "images": [vues[int(i[1:])] for i in siennes], "duree": 8000,
+                       "entree": ("glisser", "poser", "volet")[n % 3], "code": page.lire_scene(f.read_text(encoding="utf-8")), "repli": de_l_app("", dit, siennes)})
     scenes.append(de_l_app("Compliment", "Et sans toi, on mangerait encore dans du carton.", ["e0"]))
     return page.monter({"graine": 7, "export": export, "marque": {"reglages": reglages, "roles": SOMBRE if sombre else CLAIR}, "tempo": musiques.tempo(MUSIQUE),
                         "musique": None if export else page._musique(Path(), MUSIQUE), "scenes": scenes}, "Essai de scènes", "fr")
@@ -87,7 +101,7 @@ def main() -> None:
     a.add_argument("--video", action="store_true")
     a.add_argument("--sombre", action="store_true")
     o = a.parse_args()
-    fichiers = o.scenes or sorted((Path(__file__).parent / "scenes").glob("*.html"), key=lambda p: ["polaroids", "lampe", "eclats"].index(p.stem) if p.stem in TEXTES else 9)
+    fichiers = o.scenes or [EXEMPLES / f"{e['id']}.html" for e in exemples.lister()]
     o.sortie.mkdir(parents=True, exist_ok=True)
     vues = photos(o.photos)
     (o.sortie / "page.html").write_text(composer(fichiers, vues, o.sombre), encoding="utf-8")

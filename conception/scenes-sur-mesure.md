@@ -3,9 +3,27 @@
 Une scène écrite par l'IA du créateur, en HTML, CSS et JavaScript, au lieu d'un modèle fourni par l'app. **À l'essai** : le lecteur sait les jouer, mais l'app n'en demande pas encore. Pour essayer :
 
 ```bash
-.venv/bin/python scripts/essayer_scenes.py SORTIE --video        # les trois exemples de scripts/scenes/
+.venv/bin/python scripts/essayer_scenes.py SORTIE --video        # les exemples de lecteur/scenes/
 .venv/bin/python scripts/essayer_scenes.py SORTIE ma-scene.html --photos DOSSIER
 ```
+
+## Les exemples
+Ils sont dans `lecteur/scenes/`, livrés avec l'app : une IA apprend plus d'une scène qui marche que d'une longue consigne. Chacun montre une technique qu'aucun autre ne montre.
+
+| | Technique | Photos |
+|---|---|---|
+| Photo | aucun script, seulement du HTML et du CSS | 1 |
+| Affiche | le texte seul, mesuré et mis en page | 0 |
+| Crayon | des traits SVG qui se dessinent et tremblent | 1 |
+| Manège | de la 3D en CSS | 3 à 6 |
+| Mosaïque | tout change d'un coup, sur le tempo | 3 à 9 |
+| Polaroids | une physique simple : vitesse, rebond, amorti | 3 à 9 |
+| Lampe de poche | une toile par-dessus la photo, guidée par les visages | 1 |
+| Éclats | des centaines de morceaux de photo, un ressort pour chacun | 1 |
+
+Photo, Affiche et Mosaïque refont à ce format les modèles `photo`, `titre` et `mosaique` de l'app.
+
+Un exemple commence par sa fiche, que lit `exemples.py` : son nom, une phrase, « Technique : », « Photos : ». Il doit tenir avec un texte court ou long, et avec le minimum comme le maximum de photos.
 
 ## Ce qu'écrit l'IA
 Un seul fichier : du HTML, une balise `<style>`, une balise `<script>`.

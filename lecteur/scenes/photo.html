@@ -1,0 +1,17 @@
+<!--
+Photo
+Une photo, son texte dessous, et rien d'autre : elle s'approche doucement.
+Technique : aucun script, seulement du HTML et du CSS. Le plus simple point de départ
+Photos : 1
+-->
+<div data-photo="1"></div>
+<div id="bas"><div data-texte data-taille="10"></div></div>
+<style>
+  .photo { position: absolute; inset: 0 0 27%; }
+  .photo img:last-child { animation: approcher 12s linear both; transform-origin: 50% 40%; }
+  #bas { position: absolute; inset: 73% 0 0; background: var(--b); }
+  #bas::before { content: ""; position: absolute; left: 7%; top: 0; width: 22%; height: calc(1.6 * var(--u)); background: var(--a); transform-origin: 0 0; animation: tirer .7s .2s cubic-bezier(.2,0,0,1) both; }
+  [data-texte] { position: absolute; inset: 12% 7% 14%; }
+  @keyframes approcher { to { transform: scale(1.14); } }
+  @keyframes tirer { from { transform: scaleX(0); } }
+</style>

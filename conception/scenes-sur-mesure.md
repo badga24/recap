@@ -26,37 +26,9 @@ Photo, Affiche et Mosaïque refont à ce format les modèles `photo`, `titre` et
 Un exemple commence par sa fiche, que lit `exemples.py` : son nom, une phrase, « Technique : », « Photos : ». Il doit tenir avec un texte court ou long, et avec le minimum comme le maximum de photos.
 
 ## Ce qu'écrit l'IA
-Un seul fichier : du HTML, une balise `<style>`, une balise `<script>`.
+Un seul fichier : du HTML, une balise `<style>`, une balise `<script>`. Le mode d'emploi est dans `lecteur/scenes/mode-d-emploi.md`, livré avec l'app.
 
-```html
-<div data-photo="1"></div>
-<div data-texte data-taille="9"></div>
-<style>
-  .photo { position: absolute; inset: 0 0 25%; }
-  [data-texte] { position: absolute; inset: 78% 7% 5%; }
-</style>
-<script>
-  const x = recap.toile();
-  requestAnimationFrame(function image(t) { /* t : millisecondes depuis le début de la scène */ requestAnimationFrame(image); });
-</script>
-```
-
-L'app se charge de ce qui est délicat :
-
-| Dans le HTML | |
-|---|---|
-| `data-photo="1"` | la photo 1 remplit cette zone, sans couper personne |
-| `data-texte` | le texte, phrase par phrase, à la plus grande taille qui tient. La zone doit avoir une hauteur |
-
-| Dans le script : `recap.` | |
-|---|---|
-| `largeur`, `hauteur`, `u` | l'écran, et un centième de sa largeur : toutes les tailles en découlent |
-| `duree`, `battement` | en millisecondes ; `battement` vaut 0 sans tempo connu |
-| `texte`, `phrases`, `champs`, `couleurs`, `mouvement` | le texte et sa découpe dans le temps, les couleurs de la signature, son énergie de 1 à 3 |
-| `photos` | pour chacune : `image`, `l`, `h`, et `visages` en parts de l'image (`[x, y, largeur, hauteur]`) |
-| `photo(n)`, `ecrire(zone)`, `cadrer(n, l, h)`, `toile()` | créer une photo, écrire dans une zone, savoir où placer une photo, obtenir une toile |
-
-En CSS : `--u`, `--b` et `--t` (fond et texte de la scène), `--a` et `--sur-a` (accent), et les rôles de la signature.
+Une IA reliée le reçoit avec chaque exemple qu'elle lit (`voir_exemples`, `lire_exemple`). Pour une IA que l'app appelle elle-même, `exemples.consignes` donne le même texte.
 
 ## Le temps
 Le bac à sable (`lecteur/bac-a-sable.js`) remplace `requestAnimationFrame`, `setTimeout`, `setInterval`, `Date`, `performance.now` et `Math.random`, et place les animations CSS lui-même. Une scène avance par pas d'un soixantième de seconde, quel que soit l'ordinateur. Deux navigateurs qui filment chacun leur passage sont donc d'accord.

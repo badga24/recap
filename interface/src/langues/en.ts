@@ -819,6 +819,7 @@ export const EN = {
   "Faire la vidéo": "Make the video",
   "Vidéo en cours : {n} %. Elle prend quelques minutes, tu peux continuer.": "Making the video: {n}%. It takes a few minutes, you can carry on.",
   "La page se regarde dans un navigateur, sans Internet. La vidéo, verticale, s'envoie partout.": "The page opens in a browser, without Internet. The video is vertical and can be sent anywhere.",
+  "Partager": "Share",
   "Partager par un lien": "Share with a link",
   "Il ne montre que ce récap, et seulement quand ton ordinateur est allumé. Le plus simple reste d'envoyer la vidéo. Dans les deux cas, la personne qui le reçoit peut le transmettre.": "It only shows this recap, and only while your computer is on. Sending the video is still the simplest way. Either way, the person who receives it can pass it on.",
   "Pendant": "For",

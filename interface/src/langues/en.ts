@@ -380,6 +380,8 @@ export const EN = {
   "Qui était là": "Who was there",
   "Dans ces récaps": "In these recaps",
   "Faire un récap": "Make a recap",
+  "Tu peux déjà inclure cet événement dans un récap": "You can already include this event in a recap",
+  "Tu peux déjà en faire un récap ↑": "You can already make a recap of it ↑",
 
   // Relever à la main
   "Voir la vidéo": "Watch the video",

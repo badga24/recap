@@ -29,8 +29,8 @@ export function ARelire({ evenement, liens, fichiers, personnes, apres }: Props)
 
   const noms = new Map(personnes.map((p) => [p.id, nomComplet(p)]));
   return (
-    <section aria-labelledby="a-confirmer">
-      <h3 id="a-confirmer" className="text-lg titre">{t("À confirmer ({n})", { n: liens.length })}</h3>
+    <section aria-labelledby="a-confirmer" className="mt-6">
+      <h4 id="a-confirmer" className="titre">{t("À confirmer ({n})", { n: liens.length })}</h4>
       <p className="text-sm text-on-surface-variant">{t("Les modèles hésitent. Sans ta réponse, rien de tout ça n'ira dans un récap.")}</p>
       <Defilement cle={`relecture-${evenement}`} className="mt-3">
         <ul ref={liste} className="flex items-stretch gap-3">

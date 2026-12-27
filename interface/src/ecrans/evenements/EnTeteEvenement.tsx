@@ -1,23 +1,18 @@
 import { useState, type FormEvent } from "react";
 import { api, type EvenementOuvert } from "@/api/evenements";
-import { recits } from "@/api/recaps";
 import { useAction } from "@/api/useAction";
-import { useDonnees } from "@/api/useDonnees";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { Carte } from "@/bibliotheque/Carte";
 import { Etiquette, Saisie } from "@/bibliotheque/Champs";
 import { IconeCrayon } from "@/bibliotheque/Icones";
 import { animer } from "@/bibliotheque/mouvement";
-import { FormulaireRecap } from "@/communs/FormulaireRecap";
-import { faireRire } from "@/communs/rire";
 import { periode } from "@/communs/textes";
 import { compter, t } from "@/langues";
 
-/** Son nom, ses dates, et l'action de l'écran : en faire un récap, où il est déjà coché. */
+/** Son nom et ses dates, à corriger sur place. */
 export function EnTeteEvenement({ evenement: e, apres }: { evenement: EvenementOuvert; apres: () => Promise<void> }) {
-  const [ouvert, setOuvert] = useState<"fiche" | "recap">();
-  const { donnees: evenements } = useDonnees(api.evenements);
-  const fermer = () => animer(() => setOuvert(undefined));
+  const [ouvert, setOuvert] = useState(false);
+  const fermer = () => animer(() => setOuvert(false));
   const { message, setMessage, enCours, agir } = useAction();
 
   const enregistrer = async (evt: FormEvent<HTMLFormElement>) => {
@@ -41,30 +36,14 @@ export function EnTeteEvenement({ evenement: e, apres }: { evenement: EvenementO
     location.hash = "#/";
   });
 
-  if (ouvert !== "fiche") {
+  if (!ouvert) {
     return (
       <div className="mt-4 mb-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex items-center gap-1">
-              <h2 data-voyage={`evenements/${e.id}`} className="w-fit text-2xl titre wrap-anywhere">{e.nom}</h2>
-              <Bouton onClick={() => animer(() => setOuvert("fiche"))} genre="icone" aria-label={t("Modifier l'événement")} title={t("Modifier l'événement")} className="shrink-0"><IconeCrayon className="size-5" /></Bouton>
-            </div>
-            <p className="text-sm text-on-surface-variant">{periode(e)} · {compter(e.fichiers.length, "fichier")}</p>
-          </div>
-          {!ouvert && <Bouton onClick={() => animer(() => setOuvert("recap"))}>{t("Faire un récap")}</Bouton>}
+        <div className="flex items-center gap-1">
+          <h2 data-voyage={`evenements/${e.id}`} className="w-fit text-2xl titre wrap-anywhere">{e.nom}</h2>
+          <Bouton onClick={() => animer(() => setOuvert(true))} genre="icone" aria-label={t("Modifier l'événement")} title={t("Modifier l'événement")} className="shrink-0"><IconeCrayon className="size-5" /></Bouton>
         </div>
-        {ouvert && evenements && (
-          <FormulaireRecap
-            evenements={evenements}
-            depart={{ titre: e.nom, evenements: [e.id], a_taire: [] }}
-            annuler={fermer}
-            valider={async (r) => {
-              location.hash = `#/recaps/${(await recits.creer(r)).id}`;
-              faireRire();
-            }}
-          />
-        )}
+        <p className="text-sm text-on-surface-variant">{periode(e)} · {compter(e.fichiers.length, "fichier")}</p>
       </div>
     );
   }

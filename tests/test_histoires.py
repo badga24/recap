@@ -123,6 +123,27 @@ def test_pas_assez_de_matiere(client, recap):
     assert not h["assez"] and h["matiere"] == 0
 
 
+def test_un_evenement_devient_racontable(client):
+    racontable = lambda: client.get("/api/evenements/1/racontable").json()["racontable"]
+    anecdote = lambda texte: client.post("/api/evenements/1/anecdotes", json={"texte": texte, "personnes": []})
+    client.post("/api/evenements/1/fichiers?nom=a.png", content=png())
+    client.post("/api/evenements/1/participants", json={"prenom": "Karim"})
+    assert not racontable()  # une photo et un nom ne racontent rien
+    anecdote("Karim devait garder les clés.")
+    assert not racontable()
+    anecdote("Anna les a retrouvées dans le frigo.")
+    assert racontable()
+
+
+def test_racontable_et_le_recap_disent_la_meme_chose(client, recap):
+    """La bannière de l'événement ne promet pas un récap que l'écran du récap refuserait."""
+    client.post("/api/evenements", json={"nom": "Fête"})
+    for evenement, attendu in ((1, True), (2, False)):
+        id_ = client.post("/api/recaps", json={"titre": "Un seul", "evenements": [evenement]}).json()["id"]
+        assert any(h["assez"] for h in client.get(f"/api/recaps/{id_}").json()["histoires"]) is attendu
+        assert client.get(f"/api/evenements/{evenement}/racontable").json()["racontable"] is attendu
+
+
 def test_les_recaps_d_un_evenement(client, recap):
     client.post("/api/evenements", json={"nom": "Fête"})
     annee = client.post("/api/recaps", json={"titre": "L'année", "evenements": [1, 2]}).json()["id"]

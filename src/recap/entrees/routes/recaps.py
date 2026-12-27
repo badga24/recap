@@ -66,6 +66,11 @@ def supprimer(id_: int, c: Base, donnees: Donnees):
     films.nettoyer(c, donnees)
 
 
+@routes.get("/evenements/{id_}/racontable")
+def racontable(id_: int, c: Base):
+    return {"racontable": recaps.racontable(c, id_)}
+
+
 @routes.get("/tons")
 def tons(c: Base, langue: Langue):
     return [guides.ton(g, langue) for g in c.execute("SELECT id, nom, contenu, fourni FROM guide WHERE type = 'ton' ORDER BY nom COLLATE NOCASE")]

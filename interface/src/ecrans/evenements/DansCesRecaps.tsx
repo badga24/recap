@@ -3,7 +3,7 @@ import { DepuisCeRecap } from "@/communs/DepuisCeRecap";
 import { t } from "@/langues";
 import { CarteLien } from "./CarteLien";
 
-/** Les récaps qui racontent cet événement. Pour en faire un nouveau : le bouton en haut de l'écran. */
+/** Les récaps qui racontent cet événement. Pour en faire un nouveau : la bannière en haut de l'écran. */
 export function DansCesRecaps({ recaps }: { recaps: ResumeRecap[] }) {
   if (recaps.length === 0) return null;
   return (

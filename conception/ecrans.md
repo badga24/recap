@@ -28,11 +28,11 @@ Au premier lancement, l'app teste l'appareil (écran 9), puis propose de créer 
 ## 2. Événement
 Tout tient sur **un seul écran**, sans onglets, dans l'ordre où on s'en sert.
 
-- **En haut** : son nom, ses dates, un crayon pour les corriger. Au même niveau, le bouton principal de l'écran : **Faire un récap**. L'événement y est déjà coché, et son nom proposé comme titre
+- **En haut** : son nom, ses dates, un crayon pour les corriger
+- **Faire un récap**, juste dessous : une bannière sur toute la largeur, avec des motifs tirés du logo et le bouton principal de l'écran au milieu. L'événement y est déjà coché, et son nom proposé comme titre. Elle n'est là que si au moins une histoire a assez de matière, avec la même règle que l'écran du récap. Quand ça le devient sous les yeux du créateur, elle se déplie et ses motifs jaillissent ; s'il est plus bas dans l'écran, un bouton l'y emmène
 - **Les photos, vidéos et documents** : deux lignes qui défilent de gauche à droite, dans l'ordre du temps. Toutes les cartes ont la même hauteur, et chacune la largeur de sa photo : rien n'est coupé. On en dépose n'importe où dans la section, les doublons sont signalés. Toucher une carte ouvre la photo en grand, avec tous ses liens (écran 5)
-- **Préparer le récap**, juste dessous : ce qui reste à faire, en boîtes sur une ligne (écran 3)
+- **Préparer le récap**, juste dessous : ce qui reste à faire, en boîtes sur une ligne (écran 3), puis **À confirmer**, ce dont les modèles ne sont pas sûrs (écran 5), juste au-dessus de ce qui est déjà fait. Cette partie disparaît quand il n'y a plus de question
 - **Qui était là** : une ligne qui défile (écran 4). Absente tant que personne n'a été trouvé
-- **À confirmer** : ce dont les modèles ne sont pas sûrs (écran 5). La section disparaît quand il n'y a plus de question
 - **Dans ces récaps** : ceux qui racontent cet événement
 
 **Les anecdotes n'ont pas de section** : chacune reste attachée à ce qu'elle raconte. Un **« + »** sur chaque photo, document et personne sert à en écrire une. Dès qu'il y en a, leur nombre est juste sous le « + ». Au survol, les deux boutons se rangent côte à côte, et le nombre ouvre les anecdotes. On peut ajouter d'autres personnes concernées, et dire qui la raconte. Une anecdote qui a perdu sa photo et ses personnes reste accessible sous le titre.
@@ -68,7 +68,7 @@ Une ligne de boîtes sur l'écran de l'événement, sans fenêtre. Chacune dit �
 **Tout le monde**, depuis l'accueil : visage, nom, nombre d'événements et d'images. La fiche d'une personne : ses événements, ses récaps, son **album** et ses anecdotes. Prénom, surnoms et accord se modifient sur place, sans passer par un événement.
 
 ## 5. Relecture
-Une rangée de l'écran de l'événement, une question par carte : « Karim danse ? » **Oui, non, corriger.** La photo est là, avec un cadre sur la personne. Les liens trouvés par plusieurs modèles d'abord. On peut s'arrêter quand on veut : ce qui n'est pas confirmé n'est pas utilisé.
+Une rangée dans « Préparer le récap », une question par carte : « Karim danse ? » **Oui, non, corriger.** La photo est là, avec un cadre sur la personne. Les liens trouvés par plusieurs modèles d'abord. On peut s'arrêter quand on veut : ce qui n'est pas confirmé n'est pas utilisé.
 
 Sur chaque photo, on peut aussi voir et corriger tous les liens, et dire qui y est.
 

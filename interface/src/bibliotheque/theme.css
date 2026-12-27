@@ -124,6 +124,12 @@
   --logo-clin: light-dark(var(--marque-orchidee), var(--marque-vanille));
 }
 
+/* Les motifs d'un décor, posés sur un grand aplat (primary-container). Jamais du texte. */
+:root {
+  --motif-clair: light-dark(var(--marque-papier), var(--marque-lilas));
+  --motif-vif: var(--marque-vanille);
+}
+
 /* Un titre, quelle que soit sa taille. */
 @utility titre {
   font-family: var(--font-titre);
@@ -143,6 +149,39 @@
   @media (prefers-reduced-motion: no-preference) {
     animation: arrive 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
+}
+/* Ce qui devient possible sous les yeux du créateur : son bloc fait sa place, puis son décor part du milieu. --d-ou : le chemin depuis le milieu. */
+@utility deplie {
+  display: grid;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: deplie 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+@utility jaillit {
+  transform-box: fill-box;
+  transform-origin: center;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: jaillit 0.7s cubic-bezier(0.3, 1.4, 0.6, 1) calc(0.15s + var(--rang, 0) * 40ms) backwards;
+  }
+}
+/* Un décor qui salue, une fois : quand l'écran s'ouvre, ou quand on passe dessus. */
+@utility danse {
+  transform-box: fill-box;
+  transform-origin: center;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: danse 0.8s ease-in-out calc(var(--rang, 0) * 50ms);
+  }
+}
+@keyframes deplie {
+  from { grid-template-rows: 0fr; }
+  to { grid-template-rows: 1fr; }
+}
+@keyframes jaillit {
+  from { opacity: 0; transform: translateX(var(--d-ou, 0)) scale(0) rotate(-90deg); }
+}
+@keyframes danse {
+  30% { transform: translateY(-9px) rotate(-14deg); }
+  65% { transform: translateY(3px) rotate(9deg); }
 }
 @keyframes nait {
   from { opacity: 0; transform: scale(0.7); }

@@ -241,17 +241,21 @@ class Matiere:
         return suivis
 
     def _lire_textes(self, c: sqlite3.Connection) -> None:
-        """Les liens relevés dans les textes se reprennent tels quels."""
+        """Les textes, et les liens qu'on y a relevés : ils se reprennent tels quels."""
         marques = ",".join("?" * len(self.evenements))
+        d_ici = f"""(f.evenement_id IN ({marques}) OR a.evenement_id IN ({marques})
+                     OR (a.id IS NOT NULL AND a.evenement_id IS NULL AND EXISTS (
+                       SELECT 1 FROM anecdote_personne ap JOIN participation p ON p.personne_id = ap.personne_id
+                       WHERE ap.anecdote_id = a.id AND p.evenement_id IN ({marques}))))"""
+        self.textes = c.execute(
+            f"""SELECT e.id, e.texte, e.anecdote_id FROM extrait e
+                LEFT JOIN fichier f ON f.id = e.fichier_id LEFT JOIN anecdote a ON a.id = e.anecdote_id
+                WHERE e.type = 'texte' AND {d_ici} ORDER BY e.anecdote_id IS NULL, e.id""", self.evenements * 3).fetchall()
         self.directs = [dict(li) for li in c.execute(
             f"""SELECT DISTINCT l.id, l.type_lien_id, l.extrait_id, l.apparition_id, l.personne_id, l.autre_personne_id, l.texte
                 FROM lien_retenu l JOIN extrait e ON e.id = l.extrait_id AND e.type = 'texte'
                 LEFT JOIN fichier f ON f.id = e.fichier_id LEFT JOIN anecdote a ON a.id = e.anecdote_id
-                WHERE l.type_lien_id <> 'est_cite' AND (l.apparition_id IS NULL OR l.personne_id IS NOT NULL)
-                  AND (f.evenement_id IN ({marques}) OR a.evenement_id IN ({marques})
-                       OR (a.id IS NOT NULL AND a.evenement_id IS NULL AND EXISTS (
-                         SELECT 1 FROM anecdote_personne ap JOIN participation p ON p.personne_id = ap.personne_id
-                         WHERE ap.anecdote_id = a.id AND p.evenement_id IN ({marques}))))
+                WHERE l.type_lien_id <> 'est_cite' AND (l.apparition_id IS NULL OR l.personne_id IS NOT NULL) AND {d_ici}
                 ORDER BY l.id""", self.evenements * 3)]
 
     # ---- Constats ----

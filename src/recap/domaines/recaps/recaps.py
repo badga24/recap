@@ -99,6 +99,11 @@ def ouvrir(c: sqlite3.Connection, id_: int) -> dict:
          "visuels": versions.get((VISUEL, p), [])} for p in cibles]}
 
 
+def racontable(c: sqlite3.Connection, evenement_id: int) -> bool:
+    """Un récap de ce seul événement aurait au moins une histoire à écrire."""
+    return raconter.Reserve(c, [evenement_id]).suffit()
+
+
 # ---- Écrire ----
 
 def raconter_histoires(c: sqlite3.Connection, donnees, id_: int, cibles: list[int | None], moteur_id: int, modele: str | None, guide_id: int,

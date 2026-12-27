@@ -1,24 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { api, type Evenement, type EvenementOuvert } from "@/api/evenements";
-import { recits } from "@/api/recaps";
-import { useAction } from "@/api/useAction";
 import { Bouton } from "@/bibliotheque/Bouton";
-import { animer } from "@/bibliotheque/mouvement";
-import { FormulaireRecap } from "@/communs/FormulaireRecap";
-import { faireRire, useRireSiMonte } from "@/communs/rire";
+import { useRireSiMonte } from "@/communs/rire";
 import { t } from "@/langues";
 import { Motifs, type Mouvement } from "./Motifs";
 
-type Props = { evenement: EvenementOuvert; possible: boolean };
+type Props = { evenement: number; possible: boolean };
 
-/** L'action de l'écran : en faire un récap, où il est déjà coché. Absente tant qu'il n'y a pas de quoi écrire une histoire ; elle fait la fête quand ça devient possible. */
-export function BanniereRecap({ evenement: e, possible }: Props) {
+/** L'action de l'écran : en faire un récap. Elle ouvre l'écran de création, où il est déjà coché. Absente tant qu'il n'y a pas de quoi écrire une histoire ; elle fait la fête quand ça devient possible. */
+export function BanniereRecap({ evenement, possible }: Props) {
   const [avant, setAvant] = useState(possible);
   const [nouvelle, setNouvelle] = useState(false); // devenue possible sous les yeux du créateur
   const [vue, setVue] = useState(false);
   const [mouvement, setMouvement] = useState<Mouvement>();
-  const [choix, setChoix] = useState<Evenement[]>(); // lu à l'ouverture : l'analyse vient peut-être de finir
-  const { message, enCours, agir } = useAction();
   const cadre = useRef<HTMLDivElement>(null);
   useRireSiMonte(Number(possible));
   if (possible !== avant) {
@@ -38,27 +31,8 @@ export function BanniereRecap({ evenement: e, possible }: Props) {
     return () => guetteur.disconnect();
   }, [possible, vue, nouvelle]);
 
-  if (choix) {
-    return (
-      <div className="mb-6">
-        <FormulaireRecap
-          evenements={choix}
-          depart={{ titre: e.nom, evenements: [e.id], a_taire: [] }}
-          annuler={() => animer(() => setChoix(undefined))}
-          valider={async (r) => {
-            location.hash = `#/recaps/${(await recits.creer(r)).id}`;
-            faireRire();
-          }}
-        />
-      </div>
-    );
-  }
   if (!possible) return null;
 
-  const ouvrir = () => void agir(async () => {
-    const lus = await api.evenements();
-    animer(() => setChoix(lus));
-  });
   const yAller = () => cadre.current?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 
   return (
@@ -71,8 +45,7 @@ export function BanniereRecap({ evenement: e, possible }: Props) {
           <Motifs mouvement={mouvement} fini={() => setMouvement(undefined)} />
           <div className="relative mx-auto flex w-3/5 max-w-md flex-col items-center gap-4 py-8 text-center sm:py-10">
             <h3 id="faire-un-recap" className="text-lg text-balance titre">{t("Tu peux déjà inclure cet événement dans un récap")}</h3>
-            <Bouton disabled={enCours} onClick={ouvrir}>{t("Faire un récap")}</Bouton>
-            <p role="status" className="rounded-lg bg-surface px-3 py-1 text-sm text-error empty:hidden">{message}</p>
+            <Bouton en="a" href={`#/recaps/nouveau/${evenement}`}>{t("Faire un récap")}</Bouton>
           </div>
         </section>
       </div>

@@ -178,6 +178,7 @@ export const EN = {
   "Des histoires à ta façon": "Stories told your way",
   "Tes récaps": "Your recaps",
   "Nouveau récap": "New recap",
+  "Il faut d'abord ajouter un événement.": "You need to add an event first.",
   "{histoires} sur {total}": "{histoires} out of {total}",
   "Quand la matière est prête, crée un récap pour en faire des histoires.": "Once the material is ready, create a recap to turn it into stories.",
   "En ce moment": "Right now",

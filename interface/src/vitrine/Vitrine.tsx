@@ -21,9 +21,8 @@ import { CarteSession } from "@/communs/CarteSession";
 import { ChoixModele } from "@/communs/ChoixModele";
 import { enChoix } from "@/communs/modeles";
 import { DepuisCeRecap } from "@/communs/DepuisCeRecap";
-import { FormulaireRecap } from "@/communs/FormulaireRecap";
 import { Couleurs } from "./Couleurs";
-import { EVENEMENTS, MOTEURS, PERSONNES, SESSION } from "./donneesFictives";
+import { MOTEURS, PERSONNES, SESSION } from "./donneesFictives";
 import { ancre, Fiche } from "./Fiche";
 
 const rien = () => undefined;
@@ -119,7 +118,6 @@ const BIBLIOTHEQUE = [
   ]}>Dessinées au trait, de la couleur du texte autour.</Fiche>,
 ];
 
-// « inert » : un formulaire qui prend le focus en s'ouvrant ferait défiler la page.
 const COMMUNS = [
   <Fiche fichier="communs/ChoixModele" exemples={[
     ["choix", <ChoixModele choix={enChoix(MOTEURS)} valeur="2/claude-opus-5-6" changer={rien} />],
@@ -139,9 +137,6 @@ const COMMUNS = [
   <Fiche fichier="communs/DepuisCeRecap" exemples={[
     ["nouveau", <DepuisCeRecap nouveau={{ photo: 12, video: 1, anecdote: 1 }} />],
   ]}>Ce qui est arrivé depuis que les histoires d'un récap ont été écrites. S'il n'y a rien, rien ne s'affiche.</Fiche>,
-  <Fiche fichier="communs/FormulaireRecap" exemples={[
-    ["evenements", <div inert><FormulaireRecap evenements={EVENEMENTS} valider={attendre} annuler={rien} /></div>],
-  ]}>Créer un récap ou le modifier.</Fiche>,
   <Fiche fichier="communs/AdresseEnLigne" exemples={[
     ["fermée", <AdresseEnLigne exterieur={{ ouverte: false, adresse: null, fixe: null, tunnel_installe: true }} apres={attendre} />],
     ["ouverte", <AdresseEnLigne exterieur={{ ouverte: true, adresse: "https://recap.exemple.fr", fixe: "https://recap.exemple.fr", tunnel_installe: false }} apres={attendre} />],

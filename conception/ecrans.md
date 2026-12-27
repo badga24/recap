@@ -29,7 +29,7 @@ Au premier lancement, l'app teste l'appareil (écran 9), puis propose de créer 
 Tout tient sur **un seul écran**, sans onglets, dans l'ordre où on s'en sert.
 
 - **En haut** : son nom, ses dates, un crayon pour les corriger
-- **Faire un récap**, juste dessous : une bannière sur toute la largeur, avec des motifs tirés du logo et le bouton principal de l'écran au milieu. L'événement y est déjà coché, et son nom proposé comme titre. Elle n'est là que si au moins une histoire a assez de matière, avec la même règle que l'écran du récap. Quand ça le devient sous les yeux du créateur, elle se déplie et ses motifs jaillissent ; s'il est plus bas dans l'écran, un bouton l'y emmène
+- **Faire un récap**, juste dessous : une bannière sur toute la largeur, avec des motifs tirés du logo et le bouton principal de l'écran au milieu. Elle ouvre la création d'un récap (écran 6), où l'événement est déjà coché. Elle n'est là que si au moins une histoire a assez de matière, avec la même règle que l'écran du récap. Quand ça le devient sous les yeux du créateur, elle se déplie et ses motifs jaillissent ; s'il est plus bas dans l'écran, un bouton l'y emmène
 - **Les photos, vidéos et documents** : deux lignes qui défilent de gauche à droite, dans l'ordre du temps. Toutes les cartes ont la même hauteur, et chacune la largeur de sa photo : rien n'est coupé. On en dépose n'importe où dans la section, les doublons sont signalés. Toucher une carte ouvre la photo en grand, avec tous ses liens (écran 5)
 - **Préparer le récap**, juste dessous : ce qui reste à faire, en boîtes sur une ligne (écran 3), puis **À confirmer**, ce dont les modèles ne sont pas sûrs (écran 5), juste au-dessus de ce qui est déjà fait. Cette partie disparaît quand il n'y a plus de question
 - **Qui était là** : une ligne qui défile (écran 4). Absente tant que personne n'a été trouvé
@@ -73,6 +73,7 @@ Une rangée dans « Préparer le récap », une question par carte : « Karim da
 Sur chaque photo, on peut aussi voir et corriger tous les liens, et dire qui y est.
 
 ## 6. Récap : l'histoire
+- **Créer un récap** a son écran, ouvert depuis l'accueil ou depuis un événement. Venu d'un événement, il est déjà coché, son nom est proposé comme titre, et annuler y ramène. Dans l'ordre : le titre, ce qu'il ne faut pas dire, puis la grille des événements. **Enregistrer** reste à l'écran quand on descend
 - Titre, événements couverts, ton, modèle
 - **Ce qu'il ne faut pas dire** : demandé en créant le récap, un sujet par ligne. Seulement ce qu'on veut taire ; ce qu'on veut voir raconté est une anecdote. Il passe avant le ton, et une histoire qui en parle quand même est signalée
 - Une colonne par histoire : le groupe et chaque personne. Celles qui manquent de matière demandent une anecdote

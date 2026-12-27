@@ -7,7 +7,7 @@ type Props = {
   /** À quoi elle sert, en une phrase courte : ce que le titre ne dit pas. */
   explication: ReactNode;
   /** Comment ça marche, pour qui veut le savoir : dans une bulle, à côté du titre. */
-  aide: ReactNode;
+  aide?: ReactNode;
   /** Un bouton au bout de la ligne du titre. */
   action?: ReactNode;
   children: ReactNode;
@@ -27,7 +27,7 @@ export function Section({ id, explication, aide, action, children }: Props) {
     >
       <div className="relative flex items-center gap-1">
         <h3 id={`titre-${id}`} className="text-lg titre">{SECTIONS[id]}</h3>
-        <Infobulle sujet={SECTIONS[id]}>{aide}</Infobulle>
+        {aide && <Infobulle sujet={SECTIONS[id]}>{aide}</Infobulle>}
         {action && <div className="ml-auto">{action}</div>}
       </div>
       <p className="text-sm text-on-surface-variant">{explication}</p>

@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { flushSync } from "react-dom";
 import { lecturesFinies } from "@/api/client";
-import { aDistance, programme, type Etat } from "@/api/programme";
+import { aDistance } from "@/api/programme";
 import { Bouton } from "@/bibliotheque/Bouton";
 import { IconeCouper, IconeReglages } from "@/bibliotheque/Icones";
-import { LienTexte } from "@/bibliotheque/LienTexte";
 import { animer } from "@/bibliotheque/mouvement";
 import { Accueil } from "@/ecrans/accueil/Accueil";
 import { PageConfidentialite } from "@/ecrans/confidentialite/PageConfidentialite";
@@ -20,7 +19,7 @@ import { PageReglages } from "@/ecrans/reglages/PageReglages";
 import { PageScene } from "@/ecrans/scenes/PageScene";
 import { PageScenes } from "@/ecrans/scenes/PageScenes";
 import { PageVisuel } from "@/ecrans/visuels/PageVisuel";
-import { phrase, t } from "@/langues";
+import { t } from "@/langues";
 import { CouperApp } from "./CouperApp";
 import { Logo, Signe } from "./Logo";
 
@@ -100,14 +99,10 @@ function useAdresse() {
 }
 
 export function App() {
-  const [etat, setEtat] = useState<Etat>();
   const [demande, setDemande] = useState(false);
   const [coupee, setCoupee] = useState(false);
   const adresse = useAdresse();
   const { ouvert } = ecran(adresse);
-
-  // Seulement pour le bas de page : si l'app ne répond pas, l'écran ouvert le dit déjà.
-  useEffect(() => void programme.etat().then(setEtat, () => undefined), []);
 
   if (coupee) {
     return (
@@ -131,12 +126,6 @@ export function App() {
       {demande && <CouperApp annuler={() => setDemande(false)} apres={() => setCoupee(true)} />}
 
       {ouvert ?? <Accueil />}
-
-      {etat && (
-        <footer className="mt-16 text-xs text-on-surface-variant wrap-anywhere">
-          {phrase("Version {version} · {types} types de lien · <a>Tes données</a> restent dans {dossier}", { a: (x) => <LienTexte href="#/confidentialite">{x}</LienTexte> }, { version: etat.version, types: etat.types_de_lien, dossier: etat.a_distance ? t("ton ordinateur") : etat.donnees })}
-        </footer>
-      )}
     </div>
   );
 }

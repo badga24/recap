@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { travail } from "@/api/analyse";
 import { portes } from "@/api/connexions";
 import { api } from "@/api/evenements";
-import { aDistance } from "@/api/programme";
+import { aDistance, programme } from "@/api/programme";
 import { recits } from "@/api/recaps";
 import { scenes } from "@/api/scenes";
 import { useDonnees } from "@/api/useDonnees";
@@ -12,6 +12,7 @@ import { Alerte } from "@/bibliotheque/Alerte";
 import { Carte } from "@/bibliotheque/Carte";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { t } from "@/langues";
+import { APropos } from "./APropos";
 import { AutreAppareil } from "./AutreAppareil";
 import { ChoixApparence } from "./ChoixApparence";
 import { ChoixLangue } from "./ChoixLangue";
@@ -44,8 +45,9 @@ export function PageReglages({ section }: { section?: string }) {
   });
   // Ouvert, il est relu : un appareil qui entre s'affiche, et le code qui a servi est remplacé.
   const autreAppareil = useDonnees(async () => (aDistance() ? FERME : wifi.lire()), (d) => d.ouvert, 2000);
+  const etat = useDonnees(programme.etat);
   // Tout s'affiche d'un coup : une section qui arriverait après décalerait celle où l'on va.
-  const pret = [machine, connexions, marques, siennes, tons, reperes, autreAppareil].every((x) => x.donnees || x.erreur);
+  const pret = [machine, connexions, marques, siennes, tons, reperes, autreAppareil, etat].every((x) => x.donnees || x.erreur);
 
   const ouverte = useRef(false);
   useEffect(() => {
@@ -89,6 +91,7 @@ export function PageReglages({ section }: { section?: string }) {
             {!aDistance() && <AutreAppareil suivi={autreAppareil} />}
             <ChoixApparence />
             <ChoixLangue />
+            <APropos etat={etat.donnees} />
           </div>
         </div>
       )}

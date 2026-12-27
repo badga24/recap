@@ -24,6 +24,7 @@ export function FilmVisuel({ visuel: v, apres }: { visuel: Visuel; apres: () => 
         </div>
       )}
       <Bouton en="a" href={`${adressePage(v.id)}?telecharger=true`} genre="cadre">{t("Télécharger la page")}</Bouton>
+      {etat === "pret" && <Bouton disabled={enCours} onClick={() => faire(() => studio.filmer(v.id))} genre="discret">{t("Refaire la vidéo")}</Bouton>}
       <p role="status" className="text-sm text-error wrap-anywhere empty:hidden">{message || erreur}</p>
       <p className="text-xs text-on-surface-variant">{t("La page se regarde dans un navigateur, sans Internet. La vidéo, verticale, s'envoie partout.")}</p>
     </section>

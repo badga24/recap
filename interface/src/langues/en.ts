@@ -521,6 +521,7 @@ export const EN = {
   "Dessins": "Drawings",
 
   // Mettre en images
+  "Refaire la vidéo": "Redo the video",
   "Quelle allure ?": "What look?",
   "Modèle de l'app": "App template",
   "À toi": "Yours",

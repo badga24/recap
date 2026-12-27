@@ -14,6 +14,7 @@ import { Fenetre } from "@/bibliotheque/Fenetre";
 import { IconeAide, IconeBulle, IconeCle, IconeCouper, IconeCrayon, IconeDocument, IconeEtincelle, IconeFermer, IconeLecture, IconeLien, IconeOrdinateur, IconePause, IconePlume, IconePlus, IconeReglages, IconeRetour, IconeSuite, IconeVisage } from "@/bibliotheque/Icones";
 import { Infobulle } from "@/bibliotheque/Infobulle";
 import { LienTexte } from "@/bibliotheque/LienTexte";
+import { Onglets } from "@/bibliotheque/Onglets";
 import { Pastille } from "@/bibliotheque/Pastille";
 import { Tuile } from "@/bibliotheque/Tuile";
 import { AdresseEnLigne } from "@/communs/AdresseEnLigne";
@@ -35,6 +36,19 @@ const Rangee = ({ children }: { children: ReactNode }) => <div className="flex f
 function ExempleCoche() {
   const [faite, setFaite] = useState(false);
   return <Rangee><Bouton genre="cadre" onClick={() => setFaite(!faite)}>Changer</Bouton><span>Nom <Coche faite={faite} /></span></Rangee>;
+}
+
+function ExempleOnglets() {
+  const [ouvert, setOuvert] = useState(2);
+  return (
+    <>
+      <Onglets
+        nom="Versions" panneau="vitrine-version" ouvert={ouvert} ouvrir={setOuvert}
+        onglets={[{ id: 2, titre: "Humour", detail: "Claude · 12 juin" }, { id: 1, titre: "Chaleureux", detail: "à la main · 10 juin", retenu: "choisie" }]}
+      />
+      <p id="vitrine-version" role="tabpanel">{ouvert === 2 ? "La version drôle." : "La version tendre."}</p>
+    </>
+  );
 }
 
 function ExempleFenetre() {
@@ -91,6 +105,7 @@ const BIBLIOTHEQUE = [
   <Fiche fichier="bibliotheque/Carte" exemples={[
     ["Carte", <Carte>Un bloc à part.</Carte>],
     ['en="li"', <ul><Carte en="li">Un élément de liste.</Carte></ul>],
+    ["cliquable", <Carte cliquable><LienTexte genre="carte" href="#bibliotheque-Carte">Karim</LienTexte> · <LienTexte className="relative" href="#bibliotheque-LienTexte">Un autre lien</LienTexte></Carte>],
   ]}>Un bloc à part, un élément d'une liste ou un formulaire.</Fiche>,
   <Fiche fichier="bibliotheque/CartePhoto" exemples={[
     ['genre="grande"', <div className="max-w-60"><CartePhoto href="#bibliotheque-CartePhoto" sansPhoto="14 juin" titre="Sortie de juin">Un détail</CartePhoto></div>],
@@ -109,6 +124,9 @@ const BIBLIOTHEQUE = [
   <Fiche fichier="bibliotheque/Fenetre" exemples={[
     ["titre, fermer, retour", <ExempleFenetre />],
   ]}>Une question, ou quelques étapes, sans quitter l'écran. <code>large</code> : pour un formulaire. <code>quitter</code> : pour demander avant de perdre un texte.</Fiche>,
+  <Fiche fichier="bibliotheque/Onglets" exemples={[
+    ["onglets, ouvert, retenu", <ExempleOnglets />],
+  ]}>Plusieurs vues de la même chose, comme les versions d'une histoire. La coche dit laquelle est retenue. S'il n'y en a qu'une, ne pas les montrer.</Fiche>,
   <Fiche fichier="bibliotheque/Defilement" exemples={[
     ["children", <Defilement><ul className="flex gap-3">{Array.from({ length: 14 }, (_, n) => <li key={n} className="grid h-24 w-36 place-items-center rounded-lg bg-surface-container">{n + 1}</li>)}</ul></Defilement>],
   ]}>Une rangée qui défile de gauche à droite. <code>cle</code> : pour la retrouver où on l'a laissée.</Fiche>,

@@ -72,8 +72,12 @@ class _Onglet:
             self._ouvrir(programme, page, profil.with_name(f"{profil.name}-sans-carte"), [])
 
     def _dessine(self) -> bool:
+        """Une toile seule ne prouve rien : sans carte, Chrome en réussit parfois une, puis bloque les suivantes. WebGL, lui, a besoin de la carte."""
         try:
             return self.demander("Runtime.evaluate", 8, returnByValue=True, expression="""(() => {
+                const g = document.createElement("canvas").getContext("webgl");
+                const nom = g?.getExtension("WEBGL_debug_renderer_info")?.UNMASKED_RENDERER_WEBGL;
+                if (!g || /swiftshader|llvmpipe|softpipe|software/i.test(g.getParameter(nom ?? g.RENDERER))) return false;
                 const x = Object.assign(document.createElement("canvas"), { width: 600, height: 600 }).getContext("2d");
                 x.fillRect(0, 0, 600, 600);
                 return x.getImageData(5, 5, 1, 1).data[3] === 255;

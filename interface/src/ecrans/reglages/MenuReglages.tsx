@@ -14,6 +14,7 @@ export const SECTIONS = {
   wifi: t("Sur un autre appareil"),
   apparence: t("Apparence"),
   langue: t("Langue"),
+  "a-propos": t("À propos"),
 };
 
 /** Amène à une section, et y place la lecture au clavier. « direct » : en ouvrant l'écran, qui arrive déjà au bon endroit. */

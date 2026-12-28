@@ -87,7 +87,6 @@ export const EN = {
   "L'app ne répond pas. Vérifie qu'elle est lancée.": "The app isn't responding. Check that it's running.",
   "Réglages": "Settings",
   "Couper l'app": "Turn off the app",
-  "Version {version} · {types} types de lien · <a>Tes données</a> restent dans {dossier}": "Version {version} · {types} types of tags · <a>Your data</a> stays in {dossier}",
   "Recap est coupé": "Recap is off",
   "Tu peux fermer cet onglet. Pour revenir, relance le programme.": "You can close this tab. To come back, start the program again.",
   "Couper Recap ?": "Turn off Recap?",
@@ -791,6 +790,11 @@ export const EN = {
   "Langue": "Language",
   "Celle de l'app, et celle des prochaines histoires.": "Used by the app, and for the next stories.",
   "Ce que tu as écrit reste tel quel, et les histoires déjà écrites gardent leur langue. Pour en avoir une dans une autre langue, choisis « Tout refaire ».": "What you wrote stays as is, and stories already written keep their language. To get one in another language, choose “Redo everything”.",
+
+  // Réglages : à propos
+  "À propos": "About",
+  "Version {version} · {types} types de lien · <a>Tes données</a> restent dans {dossier}": "Version {version} · {types} types of tags · <a>Your data</a> stays in {dossier}",
+  "Développé par <a>Emmanuel Sehoueto</a>": "Developed by <a>Emmanuel Sehoueto</a>",
 
   // Réglages : sur un autre appareil
   "Sur un autre appareil": "On another device",

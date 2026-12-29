@@ -35,7 +35,7 @@ Publier une version :
 
 ## Dépôt public
 N'importe qui doit pouvoir cloner le projet et lancer un récap chez lui.
-- Jamais de contenu personnel : photos, vraies personnes, vrais groupes, notes de travail, essais locaux, bases, clés, chemins d'une machine.
+- Jamais de contenu personnel : photos, vraies personnes, vrais groupes, notes de travail, essais locaux, bases, clés, chemins d'une machine. Seule exception : `contributeurs/`, où chacun s'ajoute lui-même.
 - Les exemples et les tests utilisent des personnes fictives (Karim, Léa, Paul...).
 - Le code ne dépend d'aucun fichier hors du dépôt. Une nouvelle étape d'installation va dans le `README.md`.
 - Avant un commit, relire la liste des fichiers ajoutés.

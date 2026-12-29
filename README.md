@@ -95,7 +95,8 @@ L'app s'ouvre sur tes vraies données. Pour des essais, choisis [un autre dossie
 | `lecteur/` | la page animée, ses musiques, des exemples de scènes, et les polices, dont celles de l'app |
 | `src/recap/` | le serveur (Python, FastAPI, SQLite) |
 | [`interface/`](interface/README.md) | l'interface (React, Vite), ses couches, ses domaines et sa bibliothèque de composants |
-| `scripts/` | lancer l'app pour travailler dessus, fabriquer le programme, les musiques, vérifier la version, mesurer la relecture |
+| `contributeurs/` | la liste des contributeurs et leurs photos |
+| `scripts/` | lancer l'app pour travailler dessus, fabriquer le programme, les musiques, préparer les photos des contributeurs, vérifier la version, mesurer la relecture |
 | `tests/` | les tests |
 
 ## Où vont tes données
@@ -107,6 +108,20 @@ RECAP_DONNEES=/chemin/vers/un/dossier .venv/bin/recap
 
 ## Contribuer
 Tout passe par une branche et une PR vers `dev`. `master` contient la dernière version publiée. Les règles sont dans [`CLAUDE.md`](CLAUDE.md).
+
+Dans ta première PR, ajoute-toi à [`contributeurs/liste.json`](contributeurs/liste.json) : l'app affiche cette liste dans Réglages → À propos.
+
+| Champ | Contenu |
+|---|---|
+| `nom` | le nom à afficher |
+| `github` | ton compte GitHub |
+| `linkedin` | facultatif : l'adresse de ton profil. Sans elle, ton nom mène à ton compte GitHub |
+| `depuis` | la date de ta première contribution, `AAAA-MM-JJ`. La liste s'affiche dans cet ordre |
+
+Pour choisir ta photo, par exemple celle de ton profil LinkedIn, dépose-la dans `contributeurs/photos/`, au nom de ton compte GitHub (`moncompte.jpg` ou `.png`). Sinon, ce sera celle de ton compte GitHub. Dans les deux cas, lance ensuite :
+```bash
+.venv/bin/python scripts/photos_contributeurs.py
+```
 
 ## Licence
 [MIT](LICENSE) pour le code et les musiques. Le reste garde sa licence :

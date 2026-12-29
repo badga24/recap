@@ -794,7 +794,9 @@ export const EN = {
   // Réglages : à propos
   "À propos": "About",
   "Version {version} · {types} types de lien · <a>Tes données</a> restent dans {dossier}": "Version {version} · {types} types of tags · <a>Your data</a> stays in {dossier}",
-  "Développé par <a>Emmanuel Sehoueto</a>": "Developed by <a>Emmanuel Sehoueto</a>",
+  "Contributeurs": "Contributors",
+  "À l'origine du projet": "Started the project",
+  "Recap est un projet ouvert : <a>viens y participer</a>.": "Recap is an open project: <a>come and take part</a>.",
 
   // Réglages : sur un autre appareil
   "Sur un autre appareil": "On another device",

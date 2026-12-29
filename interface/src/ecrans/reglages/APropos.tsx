@@ -1,9 +1,10 @@
 import type { Etat } from "@/api/programme";
 import { LienTexte } from "@/bibliotheque/LienTexte";
 import { phrase, t } from "@/langues";
+import { Contributeurs } from "./Contributeurs";
 import { Section } from "./Section";
 
-/** La version, où sont les données, et qui a fait l'app. Sans « etat », l'app n'a pas répondu : la mention reste. */
+/** La version, où sont les données, et qui a fait l'app. Sans « etat », l'app n'a pas répondu : les contributeurs restent. */
 export function APropos({ etat }: { etat?: Etat }) {
   return (
     <Section
@@ -14,9 +15,7 @@ export function APropos({ etat }: { etat?: Etat }) {
         </span>
       )}
     >
-      <p className="mt-3 text-sm text-on-surface-variant">
-        {phrase("Développé par <a>Emmanuel Sehoueto</a>", { a: (x) => <LienTexte href="https://www.linkedin.com/in/emmanuel-sehoueto-11315b224" target="_blank" rel="noreferrer">{x}</LienTexte> })}
-      </p>
+      <Contributeurs />
     </Section>
   );
 }

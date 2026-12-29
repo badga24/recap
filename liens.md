@@ -57,7 +57,7 @@ Karim ──[a pour rôle : trésorier]──► rapport.pdf
 | porte du matériel | | texte | C |
 | prend des notes | | | C |
 | utilise son téléphone | | | B |
-| tient | | texte | C |
+| tient | | texte | B |
 | porte (vêtement, accessoire) | | texte | B |
 | est au centre | place | | A |
 | est sur le côté | place | | A |
@@ -122,3 +122,5 @@ C'est ainsi que l'app s'améliore. Ajouter une ligne en vérifiant :
 4. La personne accepterait-elle de le lire devant son groupe ?
 
 Seul le nouveau type est ensuite cherché dans les sources déjà traitées.
+
+Ce catalogue vaut pour tout le monde. Pour son propre groupe, le créateur change cette liste dans l'app, dans **Réglages**, **Ce que l'app repère** : ses choix restent dans sa base, et une mise à jour ne les efface pas.

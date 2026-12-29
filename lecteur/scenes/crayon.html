@@ -1,0 +1,73 @@
+<!--
+Crayon
+Quelqu'un gribouille sur la photo : il entoure chaque visage, pose des couronnes et souligne le texte.
+Technique : des traits SVG qui se dessinent, et qui tremblent comme un dessin animé fait à la main
+Photos : 1
+-->
+<div data-photo="1"></div>
+<svg id="feuille"></svg>
+<div id="bas"><div data-texte data-taille="9"></div></div>
+<style>
+  .photo { position: absolute; inset: 0 0 26%; }
+  #feuille { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--a); stroke-linecap: round; stroke-linejoin: round; }
+  #feuille .dessous { stroke: #fff; } /* un liseré : le trait se voit sur toutes les photos */
+  #bas { position: absolute; inset: 74% 0 0; background: var(--b); }
+  [data-texte] { position: absolute; inset: 9% 7% 26%; }
+</style>
+<script>
+  const { u, largeur, hauteur, duree, battement } = recap;
+  const feuille = document.getElementById("feuille");
+  const c = recap.cadrer(1, largeur, hauteur * 0.74);
+  let tetes = recap.photos[0].visages.map(([x, y, l, h]) => ({ x: c.x + (x + l / 2) * c.l, y: c.y + (y + h / 2) * c.h, l: l * c.l * 0.78, h: h * c.h * 0.74 }));
+  tetes = tetes.sort((a, b) => b.l - a.l).slice(0, 5).sort((a, b) => a.x - b.x);
+  // Personne sur la photo : c'est elle qu'on entoure.
+  if (!tetes.length) tetes = [{ x: largeur / 2, y: hauteur * 0.36, l: largeur * 0.4, h: hauteur * 0.2, seule: true }];
+
+  const tour = ({ x, y, l, h }) => Array.from({ length: 30 }, (_, i) => {
+    const a = -2 + (i / 24) * Math.PI * 2; // un peu plus d'un tour : la main dépasse
+    const ecart = 1 + i * 0.004;
+    return [x + Math.cos(a) * l * ecart, y + Math.sin(a) * h * ecart];
+  });
+  const couronne = ({ x, y, l, h }) => {
+    const [bas, haut, demi] = [y - h * 1.12, y - h * 1.12 - Math.max(9 * u, l * 0.6), l * 0.72];
+    return [[x - demi, bas], [x - demi * 1.15, haut], [x - demi * 0.45, bas - (bas - haut) * 0.45], [x, haut - 2 * u], [x + demi * 0.45, bas - (bas - haut) * 0.45], [x + demi * 1.15, haut], [x + demi, bas], [x - demi, bas]];
+  };
+  const trait = Array.from({ length: 16 }, (_, i) => [largeur * (0.07 + (i / 15) * 0.6), hauteur * 0.955 + Math.sin(i * 1.4) * 0.7 * u]);
+
+  const pas = battement || 600;
+  const gestes = [];
+  tetes.forEach((t, n) => {
+    gestes.push({ points: tour(t), debut: 500 + n * pas, duree: Math.min(700, pas) });
+    if (!t.seule && couronne(t)[3][1] > 0) gestes.push({ points: couronne(t), debut: 500 + (tetes.length + n) * pas, duree: Math.min(500, pas), raide: true });
+  });
+  gestes.push({ points: trait, debut: Math.min(duree * 0.6, 500 + tetes.length * 2 * pas), duree: 500 });
+
+  for (const g of gestes) {
+    g.traits = ["dessous", "dessus"].map((classe) => {
+      const e = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      e.setAttribute("class", classe);
+      e.setAttribute("pathLength", 1); // la longueur vaut 1 : se dessiner, c'est aller de 1 à 0
+      e.style.strokeWidth = `${(classe === "dessous" ? 2.5 : 1.4) * u}px`;
+      e.style.strokeDasharray = "1 2";
+      e.animate([{ strokeDashoffset: 1.02, opacity: 1 }, { strokeDashoffset: 0, opacity: 1 }], { delay: g.debut, duration: g.duree, easing: "ease-in-out", fill: "both" });
+      feuille.append(e);
+      return e;
+    });
+  }
+
+  /** Une ligne souple qui passe par les points, ou droite pour la couronne. */
+  const chemin = (points, raide) => points.map(([x, y], i) => {
+    if (!i) return `M${x} ${y}`;
+    const [px, py] = points[i - 1];
+    return raide ? `L${x} ${y}` : `Q${px} ${py} ${(px + x) / 2} ${(py + y) / 2}`;
+  }).join("");
+  // Huit dessins par seconde, chacun un peu différent : le trait vit.
+  const redessiner = () => {
+    for (const g of gestes) {
+      const d = chemin(g.points.map(([x, y]) => [x + (Math.random() - 0.5) * 1.1 * u, y + (Math.random() - 0.5) * 1.1 * u]), g.raide);
+      for (const e of g.traits) e.setAttribute("d", d);
+    }
+  };
+  redessiner();
+  setInterval(redessiner, 125);
+</script>

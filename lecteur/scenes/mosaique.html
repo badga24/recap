@@ -1,0 +1,68 @@
+<!--
+Mosaïque
+Une grille se remplit photo par photo, puis chacune prend toute la place le temps de deux battements.
+Technique : tout change d'un coup, sur le tempo de la musique. À chaque instant, le battement dit quoi montrer
+Photos : 3 à 9
+-->
+<div id="grille"></div>
+<div id="bas"><div data-texte data-taille="8.6"></div></div>
+<style>
+  #grille { position: absolute; inset: 0 0 24%; background: var(--a); overflow: hidden; }
+  #grille .photo { position: absolute; }
+  #bas { position: absolute; inset: 76% 0 0; background: var(--b); }
+  [data-texte] { position: absolute; inset: 10% 7% 18%; }
+</style>
+<script>
+  const { u, duree, largeur, hauteur } = recap;
+  const [L, H, n] = [largeur, hauteur * 0.76, recap.photos.length];
+  const battement = recap.battement || 500;
+  const grille = document.getElementById("grille");
+
+  // Des rangées qui remplissent toujours la grille, même avec 5 ou 7 photos.
+  const rangees = n <= 3 ? n : n <= 6 ? Math.ceil(n / 2) : 3;
+  const parRangee = Array.from({ length: rangees }, (_, r) => Math.floor(n / rangees) + (r < n % rangees ? 1 : 0));
+  const jeu = 1.2 * u;
+  const petites = [];
+  parRangee.forEach((combien, r) => {
+    for (let i = 0; i < combien; i++) petites.push({ x: (L / combien) * i, y: (H / rangees) * r, l: L / combien, h: H / rangees });
+  });
+
+  const poser = (e, { x, y, l, h }, marge) => Object.assign(e.style, { left: `${x + marge}px`, top: `${y + marge}px`, width: `${l - 2 * marge}px`, height: `${h - 2 * marge}px` });
+  // Chaque photo existe deux fois : bien cadrée dans sa case, et bien cadrée en grand.
+  const cases = petites.map((p, i) => {
+    const e = recap.photo(i + 1);
+    poser(e, p, jeu / 2);
+    grille.append(e);
+    return e;
+  });
+  const grandes = petites.map((_, i) => {
+    const e = recap.photo(i + 1);
+    poser(e, { x: 0, y: 0, l: L, h: H }, 0);
+    e.style.visibility = "hidden";
+    grille.append(e);
+    return e;
+  });
+
+  const ordre = petites.map((_, i) => i).sort(() => Math.random() - 0.5);
+  const total = Math.floor(duree / battement);
+  const remplissage = Math.max(1, Math.min(n, Math.floor(total * 0.4))); // en battements ; au-delà, elles arrivent à plusieurs
+  const vedettes = ordre.slice(0, Math.max(1, Math.floor((total - remplissage - 2) / 2)));
+
+  requestAnimationFrame(function image(t) {
+    const temps = t / battement;
+    const elan = Math.exp(-(temps % 1) * 5); // vaut 1 sur le temps, puis retombe
+    cases.forEach((e, i) => {
+      const arrivee = Math.floor((ordre.indexOf(i) / n) * remplissage);
+      const la = temps >= arrivee;
+      e.style.visibility = la ? "visible" : "hidden";
+      e.style.transform = `scale(${1 + (Math.floor(temps) === arrivee ? 0.12 * elan : 0)})`;
+    });
+    const rang = Math.floor((temps - remplissage - 1) / 2);
+    grandes.forEach((e, i) => {
+      const devant = temps >= remplissage + 1 && vedettes[rang] === i;
+      e.style.visibility = devant ? "visible" : "hidden";
+      e.style.transform = `scale(${1 + 0.07 * Math.exp(-((temps - remplissage - 1) % 2) * 3)})`;
+    });
+    requestAnimationFrame(image);
+  });
+</script>

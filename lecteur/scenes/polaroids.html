@@ -1,0 +1,69 @@
+<!--
+Polaroids
+Des tirages tombent, rebondissent, se laissent regarder, puis rejoignent le tas.
+Technique : une physique simple en JavaScript : vitesse, rebond, amorti
+Photos : 3 à 9
+-->
+<div id="tas"></div>
+<div data-texte data-taille="8.4"></div>
+<style>
+  #tas { position: absolute; inset: 0; perspective: calc(160 * var(--u)); }
+  .tirage { position: absolute; left: 0; top: 0; width: calc(62 * var(--u)); height: calc(74 * var(--u)); padding: calc(2.6 * var(--u)) calc(2.6 * var(--u)) calc(11 * var(--u));
+    background: #fffdf8; border-radius: calc(.8 * var(--u)); box-shadow: 0 calc(1.4 * var(--u)) calc(5 * var(--u)) rgb(20 10 5 / .38); }
+  .tirage .photo { width: 100%; height: 100%; }
+  [data-texte] { position: absolute; left: 7%; right: 7%; bottom: 4%; height: 17%; }
+</style>
+<script>
+  const { u, largeur, hauteur, duree, battement } = recap;
+  const n = recap.photos.length;
+  const tas = document.getElementById("tas");
+  const [L, H] = [62 * u, 74 * u];
+  const colonnes = n <= 4 ? 2 : 3;
+  const rangees = Math.ceil(n / colonnes);
+  const pas = Math.min((duree * 0.62) / n, battement ? battement * 2 : 900);
+
+  const tirages = recap.photos.map((_, i) => {
+    const e = document.createElement("div");
+    e.className = "tirage";
+    e.append(recap.photo(i + 1));
+    e.style.zIndex = i;
+    tas.append(e);
+    const rangee = Math.floor(i / colonnes);
+    const surLaRangee = Math.min(colonnes, n - rangee * colonnes);
+    return {
+      e, x: largeur / 2, y: -H, vy: 0, angle: Math.random() * 50 - 25, va: Math.random() * 120 - 60, taille: 1.12, pose: false,
+      place: {
+        x: largeur * (0.5 + ((i % colonnes) - (surLaRangee - 1) / 2) * (0.88 / colonnes)) + (Math.random() - 0.5) * 5 * u,
+        y: hauteur * (0.1 + (0.66 * (rangee + 0.5)) / rangees),
+        angle: (Math.random() - 0.5) * 16,
+        taille: Math.min(1.12 / colonnes + 0.09, (hauteur * 0.72) / rangees / H),
+      },
+    };
+  });
+
+  const sol = hauteur * 0.42;
+  let avant = 0;
+  requestAnimationFrame(function image(t) {
+    const s = Math.min(0.05, (t - avant) / 1000);
+    avant = t;
+    tirages.forEach((p, i) => {
+      const age = t - i * pas;
+      if (age > 0 && age < pas * 0.92) {
+        // Elle tombe, et rebondit de moins en moins haut.
+        p.vy += hauteur * 7 * s;
+        p.y += p.vy * s;
+        p.angle += p.va * s;
+        if (p.y > sol) {
+          p.y = sol;
+          p.vy *= -0.32;
+          p.va = -p.angle * 5;
+        }
+      } else if (age > 0) {
+        const doux = 1 - Math.exp(-s * 9);
+        for (const quoi of ["x", "y", "angle", "taille"]) p[quoi] += (p.place[quoi] - p[quoi]) * doux;
+      }
+      p.e.style.transform = `translate(${p.x - L / 2}px, ${p.y - H / 2}px) rotate(${p.angle}deg) scale(${p.taille})`;
+    });
+    requestAnimationFrame(image);
+  });
+</script>

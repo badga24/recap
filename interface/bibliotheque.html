@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Avant le premier affichage : voir src/bibliotheque/apparence.ts
+      try { document.documentElement.dataset.apparence = localStorage.getItem("apparence") ?? "systeme"; } catch {}
+    </script>
+    <link rel="icon" type="image/svg+xml" href="../docs/logo/icone-petite.svg" />
+    <title>Bibliothèque de Recap</title>
+  </head>
+  <body>
+    <!-- Pour les contributeurs, avec npm run dev. Cette page n'entre pas dans l'app construite. -->
+    <div id="racine"></div>
+    <script type="module" src="/src/vitrine/main.tsx"></script>
+  </body>
+</html>

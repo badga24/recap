@@ -18,6 +18,7 @@
 --
 -- À chaque connexion : PRAGMA foreign_keys = ON;
 -- Dates en texte ISO 8601, UTC. Réglages et contenus structurés en JSON.
+-- CREATE TABLE IF NOT EXISTS : une table arrivée après coup. L'app l'ajoute aux bases déjà créées.
 
 -- ============ 1. Événements et personnes ============
 
@@ -48,15 +49,6 @@ CREATE TABLE participation (
   evenement_id INTEGER NOT NULL REFERENCES evenement(id) ON DELETE CASCADE,
   personne_id  INTEGER NOT NULL REFERENCES personne(id) ON DELETE CASCADE,
   PRIMARY KEY (evenement_id, personne_id)
-);
-
--- Habitudes du groupe, sujets à éviter. Passe avant le guide.
-CREATE TABLE consigne (
-  id           INTEGER PRIMARY KEY,
-  evenement_id INTEGER REFERENCES evenement(id) ON DELETE CASCADE, -- vide = toujours valable
-  personne_id  INTEGER REFERENCES personne(id) ON DELETE CASCADE,  -- vide = tout le monde
-  type         TEXT NOT NULL,     -- [code] 'eviter', 'habitude', 'info'
-  texte        TEXT NOT NULL
 );
 
 -- ============ 2. Fichiers, anecdotes et extraits ============
@@ -91,6 +83,13 @@ CREATE TABLE anecdote_personne (
   anecdote_id INTEGER NOT NULL REFERENCES anecdote(id) ON DELETE CASCADE,
   personne_id INTEGER NOT NULL REFERENCES personne(id) ON DELETE CASCADE,
   PRIMARY KEY (anecdote_id, personne_id)
+);
+
+-- Les photos, vidéos ou documents qu'elle raconte.
+CREATE TABLE IF NOT EXISTS anecdote_fichier (
+  anecdote_id INTEGER NOT NULL REFERENCES anecdote(id) ON DELETE CASCADE,
+  fichier_id  INTEGER NOT NULL REFERENCES fichier(id) ON DELETE CASCADE,
+  PRIMARY KEY (anecdote_id, fichier_id)
 );
 
 -- Événement supprimé : l'anecdote reste si elle concerne quelqu'un, sinon elle part avec.
@@ -148,7 +147,16 @@ CREATE TABLE moteur (
   UNIQUE (nom, version)
 );
 
--- Ce qu'un modèle sait faire, et sa vitesse mesurée sur cet appareil.
+-- Un moteur qui donne le choix (Claude Code, un service avec une clé) est un fournisseur : il a plusieurs modèles.
+-- Ici, ceux que le créateur ajoute. Ceux que l'app connaît d'avance sont dans catalogue.py.
+CREATE TABLE IF NOT EXISTS modele (
+  moteur_id INTEGER NOT NULL REFERENCES moteur(id) ON DELETE CASCADE,
+  nom       TEXT NOT NULL,        -- tel que le fournisseur l'écrit : 'claude-opus-5-6'
+  images    INTEGER NOT NULL DEFAULT 1, -- sait regarder des images
+  PRIMARY KEY (moteur_id, nom)
+);
+
+-- Ce qu'un moteur sait faire, et sa vitesse mesurée sur cet appareil.
 CREATE TABLE capacite (
   moteur_id    INTEGER NOT NULL REFERENCES moteur(id) ON DELETE CASCADE,
   travail      TEXT NOT NULL,     -- [code] une famille de liens ou un type de création
@@ -177,18 +185,35 @@ CREATE TABLE guide (
   type    TEXT NOT NULL,          -- [code] 'ton', 'marque'
   nom     TEXT NOT NULL,
   contenu TEXT NOT NULL,          -- texte libre
-  reglages TEXT NOT NULL DEFAULT '{}', -- JSON : couleurs, formes, mouvement... et ce qui est verrouillé
+  reglages TEXT NOT NULL DEFAULT '{}', -- JSON : couleurs, formes, mouvement... et ce qu'il a choisi lui-même
   fourni  INTEGER NOT NULL DEFAULT 0, -- 1 = livré avec l'app
   UNIQUE (type, nom)
+);
+
+-- Les scènes sur mesure : écrites par une IA avec les mots du créateur (voir scenes-sur-mesure.md). Une ligne par version.
+-- Celle qu'il garde peut servir dans ses récaps, qui en font chacun une copie : la changer ou la supprimer ne les abîme pas.
+CREATE TABLE IF NOT EXISTS scene (
+  id         INTEGER PRIMARY KEY,
+  famille_id INTEGER REFERENCES scene(id) ON DELETE CASCADE, -- sa première version ; vide = c'est elle
+  nom        TEXT NOT NULL,
+  phrase     TEXT NOT NULL,       -- ce qu'on y voit : c'est d'après elle qu'une mise en scène la choisit
+  photos_min INTEGER NOT NULL,
+  photos_max INTEGER NOT NULL,
+  code       TEXT NOT NULL,       -- le fichier entier, tel que l'IA l'a écrit
+  voulue     TEXT NOT NULL,       -- ce que le créateur a demandé : la scène, ou ce qu'il fallait y changer
+  remarques  TEXT NOT NULL DEFAULT '[]', -- JSON : ce que l'essai a remarqué, à corriger à la prochaine retouche
+  gardee     INTEGER NOT NULL DEFAULT 0, -- une seule version par scène
+  cree_le    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CHECK (photos_min BETWEEN 0 AND photos_max)
 );
 
 -- Un passage avec un modèle. Changer de modèle en route = ouvrir une autre session
 -- et lui confier ce qui reste.
 CREATE TABLE session (
   id          INTEGER PRIMARY KEY,
-  type        TEXT NOT NULL,      -- [code] 'preparer', 'lier', 'raconter', 'deduire_marque', 'mettre_en_scene', 'decorer'
+  type        TEXT NOT NULL,      -- [code] 'preparer', 'lier', 'raconter', 'deduire_marque', 'mettre_en_scene', 'decorer', 'dessiner_motifs', 'ecrire_scene', 'decrire_lien', 'essayer_photos', 'essayer_textes'
   moteur_id   INTEGER NOT NULL REFERENCES moteur(id),
-  modele      TEXT,               -- modèle exact annoncé par l'app, si elle le donne
+  modele      TEXT,               -- celui que le créateur a choisi, ou celui que le moteur annonce
   guide_id    INTEGER REFERENCES guide(id) ON DELETE SET NULL,
   guide_texte TEXT,               -- copie du guide au moment du passage, réglages compris
   indications TEXT,               -- 'plus court', 'moins de couleurs'
@@ -205,14 +230,17 @@ CREATE TRIGGER session_moteur_fixe BEFORE UPDATE OF moteur_id ON session
 WHEN NEW.moteur_id <> OLD.moteur_id
 BEGIN SELECT RAISE(ABORT, 'changer de modèle = ouvrir une autre session'); END;
 
--- ============ 4. Les types de lien (chargés depuis liens.md) ============
+-- ============ 4. Les types de lien (chargés depuis liens.md, ou ajoutés par le créateur) ============
 
 CREATE TABLE famille (
   id                TEXT PRIMARY KEY, -- 'visages', 'expressions', 'roles'
   nom               TEXT NOT NULL,
   type_extrait      TEXT NOT NULL CHECK (type_extrait IN ('image', 'texte')),
   prerequis_id      TEXT REFERENCES famille(id), -- 'expressions' attend 'visages'
-  moteur_prefere_id INTEGER REFERENCES moteur(id) ON DELETE SET NULL
+  moteur_prefere_id INTEGER REFERENCES moteur(id) ON DELETE SET NULL,
+  -- Un lien ajouté par le créateur a sa propre famille : on sait ainsi où il a déjà été cherché.
+  perso             INTEGER NOT NULL DEFAULT 0,
+  actif             INTEGER NOT NULL DEFAULT 1
 );
 
 CREATE TABLE type_lien (
@@ -220,11 +248,29 @@ CREATE TABLE type_lien (
   famille_id TEXT NOT NULL REFERENCES famille(id),
   libelle    TEXT NOT NULL,       -- 'a le visage neutre' : se comprend seul
   serie      TEXT,                -- types qui s'excluent : 'expression' ; vide = cumulable
-  precise    TEXT NOT NULL DEFAULT 'rien' CHECK (precise IN ('rien', 'personne', 'texte')),
+  precise    TEXT NOT NULL DEFAULT 'rien' CHECK (precise IN ('rien', 'personne', 'texte')), -- sans effet avec une regle : c'est elle qui le dit
   fiabilite  TEXT NOT NULL DEFAULT 'C' CHECK (fiabilite IN ('A', 'B', 'C')),
   concerne   TEXT NOT NULL DEFAULT 'personne' CHECK (concerne IN ('personne', 'extrait')),
   reciproque INTEGER NOT NULL DEFAULT 0, -- 1 = vaut dans les deux sens ('a_cote_de') : le code crée aussi l'inverse
-  actif      INTEGER NOT NULL DEFAULT 1
+  actif      INTEGER NOT NULL DEFAULT 1,
+  regle      TEXT,                -- ce que le créateur demande de repérer, avec ses mots
+  cree_le    TEXT                 -- ajouté par le créateur ; vide = livré avec l'app
+);
+
+-- Ce que le créateur a changé à cette liste. À part, car les types livrés sont rechargés à chaque démarrage.
+CREATE TABLE IF NOT EXISTS choix_lien (
+  type_lien_id TEXT PRIMARY KEY REFERENCES type_lien(id) ON DELETE CASCADE,
+  libelle      TEXT,              -- un type livré qu'il a renommé ; les modèles qui regardent les photos gardent le nom livré
+  ecarte       INTEGER NOT NULL DEFAULT 0, -- 1 = ne plus le montrer ni le raconter, sans effacer ses liens
+  groupe       TEXT REFERENCES famille(id), -- un type du créateur : la famille livrée où il le range
+  remplace     TEXT UNIQUE REFERENCES type_lien(id) -- un type du créateur : le type livré dont il prend la place
+);
+
+-- Les extraits analysés pendant qu'un type était écarté. S'il revient, ils ne comptent pas dans ses totaux.
+CREATE TABLE IF NOT EXISTS lien_non_cherche (
+  type_lien_id TEXT NOT NULL REFERENCES type_lien(id) ON DELETE CASCADE,
+  extrait_id   INTEGER NOT NULL REFERENCES extrait(id) ON DELETE CASCADE,
+  PRIMARY KEY (type_lien_id, extrait_id)
 );
 
 -- ============ 5. Le travail en attente ============
@@ -373,6 +419,13 @@ CREATE TABLE recap_evenement (
   PRIMARY KEY (recap_id, evenement_id)
 );
 
+-- Ce qu'un récap ne doit pas dire. Passe avant le guide.
+CREATE TABLE IF NOT EXISTS a_taire (
+  id       INTEGER PRIMARY KEY,
+  recap_id INTEGER NOT NULL REFERENCES recap(id) ON DELETE CASCADE,
+  texte    TEXT NOT NULL
+);
+
 -- La matière d'un récap : les extraits de ses événements, plus les anecdotes sans
 -- événement qui concernent au moins un de leurs participants.
 CREATE VIEW recap_extrait AS
@@ -437,7 +490,7 @@ CREATE TABLE creation_source (
 
 -- Créations choisies dont la matière a changé : ce que disait un lien utilisé n'est plus retenu,
 -- ou une création utilisée n'est plus la version choisie. À signaler, pas à refaire d'office.
--- Ne signale pas les nouveaux liens arrivés depuis.
+-- Ne signale pas ce qui est arrivé depuis : voir domaines/recaps/nouveautes.py.
 CREATE VIEW creation_a_revoir AS
 WITH RECURSIVE touchee(id) AS (
   SELECT creation_id FROM creation_lien WHERE cle NOT IN (SELECT cle FROM lien_retenu)

@@ -4,6 +4,9 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+/recap
+/recap.exe
+/recap.app/
 node_modules/
 
 # Jamais de photos ni de données dans le dépôt

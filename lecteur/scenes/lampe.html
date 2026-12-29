@@ -1,0 +1,92 @@
+<!--
+Lampe de poche
+Une lampe cherche quelqu'un dans le noir, puis une guirlande s'allume, ampoule après ampoule.
+Technique : une toile par-dessus la photo : un trou de lumière, guidé par la place des visages
+Photos : 1
+-->
+<div data-photo="1"></div>
+<div id="nuit"></div>
+<div id="bas"><div data-texte data-taille="9"></div></div>
+<style>
+  body { background: #0b0910; }
+  .photo { position: absolute; inset: 0 0 24%; }
+  #nuit { position: absolute; inset: 0 0 24%; }
+  #bas { position: absolute; inset: 76% 0 0; background: var(--b); }
+  [data-texte] { position: absolute; inset: 8% 7% 20%; }
+</style>
+<script>
+  const { u, duree, battement, couleurs } = recap;
+  const zone = document.getElementById("nuit");
+  const [L, H] = [zone.clientWidth, zone.clientHeight];
+  const x = recap.toile(zone);
+  const c = recap.cadrer(1, L, H);
+  const visages = recap.photos[0].visages.map(([a, b, l, h]) => ({ x: c.x + (a + l / 2) * c.l, y: c.y + (b + h / 2) * c.h, r: Math.max(l * c.l, h * c.h) }));
+  if (!visages.length) visages.push({ x: L / 2, y: H * 0.45, r: L * 0.3 });
+
+  // La lampe fouille deux endroits vides, passe par chacun, et s'arrête sur le dernier.
+  const chemin = [{ x: L * 0.15, y: H * 0.8, r: L * 0.2 }, { x: L * 0.85, y: H * 0.62, r: L * 0.2 }, ...visages.slice(0, 4)];
+  const allumage = Math.min(duree * 0.5, 3600);
+  const etape = allumage / chemin.length;
+  const lisse = (v) => v * v * (3 - 2 * v);
+
+  const combien = 11;
+  const ampoules = Array.from({ length: combien }, (_, i) => ({ part: (i + 0.5) / combien, phase: Math.random() * 6, teinte: [couleurs.accent, couleurs.accent2, "#ffd58a"][i % 3], allumee: allumage + i * Math.min(160, (battement || 600) / 4) }));
+
+  requestAnimationFrame(function image(t) {
+    const rang = Math.min(chemin.length - 1, Math.floor(t / etape));
+    const [de, vers] = [chemin[rang], chemin[Math.min(chemin.length - 1, rang + 1)]];
+    const part = lisse(Math.min(1, Math.max(0, (t / etape - rang) * 1.6 - 0.6)));
+    const tremble = (k) => Math.sin(t / 190 + k) * u * 1.2 + Math.sin(t / 83 + k * 3) * u * 0.4;
+    const spot = { x: de.x + (vers.x - de.x) * part + tremble(0), y: de.y + (vers.y - de.y) * part + tremble(2), r: Math.max(L * 0.2, (de.r + (vers.r - de.r) * part) * 1.25) };
+    const jour = ampoules.filter((a) => t > a.allumee).length / combien;
+
+    x.clearRect(0, 0, L, H);
+    x.globalCompositeOperation = "source-over";
+    x.fillStyle = `rgb(8 6 14 / ${0.95 * (1 - lisse(jour))})`;
+    x.fillRect(0, 0, L, H);
+    if (jour < 1) {
+      x.globalCompositeOperation = "destination-out";
+      const trou = x.createRadialGradient(spot.x, spot.y, spot.r * 0.45, spot.x, spot.y, spot.r * 1.15);
+      trou.addColorStop(0, "rgb(0 0 0 / 1)");
+      trou.addColorStop(1, "rgb(0 0 0 / 0)");
+      x.fillStyle = trou;
+      x.fillRect(0, 0, L, H);
+      x.globalCompositeOperation = "source-over";
+    }
+
+    // Le fil se balance, les ampoules avec lui.
+    const vent = Math.sin(t / 900) * 1.5 * u;
+    const fil = (p) => ({ x: p * L, y: 5 * u + Math.sin(p * Math.PI) * 13 * u + Math.sin(p * 9 + t / 700) * 0.6 * u + vent * Math.sin(p * Math.PI) });
+    x.strokeStyle = "#1b1410";
+    x.lineWidth = 0.7 * u;
+    x.beginPath();
+    for (let i = 0; i <= 40; i++) x.lineTo(fil(i / 40).x, fil(i / 40).y);
+    x.stroke();
+    for (const a of ampoules) {
+      const p = fil(a.part);
+      const eclat = t > a.allumee ? Math.min(1, (t - a.allumee) / 120) * (0.88 + 0.12 * Math.sin(t / 260 + a.phase)) : 0;
+      if (eclat) {
+        const halo = x.createRadialGradient(p.x, p.y + 3 * u, 0, p.x, p.y + 3 * u, 13 * u);
+        halo.addColorStop(0, "rgb(255 214 140 / .75)");
+        halo.addColorStop(1, "rgb(255 190 90 / 0)");
+        x.globalAlpha = eclat;
+        x.fillStyle = halo;
+        x.fillRect(p.x - 13 * u, p.y - 10 * u, 26 * u, 26 * u);
+        x.globalAlpha = 1;
+      }
+      x.fillStyle = "#1b1410";
+      x.fillRect(p.x - 0.8 * u, p.y - 0.3 * u, 1.6 * u, 1.8 * u);
+      x.fillStyle = eclat ? a.teinte : "#4a4038";
+      x.beginPath();
+      x.ellipse(p.x, p.y + 3.4 * u, 1.9 * u, 2.4 * u, 0, 0, 7);
+      x.fill();
+      if (eclat) {
+        x.fillStyle = `rgb(255 248 225 / ${0.8 * eclat})`;
+        x.beginPath();
+        x.arc(p.x, p.y + 3.4 * u, 1.1 * u, 0, 7);
+        x.fill();
+      }
+    }
+    requestAnimationFrame(image);
+  });
+</script>

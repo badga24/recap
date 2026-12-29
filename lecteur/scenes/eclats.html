@@ -1,0 +1,82 @@
+<!--
+Éclats
+La photo est en miettes. Elles forment le nombre du texte, puis se remettent en place.
+Technique : des centaines de morceaux de photo dessinés sur une toile, un ressort pour chacun
+Photos : 1
+-->
+<div id="zone"></div>
+<div data-texte data-taille="9"></div>
+<style>
+  canvas { z-index: -1; }
+  #zone { position: absolute; inset: 7% 6% 27%; }
+  [data-texte] { position: absolute; left: 7%; right: 7%; bottom: 5%; height: 19%; }
+</style>
+<script>
+  const { u, duree, battement } = recap;
+  const zone = document.getElementById("zone");
+  const [L, H] = [zone.clientWidth, zone.clientHeight];
+  const x = recap.toile(); // tout l'écran : les miettes arrivent de plus loin que la photo
+  x.translate(zone.offsetLeft, zone.offsetTop);
+  const nombre = recap.champs.nombre ?? recap.texte.match(/\d+/)?.[0] ?? "?";
+
+  // La photo, recadrée une fois pour toutes ; chaque miette en garde un carré.
+  const c = recap.cadrer(1, L, H);
+  const modele = Object.assign(document.createElement("canvas"), { width: L * 2, height: H * 2 });
+  const m = modele.getContext("2d");
+  m.scale(2, 2);
+  m.drawImage(recap.photos[0].image, c.x, c.y, c.l, c.h);
+
+  // Les points du nombre : là où l'encre est posée.
+  const cote = L / 30;
+  const feuille = Object.assign(document.createElement("canvas"), { width: Math.ceil(L), height: Math.ceil(H) });
+  const f = feuille.getContext("2d", { willReadFrequently: true });
+  f.textAlign = "center";
+  f.textBaseline = "middle";
+  f.font = `800 ${Math.min(H * 0.8, (L * 1.5) / nombre.length)}px ${getComputedStyle(document.documentElement).getPropertyValue("--police-titre")}, sans-serif`;
+  f.fillText(nombre, L / 2, H * 0.5);
+  const encre = f.getImageData(0, 0, feuille.width, feuille.height);
+  const points = [];
+  for (let b = 0; b < H; b += cote * 0.62) for (let a = 0; a < L; a += cote * 0.62) {
+    if (encre.data[(Math.floor(b) * encre.width + Math.floor(a)) * 4 + 3] > 128) points.push([a, b]);
+  }
+
+  const miettes = [];
+  for (let b = 0; b < H; b += cote) for (let a = 0; a < L; a += cote) miettes.push({ a, b, sort: Math.random() });
+  [...miettes].sort((p, q) => p.sort - q.sort).forEach((p, i) => {
+    const point = points[Math.floor((i / miettes.length) * points.length)] ?? [L / 2, H / 2];
+    const angle = Math.random() * 6.28;
+    Object.assign(p, { x: L / 2 + Math.cos(angle) * L * 1.3, y: H / 2 + Math.sin(angle) * H, vx: 0, vy: 0, tour: Math.random() * 6 - 3, nx: point[0] - cote / 2, ny: point[1] - cote / 2, retard: Math.random() * 350 });
+  });
+
+  const surLeTemps = (t) => (battement ? Math.round(t / battement) * battement : t);
+  const depart = Math.max(1600, surLeTemps(duree * 0.42));
+  let avant = 0;
+  requestAnimationFrame(function image(t) {
+    const s = Math.min(0.05, (t - avant) / 1000);
+    avant = t;
+    x.clearRect(-zone.offsetLeft, -zone.offsetTop, recap.largeur, recap.hauteur);
+    for (const p of miettes) {
+      const enPlace = t > depart + p.retard + (p.b / H) * 500;
+      const [cx, cy] = enPlace ? [p.a, p.b] : [p.nx + Math.sin(t / 300 + p.retard) * u * 0.3, p.ny + Math.cos(t / 340 + p.retard) * u * 0.3];
+      // Un ressort par miette.
+      const force = enPlace ? 70 : t > p.retard ? 45 : 0;
+      p.vx += ((cx - p.x) * force - p.vx * 11) * s;
+      p.vy += ((cy - p.y) * force - p.vy * 11) * s;
+      p.x += p.vx * s;
+      p.y += p.vy * s;
+      p.tour *= 1 - Math.min(1, s * (enPlace ? 6 : 1.2));
+      const pose = enPlace && Math.abs(p.x - p.a) + Math.abs(p.y - p.b) < 0.6 && Math.abs(p.tour) < 0.02;
+      const taille = enPlace ? cote : cote * 0.72;
+      if (pose) {
+        x.drawImage(modele, p.a * 2, p.b * 2, cote * 2, cote * 2, p.a, p.b, cote + 0.6, cote + 0.6);
+        continue;
+      }
+      x.save();
+      x.translate(p.x + cote / 2, p.y + cote / 2);
+      x.rotate(p.tour);
+      x.drawImage(modele, p.a * 2, p.b * 2, cote * 2, cote * 2, -taille / 2, -taille / 2, taille + 0.6, taille + 0.6);
+      x.restore();
+    }
+    requestAnimationFrame(image);
+  });
+</script>

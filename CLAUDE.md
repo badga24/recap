@@ -31,7 +31,7 @@ Publier une version :
 1. Une PR `chore/version-X.Y.Z` vers `dev` qui augmente le numéro
 2. Une PR `dev` vers `master`, titrée `Version X.Y.Z`, qui résume les changements. La vérification `version` échoue si le numéro n'a pas augmenté
 3. La merger avec un commit de merge, jamais en squash : sinon `dev` et `master` divergent. Ne pas supprimer `dev`
-4. Étiqueter : `git fetch && git tag vX.Y.Z origin/master && git push origin vX.Y.Z`
+4. Rien d'autre à faire : `programmes.yml` fabrique les programmes Linux et Windows, crée l'étiquette `vX.Y.Z` et publie le tout dans les Releases. Le résumé de la PR devient celui de la version. Vérifier que le passage **Programmes** est vert
 
 ## Dépôt public
 N'importe qui doit pouvoir cloner le projet et lancer un récap chez lui.

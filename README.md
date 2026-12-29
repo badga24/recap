@@ -17,6 +17,13 @@ On dépose des photos, des vidéos et des anecdotes. Recap relève ce qui s'y pa
 - Le modèle est au choix à chaque étape : local, Claude Code, Codex, ou une IA en ligne.
 - Les prénoms ne sont pas envoyés aux modèles, et rien n'est partagé sans relecture.
 
+## Télécharger
+La dernière version, sans rien installer d'autre :
+- **Windows** : [`recap.exe`](https://github.com/badga24/recap/releases/latest/download/recap.exe), puis double-clique dessus. Il n'est pas signé : si Windows le bloque, clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+- **Linux** : [`recap-linux.tar.gz`](https://github.com/badga24/recap/releases/latest/download/recap-linux.tar.gz). Décompresse-le, puis double-clique sur `recap`.
+
+Sur Mac, lance-le depuis le code. Toutes les versions sont dans les [Releases](https://github.com/badga24/recap/releases).
+
 ## Lancer depuis le code
 Il faut Python 3.12 et Node 22, ou plus récents.
 
@@ -61,6 +68,8 @@ Sans aucune IA, on peut relever les liens à la main, et la mise en images se fa
 .venv/bin/python scripts/construire.py
 ```
 Le programme `recap` arrive à la racine du projet, avec le logo : double-clique dessus. Il contient une copie de l'app : refabrique-le après un changement du code. Sous Linux, `--raccourci` l'ajoute au menu des applications.
+
+Il se fabrique pour le système où tu lances la commande. À chaque version, GitHub le fabrique pour Linux et Windows, et le met dans les [téléchargements](#télécharger).
 
 ## Travailler sur le code
 ```bash

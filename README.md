@@ -62,6 +62,8 @@ Sans aucune IA, on peut relever les liens à la main, et la mise en images se fa
 ```
 Le programme `recap` arrive à la racine du projet, avec le logo : double-clique dessus. Il contient une copie de l'app : refabrique-le après un changement du code. Sous Linux, `--raccourci` l'ajoute au menu des applications.
 
+Il se fabrique pour le système où tu lances la commande. Sans ordinateur Windows, GitHub peut faire le `.exe` : dans l'onglet **Actions**, lance **Programme Windows**, puis télécharge `recap-windows` en bas de la page du passage. Il n'est pas signé : si Windows le bloque, clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+
 ## Travailler sur le code
 ```bash
 .venv/bin/python scripts/dev.py
